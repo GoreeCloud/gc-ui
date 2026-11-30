@@ -11,7 +11,7 @@ class GoreeCloudPalette {
 
   static GoreeCloudPalette forAppearance({
     required Brightness brightness,
-    GoreeAccent accent = GoreeAccent.iris,
+    GoreeAccent accent = GoreeAccent.lagoon,
   }) {
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
     final roles = generatedGoreePalettes['${accent.name}/$mode'];
@@ -52,7 +52,7 @@ abstract final class GoreeCloudFlutterTheme {
 
   static ThemeData build({
     required Brightness brightness,
-    GoreeAccent accent = GoreeAccent.iris,
+    GoreeAccent accent = GoreeAccent.lagoon,
   }) {
     final c = GoreeCloudPalette.forAppearance(brightness: brightness, accent: accent);
     final scheme = ColorScheme.fromSeed(

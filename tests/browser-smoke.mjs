@@ -849,9 +849,9 @@ try {
       "Native grouped preference controls must retain functional semantics");
     const preview=JSON.parse(await browser.evaluate(
       '(()=>{const accent=document.querySelector("#accent"),chip=document.querySelector(".gc-lab-color-context-chip");'+
-      'const initial=getComputedStyle(chip).backgroundColor;accent.value="lagoon";'+
+      'const initial=getComputedStyle(chip).backgroundColor,initialAccent=accent.value;accent.value=initialAccent==="iris"?"lagoon":"iris";'+
       'accent.dispatchEvent(new Event("change",{bubbles:true}));'+
-      'const changed=getComputedStyle(chip).backgroundColor;accent.value="iris";'+
+      'const changed=getComputedStyle(chip).backgroundColor;accent.value=initialAccent;'+
       'accent.dispatchEvent(new Event("change",{bubbles:true}));'+
       'return JSON.stringify({initial,changed,restored:getComputedStyle(chip).backgroundColor});})()'));
     assert.ok(preview.initial!==preview.changed&&preview.restored===preview.initial,

@@ -18,7 +18,7 @@ app's Gradle project; do not pretend an AAR is published.
 
 ## Compose usage
 
-    GoreeCloudExpressiveTheme(accent = GoreeAccent.Iris) {
+    GoreeCloudExpressiveTheme(accent = GoreeAccent.Lagoon) {
         // Standard Material 3 components
     }
 

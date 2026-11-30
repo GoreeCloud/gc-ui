@@ -138,7 +138,7 @@ private val GoreeShapes = Shapes(
  */
 @Composable
 fun GoreeCloudMultiplatformTheme(
-    accent: GoreeAccent = GoreeAccent.Iris,
+    accent: GoreeAccent = GoreeAccent.Lagoon,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
