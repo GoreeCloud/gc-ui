@@ -1,5 +1,5 @@
 /**
- * Preset Iris is an alpha technical fallback, NOT a mandatory GoreeCloud brand hue.
+ * Preset Lagoon is an alpha technical fallback, NOT a mandatory GoreeCloud brand hue.
  * Consumers may choose per-app presets or authorized custom colors independently.
  */
 /** Browser/SSR safe GoreeCloud UI theme utilities. No telemetry or persistence. */
@@ -64,7 +64,7 @@ export function getAccentColor(name, mode = "light") {
  * Sets theme attributes on a supplied root. Opt-in persistence belongs to consumers.
  * In auto mode CSS resolves prefers-color-scheme without JS event listeners.
  */
-export function applyTheme(root, { mode = "auto", accent = "iris", contrast = "normal", transparency = "auto", customAccent } = {}) {
+export function applyTheme(root, { mode = "auto", accent = "lagoon", contrast = "normal", transparency = "auto", customAccent } = {}) {
   if (!root || typeof root.setAttribute !== "function" || !root.style) {
     throw new TypeError("Supply a DOM root element");
   }
@@ -97,7 +97,7 @@ export function applyTheme(root, { mode = "auto", accent = "iris", contrast = "n
  * No storage, telemetry, or background polling; dispose on unmount.
  */
 export function createThemeController(root, options = {}) {
-  let state = { mode: "auto", accent: "iris", contrast: "normal", transparency: "auto", ...options };
+  let state = { mode: "auto", accent: "lagoon", contrast: "normal", transparency: "auto", ...options };
   let disposed = false;
   const media = typeof globalThis.matchMedia === "function"
     ? globalThis.matchMedia("(prefers-color-scheme: dark)") : null;

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { applyTheme, createThemeController } from "../src/theme.js";
 import { readFileSync } from "node:fs";
 const load = path => readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
@@ -32,4 +33,19 @@ test("design authority does not require hue or appearance mode",()=>{
   assert.equal(policy.independentApplicationAppearance,true);
   assert.equal(policy.webThemeScope,"document-root-or-configured-gc-app");
   assert.match(load("docs/DESIGN_LANGUAGE.md"),/No GoreeCloud color hue \*\*or light\/dark appearance mode\*\* is mandatory/);
+});
+
+test("default fallback is non-purple while explicit Iris remains supported",()=>{
+  const attrs=new Map();
+  const root={setAttribute:(k,v)=>attrs.set(k,v),style:{setProperty(){},removeProperty(){}}};
+  assert.equal(applyTheme(root).accent,"lagoon");
+  assert.equal(attrs.get("data-gc-accent"),"lagoon");
+  const c=createThemeController(root);
+  assert.equal(attrs.get("data-gc-accent"),"lagoon");
+  c.update({accent:"iris"});
+  assert.equal(attrs.get("data-gc-accent"),"iris");
+  c.dispose();
+  const css=load("src/tokens.css");
+  assert.match(css.slice(0,css.indexOf(':root[data-gc-accent=')),/--gc-brand: #00697A;/);
+  assert.ok(css.includes('.gc-app[data-gc-theme][data-gc-accent="iris"]'));
 });

@@ -73,7 +73,7 @@ private fun paletteScheme(t: Map<String, Long>, dark: Boolean): ColorScheme {
 @Composable
 fun GoreeCloudExpressiveTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    accent: GoreeAccent = GoreeAccent.Iris,
+    accent: GoreeAccent = GoreeAccent.Lagoon,
     dynamicWallpaperColors: Boolean = false,
     reduceMotion: Boolean = false,
     content: @Composable () -> Unit

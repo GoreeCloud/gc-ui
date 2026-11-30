@@ -45,7 +45,7 @@ Foundations: spacing 4/8/12/16/20/24/32/40/48/64 pixels; radius 12/18/26/36/full
 
 Example HTML root attributes:
 
-    <html data-gc-theme="auto" data-gc-accent="iris" data-gc-contrast="normal">
+    <html data-gc-theme="auto" data-gc-accent="lagoon" data-gc-contrast="normal">
 
 ## Layout and behaviors
 
@@ -84,13 +84,13 @@ Use a rounded floating Cloud Lens bottom destination bar whenever a GoreeCloud a
 
 ## Founder color freedom — no mandatory GoreeCloud hue
 
-GoreeCloud UI has **no mandatory global/default/system/brand color**. Individual apps, services, window surfaces, icons and other authorized visual contexts may choose **any** hue independently, while respecting user-provided color choices and privacy preferences. Iris, Lagoon, Ember and Moss are curated **optional demonstration presets**, not a compulsory identity palette. The alpha theme utility currently uses Iris only as a no-configuration technical/demo fallback; consumer applications should explicitly choose or derive their own permitted palette. The lab's Iris default is not a universal brand requirement.
+GoreeCloud UI has **no mandatory global/default/system/brand color**. Individual apps, services, window surfaces, icons and other authorized visual contexts may choose **any** hue independently, while respecting user-provided color choices and privacy preferences. Iris, Lagoon, Ember and Moss are curated **optional demonstration presets**, not a compulsory identity palette. Founder direction (2026-11-30): applications must not use purple as the default accent. Use an explicitly selected suitable non-purple palette for each app or respect an explicit user choice; purple (Iris) remains opt-in. The shared no-configuration fallback is Lagoon for compatibility, not a mandatory brand hue. Preserve existing user-selected colors.
 
 All choices must still preserve semantic foreground/background roles, text and focus contrast, forced-colors and reduced-transparency support, and independent light/dark behavior. Current local deriveAccent supports opaque hex custom colors with contrast adjustment, not comprehensive wallpaper-derived color or native platform harmonization. The written design authority retains its 100 active UX principles; this clarifies the founder's separate no-mandated-hue decision rather than replacing it.
 
 ### Per-application color and appearance scope (web alpha)
 
-No GoreeCloud color hue **or light/dark appearance mode** is mandatory. Each product may select its own palette, appearance, or authorized user preference independently. Iris, Lagoon, Ember and Moss are optional examples, not a required brand palette. The no-configuration Iris fallback exists for technical compatibility and demos.
+No GoreeCloud color hue **or light/dark appearance mode** is mandatory. Each product may select its own palette, appearance, or authorized user preference independently. Iris, Lagoon, Ember and Moss are optional examples, not a required brand palette. The no-configuration Lagoon fallback exists for technical compatibility; apps may choose different non-purple defaults. Purple is opt-in.
 
 For a full-page product, use `applyTheme(document.documentElement, { mode: "auto", customAccent: "#B13571" })`. In a shared page or embedded host, give **each independent application root** `class="gc-app"`, then call `applyTheme(appRoot, { mode: "dark", accent: "lagoon" })` or provide an authorized custom hex color. Import generated `tokens.css` before `components.css`. A configured scope's `data-gc-theme` selects its own Canvas, Surface, Lens, semantic roles, accent, appearance and contrast without mutating its host or sibling roots. An unconfigured `.gc-app` inherits its host theme instead of silently imposing a different palette.
 

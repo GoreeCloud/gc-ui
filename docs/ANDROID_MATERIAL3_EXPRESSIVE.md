@@ -18,6 +18,7 @@ by looking similar. Avoid rewriting a working client without a controlled plan.
 
 1. Import semantic tokens from tokens/gc.tokens.json, retaining light/dark and
    Iris, Lagoon, Ember and Moss; never invent a universal GoreeCloud hue.
+   Do not default to Iris purple; choose a suitable non-purple application accent. Preserve explicit user selection. Lagoon is a compatibility fallback, not a mandatory brand hue.
 2. Use native Material 3 Expressive components and purposeful expressive motion.
    Respect reduced motion, Android system settings and appropriate fallbacks.
 3. Preserve GC UI shapes: 12/18/26/36 logical units and pill geometry; no
