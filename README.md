@@ -9,11 +9,11 @@
 
 GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled applications, websites, dashboards and future operating-system interfaces. It synthesizes ergonomic layout, adaptive semantic color and purposeful translucent depth into an original visual system.
 
-> **Maturity: 0.1.0-alpha.0, not Stable.** GoreeCloud UI is a new greenfield project, with no inherited code or releases. The initial alpha establishes its design language and implementation contracts. Semantic roles follow the founder-approved standard, while specific new palette values are provisional alpha candidates pending visual acceptance.
+> **1.0.0 web-foundation qualification.** The founder approved the neutral visual design at [21a9656](https://github.com/GoreeCloud/gc-ui/commit/21a96566ab05671b6d3832b16890ce181f824c90) and conditionally authorized release. The eight mandatory exact-source gates remain fail-closed without the external decision. Check [the release record](https://github.com/GoreeCloud/gc-ui/issues/85) and [GitHub Releases](https://github.com/GoreeCloud/gc-ui/releases) for actual publication status; a version number or this file alone is not a release.
 
 ## Targeted release strategy — web-first Stable 1.0
 
-Founder-directed target: stabilize the **web foundation** as **1.0.0** first, then add independently validated features, native platform adapters and verified consumer adoption in compatible **1.1.0, 1.2.0, 1.3.0, …** releases. **This is a roadmap, not a released 1.0 package.** See [Stable release roadmap](docs/RELEASE_ROADMAP.md), [machine-readable readiness gates](registry/release-plan.v1.json), and non-mutating `npm run release:status`. `npm run release:verify` deliberately fails until every 1.0 gate has evidence. The root package export mixes foundation and preview controllers, so it must be classified before a Stable API guarantee. Native components and consumer migrations are *not* 1.0 blockers and must never be claimed complete from the web source alone. No signature hue is mandatory; web defaults are neutral light and explicit user-selected accents and appearances remain supported.
+Founder-directed target: stabilize the **web foundation** as **1.0.0** first, then add independently validated features, native platform adapters and verified consumer adoption in compatible **1.1.0, 1.2.0, 1.3.0, …** releases. **This is a roadmap, not a released 1.0 package.** See [Stable release roadmap](docs/RELEASE_ROADMAP.md), [machine-readable readiness gates](registry/release-plan.v1.json), and non-mutating `npm run release:status`. `npm run release:verify` deliberately fails until every 1.0 gate has evidence. The root package export is classified as preview-compatibility; use `@goreecloud/ui/foundation` and the ten enumerated Stable paths for the supported foundation contract. Native components and consumer migrations are *not* 1.0 blockers and must never be claimed complete from the web source alone. No signature hue is mandatory; web defaults are neutral light and explicit user-selected accents and appearances remain supported.
 
 
 ## Android: Material 3 Expressive foundation
@@ -55,7 +55,7 @@ Open the lab from a static local web server:
     python3 -m http.server 8080
     # http://localhost:8080/lab/
 
-Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and @goreecloud/ui/components.css. Import applyTheme and defineCustomElements from @goreecloud/ui as needed. Add class gc-app to the document body and use native buttons/labels/inputs. Test changes with npm test or npm run check. The package **is not currently published to npm**.
+Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and @goreecloud/ui/components.css. Import applyTheme from @goreecloud/ui/foundation; defineCustomElements is a preview-compatibility root export. Add class gc-app to the document body and use native buttons/labels/inputs. Test changes with npm test or npm run check. Check the release record for actual distribution availability; do not assume npm publication.
 
 ## Contracts and documentation
 
@@ -140,7 +140,7 @@ When a browser `hashchange` or `popstate` leaves the dock's known same-origin de
 
 ### Color choice is application- and user-directed
 
-**There is no required GoreeCloud brand/system hue.** Iris, Lagoon, Ember and Moss are optional example accents; each app or authorized user may choose an independent hue through semantic color roles and custom-accent support. Iris is only the alpha no-configuration fallback for demonstrations, not a cross-product mandate. Contrast and accessibility rules still apply. See [Design language](docs/DESIGN_LANGUAGE.md).
+**There is no required GoreeCloud brand/system hue.** Iris, Lagoon, Ember and Moss are optional example accents; each app or authorized user may choose an independent hue through semantic color roles and custom-accent support. Neutral is the unconfigured default; chromatic presets are opt-in. Contrast and accessibility rules still apply. See [Design language](docs/DESIGN_LANGUAGE.md).
 
 ### Floating navigation in rounded application windows
 
@@ -148,7 +148,7 @@ For a desktop-like app frame, pair `gc-window--app-shell` with `gc-bottom-nav--w
 
 ## Independent application color and appearance (web alpha)
 
-GoreeCloud UI has **no required hue, optional-preset restriction or mandatory light/dark theme**. Applications may independently select a curated example accent, an arbitrary six-digit hex color, and light, dark or auto appearance. Iris is a technical fallback, not the brand mandate.
+GoreeCloud UI has no signature hue. The unconfigured web foundation defaults to neutral light; applications may honor explicit user-selected accents, arbitrary accessible six-digit hex colors and light, dark or auto appearance.
 
 Use `applyTheme(document.documentElement, { mode: "auto", customAccent: "#B13571" })` for full-page apps, or `applyTheme(appRoot, { mode: "dark", accent: "lagoon" })` on separate `.gc-app` elements to isolate palette roles. A scoped root must be explicitly configured; unconfigured apps inherit the host's palette. Verify contrast, OS appearance updates, overlays, forced colors and reduced-transparency on actual consumers. See the [scoped theme contract](docs/DESIGN_LANGUAGE.md#per-application-color-and-appearance-scope-web-alpha).
 

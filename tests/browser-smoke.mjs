@@ -236,12 +236,30 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  // Light is now the unconfigured default, including on an OS-dark device.
+  // Select appearance through the real lab controls for named dark evidence.
+  const selectLabAppearance=async(dark)=>{
+    const mode=dark?"dark":"light";
+    const actual=JSON.parse(await browser.evaluate(
+      '((mode)=>{const input=document.querySelector("#appearance");input.value=mode;'+
+      'input.dispatchEvent(new Event("change",{bubbles:true}));const root=document.documentElement;'+
+      'const css=getComputedStyle(root);return JSON.stringify({mode:root.dataset.gcTheme,'+
+      'accent:root.dataset.gcAccent,scheme:css.colorScheme,canvas:css.getPropertyValue("--gc-canvas").trim(),'+
+      'forced:matchMedia("(forced-colors: active)").matches});})('+JSON.stringify(mode)+')'));
+    // Forced colors intentionally delegates the rendered scheme to the OS.
+    assert.equal(actual.scheme,actual.forced?"light dark":mode,
+      "Forced colors must retain system scheme; ordinary appearance must match selection");
+    assert.deepEqual({mode:actual.mode,accent:actual.accent,canvas:actual.canvas},
+      {mode,accent:"neutral",canvas:dark?"#121212":"#F7F7F7"},
+      "Named lab evidence must reflect the selected neutral appearance");
+  };
   // Real device review found the hero's Ctrl K legend inheriting white text
   // against a pale tonal chip. Check rendered text/background contrast in
   // both actual browser appearances rather than assuming token names suffice.
   for (const dark of [false,true]) {
     await browser.setViewport(390,844,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const legend=JSON.parse(await browser.evaluate(`(function(){
       const el=document.querySelector("#open-command .gc-kbd");
       if(!el)return JSON.stringify({error:"missing keyboard legend"});
@@ -282,6 +300,7 @@ try {
       reducedMotion:!!scenario.reducedMotion
     });
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(!!scenario.dark);
     const applied=JSON.parse(await browser.evaluate(
       '((accent)=>{const select=document.getElementById("accent");'+
       'select.value=accent;select.dispatchEvent(new Event("change",{bubbles:true}));'+
@@ -664,6 +683,14 @@ try {
       "Toggled rail failed to resize: "+JSON.stringify({after,settled}));
     const selected=await browser.evaluate('document.querySelector(\'.gc-navigation-rail__links a[href="#forms"]\').getAttribute("aria-current")');
     assert.equal(selected,"page","Native link destination did not update active state");
+    await browser.evaluate('document.querySelector("#forms").scrollIntoView({block:"start",behavior:"instant"})');
+    await delay(90);
+    const anchorFit=JSON.parse(await browser.evaluate(
+      'JSON.stringify({heading:document.querySelector("#forms .gc-lab-eyebrow").getBoundingClientRect().top,'+
+      'toolbar:document.querySelector(".gc-lab-toolbar").getBoundingClientRect().bottom})'));
+    assert.ok(anchorFit.heading>=anchorFit.toolbar+8,
+      "Sticky toolbar hides section heading: "+JSON.stringify(anchorFit));
+
     await browser.screenshot(join(directory,
       width===820?"gc-ui-rail-tablet-expanded.png":"gc-ui-rail-desktop-collapsed.png"));
     console.log("Chromium adaptive navigation rail @ "+width+"px: focus, collapse, route and geometry passed");
@@ -747,6 +774,7 @@ try {
   for(const [width,dark] of [[1440,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const initial=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
       'items=[...root.querySelectorAll("[data-icon-name]")],sections=[...root.querySelectorAll("[data-icon-group].gc-studio-icon-group")];'+
@@ -790,6 +818,7 @@ try {
   for(const width of [1440,900,390]) {
     await browser.setViewport(width,900,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const geometry=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;'+
       'const box=id=>document.querySelector(id).getBoundingClientRect();'+
@@ -816,6 +845,7 @@ try {
   for(const [width,dark] of [[1440,false],[390,true],[320,false]]) {
     await browser.setViewport(width,900,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const layout=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,toolbar=document.querySelector(".gc-lab-toolbar"),'+
       'panel=document.querySelector(".gc-lab-toolbar-accessibility"),select=document.querySelector("#appearance"),'+
@@ -1059,6 +1089,7 @@ try {
   ]) {
     await browser.setViewport(mode.width,900,{dark:mode.dark,forcedColors:mode.forcedColors});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(mode.dark);
     const results=JSON.parse(await browser.evaluate(
       '((rtl)=>{const root=document.documentElement;root.style.fontSize="400%";'+
       'if(rtl)root.dir="rtl";'+
@@ -1109,6 +1140,34 @@ try {
       "400% multi-mode dock escaped "+mode.name+": "+JSON.stringify(results));
     const shot=await browser.screenshot(join(directory,"gc-ui-full-400-"+mode.name+".png"));
     assert.equal(shot.width,mode.width);
+    // Full-page 400% root-font stress and forced colors must not leave
+    // focusable destinations inaccessible behind the horizontal dock clip.
+    // Internal scrolling is allowed; page-level x overflow is not.
+    if(mode.name==="forced-colors") {
+      const qa=JSON.parse(await browser.evaluate(
+        '(async()=>{const root=document.documentElement,dock=document.querySelector("#demo-bottom-nav"),'+
+        'links=[...dock.querySelectorAll("a.gc-bottom-nav__link")];'+
+        'const frame=()=>dock.getBoundingClientRect();'+
+        'const visible=el=>{const r=el.getBoundingClientRect(),f=frame();'+
+        'return r.left>=f.left-2&&r.right<=f.right+2};'+
+        'const settle=async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)};'+
+        'links[0].focus();await settle();const firstVisible=visible(links[0]);'+
+        'const start=dock.scrollLeft;links.at(-1).focus();await settle();'+
+        'const lastFocused=document.activeElement===links.at(-1),lastVisible=visible(links.at(-1));'+
+        'const end=dock.scrollLeft;links[0].focus();await settle();'+
+        'return JSON.stringify({count:links.length,overflow:dock.scrollWidth>dock.clientWidth,'+
+        'firstVisible,lastFocused,lastVisible,start,end,returnScroll:dock.scrollLeft,'+
+        'returnFocused:document.activeElement===links[0],returnVisible:visible(links[0]),'+
+        'pageOverflow:root.scrollWidth>root.clientWidth+1})})()'));
+      assert.equal(qa.count,4,"Expected four reachable lab destinations");
+      assert.equal(qa.overflow,true,"Forced-colors 400% must actually exercise clipped dock overflow");
+      assert.ok(qa.firstVisible&&qa.lastVisible&&qa.lastFocused&&qa.returnFocused&&qa.returnVisible,
+        "Dock keyboard focus failed to bring every destination into view "+JSON.stringify(qa));
+      assert.ok(qa.end>qa.start&&qa.returnScroll<qa.end,
+        "Keyboard focus did not scroll to final link then back "+JSON.stringify(qa));
+      assert.equal(qa.pageOverflow,false,"Dock focus widened the document outside its viewport");
+      console.log("Chromium full-lab forced-colors 400%: all dock destinations keyboard reachable");
+    }
     console.log("Chromium full 400% "+mode.name+": text and layout pass");
   }
 
@@ -1120,6 +1179,7 @@ try {
   ]) {
     await browser.setViewport(width,900,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     await browser.bringToFront();
     await browser.evaluate("window.focus()");
     const nodes=await browser.accessibilityTree();
@@ -1322,6 +1382,7 @@ try {
   for(const width of [320,390,900,1440]) {
     await browser.setViewport(width,844,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const actual=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,window=document.querySelector("#demo-window");'+
       'const s=getComputedStyle(window);return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
@@ -1351,6 +1412,7 @@ try {
   for(const width of [320,390,900,1440]) {
     await browser.setViewport(width,844,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const actual=JSON.parse(await browser.evaluate(
       '(()=>{const dock=document.querySelector("#demo-bottom-nav"),r=dock.getBoundingClientRect();'+
       'const links=[...dock.querySelectorAll("a")],main=document.querySelector("#main");'+
@@ -1386,6 +1448,7 @@ try {
   ]) {
     await browser.setViewport(width,height,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     await browser.evaluate('document.querySelector("#demo-window").scrollIntoView({block:"center",behavior:"instant"})');
     await delay(80);
     const screenshot=await browser.screenshot(join(directory,"gc-ui-window-scoped-dock-"+label+".png"));
@@ -1400,6 +1463,7 @@ try {
   ]) {
     await browser.setViewport(width,height,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const result=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,section=document.querySelector("#premium");'+
       'const surface=section.querySelector(".gc-showcase"),tile=section.querySelector(".gc-feature-tile");const action=section.querySelector(".gc-showcase__actions a.gc-button");const probe=document.createElement("span");probe.style.color="var(--gc-on-brand)";section.append(probe);const expectedAction=getComputedStyle(probe).color;probe.remove();'+
@@ -1635,6 +1699,7 @@ try {
   ]) {
     await browser.setViewport(scenario.width,900,{dark:scenario.dark,forcedColors:scenario.forcedColors});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(scenario.dark);
     const visual=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,board=document.querySelector("#signal-constellation");'+
       'if('+String(scenario.zoom)+'){root.dir="rtl";root.style.fontSize="400%";}'+
@@ -1720,6 +1785,11 @@ try {
   ]) {
     await browser.setViewport(width,height,{dark});
     await browser.navigate(base+"/lab/");
+    const initialTheme=JSON.parse(await browser.evaluate(
+      '(()=>{const r=document.documentElement,c=getComputedStyle(r);return JSON.stringify({mode:r.dataset.gcTheme,accent:r.dataset.gcAccent,scheme:c.colorScheme,canvas:c.getPropertyValue("--gc-canvas").trim(),osDark:matchMedia("(prefers-color-scheme: dark)").matches});})()'));
+    assert.deepEqual(initialTheme,{mode:"light",accent:"neutral",scheme:"light",canvas:"#F7F7F7",osDark:dark},
+      "Fresh lab must default to light neutral regardless of OS appearance");
+    await selectLabAppearance(dark);
     await delay(200);
     const screenshot=await browser.screenshot(join(directory,filename));
     assert.equal(screenshot.width,width,"PNG pixel width does not match tested viewport");
@@ -1964,6 +2034,7 @@ try {
   for (const [width,dark] of [[320,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const labPreference=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,control=document.querySelector("#transparency"),'+
       'lens=document.querySelector(".gc-lab-toolbar.gc-lens"),nav=document.querySelector("#demo-bottom-nav");'+
@@ -2096,6 +2167,7 @@ try {
   ]) {
     await browser.setViewport(scenario.width,900,{dark:scenario.dark,forcedColors:scenario.forcedColors});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(scenario.dark);
     const scene=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;'+
       'if('+JSON.stringify(scenario.manual)+')document.querySelector("#transparency").click();'+
@@ -2150,6 +2222,7 @@ try {
   for(const width of [320,390]) {
     await browser.setViewport(width,900,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const legibility=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;root.dir="rtl";root.style.fontSize="400%";'+
       'const stage=document.querySelector(".gc-frost-stage");'+
@@ -2222,6 +2295,52 @@ try {
 
   // Exercise the dedicated semantic-feedback lab in a real browser. Keep
   // this separate from Node DOM mocks and retain source-bound screenshots.
+  // Screenshot-led review of the actual preview controls (not mockups).
+  for (const [name,width,height,dark] of [["desktop-light",1440,900,false],["mobile-dark",390,844,true]]) {
+    await browser.setViewport(width,height,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
+    for (const [kind,trigger,selector,close,opened] of [
+      ["dialog","#open-dialog","#demo-dialog","#dialog-cancel","open"],
+      ["drawer","#demo-drawer-open","#demo-drawer","#demo-drawer-close","open"],
+      ["menu","#demo-action-trigger","#demo-action-menu",null,"popover"]
+    ]) {
+      // The native menu deliberately dismisses on document scrolling.
+      // Settle the destination before opening, then verify the captured state.
+      await browser.evaluate('((trigger)=>{const t=document.querySelector(trigger);t.scrollIntoView({block:"center",behavior:"instant"});t.focus({preventScroll:true});})('+JSON.stringify(trigger)+')');
+      await delay(120);
+      const state=JSON.parse(await browser.evaluate(
+        '((trigger,selector,opened)=>{const t=document.querySelector(trigger);t.click();'+
+        'const e=document.querySelector(selector),r=e.getBoundingClientRect();'+
+        'return JSON.stringify({open:opened==="popover"?e.matches(":popover-open"):e.open,'+
+        'left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight});})('+
+        JSON.stringify(trigger)+','+JSON.stringify(selector)+','+JSON.stringify(opened)+')'));
+      assert.ok(state.open&&state.left>=-1&&state.right<=state.width+1&&state.top>=-1&&state.bottom<=state.height+1,
+        "Review overlay escaped viewport "+kind+" "+name+" "+JSON.stringify(state));
+      await delay(100);
+      const stillOpen=await browser.evaluate('((selector,opened)=>{const e=document.querySelector(selector);return opened==="popover"?e.matches(":popover-open"):e.open;})('+JSON.stringify(selector)+','+JSON.stringify(opened)+')');
+      assert.equal(stillOpen,true,"Review overlay closed before capture "+kind+" "+name);
+      await browser.screenshot(join(directory,"gc-ui-review-"+kind+"-"+name+".png"));
+      await browser.evaluate('((selector,close)=>{if(close)document.querySelector(close).click();else document.querySelector(selector).hidePopover();})('+JSON.stringify(selector)+','+JSON.stringify(close)+')');
+      await delay(100);
+    }
+    const table=JSON.parse(await browser.evaluate(
+      '(()=>{const table=document.querySelector("#demo-sort-table"),button=table.querySelector("button");'+
+      'table.scrollIntoView({block:"center",behavior:"instant"});button.click();'+
+      'return JSON.stringify({sort:button.closest("th").getAttribute("aria-sort"),rows:table.tBodies[0].rows.length})})()'));
+    assert.ok(["ascending","descending"].includes(table.sort)&&table.rows===3,"Review table sort did not update");
+    await browser.screenshot(join(directory,"gc-ui-review-table-"+name+".png"));
+  }
+  await browser.setViewport(390,844,{dark:true,reducedMotion:true});
+  await browser.navigate(base+"/lab/");
+  await selectLabAppearance(true);
+  const titleFit=JSON.parse(await browser.evaluate(
+    '(()=>{const title=document.querySelector("#demo-window .gc-window__identity > :last-child");'+
+    'title.closest("#demo-window").scrollIntoView({block:"center",behavior:"instant"});'+
+    'return JSON.stringify({text:title.textContent,client:title.clientWidth,scroll:title.scrollWidth,wrap:getComputedStyle(title).whiteSpace})})()'));
+  assert.ok(titleFit.text==="GoreeCloud Workspace"&&titleFit.wrap==="normal"&&titleFit.scroll<=titleFit.client+1,
+    "Compact window title still clipped: "+JSON.stringify(titleFit));
+  await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
 
 } finally {
