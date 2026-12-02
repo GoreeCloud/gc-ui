@@ -42,6 +42,17 @@ Record visual/design decisions separately from technical evidence. Passing Node 
 7. **Accessible elegance.** Supply reduced-transparency, forced-colors, large-text, keyboard, RTL, and screen-reader alternatives; never hide essential content to preserve an effect.
 8. **Functional honesty.** Premium visuals cannot disguise inert controls. Every action must be meaningful, authorized and accurately reported after actual completion.
 
+## Purposeful screen space and concise UI copy
+
+**Mandatory founder directive (December 1, 2026):** Every GoreeCloud-controlled interface must minimize unnecessary text rows and use available screen space purposefully. Prioritize primary content and meaningful controls.
+
+- Remove redundant headings, subtitles, status descriptions and filler microcopy; prefer concise, meaningful labels.
+- Group related controls, labels, metadata and actions into compact responsive rows where appropriate. Avoid oversized headers, cards, padding and gaps that push useful content off screen. Reuse canonical spacing tokens.
+- Use reclaimed space for relevant content and controls, and progressive disclosure for secondary details. Do not add filler to occupy intentional whitespace.
+- Preserve readability, touch targets, safe areas, text scaling, wrapping, keyboard and screen-reader access, and essential instructions, warnings, errors, privacy and security information.
+
+During visual acceptance, inspect representative rendered screens (including settings, lists, dashboards, empty states and dialogs) at supported sizes and text scales. Record and correct redundant text rows and wasted space, then verify accessibility and real workflows. This is an ecosystem-wide requirement, not a claim of consumer conformance. The authoritative requirement is recorded in OpenCloud's Purpose-Driven Application Interface Design Standard.
+
 ## Reusable composition API
 
 Core component CSS provides the premium shell, showcase composition, content/visual/floating/metrics elements, editorial overline, metric, and three-up responsive feature tiles. These are shared application primitives, not showcase-only mockups. Dense settings, operating-system utilities and dashboards can remain premium through consistent typography, spacing, focus, refinement and selective depth without adding decorative marketing heroes to every view.
