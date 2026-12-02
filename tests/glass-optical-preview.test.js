@@ -10,7 +10,7 @@ test("optical preview reuses Cloud Lens roles without a fixed hue or external re
   for (const style of ["soft", "frosted", "luminous"]) assert.ok(html.includes('data-gc-glass-style="' + style + '"'));
   assert.ok(html.includes('class="gc-glass-solid"'));
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
-  assert.doesNotMatch(html + css + read("glass-preview.js"), /https?:\/\/|fetch\(|localStorage|sessionStorage|WebGL/);
+  assert.doesNotMatch(html + css + read("glass-preview.js"), /https?:\/\/|fetch\(|localStorage|sessionStorage/);
 });
 test("optical preview includes explicit accessibility and resource fallbacks", () => {
   const css = read("glass-preview.css");

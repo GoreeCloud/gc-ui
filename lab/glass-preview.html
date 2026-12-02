@@ -13,7 +13,7 @@
 <main class="gc-container gc-stack" style="padding-block:24px">
 <a href="./">Return to design lab</a>
 <h1>Cloud Lens optical preview</h1>
-<p>Experimental, color-neutral materials. No refraction or external renderer is enabled.</p>
+<p>Experimental, color-neutral materials. Optional original GPU refraction is available for a synthetic scene; no external renderer is loaded.</p>
 <div class="gc-glass-preview-actions">
 <label class="gc-check"><input type="checkbox" id="dark"> Dark appearance</label>
 <label class="gc-check"><input type="checkbox" id="reduce"> Reduce transparency</label>
@@ -27,6 +27,15 @@
 <section class="gc-glass-solid"><h2>Solid</h2><p>Opaque material for reading and sensitive content.</p></section>
 </div>
 </div>
+<section class="gc-glass-solid gc-shader-panel" aria-labelledby="shader-title">
+<h2 id="shader-title">Experimental GPU optics</h2>
+<p>Static geometric demonstration only. Does not read app content or personal media.</p>
+<label class="gc-check"><input type="checkbox" id="shader"> Enable shader preview</label>
+<div class="gc-shader-scene">
+<canvas id="shader-canvas" width="640" height="320" aria-hidden="true" hidden></canvas>
+</div>
+<output id="shader-status" role="status">Shader off; solid fallback.</output>
+</section>
 <output id="status" role="status">Light appearance. System transparency preference.</output>
 </main>
 <script type="module" src="./glass-preview.js"></script>
