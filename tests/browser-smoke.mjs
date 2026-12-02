@@ -235,12 +235,25 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  // Light is now the unconfigured default, including on an OS-dark device.
+  // Select appearance through the real lab controls for named dark evidence.
+  const selectLabAppearance=async(dark)=>{
+    const mode=dark?"dark":"light";
+    const actual=JSON.parse(await browser.evaluate(
+      '((mode)=>{const input=document.querySelector("#appearance");input.value=mode;'+
+      'input.dispatchEvent(new Event("change",{bubbles:true}));const root=document.documentElement;'+
+      'const css=getComputedStyle(root);return JSON.stringify({mode:root.dataset.gcTheme,'+
+      'accent:root.dataset.gcAccent,scheme:css.colorScheme,canvas:css.getPropertyValue("--gc-canvas").trim()});})('+JSON.stringify(mode)+')'));
+    assert.deepEqual(actual,{mode,accent:"neutral",scheme:mode,canvas:dark?"#121212":"#F7F7F7"},
+      "Named lab evidence must reflect the selected neutral appearance");
+  };
   // Real device review found the hero's Ctrl K legend inheriting white text
   // against a pale tonal chip. Check rendered text/background contrast in
   // both actual browser appearances rather than assuming token names suffice.
   for (const dark of [false,true]) {
     await browser.setViewport(390,844,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const legend=JSON.parse(await browser.evaluate(`(function(){
       const el=document.querySelector("#open-command .gc-kbd");
       if(!el)return JSON.stringify({error:"missing keyboard legend"});
@@ -746,6 +759,7 @@ try {
   for(const [width,dark] of [[1440,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const initial=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
       'items=[...root.querySelectorAll("[data-icon-name]")],sections=[...root.querySelectorAll("[data-icon-group].gc-studio-icon-group")];'+
@@ -789,6 +803,7 @@ try {
   for(const width of [1440,900,390]) {
     await browser.setViewport(width,900,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const geometry=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;'+
       'const box=id=>document.querySelector(id).getBoundingClientRect();'+
@@ -815,6 +830,7 @@ try {
   for(const [width,dark] of [[1440,false],[390,true],[320,false]]) {
     await browser.setViewport(width,900,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const layout=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,toolbar=document.querySelector(".gc-lab-toolbar"),'+
       'panel=document.querySelector(".gc-lab-toolbar-accessibility"),select=document.querySelector("#appearance"),'+
@@ -1058,6 +1074,7 @@ try {
   ]) {
     await browser.setViewport(mode.width,900,{dark:mode.dark,forcedColors:mode.forcedColors});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(mode.dark);
     const results=JSON.parse(await browser.evaluate(
       '((rtl)=>{const root=document.documentElement;root.style.fontSize="400%";'+
       'if(rtl)root.dir="rtl";'+
@@ -1147,6 +1164,7 @@ try {
   ]) {
     await browser.setViewport(width,900,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     await browser.bringToFront();
     await browser.evaluate("window.focus()");
     const nodes=await browser.accessibilityTree();
@@ -1349,6 +1367,7 @@ try {
   for(const width of [320,390,900,1440]) {
     await browser.setViewport(width,844,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const actual=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,window=document.querySelector("#demo-window");'+
       'const s=getComputedStyle(window);return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
@@ -1378,6 +1397,7 @@ try {
   for(const width of [320,390,900,1440]) {
     await browser.setViewport(width,844,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const actual=JSON.parse(await browser.evaluate(
       '(()=>{const dock=document.querySelector("#demo-bottom-nav"),r=dock.getBoundingClientRect();'+
       'const links=[...dock.querySelectorAll("a")],main=document.querySelector("#main");'+
@@ -1413,6 +1433,7 @@ try {
   ]) {
     await browser.setViewport(width,height,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     await browser.evaluate('document.querySelector("#demo-window").scrollIntoView({block:"center",behavior:"instant"})');
     await delay(80);
     const screenshot=await browser.screenshot(join(directory,"gc-ui-window-scoped-dock-"+label+".png"));
@@ -1427,6 +1448,7 @@ try {
   ]) {
     await browser.setViewport(width,height,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const result=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,section=document.querySelector("#premium");'+
       'const surface=section.querySelector(".gc-showcase"),tile=section.querySelector(".gc-feature-tile");const action=section.querySelector(".gc-showcase__actions a.gc-button");const probe=document.createElement("span");probe.style.color="var(--gc-on-brand)";section.append(probe);const expectedAction=getComputedStyle(probe).color;probe.remove();'+
@@ -1662,6 +1684,7 @@ try {
   ]) {
     await browser.setViewport(scenario.width,900,{dark:scenario.dark,forcedColors:scenario.forcedColors});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(scenario.dark);
     const visual=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,board=document.querySelector("#signal-constellation");'+
       'if('+String(scenario.zoom)+'){root.dir="rtl";root.style.fontSize="400%";}'+
@@ -1747,6 +1770,11 @@ try {
   ]) {
     await browser.setViewport(width,height,{dark});
     await browser.navigate(base+"/lab/");
+    const initialTheme=JSON.parse(await browser.evaluate(
+      '(()=>{const r=document.documentElement,c=getComputedStyle(r);return JSON.stringify({mode:r.dataset.gcTheme,accent:r.dataset.gcAccent,scheme:c.colorScheme,canvas:c.getPropertyValue("--gc-canvas").trim(),osDark:matchMedia("(prefers-color-scheme: dark)").matches});})()'));
+    assert.deepEqual(initialTheme,{mode:"light",accent:"neutral",scheme:"light",canvas:"#F7F7F7",osDark:dark},
+      "Fresh lab must default to light neutral regardless of OS appearance");
+    await selectLabAppearance(dark);
     await delay(200);
     const screenshot=await browser.screenshot(join(directory,filename));
     assert.equal(screenshot.width,width,"PNG pixel width does not match tested viewport");
@@ -1964,6 +1992,7 @@ try {
   for (const [width,dark] of [[320,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
     const labPreference=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,control=document.querySelector("#transparency"),'+
       'lens=document.querySelector(".gc-lab-toolbar.gc-lens"),nav=document.querySelector("#demo-bottom-nav");'+
@@ -2096,6 +2125,7 @@ try {
   ]) {
     await browser.setViewport(scenario.width,900,{dark:scenario.dark,forcedColors:scenario.forcedColors});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(scenario.dark);
     const scene=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;'+
       'if('+JSON.stringify(scenario.manual)+')document.querySelector("#transparency").click();'+
@@ -2150,6 +2180,7 @@ try {
   for(const width of [320,390]) {
     await browser.setViewport(width,900,{dark:width===390});
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(width===390);
     const legibility=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;root.dir="rtl";root.style.fontSize="400%";'+
       'const stage=document.querySelector(".gc-frost-stage");'+
