@@ -243,8 +243,13 @@ try {
       '((mode)=>{const input=document.querySelector("#appearance");input.value=mode;'+
       'input.dispatchEvent(new Event("change",{bubbles:true}));const root=document.documentElement;'+
       'const css=getComputedStyle(root);return JSON.stringify({mode:root.dataset.gcTheme,'+
-      'accent:root.dataset.gcAccent,scheme:css.colorScheme,canvas:css.getPropertyValue("--gc-canvas").trim()});})('+JSON.stringify(mode)+')'));
-    assert.deepEqual(actual,{mode,accent:"neutral",scheme:mode,canvas:dark?"#121212":"#F7F7F7"},
+      'accent:root.dataset.gcAccent,scheme:css.colorScheme,canvas:css.getPropertyValue("--gc-canvas").trim(),'+
+      'forced:matchMedia("(forced-colors: active)").matches});})('+JSON.stringify(mode)+')'));
+    // Forced colors intentionally delegates the rendered scheme to the OS.
+    assert.equal(actual.scheme,actual.forced?"light dark":mode,
+      "Forced colors must retain system scheme; ordinary appearance must match selection");
+    assert.deepEqual({mode:actual.mode,accent:actual.accent,canvas:actual.canvas},
+      {mode,accent:"neutral",canvas:dark?"#121212":"#F7F7F7"},
       "Named lab evidence must reflect the selected neutral appearance");
   };
   // Real device review found the hero's Ctrl K legend inheriting white text
