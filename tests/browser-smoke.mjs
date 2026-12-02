@@ -2277,9 +2277,12 @@ try {
       ["drawer","#demo-drawer-open","#demo-drawer","#demo-drawer-close","open"],
       ["menu","#demo-action-trigger","#demo-action-menu",null,"popover"]
     ]) {
+      // The native menu deliberately dismisses on document scrolling.
+      // Settle the destination before opening, then verify the captured state.
+      await browser.evaluate('((trigger)=>{const t=document.querySelector(trigger);t.scrollIntoView({block:"center",behavior:"instant"});t.focus({preventScroll:true});})('+JSON.stringify(trigger)+')');
+      await delay(120);
       const state=JSON.parse(await browser.evaluate(
-        '((trigger,selector,opened)=>{const t=document.querySelector(trigger);'+
-        't.scrollIntoView({block:"center",behavior:"instant"});t.focus();t.click();'+
+        '((trigger,selector,opened)=>{const t=document.querySelector(trigger);t.click();'+
         'const e=document.querySelector(selector),r=e.getBoundingClientRect();'+
         'return JSON.stringify({open:opened==="popover"?e.matches(":popover-open"):e.open,'+
         'left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight});})('+
@@ -2287,6 +2290,8 @@ try {
       assert.ok(state.open&&state.left>=-1&&state.right<=state.width+1&&state.top>=-1&&state.bottom<=state.height+1,
         "Review overlay escaped viewport "+kind+" "+name+" "+JSON.stringify(state));
       await delay(100);
+      const stillOpen=await browser.evaluate('((selector,opened)=>{const e=document.querySelector(selector);return opened==="popover"?e.matches(":popover-open"):e.open;})('+JSON.stringify(selector)+','+JSON.stringify(opened)+')');
+      assert.equal(stillOpen,true,"Review overlay closed before capture "+kind+" "+name);
       await browser.screenshot(join(directory,"gc-ui-review-"+kind+"-"+name+".png"));
       await browser.evaluate('((selector,close)=>{if(close)document.querySelector(close).click();else document.querySelector(selector).hidePopover();})('+JSON.stringify(selector)+','+JSON.stringify(close)+')');
       await delay(100);
