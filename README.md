@@ -13,7 +13,7 @@ GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled
 
 ## Targeted release strategy — web-first Stable 1.0
 
-Founder-directed target: stabilize the **web foundation** as **1.0.0** first, then add independently validated features, native platform adapters and verified consumer adoption in compatible **1.1.0, 1.2.0, 1.3.0, …** releases. **This is a roadmap, not a released 1.0 package.** See [Stable release roadmap](docs/RELEASE_ROADMAP.md), [machine-readable readiness gates](registry/release-plan.v1.json), and non-mutating `npm run release:status`. `npm run release:verify` deliberately fails until every 1.0 gate has evidence. The root package export mixes foundation and preview controllers, so it must be classified before a Stable API guarantee. Native components and consumer migrations are *not* 1.0 blockers and must never be claimed complete from the web source alone. No global hue or appearance mode is mandatory.
+Founder-directed target: stabilize the **web foundation** as **1.0.0** first, then add independently validated features, native platform adapters and verified consumer adoption in compatible **1.1.0, 1.2.0, 1.3.0, …** releases. **This is a roadmap, not a released 1.0 package.** See [Stable release roadmap](docs/RELEASE_ROADMAP.md), [machine-readable readiness gates](registry/release-plan.v1.json), and non-mutating `npm run release:status`. `npm run release:verify` deliberately fails until every 1.0 gate has evidence. The root package export mixes foundation and preview controllers, so it must be classified before a Stable API guarantee. Native components and consumer migrations are *not* 1.0 blockers and must never be claimed complete from the web source alone. No signature hue is mandatory; web defaults are neutral light and explicit user-selected accents and appearances remain supported.
 
 
 ## Android: Material 3 Expressive foundation
@@ -29,7 +29,7 @@ Linux graphical clients must still use Qt Quick 6.12.0, Flutter Linux Desktop or
 ## Implemented here
 
 - **Cloud Canvas / Cloud Surface / Cloud Lens** material hierarchy with solid-glass alternatives.
-- **Iris / Lagoon / Ember / Moss** accent families, separately defined light and dark palettes, and high-contrast, reduced-motion and reduced-transparency rules.
+- **Neutral** default and optional **Iris / Lagoon / Ember / Moss** accent families, separately defined light and dark palettes, and high-contrast, reduced-motion and reduced-transparency rules.
 - Shared tokens for color, typography, four-pixel spacing, shape, elevation, motion, icon size, control dimensions, breakpoints and z-index.
 - Native-first styled buttons, cards, form fields, switches, tabs, chips, badges, alerts, dialogs, accordions, drawers, range sliders, breadcrumbs, steppers, structured detail lists, toolbars, **adaptive collapsible tablet/desktop/web navigation rails**, navigation tables, toasts, progress and loading patterns.
 - An original 24px line-glyph icon set with optional GC icon custom element.
@@ -46,7 +46,7 @@ The shared `initAvailabilityFeedback()` controller keeps intentionally planned n
 
 ## Native-ready color resource generation
 
-Run `npm run export:platform` to generate deterministic color resources for Android XML, SwiftUI, Windows XAML and GTK CSS, plus a portable eight-palette JSON manifest. Run `npm run export:check` to verify generated resources match the canonical token file. These assets are **token bridges, not compiled native component SDKs**. See [platform resource bridge](docs/PLATFORM_BRIDGE.md).
+Run `npm run export:platform` to generate deterministic color resources for Android XML, SwiftUI, Windows XAML and GTK CSS, plus a portable ten-palette JSON manifest. Run `npm run export:check` to verify generated resources match the canonical token file. These assets are **token bridges, not compiled native component SDKs**. See [platform resource bridge](docs/PLATFORM_BRIDGE.md).
 
 ## Run locally
 

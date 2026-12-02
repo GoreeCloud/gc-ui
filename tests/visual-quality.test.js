@@ -55,8 +55,10 @@ test("color freedom is a founder requirement, while accessible semantic roles st
   assert.equal(registry.colorPolicy.mandatoryGlobalHue,false);
   assert.equal(registry.colorPolicy.curatedPresets,"optional-illustrative");
   assert.equal(registry.colorPolicy.independentApplicationChoices,true);
+  assert.equal(registry.colorPolicy.defaultAccent,"neutral");
+  assert.equal(registry.colorPolicy.defaultAppearance,"light");
   assert.ok(registry.colorPolicy.accessibility.includes("contrast"));
-  assert.ok(load("docs/DESIGN_LANGUAGE.md").includes("no mandatory global/default/system/brand color"));
+  assert.ok(load("docs/DESIGN_LANGUAGE.md").includes("no signature brand hue"));
   assert.ok(load("lab/index.html").includes("Four optional example accent families"));
   assert.ok(!load("lab/index.html").includes("Four approved accent families"));
 });

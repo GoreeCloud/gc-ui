@@ -54,10 +54,10 @@
     },
     "elevation": {
       "zero": "none",
-      "one": "0 3px 12px rgba(22,28,49,.07)",
-      "two": "0 10px 32px rgba(22,28,49,.13)",
-      "three": "0 20px 56px rgba(22,28,49,.2)",
-      "four": "0 28px 72px rgba(22,28,49,.25)"
+      "one": "0 3px 12px rgba(0,0,0,.07)",
+      "two": "0 10px 32px rgba(0,0,0,.13)",
+      "three": "0 20px 56px rgba(0,0,0,.2)",
+      "four": "0 28px 72px rgba(0,0,0,.25)"
     },
     "breakpoint": {
       "compact": "600px",
@@ -97,13 +97,13 @@
   },
   "semantic": {
     "light": {
-      "canvas": "#F6F7FB",
+      "canvas": "#F7F7F7",
       "surface": "#FFFFFF",
-      "surface-tonal": "#EEF0F7",
-      "text": "#1B2030",
-      "text-soft": "#505B70",
-      "outline": "#68758C",
-      "outline-soft": "#CED3DF",
+      "surface-tonal": "#EEEEEE",
+      "text": "#202020",
+      "text-soft": "#525252",
+      "outline": "#707070",
+      "outline-soft": "#D2D2D2",
       "positive": "#166B4B",
       "on-positive": "#FFFFFF",
       "warning": "#955000",
@@ -112,27 +112,27 @@
       "on-negative": "#FFFFFF",
       "lens-fill": "rgba(255,255,255,.84)",
       "lens-solid": "#FFFFFF",
-      "scrim": "rgba(12,18,32,.52)",
-      "focus-ring": "#2346CA"
+      "scrim": "rgba(0,0,0,.52)",
+      "focus-ring": "#404040"
     },
     "dark": {
-      "canvas": "#0D121D",
-      "surface": "#171D2A",
-      "surface-tonal": "#252D3D",
-      "text": "#F2F4FB",
-      "text-soft": "#CED5E5",
-      "outline": "#9CA8BC",
-      "outline-soft": "#505B70",
+      "canvas": "#121212",
+      "surface": "#1C1C1C",
+      "surface-tonal": "#292929",
+      "text": "#F4F4F4",
+      "text-soft": "#D5D5D5",
+      "outline": "#A8A8A8",
+      "outline-soft": "#595959",
       "positive": "#95E0BB",
       "on-positive": "#0D271D",
       "warning": "#FFCE83",
       "on-warning": "#332000",
       "negative": "#FFB4AB",
       "on-negative": "#4F1410",
-      "lens-fill": "rgba(30,38,53,.86)",
-      "lens-solid": "#242C3B",
+      "lens-fill": "rgba(32,32,32,.86)",
+      "lens-solid": "#252525",
       "scrim": "rgba(0,0,0,.64)",
-      "focus-ring": "#BFCBFF"
+      "focus-ring": "#D0D0D0"
     }
   },
   "accents": {
@@ -190,6 +190,20 @@
         "on-brand": "#173B20",
         "brand-container": "#33553B",
         "on-brand-container": "#DBF7DF"
+      }
+    },
+    "neutral": {
+      "light": {
+        "brand": "#303030",
+        "on-brand": "#FFFFFF",
+        "brand-container": "#E1E1E1",
+        "on-brand-container": "#202020"
+      },
+      "dark": {
+        "brand": "#E0E0E0",
+        "on-brand": "#202020",
+        "brand-container": "#404040",
+        "on-brand-container": "#F4F4F4"
       }
     }
   },

@@ -14,7 +14,7 @@
 
 The version policy is semantic versioning: compatible fixes in `1.0.x`, backward-compatible additive stable improvements in `1.1.0`, `1.2.0`, etc.; incompatible changes to the actual frozen Stable API require `2.0.0` and upgrade notes. Preview APIs may evolve and are explicitly excluded from the 1.0 frozen guarantee; consumers must not infer unsupported runtime/OS compatibility.
 
-No mandatory brand/global hue or appearance exists. Each `.gc-app[data-gc-theme]` can choose its own colors and light/dark preference; themed CSS and frosted Cloud Lens require legible solid/forced-colors fallbacks. This API split neither authenticates users nor implements GoreeShield privacy, Wardveil security, Mesh integrations, or Identity authorization.
+No signature brand hue exists. The default web foundation is neutral light; each `.gc-app[data-gc-theme]` can honor explicit user-selected accents and appearance; themed CSS and frosted Cloud Lens require legible solid/forced-colors fallbacks. This API split neither authenticates users nor implements GoreeShield privacy, Wardveil security, Mesh integrations, or Identity authorization.
 
 **Release gate remains open:** proposed stability does not establish browser engine support, manual full-screen visual signoff, source/license and package provenance, public registry publication, native OS support or consumer migration. Do not promote the version or close the API gate without a final qualified source contract and exact release-candidate evidence.
 

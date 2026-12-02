@@ -7,16 +7,16 @@ const load = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf
 test("native token exporter output stays byte-for-byte in sync with source", () => {
   assert.match(execFileSync(process.execPath, ["scripts/export-platform-tokens.mjs", "--check"], { cwd: new URL("../", import.meta.url), encoding:"utf8" }), /match canonical tokens/);
 });
-test("all eight palette variants exist across target platform resources", () => {
+test("all ten palette variants exist across target platform resources", () => {
   const p=JSON.parse(load("platform/generated/GCUI.palettes.json"));
-  assert.equal(Object.keys(p.palettes).length, 8);
+  assert.equal(Object.keys(p.palettes).length, 10);
   const android=load("platform/generated/android/gc-colors.xml");
   const windows=load("platform/generated/windows/GCUIColors.xaml");
   const swift=load("platform/generated/swift/GCUIColors.swift");
   const kotlinMissing=android.includes("invalid");
   assert.equal(kotlinMissing,false);
   const gtk=load("platform/generated/gtk/gc-colors.css");
-  for(const a of ["iris","lagoon","ember","moss"]) for(const m of ["light","dark"]) {
+  for(const a of ["iris","lagoon","ember","moss","neutral"]) for(const m of ["light","dark"]) {
     const key=a+"/"+m;
     assert.ok(p.palettes[key]);
     assert.ok(android.includes('name="gc_'+a+'_'+m+'_brand"'));

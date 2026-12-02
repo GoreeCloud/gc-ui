@@ -83,17 +83,17 @@ test("studio stylesheet layers after shared components without modifying core or
 
 test("new dark shell colors reuse canonical semantic values and remain readable",()=>{
   const dark=tokens.semantic.dark,light=tokens.semantic.light;
-  assert.equal(dark.surface,"#171D2A");
-  assert.equal(dark["surface-tonal"],"#252D3D");
-  assert.equal(dark.text,"#F2F4FB");
-  assert.equal(dark["text-soft"],"#CED5E5");
+  assert.equal(dark.surface,"#1C1C1C");
+  assert.equal(dark["surface-tonal"],"#292929");
+  assert.equal(dark.text,"#F4F4F4");
+  assert.equal(dark["text-soft"],"#D5D5D5");
   assert.equal(light.surface,"#FFFFFF");
-  assert.equal(light.text,"#1B2030");
+  assert.equal(light.text,"#202020");
   assert.ok(contrastRatio(dark.text,dark.surface)>=7,"headline contrast");
   assert.ok(contrastRatio(dark["text-soft"],dark.surface)>=4.5,"sidebar and helper contrast");
   assert.ok(contrastRatio(light.text,light.surface)>=7,"preview reading contrast");
-  assert.match(studio,/--gc-studio-ink: #171D2A/);
-  assert.match(studio,/--gc-studio-ink-text: #F2F4FB/);
+  assert.match(studio,/--gc-studio-ink: #1C1C1C/);
+  assert.match(studio,/--gc-studio-ink-text: #F4F4F4/);
 });
 
 test("material study avoids AI-template decoration and uses real navigable Cloud Lens actions",()=>{

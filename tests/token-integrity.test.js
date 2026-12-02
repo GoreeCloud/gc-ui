@@ -8,12 +8,12 @@ test("source JSON reproduces the exact checked-in browser stylesheet",()=>{
     {cwd:new URL("../",import.meta.url),encoding:"utf8"});
   assert.match(result,/matches source JSON/);
 });
-test("eight theme variants pass all intended solid pair contrast comparisons",()=>{
+test("ten theme variants pass all intended solid pair contrast comparisons",()=>{
   const output=execFileSync(process.execPath,["scripts/audit-contrast.mjs","--json"],
     {cwd:new URL("../",import.meta.url),encoding:"utf8"});
   const result=JSON.parse(output);
   assert.equal(result.failed,0);
-  assert.ok(result.tested>=80);
+  assert.ok(result.tested===92);
   assert.ok(result.lowestContrast>=3);
   assert.ok(result.reviewNeeded.some(x=>x.includes("Lens")));
 });

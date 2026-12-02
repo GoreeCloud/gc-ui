@@ -23,7 +23,7 @@ test("semantic roles, material layers and theme variants have browser tokens", (
       for (const role of ["brand", "on-brand", "brand-container", "on-brand-container"]) assert.ok(tokens.accents[accent][mode][role]);
     }
   }
-  assert.deepEqual(ACCENTS, ["iris", "lagoon", "ember", "moss"]);
+  assert.deepEqual(ACCENTS, ["neutral", "iris", "lagoon", "ember", "moss"]);
   assert.deepEqual(MODES, ["light", "dark", "auto"]);
   assert.equal(registry.schemaVersion, 1);
   assert.equal(registry.nativeSdkStatus, "not-implemented");

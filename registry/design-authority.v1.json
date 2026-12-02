@@ -136,7 +136,7 @@
     "mandatoryGlobalHue": false,
     "curatedPresets": "optional-illustrative",
     "independentApplicationChoices": true,
-    "userAccentOverrides": "honor-when-authorized",
+    "userAccentOverrides": "honor-explicit-user-choice",
     "accessibility": [
       "semantic-color-roles",
       "contrast",
@@ -147,7 +147,10 @@
     "mandatoryAppearanceTheme": false,
     "independentApplicationAppearance": true,
     "webThemeScope": "document-root-or-configured-gc-app",
-    "themeScopeStatus": "web-alpha-consumer-adoption-not-audited"
+    "themeScopeStatus": "web-alpha-consumer-adoption-not-audited",
+    "defaultAccent": "neutral",
+    "defaultAppearance": "light",
+    "defaultFoundation": "grayscale"
   },
   "navigationRail": {
     "requirement": "tablet-desktop-web-collapsible-icon-only",

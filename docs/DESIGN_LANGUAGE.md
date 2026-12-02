@@ -39,7 +39,7 @@ Alpha source JSON: [gc.tokens.json](../tokens/gc.tokens.json). Browser CSS contr
 | --gc-lens-fill / --gc-lens-solid | Floating material and fallback |
 | --gc-focus-ring / --gc-scrim | Focus and modal dimming |
 
-Four accent families are **Iris, Lagoon, Ember and Moss**. Accent and appearance must remain independent. Appearance modes are light, dark and auto; increased contrast is normal or more. Light and dark semantics are both defined directly, and CSS auto uses prefers-color-scheme. A constrained deriveAccent helper adjusts user-provided opaque hex locally; it is not a full Material Color Utilities/wallpaper generation pipeline.
+Neutral is the default; **Iris, Lagoon, Ember and Moss** are optional accent families. Accent and appearance must remain independent. Appearance modes are light, dark and auto; increased contrast is normal or more. Light and dark semantics are both defined directly, and CSS auto uses prefers-color-scheme. A constrained deriveAccent helper adjusts user-provided opaque hex locally; it is not a full Material Color Utilities/wallpaper generation pipeline.
 
 Foundations: spacing 4/8/12/16/20/24/32/40/48/64 pixels; radius 12/18/26/36/full; motion 120/220/380 milliseconds with restrained easing; typography uses system UI fonts and 16px preferred body; icon canvas 24px and optical sizes 16/20/24/32; 44px touch-control baseline; five elevation levels, readable width and logical-direction layout.
 
@@ -63,7 +63,7 @@ The JSON manifest follows a GC UI alpha-specific structure rather than claiming 
 
 ### Automated contrast evidence and limits
 
-`npm run contrast:check` fails if any of the currently defined 82 opaque foreground/background combinations falls below the relevant threshold (4.5:1 text or 3:1 focus ring). Pair inventory: text, supporting text, positive/warning/negative on Canvas/Surface/tonal, filled status on-colors, focus on all three surfaces, brand on those surfaces, and brand-container on-colors in Iris/Lagoon/Ember/Moss and both appearances. Its audit deliberately excludes variable-compositor translucent Lens backdrops, images, essential nontext indicators, visual effects and assistive-technology behavior; those must be reviewed separately on actual screens. This audit is alpha evidence, not device-wide acceptance or certification.
+`npm run contrast:check` fails if any of the currently defined 92 opaque foreground/background combinations falls below the relevant threshold (4.5:1 text or 3:1 focus ring). Pair inventory: text, supporting text, positive/warning/negative on Canvas/Surface/tonal, filled status on-colors, focus on all three surfaces, brand on those surfaces, and brand-container on-colors in Neutral/Iris/Lagoon/Ember/Moss and both appearances. Its audit deliberately excludes variable-compositor translucent Lens backdrops, images, essential nontext indicators, visual effects and assistive-technology behavior; those must be reviewed separately on actual screens. This audit is alpha evidence, not device-wide acceptance or certification.
 
 ## Premium visual quality is mandatory
 
@@ -84,13 +84,13 @@ Use a rounded floating Cloud Lens bottom destination bar whenever a GoreeCloud a
 
 ## Founder color freedom — no mandatory GoreeCloud hue
 
-GoreeCloud UI has **no mandatory global/default/system/brand color**. Individual apps, services, window surfaces, icons and other authorized visual contexts may choose **any** hue independently, while respecting user-provided color choices and privacy preferences. Iris, Lagoon, Ember and Moss are curated **optional demonstration presets**, not a compulsory identity palette. Founder direction (2026-11-30): applications must not use purple as the default accent. Use an explicitly selected suitable non-purple palette for each app or respect an explicit user choice; purple (Iris) remains opt-in. The shared no-configuration fallback is Lagoon for compatibility, not a mandatory brand hue. Preserve existing user-selected colors.
+GoreeCloud UI has no signature brand hue. Founder direction (2026-12-01): the default web foundation is neutral grayscale and light; dark or system appearance and chromatic accents are explicit user choices. Iris, Lagoon, Ember and Moss remain optional presets; preserve existing explicit selections. Semantic and meaningful content colors remain functional. Native consumer migration is separately qualified.
 
 All choices must still preserve semantic foreground/background roles, text and focus contrast, forced-colors and reduced-transparency support, and independent light/dark behavior. Current local deriveAccent supports opaque hex custom colors with contrast adjustment, not comprehensive wallpaper-derived color or native platform harmonization. The written design authority retains its 100 active UX principles; this clarifies the founder's separate no-mandated-hue decision rather than replacing it.
 
 ### Per-application color and appearance scope (web alpha)
 
-No GoreeCloud color hue **or light/dark appearance mode** is mandatory. Each product may select its own palette, appearance, or authorized user preference independently. Iris, Lagoon, Ember and Moss are optional examples, not a required brand palette. The no-configuration Lagoon fallback exists for technical compatibility; apps may choose different non-purple defaults. Purple is opt-in.
+Unconfigured web roots default to neutral light, including when the OS prefers dark. Explicit dark or auto mode and user-selected accents remain available. An unconfigured embedded .gc-app inherits its host; configure an independent scope explicitly.
 
 For a full-page product, use `applyTheme(document.documentElement, { mode: "auto", customAccent: "#B13571" })`. In a shared page or embedded host, give **each independent application root** `class="gc-app"`, then call `applyTheme(appRoot, { mode: "dark", accent: "lagoon" })` or provide an authorized custom hex color. Import generated `tokens.css` before `components.css`. A configured scope's `data-gc-theme` selects its own Canvas, Surface, Lens, semantic roles, accent, appearance and contrast without mutating its host or sibling roots. An unconfigured `.gc-app` inherits its host theme instead of silently imposing a different palette.
 

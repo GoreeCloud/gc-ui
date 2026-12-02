@@ -130,7 +130,7 @@ export function toast(message, { region, kind = "info", duration = 5000 } = {}) 
 }
 export function bindThemeControls(root, modeElement, accentElement) {
   if (!root) throw new TypeError("Root is required");
-  const update = () => applyTheme(root, { mode: modeElement?.value || "auto", accent: accentElement?.value || "lagoon" });
+  const update = () => applyTheme(root, { mode: modeElement?.value || "light", accent: accentElement?.value || "neutral" });
   modeElement?.addEventListener("change", update);
   accentElement?.addEventListener("change", update);
   update();
