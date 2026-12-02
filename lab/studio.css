@@ -293,7 +293,7 @@
 }
 
 /* Restraint elsewhere: let the content breathe, not every card compete. */
-.gc-app .gc-lab-section { padding-block:46px 12px; scroll-margin-block-start:88px; }
+.gc-app .gc-lab-section { padding-block:46px 12px; scroll-margin-block-start:var(--gc-lab-toolbar-offset,88px); }
 .gc-app .gc-lab-section-head { align-items:end; padding-block-end:15px; margin-block-end:24px; border-bottom:1px solid var(--gc-outline-soft); }
 .gc-app .gc-lab-section-head :is(h2,h3) { font-weight:760; letter-spacing:-.048em; }
 .gc-app .gc-lab-eyebrow,.gc-app .gc-lab-card-label { letter-spacing:.13em; font-weight:760; font-size:10px; }
@@ -438,7 +438,7 @@
   .gc-lab-preview-content { padding:18px; }
   .gc-lab-preview-materials { margin-block-start:18px; }
   .gc-lab-preview-materials > div { padding:10px 8px; }
-  .gc-app .gc-lab-section { padding-block:40px 8px; }
+  .gc-app .gc-lab-section { padding-block:40px 8px; scroll-margin-block-start:88px; }
   .gc-app .gc-lab-section-head { align-items:start; }
   .gc-app .gc-lab-toolbar { position:static; }
 }
