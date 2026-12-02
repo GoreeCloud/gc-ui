@@ -11,7 +11,7 @@ import kotlin.math.min
  * contrast. This is NOT a replacement for Compose screenshot or device testing.
  */
 class GeneratedGoreePalettesTest {
-    private val accents = listOf("iris", "lagoon", "ember", "moss")
+    private val accents = listOf("iris", "lagoon", "ember", "moss", "neutral")
     private val appearances = listOf("light", "dark")
     private val required = setOf(
         "canvas", "surface", "surface-tonal", "text", "text-soft",
@@ -21,7 +21,7 @@ class GeneratedGoreePalettesTest {
         "brand", "on-brand", "brand-container", "on-brand-container"
     )
 
-    @Test fun allEightPalettesHaveTheSameCanonicalRoles() {
+    @Test fun allTenPalettesHaveTheSameCanonicalRoles() {
         val palettes = GeneratedGoreePalettes.palettes
         val expected = accents.flatMap { a -> appearances.map { m -> "$a/$m" } }.toSet()
         assertEquals(expected, palettes.keys)
