@@ -16,3 +16,5 @@ Reference ideas from the founder's eight-resource shortlist. The independent lab
 Open lab/workspace-craft.html through the existing local source lab. The current/previous period updates totals, chart and data table together. The review state machine supports approval, decline and reset locally only. Explicit focus handoff follows disabled actions. The range control exposes the numeric value and appearance defaults to neutral light. CSS respects reduced motion, forced colors, and flexible layouts. All data is synthetic.
 
 Release gate: exact-source browser geometry and keyboard tests, rendered visual/contrast review, native platform equivalents if appropriate, consumer integration, and independent stable acceptance. No library redistribution or commercial license acquisition authorized or performed.
+
+Browser qualification is wired to the existing isolated Chromium and Firefox/WebKit runners, including 320px geometry, keyboard activation, chart/table agreement, review focus restoration and preference changes. Browser results must be verified separately from the Node contract suite; headless captures do not constitute human visual acceptance.

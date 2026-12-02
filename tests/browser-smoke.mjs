@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -1756,6 +1757,32 @@ try {
     {fast:"0ms",base:"0ms",slow:"0ms"},"Configured application bypassed reduced motion");
   console.log("Chromium app-scoped reduced-motion tokens: passed");
 
+
+  // Workspace Craft: source page interactions and compact geometry.
+  for(const width of [320,900]){
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/workspace-craft.html");
+    const read=()=>browser.evaluate("("+workspaceState.toString()+")()");
+    const activate=async selector=>{
+      await browser.evaluate("document.querySelector("+JSON.stringify(selector)+").focus()");
+      await browser.pressSpace();
+    };
+    verifyWorkspace(await read(),{reduced:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-craft-light-"+width+".png"));
+    await activate('input[value="prior"]');
+    await activate("#craft-dark");
+    await activate("#craft-approve");
+    const approved=await read();
+    verifyWorkspace(approved,{prior:true,theme:"dark",review:"approved",reduced:true});
+    assert.equal(approved.focused,"craft-reset");
+    await activate("#craft-reset");
+    await activate("#craft-decline");
+    verifyWorkspace(await read(),{prior:true,theme:"dark",review:"declined",reduced:true});
+    await activate("#craft-reset");
+    verifyWorkspace(await read(),{prior:true,theme:"dark",reduced:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-craft-dark-"+width+".png"));
+    console.log("Workspace craft Chromium "+width+": keyboard activation, chart values and review focus passed");
+  }
 
   // Real Chromium computed-style acceptance for the optional glass package.
   // Tests solid defaults, opt-in blur, explicit high contrast and forced colors.

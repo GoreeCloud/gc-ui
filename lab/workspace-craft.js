@@ -9,7 +9,7 @@ function renderPeriod(period) {
   const label=period==="week"?"Current":"Previous";
   byId("craft-total").textContent=String(total);
   byId("craft-peak").textContent=String(peak);
-  byId("craft-chart-caption").textContent="Checks by day · "+label.toLowerCase()+" period";
+  byId("craft-chart-caption").textContent="Checks by day · "+label.toLowerCase()+" period · scale 0–30";
   values.forEach((v,i)=>{
     bars[i].style.setProperty("--craft-height",(v/30*100)+"%");
     cells[i].textContent=String(v);

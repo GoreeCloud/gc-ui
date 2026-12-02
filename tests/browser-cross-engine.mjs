@@ -5,6 +5,7 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -220,6 +221,21 @@ try{
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
           }
+          await page.goto(base+"/lab/workspace-craft.html",{waitUntil:"load"});
+          verifyWorkspace(await page.evaluate(workspaceState));
+          await page.locator('input[value="prior"]').check();
+          await page.locator("#craft-dark").check();
+          await page.locator("#craft-approve").click();
+          const approved=await page.evaluate(workspaceState);
+          verifyWorkspace(approved,{prior:true,theme:"dark",review:"approved"});
+          assert.equal(approved.focused,"craft-reset");
+          await page.locator("#craft-reset").click();
+          await page.locator("#craft-decline").click();
+          await page.locator("#craft-level").focus();
+          await page.locator("#craft-level").press("ArrowRight");
+          verifyWorkspace(await page.evaluate(workspaceState),{prior:true,theme:"dark",review:"declined",level:"45%"});
+          assert.deepEqual(errors,[],engine+" uncaught workspace errors");
+          console.log(engine+" "+scenario.name+": workspace craft interaction passed");
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }
