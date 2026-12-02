@@ -26,6 +26,20 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
       return false;
     })()`);
     assert.equal(ready,true,"Badge lab module did not render in "+scenario.name);
+    const appearance=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{
+      const root=document.documentElement, input=document.querySelector("#feedback-appearance");
+      const initial=root.dataset.gcTheme;
+      input.value=${JSON.stringify(scenario.dark?"dark":"light")};
+      input.dispatchEvent(new Event("change",{bubbles:true}));
+      const css=getComputedStyle(root);
+      return {initial,mode:root.dataset.gcTheme,accent:root.dataset.gcAccent,
+        canvas:css.getPropertyValue("--gc-canvas").trim(),scheme:css.colorScheme};
+    })())`));
+    assert.deepEqual(appearance,{initial:"light",mode:scenario.dark?"dark":"light",
+      accent:"neutral",canvas:scenario.dark?"#121212":"#F7F7F7",
+      scheme:scenario.forcedColors?"light dark":scenario.dark?"dark":"light"},
+      "Feedback lab evidence must match explicit appearance and system forced colors");
+
 
     const state = JSON.parse(await browser.evaluate(`JSON.stringify((() => {
       const root=document.documentElement, selector=q=>[...document.querySelectorAll(q)];
@@ -128,6 +142,13 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     // screen-reader or aesthetic acceptance by themselves.
     const shot=await browser.screenshot(join(directory,"gc-ui-feedback-"+scenario.name+".png"));
     assert.equal(shot.width,scenario.width);
+    for(const state of ["loading","offline","error","permission-denied"]) {
+      const visible=await browser.evaluate('((state)=>{const e=document.querySelector("[data-gc-async-state="+state+"]");'+
+        'e.closest(".gc-surface").scrollIntoView({block:"center",behavior:"instant"});'+
+        'const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1;})('+JSON.stringify(state)+')');
+      assert.equal(visible,true,"Async review state not visible: "+state+" "+scenario.name);
+      await browser.screenshot(join(directory,"gc-ui-review-async-"+state+"-"+scenario.name+".png"));
+    }
     console.log("Chromium semantic feedback "+scenario.name+
       ": badges, statuses, privacy, progress, async states and layout passed");
   }

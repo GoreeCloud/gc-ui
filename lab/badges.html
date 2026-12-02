@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -7,12 +7,18 @@
   <link rel="stylesheet" href="../src/tokens.css" />
   <link rel="stylesheet" href="../src/components.css" />
 </head>
-<body class="gc-app" data-gc-accent="neutral">
+<body class="gc-app">
   <main class="gc-container gc-stack" style="padding-block:var(--gc-space-8)">
     <header>
       <p class="gc-support">GoreeCloud UI · alpha component laboratory</p>
       <h1 class="gc-title">Badges and indicators</h1>
       <p class="gc-support">Illustrative example data, not live products, verified accounts, or monitoring.</p>
+      <div class="gc-field" style="max-inline-size:16rem">
+        <label for="feedback-appearance">Appearance</label>
+        <select id="feedback-appearance" class="gc-input">
+          <option value="light" selected>Light</option><option value="dark">Dark</option><option value="auto">System</option>
+        </select>
+      </div>
     </header>
     <section class="gc-card gc-stack" aria-labelledby="family-heading">
       <h2 id="family-heading" class="gc-heading">Badge families</h2>
@@ -44,7 +50,10 @@
     import { applyTheme } from '../src/theme.js';
     import { createBadge, createStatusIndicator, createCountBadge, createTaskProgress, createAsyncFeedback } from '../src/feedback.js';
     defineCustomElements();
-    applyTheme(document.body, { accent: 'neutral', mode: 'light' });
+    const appearance = document.getElementById('feedback-appearance');
+    const setAppearance = () => applyTheme(document.documentElement, { accent: 'neutral', mode: appearance.value });
+    appearance.addEventListener('change', setAppearance);
+    setAppearance();
     const families = document.getElementById('badge-examples');
     for (const spec of [
       { family: 'icon', label: 'Pinned', icon: 'cloud' },

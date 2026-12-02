@@ -11,7 +11,10 @@ test("package declared supported Node majors have isolated CI quality checks",()
   assert.match(ci,/Validate JavaScript and token contracts\s*\n\s*run: npm run check/);
   assert.match(ci,/Verify isolated offline package consumer\s*\n\s*run: \|\s*\n\s*mkdir -p qa\s*\n\s*node scripts\/verify-package\.mjs --json > qa\/package-evidence\.json/);
   assert.match(ci,/name: gc-ui-package-evidence-node-\$\{\{ matrix\.node \}\}/);
-  assert.match(ci,/path: qa\/package-evidence\.json/);
+  assert.match(ci,/path: \|\s*\n\s*qa\/package-evidence\.json\s*\n\s*qa\/\*\.tgz/);
+  assert.match(ci,/npm pack --offline --ignore-scripts --json --pack-destination qa/);
+  assert.match(ci,/assert.equal\(createHash\('sha256'\).update\(b\).digest\('hex'\),e.package.sha256\)/);
+  assert.match(ci,/assert.equal\('sha512-'\+createHash\('sha512'\).update\(b\).digest\('base64'\),e.package.sha512Integrity\)/);
   assert.match(ci,/browser-smoke:\s*\n(?:.|\n)*?node-version: "22"/);
   assert.match(ci,/persist-credentials: false/);
   const checkoutRefs=ci.split("ref: ${{ github.event.pull_request.head.sha || github.sha }}").length-1;

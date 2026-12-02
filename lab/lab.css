@@ -281,7 +281,12 @@
 /* Only the design-lab preview has a fixed sample window height.
    Real consumers own window sizing; keep page and window docks visually distinct. */
 #demo-window { block-size:min(560px,70dvh); min-block-size:350px; }
-@media(max-width:600px) { #demo-window { block-size:min(500px,66dvh); } }
+@media(max-width:600px) {
+  #demo-window { block-size:min(500px,66dvh); }
+  #demo-window .gc-window__identity > :last-child {
+    white-space:normal; overflow-wrap:anywhere; line-height:1.2;
+  }
+}
 
 /* Real-phone visual QA: keep normal-width editorial words whole.
    Below 320 CSS px the existing extreme-reflow fallback remains active. */
