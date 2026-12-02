@@ -37,7 +37,7 @@ const server=createServer(async(req,res)=>{
     if(req.method!=="GET"){res.writeHead(405);res.end();return;}
     const path=new URL(req.url,"http://127.0.0.1").pathname;
     const name=path==="/lab/"?"lab/index.html":decodeURIComponent(path.slice(1));
-    if(!/^(lab|src|assets|tests)\//.test(name)){res.writeHead(404);res.end();return;}
+    if(!/^(lab|src|assets|tests)\//.test(name) && !/^experimental\/workspace\/src\/(charts|comparison|receipts)\.js$/.test(name)){res.writeHead(404);res.end();return;}
     const file=resolve(root,name);
     if(!file.startsWith(root+sep)){res.writeHead(403);res.end();return;}
     const bytes=await readFile(file);
