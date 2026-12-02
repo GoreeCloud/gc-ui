@@ -4,7 +4,7 @@ Owner decision: [approved design 21a9656, conditional promotion](https://github.
 
 ## Scope and migration
 
-- Supported 1.0 contract: ten web-foundation paths and fourteen foundation JS symbols in the release plan. Root compatibility and eleven preview paths are not Stable commitments.
+- Supported 1.0 contract: ten web-foundation paths and fifteen foundation JS symbols in the release plan. Root compatibility and eleven preview paths are not Stable commitments.
 - Neutral light defaults replace the alpha fallback. Explicit dark, system and user accent selections remain supported. Preserve stored preferences in consuming apps; embedded unconfigured scopes inherit the host.
 - Import foundation utilities from @goreecloud/ui/foundation and explicitly import tokens.css/components.css; glass.css is opt-in. Review individual consuming apps before migration.
 - Validated scope is hosted Chromium on Linux with representative desktop, tablet, compact, zoom and accessibility checks. Firefox/Linux WebKit are supplemental synthetic lab evidence; no physical Safari, native SDK, universal browser or consumer certification.
