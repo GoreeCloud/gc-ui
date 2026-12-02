@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "targetVersion": "1.0.0",
   "name": "@goreecloud/ui",
-  "status": "draft-candidate-unverified-unpublished",
+  "status": "draft-candidate-qualified-unpublished",
   "sourceBaseSha": "79949b3db58f2214e8d4c4eb2b647f75e1cfc724",
   "latestIntegratedProtectedMainSha": "19369481a2d82f13811381732b7bbe689cf5abc3",
   "latestIntegrationDate": "2026-12-01",
@@ -34,13 +34,15 @@
     "allGatesVerified": false
   },
   "blocking": [
-    "All eight mandatory Stable gates remain open pending exact-source review and independent verified evidence",
-    "No real multi-state/browser human visual and platform acceptance of this exact candidate",
-    "Security/privacy/license and official brand-asset redistribution review remains incomplete",
-    "No approved post-commit release decision or verified public release/tag/npm publication"
+    "All eight mandatory gates require an independent exact-source external decision; candidate qualification does not close them",
+    "Latest supplemental Firefox/Linux WebKit run requires a recorded outcome; supported Stable scope is the observed Chromium web foundation",
+    "Verify the actual retained final-source tarball, security/privacy/license evidence and protected promotion",
+    "No final protected-main evidence, verified publication or tag yet"
   ],
   "rollback": {
     "sourceBaselineSha": "19369481a2d82f13811381732b7bbe689cf5abc3",
     "runbook": "docs/RELEASE_1_0_RUNBOOK.md"
-  }
+  },
+  "approvedDesignSha": "21a96566ab05671b6d3832b16890ce181f824c90",
+  "ownerDecisionUrl": "https://github.com/GoreeCloud/gc-ui/issues/85#issuecomment-7333834153"
 }

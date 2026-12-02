@@ -123,7 +123,7 @@ test("current exact-version draft remains blocked without fabricated acceptance"
   const result=evaluateReleaseReadiness(currentPlan,pkg,{sourceSha:sha,cleanTree:true});
   assert.equal(result.ready,false);
   assert.ok(result.blockers.includes("Open gate: public-api-contract"));
-  assert.ok(result.blockers.some(x=>/Candidate has not been verified/.test(x)));
+  assert.ok(result.blockers.includes("Open gate: release-record"));
 });
 
 test("post-commit external decision can qualify unchanged open gate records after true acceptance",()=>{

@@ -13,9 +13,11 @@ test("refreshed exact 1.0.0 candidate stays blocked until actual release accepta
   assert.equal(pkg.name, "@goreecloud/ui");
   assert.equal(pkg.version, "1.0.0");
   assert.equal(plan.currentPackageVersion, pkg.version);
-  assert.equal(plan.status, "candidate-unverified");
-  assert.equal(plan.webFoundations.status, "candidate");
-  assert.equal(candidate.status, "draft-candidate-unverified-unpublished");
+  assert.equal(plan.status, "candidate-verified");
+  assert.equal(plan.webFoundations.status, "verified");
+  assert.equal(candidate.status, "draft-candidate-qualified-unpublished");
+  assert.equal(candidate.approvedDesignSha, "21a96566ab05671b6d3832b16890ce181f824c90");
+  assert.match(candidate.ownerDecisionUrl, /issues\/85#issuecomment-7333834153$/);
   assert.equal(candidate.sourceBaseSha, "79949b3db58f2214e8d4c4eb2b647f75e1cfc724");
   assert.equal(candidate.latestIntegratedProtectedMainSha,
     "19369481a2d82f13811381732b7bbe689cf5abc3");
@@ -40,7 +42,6 @@ test("refreshed exact 1.0.0 candidate stays blocked until actual release accepta
     cwd: root, encoding: "utf8", timeout: 10000
   });
   assert.equal(strict.status, 1, strict.stderr);
-  assert.match(strict.stderr, /Candidate has not been verified/);
   assert.match(strict.stderr, /Open gate: public-api-contract/);
   assert.match(strict.stderr, /Open gate: release-record/);
 });
