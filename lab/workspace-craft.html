@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoreeCloud UI — Workspace craft preview</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./workspace-craft.css">
+<script type="module" src="./workspace-craft.js"></script>
+</head>
+<body class="gc-app">
+<a class="gc-link-skip" href="#main">Skip to content</a>
+<main id="main" class="gc-container gc-stack gc-craft">
+<header class="gc-craft-header">
+<div><a href="./">Design lab</a><p class="gc-support">EXPERIMENTAL / SYNTHETIC DATA</p><h1 class="gc-title">Workspace craft</h1><p>Readable data, meaningful actions and subtle feedback.</p></div>
+<label class="gc-check"><input id="craft-dark" type="checkbox"> Dark appearance</label>
+</header>
+<section aria-labelledby="summary-title">
+<h2 id="summary-title">At a glance</h2>
+<div class="gc-craft-metrics">
+<article class="gc-card"><h3>Completed checks</h3><p class="gc-craft-number" id="craft-total">144</p><p class="gc-support">Selected seven-day period</p></article>
+<article class="gc-card"><h3>Daily peak</h3><p class="gc-craft-number" id="craft-peak">28</p><p class="gc-support">Checks in one day</p></article>
+<article class="gc-card"><h3>Review queue</h3><p class="gc-craft-number" id="craft-queue">1</p><p class="gc-support">Local demonstration</p></article>
+</div>
+</section>
+<div class="gc-craft-grid">
+<section class="gc-card gc-stack" aria-labelledby="trend-title">
+<h2 id="trend-title">Verification activity</h2>
+<fieldset class="gc-craft-period"><legend>Period</legend>
+<label class="gc-radio"><input type="radio" name="period" value="week" checked> Current</label>
+<label class="gc-radio"><input type="radio" name="period" value="prior"> Previous</label>
+</fieldset>
+<figure class="gc-craft-figure">
+<figcaption id="craft-chart-caption">Checks by day · current period</figcaption>
+<div id="craft-bars" class="gc-craft-bars" aria-hidden="true">
+<span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<details><summary>View chart values</summary>
+<table class="gc-craft-table"><caption>Daily check counts</caption><thead><tr><th scope="col">Day</th><th scope="col">Checks</th></tr></thead>
+<tbody id="craft-values"><tr><th scope="row">1</th><td>12</td></tr><tr><th scope="row">2</th><td>18</td></tr><tr><th scope="row">3</th><td>16</td></tr><tr><th scope="row">4</th><td>24</td></tr><tr><th scope="row">5</th><td>20</td></tr><tr><th scope="row">6</th><td>28</td></tr><tr><th scope="row">7</th><td>26</td></tr></tbody></table></details>
+</figure>
+<output id="craft-period-status" role="status">Current period: 144 checks, peak 28.</output>
+</section>
+<section class="gc-card gc-stack" aria-labelledby="review-title">
+<h2 id="review-title">Review a proposed action</h2>
+<p class="gc-support">Simulation only. No service or data will be changed.</p>
+<details><summary>Inspect proposed action</summary><p>Generate a local synthetic report with no personal records or network requests.</p></details>
+<p id="craft-review-state" role="status">Pending review</p>
+<div class="gc-craft-actions">
+<button type="button" class="gc-button" id="craft-approve">Approve demo</button>
+<button type="button" class="gc-button gc-button--outline" id="craft-decline">Decline demo</button>
+<button type="button" class="gc-button gc-button--quiet" id="craft-reset" disabled>Reset</button>
+</div>
+</section>
+<section class="gc-card gc-stack" aria-labelledby="activity-title">
+<h2 id="activity-title">Activity timeline</h2>
+<ol class="gc-craft-timeline">
+<li><strong>Verification complete</strong><p class="gc-support">Sample source checks finished.</p></li>
+<li><strong>Review requested</strong><p class="gc-support">A demonstration action awaits a decision.</p></li>
+<li><strong>Report prepared</strong><p class="gc-support">Synthetic results available locally.</p></li>
+</ol>
+</section>
+<section class="gc-card gc-stack" aria-labelledby="control-title">
+<h2 id="control-title">Precision control</h2>
+<label for="craft-level">Example intensity</label>
+<input id="craft-level" type="range" min="0" max="100" step="5" value="40">
+<output for="craft-level" id="craft-level-value">40%</output>
+<p class="gc-support">Use arrow keys, touch or a pointer. No setting is saved.</p>
+</section>
+</div>
+</main>
+</body>
+</html>
