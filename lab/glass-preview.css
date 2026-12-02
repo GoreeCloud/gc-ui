@@ -1,0 +1,36 @@
+/* Experimental Cloud Lens optical treatments. No upstream shader or JS. */
+/* Existing glass.css owns the solid fallback and semantic surface roles. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-contrast: no-preference) and (forced-colors: none) {
+    :where([data-gc-glass-style="soft"]).gc-glass-elevated[data-gc-translucent="true"] {
+      backdrop-filter: blur(calc(var(--gc-blur-lens) * .65));
+      -webkit-backdrop-filter: blur(calc(var(--gc-blur-lens) * .65));
+    }
+    :where([data-gc-glass-style="frosted"]).gc-glass-elevated[data-gc-translucent="true"] {
+      backdrop-filter: blur(var(--gc-blur-lens));
+      -webkit-backdrop-filter: blur(var(--gc-blur-lens));
+    }
+    :where([data-gc-glass-style="luminous"]).gc-glass-elevated[data-gc-translucent="true"] {
+      backdrop-filter: blur(var(--gc-blur-lens));
+      -webkit-backdrop-filter: blur(var(--gc-blur-lens));
+      box-shadow: var(--gc-shadow-2), inset 0 1px 0 color-mix(in srgb, var(--gc-text) 20%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gc-text) 8%, transparent);
+    }
+  }
+}
+/* A solid fourth treatment uses the existing .gc-glass-solid class. */
+.gc-glass-preview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--gc-space-4,16px); }
+.gc-glass-preview-grid > section { padding:1.25rem; min-inline-size:0; }
+.gc-glass-preview-stage { padding:1rem; border-radius:var(--gc-radius-lg); background:repeating-linear-gradient(135deg,var(--gc-surface-tonal) 0 24px,var(--gc-canvas) 24px 48px); }
+.gc-glass-preview-actions { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (prefers-reduced-data: reduce), (forced-colors: active) {
+  .gc-glass-preview-stage { background:var(--gc-surface); }
+  .gc-glass-preview-grid .gc-glass-elevated[data-gc-translucent="true"] { backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--gc-lens-solid,var(--gc-surface)); box-shadow:none; }
+}
+:is(:root,.gc-app[data-gc-theme]):is([data-gc-transparency="reduce"],[data-gc-contrast="more"],[data-gc-resource-mode="conserve"]) .gc-glass-preview-grid .gc-glass-elevated[data-gc-translucent="true"] {
+  backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--gc-lens-solid,var(--gc-surface)); box-shadow:none;
+}
+:is(:root,.gc-app[data-gc-theme]):is([data-gc-transparency="reduce"],[data-gc-contrast="more"],[data-gc-resource-mode="conserve"]) .gc-glass-preview-stage { background:var(--gc-surface); }
+@media (forced-colors: active) {
+  .gc-glass-preview-stage { background:Canvas !important; }
+  .gc-glass-preview-grid :is(.gc-glass-elevated,.gc-glass-solid) { background:Canvas !important; color:CanvasText !important; border-color:CanvasText !important; box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+}
