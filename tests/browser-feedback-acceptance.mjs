@@ -26,6 +26,20 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
       return false;
     })()`);
     assert.equal(ready,true,"Badge lab module did not render in "+scenario.name);
+    const appearance=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{
+      const root=document.documentElement, input=document.querySelector("#feedback-appearance");
+      const initial=root.dataset.gcTheme;
+      input.value=${JSON.stringify(scenario.dark?"dark":"light")};
+      input.dispatchEvent(new Event("change",{bubbles:true}));
+      const css=getComputedStyle(root);
+      return {initial,mode:root.dataset.gcTheme,accent:root.dataset.gcAccent,
+        canvas:css.getPropertyValue("--gc-canvas").trim(),scheme:css.colorScheme};
+    })())`));
+    assert.deepEqual(appearance,{initial:"light",mode:scenario.dark?"dark":"light",
+      accent:"neutral",canvas:scenario.dark?"#121212":"#F7F7F7",
+      scheme:scenario.forcedColors?"light dark":scenario.dark?"dark":"light"},
+      "Feedback lab evidence must match explicit appearance and system forced colors");
+
 
     const state = JSON.parse(await browser.evaluate(`JSON.stringify((() => {
       const root=document.documentElement, selector=q=>[...document.querySelectorAll(q)];

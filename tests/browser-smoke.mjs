@@ -681,6 +681,14 @@ try {
       "Toggled rail failed to resize: "+JSON.stringify({after,settled}));
     const selected=await browser.evaluate('document.querySelector(\'.gc-navigation-rail__links a[href="#forms"]\').getAttribute("aria-current")');
     assert.equal(selected,"page","Native link destination did not update active state");
+    await browser.evaluate('document.querySelector("#forms").scrollIntoView({block:"start",behavior:"instant"})');
+    await delay(90);
+    const anchorFit=JSON.parse(await browser.evaluate(
+      'JSON.stringify({heading:document.querySelector("#forms .gc-lab-eyebrow").getBoundingClientRect().top,'+
+      'toolbar:document.querySelector(".gc-lab-toolbar").getBoundingClientRect().bottom})'));
+    assert.ok(anchorFit.heading>=anchorFit.toolbar+8,
+      "Sticky toolbar hides section heading: "+JSON.stringify(anchorFit));
+
     await browser.screenshot(join(directory,
       width===820?"gc-ui-rail-tablet-expanded.png":"gc-ui-rail-desktop-collapsed.png"));
     console.log("Chromium adaptive navigation rail @ "+width+"px: focus, collapse, route and geometry passed");
