@@ -299,6 +299,7 @@ try {
       reducedMotion:!!scenario.reducedMotion
     });
     await browser.navigate(base+"/lab/");
+    await selectLabAppearance(!!scenario.dark);
     const applied=JSON.parse(await browser.evaluate(
       '((accent)=>{const select=document.getElementById("accent");'+
       'select.value=accent;select.dispatchEvent(new Event("change",{bubbles:true}));'+
