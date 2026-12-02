@@ -2267,6 +2267,47 @@ try {
 
   // Exercise the dedicated semantic-feedback lab in a real browser. Keep
   // this separate from Node DOM mocks and retain source-bound screenshots.
+  // Screenshot-led review of the actual preview controls (not mockups).
+  for (const [name,width,height,dark] of [["desktop-light",1440,900,false],["mobile-dark",390,844,true]]) {
+    await browser.setViewport(width,height,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/");
+    await selectLabAppearance(dark);
+    for (const [kind,trigger,selector,close,opened] of [
+      ["dialog","#open-dialog","#demo-dialog","#dialog-cancel","open"],
+      ["drawer","#demo-drawer-open","#demo-drawer","#demo-drawer-close","open"],
+      ["menu","#demo-action-trigger","#demo-action-menu",null,"popover"]
+    ]) {
+      const state=JSON.parse(await browser.evaluate(
+        '((trigger,selector,opened)=>{const t=document.querySelector(trigger);'+
+        't.scrollIntoView({block:"center",behavior:"instant"});t.focus();t.click();'+
+        'const e=document.querySelector(selector),r=e.getBoundingClientRect();'+
+        'return JSON.stringify({open:opened==="popover"?e.matches(":popover-open"):e.open,'+
+        'left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:innerWidth,height:innerHeight});})('+
+        JSON.stringify(trigger)+','+JSON.stringify(selector)+','+JSON.stringify(opened)+')'));
+      assert.ok(state.open&&state.left>=-1&&state.right<=state.width+1&&state.top>=-1&&state.bottom<=state.height+1,
+        "Review overlay escaped viewport "+kind+" "+name+" "+JSON.stringify(state));
+      await delay(100);
+      await browser.screenshot(join(directory,"gc-ui-review-"+kind+"-"+name+".png"));
+      await browser.evaluate('((selector,close)=>{if(close)document.querySelector(close).click();else document.querySelector(selector).hidePopover();})('+JSON.stringify(selector)+','+JSON.stringify(close)+')');
+      await delay(100);
+    }
+    const table=JSON.parse(await browser.evaluate(
+      '(()=>{const table=document.querySelector("#demo-sort-table"),button=table.querySelector("button");'+
+      'table.scrollIntoView({block:"center",behavior:"instant"});button.click();'+
+      'return JSON.stringify({sort:button.closest("th").getAttribute("aria-sort"),rows:table.tBodies[0].rows.length})})()'));
+    assert.ok(["ascending","descending"].includes(table.sort)&&table.rows===3,"Review table sort did not update");
+    await browser.screenshot(join(directory,"gc-ui-review-table-"+name+".png"));
+  }
+  await browser.setViewport(390,844,{dark:true,reducedMotion:true});
+  await browser.navigate(base+"/lab/");
+  await selectLabAppearance(true);
+  const titleFit=JSON.parse(await browser.evaluate(
+    '(()=>{const title=document.querySelector("#demo-window .gc-window__identity > :last-child");'+
+    'title.closest("#demo-window").scrollIntoView({block:"center",behavior:"instant"});'+
+    'return JSON.stringify({text:title.textContent,client:title.clientWidth,scroll:title.scrollWidth,wrap:getComputedStyle(title).whiteSpace})})()'));
+  assert.ok(titleFit.text==="GoreeCloud Workspace"&&titleFit.wrap==="normal"&&titleFit.scroll<=titleFit.client+1,
+    "Compact window title still clipped: "+JSON.stringify(titleFit));
+  await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
 
 } finally {

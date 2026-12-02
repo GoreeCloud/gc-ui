@@ -142,6 +142,13 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     // screen-reader or aesthetic acceptance by themselves.
     const shot=await browser.screenshot(join(directory,"gc-ui-feedback-"+scenario.name+".png"));
     assert.equal(shot.width,scenario.width);
+    for(const state of ["loading","offline","error","permission-denied"]) {
+      const visible=await browser.evaluate('((state)=>{const e=document.querySelector("[data-gc-async-state="+state+"]");'+
+        'e.closest(".gc-surface").scrollIntoView({block:"center",behavior:"instant"});'+
+        'const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1;})('+JSON.stringify(state)+')');
+      assert.equal(visible,true,"Async review state not visible: "+state+" "+scenario.name);
+      await browser.screenshot(join(directory,"gc-ui-review-async-"+state+"-"+scenario.name+".png"));
+    }
     console.log("Chromium semantic feedback "+scenario.name+
       ": badges, statuses, privacy, progress, async states and layout passed");
   }
