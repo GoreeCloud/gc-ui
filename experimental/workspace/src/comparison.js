@@ -1,4 +1,4 @@
-import {chartData,renderChart} from "./craft-charts.js";
+import {chartData,renderChart} from "./charts.js";
 export const DAY_LABELS=Object.freeze(["Day 1","Day 2","Day 3","Day 4","Day 5","Day 6","Day 7"]);
 export function compareSeries(primary,baseline,day){
  const a=chartData(primary),b=chartData(baseline);

@@ -1,7 +1,7 @@
 import {summarize} from "./workspace-craft-model.js";
-import {renderChart} from "./craft-charts.js";
+import {renderChart} from "../experimental/workspace/src/charts.js";
 import {operationFeedback,traceTransition,availableActions,traceProgress} from "./craft-operations.js";
-import {beginReceipt,applyReceipt} from "./craft-receipts.js";
+import {beginReceipt,applyReceipt} from "../experimental/workspace/src/receipts.js";
 const get=id=>document.getElementById(id);
 const chart=get("ops-chart"),kind=get("ops-chart-type"),period=get("ops-period");
 const cells=[...get("ops-chart-values").querySelectorAll("td")];

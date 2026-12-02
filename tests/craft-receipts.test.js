@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {beginReceipt,applyReceipt} from "../lab/craft-receipts.js";
+import {beginReceipt,applyReceipt} from "../experimental/workspace/src/receipts.js";
 const report=(revision,state,extra={})=>({operationId:"demo-1",revision,state,...extra});
 test("host receipts preserve approval and evidence gates",()=>{
  let s=beginReceipt("demo-1");

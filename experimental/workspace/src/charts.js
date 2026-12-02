@@ -2,7 +2,7 @@
 export const CHART_TYPES=Object.freeze(["line","area","stacked","radial","heatmap"]);
 export function chartData(values,maximum=30){
   if(!Array.isArray(values)||values.length!==7||!Number.isFinite(maximum)||maximum<=0||
-    values.some(v=>!Number.isFinite(v)||v<0||v>maximum))throw new RangeError("Expected seven finite values within scale");
+    !Number.isFinite(maximum*7)||Array.from(values).some(v=>!Number.isFinite(v)||v<0||v>maximum))throw new RangeError("Expected seven finite values within scale");
   const points=values.map((v,i)=>Object.freeze({x:24+i*44,y:144-v/maximum*120,value:v}));
   return Object.freeze({points:Object.freeze(points),total:values.reduce((a,b)=>a+b,0),maximum,
     capacity:maximum*values.length});

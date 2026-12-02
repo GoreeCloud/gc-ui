@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {compareSeries,renderComparison} from "../lab/craft-comparison.js";
+import {compareSeries,renderComparison} from "../experimental/workspace/src/comparison.js";
 const a=[12,18,16,24,20,28,26],b=[9,13,17,14,19,22,18];
 test("comparison is exact, signed and bounded",()=>{
  assert.deepEqual(compareSeries(a,b,2),{primary:144,baseline:112,delta:32,daily:{label:"Day 3",primary:16,baseline:17,delta:-1}});

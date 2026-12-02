@@ -1,5 +1,5 @@
 import {summarize} from "./workspace-craft-model.js";
-import {renderComparison} from "./craft-comparison.js";
+import {renderComparison} from "../experimental/workspace/src/comparison.js";
 const get=id=>document.getElementById(id);
 const type=get("compare-type"),period=get("compare-period"),day=get("compare-day"),enabled=get("compare-enabled");
 const signed=v=>v>0?"+"+v:String(v);

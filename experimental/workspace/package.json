@@ -1,0 +1,17 @@
+{
+  "name": "@goreecloud/ui-workspace-preview",
+  "version": "0.1.0-alpha.0",
+  "private": true,
+  "description": "Experimental GoreeCloud UI workspace geometry and receipt presentation contracts",
+  "type": "module",
+  "license": "MIT",
+  "engines": {"node": ">=20"},
+  "files": ["src/", "README.md", "LICENSE"],
+  "exports": {
+    ".": {"types": "./src/index.d.ts", "default": "./src/index.js"},
+    "./charts": {"types": "./src/charts.d.ts", "default": "./src/charts.js"},
+    "./comparison": {"types": "./src/comparison.d.ts", "default": "./src/comparison.js"},
+    "./receipts": {"types": "./src/receipts.d.ts", "default": "./src/receipts.js"}
+  },
+  "sideEffects": false
+}
