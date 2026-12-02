@@ -4,8 +4,8 @@
   "name": "@goreecloud/ui",
   "status": "draft-candidate-unverified-unpublished",
   "sourceBaseSha": "79949b3db58f2214e8d4c4eb2b647f75e1cfc724",
-  "latestIntegratedProtectedMainSha": "cf24d61ebb95ba09cab4c60376c07facec28e245",
-  "latestIntegrationDate": "2026-11-20",
+  "latestIntegratedProtectedMainSha": "19369481a2d82f13811381732b7bbe689cf5abc3",
+  "latestIntegrationDate": "2026-12-01",
   "sourceBranch": "release/stable-web-1.0.0-current-main-20261117",
   "sourceCommitSha": null,
   "sourceCommitNote": "The candidate cannot embed its own commit SHA; record the exact reviewed source SHA and artifact hashes in the separate GitHub release gate issue (#85).",
@@ -40,7 +40,7 @@
     "No approved post-commit release decision or verified public release/tag/npm publication"
   ],
   "rollback": {
-    "sourceBaselineSha": "cf24d61ebb95ba09cab4c60376c07facec28e245",
+    "sourceBaselineSha": "19369481a2d82f13811381732b7bbe689cf5abc3",
     "runbook": "docs/RELEASE_1_0_RUNBOOK.md"
   }
 }

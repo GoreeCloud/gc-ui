@@ -25,7 +25,7 @@ function argb(s) {
 }
 function gen(t,pkg) {
   const rows=["// Generated from tokens/gc.tokens.json. Do not edit.","package "+pkg,"","internal object GeneratedGoreePalettes {","    val palettes: Map<String, Map<String, Long>> = mapOf("];
-  for(const a of ["iris","lagoon","ember","moss"])for(const m of ["light","dark"]){
+  for(const a of ["iris","lagoon","ember","moss","neutral"])for(const m of ["light","dark"]){
     if(!t.semantic?.[m]||!t.accents?.[a]?.[m])throw Error("Missing canonical accent/mode "+a+"/"+m);
     rows.push('        "'+a+'/'+m+'" to mapOf(');
     for(const [k,v] of Object.entries({...t.semantic[m],...t.accents[a][m]}))rows.push('            "'+k+'" to 0x'+argb(v)+'L,');

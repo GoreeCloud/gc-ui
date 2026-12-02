@@ -1,17 +1,17 @@
 /**
- * Preset Iris is an alpha technical fallback, NOT a mandatory GoreeCloud brand hue.
+ * Neutral light is the default; chromatic accents are opt-in.
  * Consumers may choose per-app presets or authorized custom colors independently.
  */
 /** Browser/SSR safe GoreeCloud UI theme utilities. No telemetry or persistence. */
-export const ACCENTS = Object.freeze(["iris", "lagoon", "ember", "moss"]);
+export const ACCENTS = Object.freeze(["neutral", "iris", "lagoon", "ember", "moss"]);
 export const MODES = Object.freeze(["light", "dark", "auto"]);
 export const TRANSPARENCY_MODES = Object.freeze(["auto", "reduce"]);
 
 const LIGHT = Object.freeze({
-  iris: "#5146C8", lagoon: "#00697A", ember: "#A43F1D", moss: "#326B42"
+  neutral: "#303030", iris: "#5146C8", lagoon: "#00697A", ember: "#A43F1D", moss: "#326B42"
 });
 const DARK = Object.freeze({
-  iris: "#BFB8FF", lagoon: "#8BE7F1", ember: "#FFB79F", moss: "#A9E0B3"
+  neutral: "#E0E0E0", iris: "#BFB8FF", lagoon: "#8BE7F1", ember: "#FFB79F", moss: "#A9E0B3"
 });
 
 function rgb(hex) {
@@ -44,15 +44,15 @@ function blend(a, b, portion) {
 export function deriveAccent(input, mode = "light") {
   if (!["light", "dark"].includes(mode)) throw new RangeError("Mode must be light or dark");
   rgb(input);
-  const background = mode === "dark" ? "#0D121D" : "#FFFFFF";
+  const background = mode === "dark" ? "#121212" : "#FFFFFF";
   let brand = input.toUpperCase();
   const endpoint = mode === "dark" ? "#FFFFFF" : "#000000";
   for (let i = 0; i < 21 && contrastRatio(brand, background) < 4.5; i++) {
     brand = blend(brand, endpoint, 0.1);
   }
-  const onBrand = contrastRatio(brand, "#FFFFFF") >= 4.5 ? "#FFFFFF" : "#0D121D";
-  const container = blend(brand, mode === "dark" ? "#171D2A" : "#FFFFFF", mode === "dark" ? 0.72 : 0.84);
-  const onContainer = mode === "dark" ? "#F2F4FB" : "#1B2030";
+  const onBrand = contrastRatio(brand, "#FFFFFF") >= 4.5 ? "#FFFFFF" : "#121212";
+  const container = blend(brand, mode === "dark" ? "#1C1C1C" : "#FFFFFF", mode === "dark" ? 0.72 : 0.84);
+  const onContainer = mode === "dark" ? "#F4F4F4" : "#202020";
   return Object.freeze({ brand, onBrand, brandContainer: container, onBrandContainer: onContainer });
 }
 export function getAccentColor(name, mode = "light") {
@@ -64,7 +64,7 @@ export function getAccentColor(name, mode = "light") {
  * Sets theme attributes on a supplied root. Opt-in persistence belongs to consumers.
  * In auto mode CSS resolves prefers-color-scheme without JS event listeners.
  */
-export function applyTheme(root, { mode = "auto", accent = "iris", contrast = "normal", transparency = "auto", customAccent } = {}) {
+export function applyTheme(root, { mode = "light", accent = "neutral", contrast = "normal", transparency = "auto", customAccent } = {}) {
   if (!root || typeof root.setAttribute !== "function" || !root.style) {
     throw new TypeError("Supply a DOM root element");
   }
@@ -97,7 +97,7 @@ export function applyTheme(root, { mode = "auto", accent = "iris", contrast = "n
  * No storage, telemetry, or background polling; dispose on unmount.
  */
 export function createThemeController(root, options = {}) {
-  let state = { mode: "auto", accent: "iris", contrast: "normal", transparency: "auto", ...options };
+  let state = { mode: "light", accent: "neutral", contrast: "normal", transparency: "auto", ...options };
   let disposed = false;
   const media = typeof globalThis.matchMedia === "function"
     ? globalThis.matchMedia("(prefers-color-scheme: dark)") : null;

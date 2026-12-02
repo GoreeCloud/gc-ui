@@ -18,7 +18,7 @@ function rootStub() {
 }
 
 test("all optional accent presets and appearance modes remain available", () => {
-  assert.deepEqual(ACCENTS, ["iris", "lagoon", "ember", "moss"]);
+  assert.deepEqual(ACCENTS, ["neutral", "iris", "lagoon", "ember", "moss"]);
   assert.deepEqual(MODES, ["light", "dark", "auto"]);
   for (const accent of ACCENTS) {
     for (const mode of MODES) {
@@ -34,7 +34,7 @@ test("custom accents are legible on the mode-specific reference surface", () => 
   for (const input of ["#000000", "#FFFFFF", "#3366CC", "#FFCC00", "#888888"]) {
     for (const mode of ["light", "dark"]) {
       const derived = deriveAccent(input, mode);
-      assert.ok(contrastRatio(derived.brand, mode === "dark" ? "#0D121D" : "#FFFFFF") >= 4.5,
+      assert.ok(contrastRatio(derived.brand, mode === "dark" ? "#121212" : "#FFFFFF") >= 4.5,
         `${input} must be legible in ${mode} mode`);
       assert.ok(contrastRatio(derived.brand, derived.onBrand) >= 4.5,
         `${input} must have legible on-brand text in ${mode} mode`);

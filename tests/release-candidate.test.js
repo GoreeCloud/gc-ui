@@ -18,8 +18,8 @@ test("refreshed exact 1.0.0 candidate stays blocked until actual release accepta
   assert.equal(candidate.status, "draft-candidate-unverified-unpublished");
   assert.equal(candidate.sourceBaseSha, "79949b3db58f2214e8d4c4eb2b647f75e1cfc724");
   assert.equal(candidate.latestIntegratedProtectedMainSha,
-    "cf24d61ebb95ba09cab4c60376c07facec28e245");
-  assert.equal(candidate.latestIntegrationDate, "2026-11-20");
+    "19369481a2d82f13811381732b7bbe689cf5abc3");
+  assert.equal(candidate.latestIntegrationDate, "2026-12-01");
   assert.equal(candidate.rollback.sourceBaselineSha,
     candidate.latestIntegratedProtectedMainSha,
     "Rollback must use the current protected source, not the historical initial base");
