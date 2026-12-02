@@ -15,7 +15,7 @@ function argb(v){
 }
 function render(t){
  const out=["// GENERATED from tokens/gc.tokens.json by scripts/generate-flutter-tokens.mjs.","// DO NOT EDIT. Canonical roles retain their original values.","const Map<String, Map<String, int>> generatedGoreePalettes = {"];
- for(const a of ["iris","lagoon","ember","moss"])for(const m of ["light","dark"]){
+ for(const a of ["iris","lagoon","ember","moss","neutral"])for(const m of ["light","dark"]){
   out.push("  '"+a+"/"+m+"': {");
   for(const [role,color] of Object.entries({...t.semantic[m],...t.accents[a][m]}))out.push("    '"+role+"': 0x"+argb(color)+",");
   out.push("  },");

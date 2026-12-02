@@ -2,7 +2,7 @@
 import { readFileSync,writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 function renderCss(t){
- if(!t?.foundations||!t?.semantic?.light||!t?.semantic?.dark||!t?.accents?.lagoon)throw new Error("Missing GoreeCloud token sections");
+ if(!t?.foundations||!t?.semantic?.light||!t?.semantic?.dark||!t?.accents?.neutral)throw new Error("Missing GoreeCloud token sections");
  const b=t.foundations;
  const wcn=t.windowCommandNodes;
  if(wcn?.shape!=="circle"||!wcn.colors?.light||!wcn.colors?.dark)throw new Error("Missing GoreeCloud WCN circle or palette tokens");
@@ -23,13 +23,13 @@ function renderCss(t){
  }).join("\n");
  const block=(selector,values,extra="")=>selector+" {\n"+decl(values)+(extra?"\n  "+extra:"")+"\n}\n";
  let css="/* Generated from tokens/gc.tokens.json by scripts/generate-web-tokens.mjs — DO NOT EDIT. */\n";
- css+=block(":root, .gc-app[data-gc-theme]",{...primitives,...t.semantic.light,...wcnColors("light"),...t.accents.lagoon.light},"color-scheme: light;");
+ css+=block(":root, .gc-app[data-gc-theme]",{...primitives,...t.semantic.light,...wcnColors("light"),...t.accents.neutral.light},"color-scheme: light;");
  for(const [family,modes] of Object.entries(t.accents))css+=block(':root[data-gc-accent="'+family+'"], .gc-app[data-gc-theme][data-gc-accent="'+family+'"]',modes.light);
- css+=block(':root[data-gc-theme="dark"], .gc-app[data-gc-theme="dark"]',{...t.semantic.dark,...wcnColors("dark"),...t.accents.lagoon.dark},"color-scheme: dark;");
+ css+=block(':root[data-gc-theme="dark"], .gc-app[data-gc-theme="dark"]',{...t.semantic.dark,...wcnColors("dark"),...t.accents.neutral.dark},"color-scheme: dark;");
  for(const [family,modes] of Object.entries(t.accents))css+=block(':root[data-gc-theme="dark"][data-gc-accent="'+family+'"], .gc-app[data-gc-theme="dark"][data-gc-accent="'+family+'"]',modes.dark);
  css+="@media (prefers-color-scheme: dark) {\n";
- css+=block('  :root:not([data-gc-theme]), :root[data-gc-theme="auto"], .gc-app[data-gc-theme="auto"]',{...t.semantic.dark,...wcnColors("dark"),...t.accents.lagoon.dark},"color-scheme: dark;");
- for(const [family,modes] of Object.entries(t.accents))css+=block('  :root:not([data-gc-theme])[data-gc-accent="'+family+'"], :root[data-gc-theme="auto"][data-gc-accent="'+family+'"], .gc-app[data-gc-theme="auto"][data-gc-accent="'+family+'"]',modes.dark);
+ css+=block('  :root[data-gc-theme="auto"], .gc-app[data-gc-theme="auto"]',{...t.semantic.dark,...wcnColors("dark"),...t.accents.neutral.dark},"color-scheme: dark;");
+ for(const [family,modes] of Object.entries(t.accents))css+=block('  :root[data-gc-theme="auto"][data-gc-accent="'+family+'"], .gc-app[data-gc-theme="auto"][data-gc-accent="'+family+'"]',modes.dark);
  css+="}\n";
  css+=':root[data-gc-contrast="more"], .gc-app[data-gc-theme][data-gc-contrast="more"] { --gc-lens-fill: var(--gc-lens-solid); --gc-outline-soft: var(--gc-outline); --gc-shadow-1: none; --gc-shadow-2: none; --gc-shadow-3: none; --gc-shadow-4: none; }\n';
  css+='@media (prefers-contrast: more) { :root:not([data-gc-contrast="normal"]), .gc-app[data-gc-theme]:not([data-gc-contrast="normal"]) { --gc-lens-fill: var(--gc-lens-solid); --gc-outline-soft: var(--gc-outline); } }\n';

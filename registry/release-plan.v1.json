@@ -45,7 +45,7 @@
     "requiringClassification": [],
     "releaseLimitations": [
       "The legacy root entry point is explicitly preview-compatibility and re-exports preview controllers; @goreecloud/ui/foundation provides a narrow candidate Stable web entry, with final acceptance still open",
-      "No default GoreeCloud hue or appearance mode is mandatory; each app can select its own",
+      "Neutral grayscale and light by default; explicit user-selected colors and appearance remain supported",
       "Native token outputs are deterministic resources, not native component SDKs",
       "No native device or consumer app is certified by the web package",
       "Circular WCN is a preview-only web controller; native window management, founder visual acceptance and consumer adoption remain unverified."
@@ -126,7 +126,7 @@
     },
     {
       "id": "real-web-acceptance",
-      "requirement": "Record supported-browser and representative mobile/tablet/desktop visual and functional evidence, including dark/light and independent per-app hue; document unsupported engines rather than imply support",
+      "requirement": "Record supported-browser and representative mobile/tablet/desktop visual and functional evidence, including dark/light and neutral light defaults and explicit user-selected appearance and accents; document unsupported engines rather than imply support",
       "blocking": true,
       "status": "open",
       "evidence": []

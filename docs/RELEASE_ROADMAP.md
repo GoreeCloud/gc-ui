@@ -21,7 +21,7 @@ Targets after 1.0 are **sequencing candidates**, not commitments to unverified f
 
 The proposed frozen direct exports are `./foundation`, `./tokens`, `./tokens.css`, `./components.css`, `./glass.css`, `./icons`, `./icon-sprite`, `./icon-registry`, `./theme` and `./patterns`. These are **candidates only**, not currently Stable. The advanced `./commands`, `./menu`, `./table`, `./tree`, `./combobox`, `./bottom-nav`, `./navigation-rail`, `./signal-board` and `./window-command-nodes` remain **preview until individually qualified**. The root `.` export currently re-exports both groups, so the pre-1.0 public-API audit must explicitly document each root symbol or introduce a compatible, clearly marked preview boundary. Do not silently remove or falsely call them Stable. All currently exported paths must remain represented in the registry classification.
 
-**Color and appearance freedom is permanent:** GoreeCloud UI requires no global hue, default brand color, or mandatory light/dark appearance. Each authorized application can select an independent accessible accent, visual palette and supported appearance; the illustrative Iris/Lagoon/Ember/Moss presets do not impose a brand choice. Cloud Lens may use frosted glass selectively with solid, reduced-transparency and forced-color fallbacks.
+**Founder color-neutral directive (December 1, 2026):** Default to neutral grayscale and light appearance; honor explicit user-selected dark/system appearance and accents. Functional semantic colors remain supported. Native defaults and downstream adoption require separate qualification. Cloud Lens retains solid, reduced-transparency and forced-color fallbacks.
 
 
 ### Evidence timestamp integrity (November 15, 2026 hardening)

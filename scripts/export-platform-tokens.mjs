@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const src = JSON.parse(readFileSync(join(root, "tokens/gc.tokens.json"), "utf8"));
-const accents = ["iris", "lagoon", "ember", "moss"];
+const accents = ["iris", "lagoon", "ember", "moss", "neutral"];
 const modes = ["light", "dark"];
 const roles = ["canvas", "surface", "surface-tonal", "text", "text-soft", "outline", "outline-soft",
   "positive", "on-positive", "warning", "on-warning", "negative", "on-negative",
@@ -64,7 +64,7 @@ const flat = Object.entries(matrix).flatMap(([name,colors]) => Object.entries(co
   return { accent,mode,role,color,key:accent+"_"+mode+"_"+snake(role),camel:pretty(accent)+pretty(mode)+pretty(role) };
 }));
 
-// Standalone resources carry all eight palettes; consuming apps select active values at runtime.
+// Standalone resources carry all ten palettes; consuming apps select active values at runtime.
 // Color-only adapters do not implement native layout, controls, animations or OS accessibility.
 const android = ['<?xml version="1.0" encoding="utf-8"?>',
   '<!-- '+heading+' -->','<resources>',

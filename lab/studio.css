@@ -7,13 +7,13 @@
 
 /* Quiet, legible frame: editorial sidebar, discrete glass toolbar, content canvas. */
 .gc-lab-shell {
-  --gc-studio-ink: #171D2A;       /* canonical semantic.dark.surface */
-  --gc-studio-ink-tonal: #252D3D; /* canonical semantic.dark.surface-tonal */
-  --gc-studio-ink-text: #F2F4FB;  /* canonical semantic.dark.text */
-  --gc-studio-ink-muted: #CED5E5; /* canonical semantic.dark.text-soft */
+  --gc-studio-ink: #1C1C1C;       /* canonical semantic.dark.surface */
+  --gc-studio-ink-tonal: #292929; /* canonical semantic.dark.surface-tonal */
+  --gc-studio-ink-text: #F4F4F4;  /* canonical semantic.dark.text */
+  --gc-studio-ink-muted: #D5D5D5; /* canonical semantic.dark.text-soft */
   --gc-studio-paper: #FFFFFF;     /* canonical semantic.light.surface */
-  --gc-studio-paper-ink: #1B2030; /* canonical semantic.light.text */
-  --gc-studio-diffuse: #EEF0F7;   /* canonical semantic.light.surface-tonal */
+  --gc-studio-paper-ink: #202020; /* canonical semantic.light.text */
+  --gc-studio-diffuse: #EEEEEE;   /* canonical semantic.light.surface-tonal */
 }
 .gc-app .gc-lab-shell { background:var(--gc-canvas); }
 .gc-app .gc-lab-shell.gc-navigation-shell { --gc-navigation-rail-expanded:272px; }
