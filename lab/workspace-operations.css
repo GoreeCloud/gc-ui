@@ -1,0 +1,11 @@
+.gc-ops-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:var(--gc-space-3);}
+.gc-ops-controls label {display:grid;gap:var(--gc-space-2);min-inline-size:0;}
+#ops-chart {inline-size:100%;max-block-size:18rem;display:block;background:var(--gc-surface-tonal);border-radius:var(--gc-radius-md);color:var(--gc-text);}
+#ops-feedback {min-block-size:5rem;}
+/* Static loading geometry, no repeated animation. Transition timing is token-owned. */
+#ops-feedback .gc-skeleton::after {animation:none!important;}
+#ops-actions button[disabled] {opacity:.6;}
+@media(prefers-reduced-motion:reduce) {
+ .gc-craft #ops-actions button,.gc-craft #ops-retry {transition:none!important;transform:none!important;}
+}
+@media(forced-colors:active) { #ops-chart {border:1px solid CanvasText;color:CanvasText;background:Canvas;} }

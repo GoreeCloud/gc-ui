@@ -6,6 +6,7 @@
  */
 import assert from "node:assert/strict";
 import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
+import { operationsState, verifyOperations } from "./browser-workspace-operations-acceptance.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -236,6 +237,21 @@ try{
           verifyWorkspace(await page.evaluate(workspaceState),{prior:true,theme:"dark",review:"declined",level:"45%"});
           assert.deepEqual(errors,[],engine+" uncaught workspace errors");
           console.log(engine+" "+scenario.name+": workspace craft interaction passed");
+          await page.goto(base+"/lab/workspace-operations.html",{waitUntil:"load"});
+          verifyOperations(await page.evaluate(operationsState));
+          await page.locator("#ops-period").selectOption("prior");
+          for(const type of ["line","area","stacked","radial","heatmap"]){
+            await page.locator("#ops-chart-type").selectOption(type);
+            verifyOperations(await page.evaluate(operationsState),{type,prior:true});
+          }
+          await page.locator("#ops-state").selectOption("offline");
+          await page.locator("#ops-retry").click();
+          assert.ok(await page.locator('[data-action="start"]').isDisabled());
+          await page.locator('[data-action="approve"]').click();
+          await page.locator('[data-action="start"]').click();
+          await page.locator('[data-action="finish"]').click();
+          verifyOperations(await page.evaluate(operationsState),{type:"heatmap",prior:true,state:"loading",trace:"Demo completion confirmed",complete:true});
+          assert.deepEqual(errors,[],engine+" uncaught operations preview errors");
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }

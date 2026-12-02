@@ -18,3 +18,13 @@ Open lab/workspace-craft.html through the existing local source lab. The current
 Release gate: exact-source browser geometry and keyboard tests, rendered visual/contrast review, native platform equivalents if appropriate, consumer integration, and independent stable acceptance. No library redistribution or commercial license acquisition authorized or performed.
 
 Browser qualification is wired to the existing isolated Chromium and Firefox/WebKit runners, including 320px geometry, keyboard activation, chart/table agreement, review focus restoration and preference changes. Browser results must be verified separately from the Node contract suite; headless captures do not constitute human visual acceptance.
+
+## Concurrent expansion — 2026-12-01
+
+- Five original SVG chart renderers (line, area, stacked capacity, radial capacity, heatmap) share a validated seven-day series, fixed scale and exact accessible table. No external renderer or data source.
+- Operations preview composes the existing ten semantic async states, static loading placeholders and explicit local retry; denied permission never enables retry.
+- The execution trace is a local simulation with approval, start, explicit completion, failure, cancellation, decline and reset; it cannot start before approval. Running progress remains indeterminate until simulated confirmation. This is not backend authorization or a real agent executor.
+- Corrected a Chromium regression where the foundation's important near-zero transition-duration overrode the preview's zero-duration reduced-motion declaration. The targeted override retains the zero-duration assertion and verifies the media preference is active. Exact hosted rerun remains required.
+- Added an independently imported Flutter preview adapter using the caller's existing semantic Material theme for exact-value series and status feedback, plus the same gated trace transition rules. Local Flutter 3.27.4: offline dependency resolution, 23/23 full package tests, focused analysis clean. This is not a deployed Android APK or Linux application, nor full native chart parity.
+- Web npm run check passed 338/338 tests. Added Chromium and Firefox/WebKit acceptance for all chart types, data agreement, compact geometry, explicit retry and trace gating. Hosted execution and visual inspection pending.
+- Consumer migrations and Stable 1.0 remain unchanged. No new dependencies, service calls, production data, publishing, or deployment. Generated Flutter build/cache/lock artifacts excluded from commit.

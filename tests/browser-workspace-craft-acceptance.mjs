@@ -10,6 +10,7 @@ export function workspaceState(){
     values:[...get("craft-values").querySelectorAll("td")].map(el=>Number(el.textContent)),
     bars:bars.map(el=>parseFloat(el.style.getPropertyValue("--craft-height"))),
     motion:getComputedStyle(bars[0]).transitionDuration,
+    reduced:matchMedia("(prefers-reduced-motion: reduce)").matches,
     focused:document.activeElement.id,
     disabled:[get("craft-approve").disabled,get("craft-decline").disabled,get("craft-reset").disabled]};
 }
@@ -24,5 +25,5 @@ export function verifyWorkspace(state,{prior=false,theme="light",review="pending
   assert.equal(state.review,review==="pending"?"Pending review":"Demo "+review);
   assert.deepEqual(state.disabled,review==="pending"?[false,false,true]:[true,true,false]);
   assert.equal(state.level,level);
-  if(reduced) assert.ok(state.motion.split(",").every(v=>parseFloat(v)===0),"Motion preference ignored");
+  if(reduced){ assert.equal(state.reduced,true,"Reduced-motion media was not active"); assert.ok(state.motion.split(",").every(v=>parseFloat(v)===0),"Motion preference ignored: "+state.motion); }
 }

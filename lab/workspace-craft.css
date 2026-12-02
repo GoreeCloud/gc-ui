@@ -20,5 +20,5 @@
 .gc-craft-timeline { margin:0; padding-inline-start:var(--gc-space-6); display:grid; gap:var(--gc-space-4); }
 .gc-craft-timeline li { padding-inline-start:var(--gc-space-2); }
 #craft-level { inline-size:100%; min-block-size:var(--gc-touch-min); accent-color:var(--gc-brand); }
-@media(prefers-reduced-motion:reduce) { .gc-craft-bars span,.gc-craft .gc-button { transition:none; } .gc-craft .gc-button:active { transform:none; } }
+@media(prefers-reduced-motion:reduce) { .gc-craft-bars span,.gc-craft .gc-button { transition:none!important; } .gc-craft .gc-button:active { transform:none; } }
 @media(forced-colors:active) { .gc-craft-bars { border:1px solid CanvasText; } .gc-craft-bars span { background:CanvasText; forced-color-adjust:none; } }

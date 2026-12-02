@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
+import { operationsState, verifyOperations } from "./browser-workspace-operations-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -1782,6 +1783,34 @@ try {
     verifyWorkspace(await read(),{prior:true,theme:"dark",reduced:true});
     await browser.screenshot(join(directory,"gc-ui-workspace-craft-dark-"+width+".png"));
     console.log("Workspace craft Chromium "+width+": keyboard activation, chart values and review focus passed");
+  }
+
+  // Operations preview: real computed geometry and bounded, local interactions.
+  for(const width of [320,900]){
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/workspace-operations.html");
+    const read=()=>browser.evaluate("("+operationsState.toString()+")()");
+    const select=async(id,value)=>browser.evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(value)+";el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    const activate=async action=>{
+      await browser.evaluate("document.querySelector('[data-action="+action+"]').focus()");
+      await browser.pressSpace();
+    };
+    verifyOperations(await read());
+    await select("ops-period","prior");
+    for(const type of ["line","area","stacked","radial","heatmap"]){
+      await select("ops-chart-type",type);
+      verifyOperations(await read(),{type,prior:true});
+    }
+    await select("ops-state","error");
+    verifyOperations(await read(),{type:"heatmap",prior:true,state:"error"});
+    await browser.evaluate("document.getElementById('ops-retry').focus()");
+    await browser.pressSpace();
+    verifyOperations(await read(),{type:"heatmap",prior:true,state:"loading"});
+    assert.ok(!(await read()).active.includes("start"));
+    await activate("approve");await activate("start");await activate("finish");
+    verifyOperations(await read(),{type:"heatmap",prior:true,state:"loading",trace:"Demo completion confirmed",complete:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-operations-"+width+".png"));
+    console.log("Workspace operations Chromium "+width+": chart values, feedback, review gate and reflow passed");
   }
 
   // Real Chromium computed-style acceptance for the optional glass package.
