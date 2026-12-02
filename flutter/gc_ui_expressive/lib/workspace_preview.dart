@@ -158,3 +158,62 @@ class GoreeWorkspaceSeries extends StatelessWidget {
     );
   }
 }
+
+/// Compact, accessible comparative series using the existing caller theme.
+/// Values are validated before display. No animated or color-only encoding.
+class GoreeWorkspaceComparison extends StatelessWidget {
+  final List<int> primary;
+  final List<int> baseline;
+  final int maximum;
+  final int day;
+  final bool showComparison;
+  const GoreeWorkspaceComparison({
+    super.key,
+    required this.primary,
+    required this.baseline,
+    this.maximum = 30,
+    this.day = 0,
+    this.showComparison = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (primary.length != 7 ||
+        baseline.length != 7 ||
+        maximum <= 0 ||
+        day < 0 ||
+        day >= 7 ||
+        [...primary, ...baseline]
+            .any((value) => value < 0 || value > maximum)) {
+      throw ArgumentError('Invalid comparison series or day');
+    }
+    final a = primary.fold<int>(0, (sum, value) => sum + value);
+    final b = baseline.fold<int>(0, (sum, value) => sum + value);
+    String signed(int value) => value > 0 ? '+$value' : '$value';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Primary total: $a'),
+            if (showComparison)
+              Text('Baseline total: $b; difference: ${signed(a - b)}'),
+            Semantics(
+              liveRegion: true,
+              child: Text('Day ${day + 1}: primary ${primary[day]}'
+                  '${showComparison ? ', baseline ${baseline[day]}, difference ${signed(primary[day] - baseline[day])}' : ''}'),
+            ),
+            for (var i = 0; i < 7; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Text('Day ${i + 1}: ${primary[i]} of $maximum'
+                    '${showComparison ? ' / baseline ${baseline[i]}' : ''}'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

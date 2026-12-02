@@ -1,6 +1,7 @@
 import {summarize} from "./workspace-craft-model.js";
 import {renderChart} from "./craft-charts.js";
 import {operationFeedback,traceTransition,availableActions,traceProgress} from "./craft-operations.js";
+import {beginReceipt,applyReceipt} from "./craft-receipts.js";
 const get=id=>document.getElementById(id);
 const chart=get("ops-chart"),kind=get("ops-chart-type"),period=get("ops-period");
 const cells=[...get("ops-chart-values").querySelectorAll("td")];
@@ -23,6 +24,7 @@ retry.addEventListener("click",()=>{stateSelect.value="loading";refreshFeedback(
 const traceLabels={review:"Awaiting review",approved:"Approved — not started",running:"Demo running",complete:"Demo completion confirmed",declined:"Declined",failed:"Demo failed",cancelled:"Cancelled"};
 const actions=[...get("ops-actions").querySelectorAll("button")];
 let trace="review";
+let receipt=beginReceipt("synthetic-operation");
 function refreshTrace(){
  get("ops-trace-state").textContent=traceLabels[trace];
  get("ops-progress").replaceChildren(traceProgress(trace));
@@ -31,6 +33,10 @@ function refreshTrace(){
 }
 for(const button of actions)button.addEventListener("click",()=>{
  trace=traceTransition(trace,button.dataset.action);
+ if(button.dataset.action==="reset")receipt=beginReceipt("synthetic-operation");
+ else receipt=applyReceipt(receipt,{operationId:receipt.operationId,revision:receipt.revision+1,state:trace,
+  ...(trace==="complete"?{evidenceId:"synthetic-completion"}:{})});
+ get("ops-receipt").textContent=receipt.evidenceId?"Synthetic receipt: "+receipt.evidenceId:"No completion receipt.";
  const log=get("ops-trace-log");
  if(button.dataset.action==="reset")log.replaceChildren();
  const item=document.createElement("li");item.textContent=traceLabels[trace];log.append(item);

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoreeCloud UI — Comparative charts preview</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./workspace-craft.css"><link rel="stylesheet" href="./workspace-operations.css"><link rel="stylesheet" href="./workspace-comparison.css">
+<script type="module" src="./workspace-comparison.js"></script>
+</head>
+<body class="gc-app">
+<a class="gc-link-skip" href="#main">Skip to content</a>
+<main id="main" class="gc-container gc-stack gc-craft">
+<header class="gc-craft-header"><div><a href="./workspace-operations.html">Operations and charts</a><h1 class="gc-title">Comparative activity</h1><p>Seven-day synthetic data. Compare periods on the same 0–30 scale.</p></div><label class="gc-check"><input id="compare-dark" type="checkbox"> Dark appearance</label></header>
+<section class="gc-card gc-stack" aria-labelledby="compare-title">
+<h2 id="compare-title">Verification activity</h2>
+<div class="gc-ops-controls">
+<label for="compare-type">Visualization<select class="gc-select" id="compare-type"><option value="line">Line</option><option value="area">Area</option></select></label>
+<label for="compare-period">Primary period<select class="gc-select" id="compare-period"><option value="week">Current</option><option value="prior">Previous</option></select></label>
+<label for="compare-day">Inspect day<select class="gc-select" id="compare-day"><option value="0">Day 1</option><option value="1">Day 2</option><option value="2">Day 3</option><option value="3">Day 4</option><option value="4">Day 5</option><option value="5">Day 6</option><option value="6">Day 7</option></select></label>
+</div>
+<label class="gc-check"><input id="compare-enabled" type="checkbox" checked> Show comparison period</label>
+<div class="gc-compare-legend" aria-label="Chart legend">
+<span><span class="gc-compare-key" aria-hidden="true"></span><span id="compare-primary-label">Current (solid)</span></span>
+<span id="compare-baseline-legend"><span class="gc-compare-key gc-compare-key--dashed" aria-hidden="true"></span><span id="compare-baseline-label">Previous (dashed)</span></span>
+</div>
+<figure class="gc-craft-figure">
+<figcaption>Daily checks — maximum 30 per day</figcaption>
+<svg id="compare-chart" viewBox="0 0 324 162" aria-hidden="true" focusable="false"></svg>
+<output id="compare-summary" role="status">Current: 144; previous: 112; difference: +32.</output>
+<output id="compare-inspection" role="status" class="gc-compare-inspection">Day 1: current 12, previous 9, difference +3.</output>
+<details><summary>View exact comparative data</summary>
+<table class="gc-craft-table"><caption>Seven-day verification counts</caption><thead><tr><th scope="col">Day</th><th scope="col" id="compare-primary-head">Current</th><th scope="col" id="compare-baseline-head">Previous</th></tr></thead>
+<tbody id="compare-values">
+<tr><th scope="row">1</th><td>12</td><td>9</td></tr><tr><th scope="row">2</th><td>18</td><td>13</td></tr><tr><th scope="row">3</th><td>16</td><td>17</td></tr><tr><th scope="row">4</th><td>24</td><td>14</td></tr><tr><th scope="row">5</th><td>20</td><td>19</td></tr><tr><th scope="row">6</th><td>28</td><td>22</td></tr><tr><th scope="row">7</th><td>26</td><td>18</td></tr>
+</tbody></table></details>
+</figure>
+</section>
+<section class="gc-card gc-stack" aria-labelledby="motion-title">
+<h2 id="motion-title">Motion preferences</h2>
+<p>Preview a short token-driven surface transition. System reduced motion always overrides the optional preview.</p>
+<label class="gc-check"><input type="checkbox" id="motion-enabled"> Enable optional motion</label>
+<button class="gc-button gc-button--outline" type="button" id="motion-toggle" aria-pressed="false">Toggle emphasis</button>
+<div id="motion-sample" class="gc-compare-motion" data-active="false">Emphasis sample</div>
+<p id="motion-status" role="status">Motion disabled by default.</p>
+</section>
+</main></body></html>

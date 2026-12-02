@@ -47,4 +47,29 @@ void main() {
     expect(find.text('Total: 144'), findsOneWidget);
     expect(find.text('Day 6: 28 of 30'), findsOneWidget);
   });
+  testWidgets(
+      'comparison exposes exact signed differences and can hide baseline',
+      (tester) async {
+    Future<void> render(bool compare) async {
+      await tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+              body: SingleChildScrollView(
+        child: GoreeWorkspaceComparison(
+          primary: const [12, 18, 16, 24, 20, 28, 26],
+          baseline: const [9, 13, 17, 14, 19, 22, 18],
+          day: 2,
+          showComparison: compare,
+        ),
+      ))));
+    }
+
+    await render(true);
+    expect(find.text('Primary total: 144'), findsOneWidget);
+    expect(find.text('Baseline total: 112; difference: +32'), findsOneWidget);
+    expect(find.text('Day 3: primary 16, baseline 17, difference -1'),
+        findsOneWidget);
+    await render(false);
+    expect(find.text('Day 3: primary 16'), findsOneWidget);
+    expect(find.text('Baseline total: 112; difference: +32'), findsNothing);
+  });
 }

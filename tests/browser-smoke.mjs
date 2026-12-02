@@ -18,6 +18,7 @@ import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
 import { operationsState, verifyOperations } from "./browser-workspace-operations-acceptance.mjs";
+import { comparisonState, verifyComparison } from "./browser-workspace-comparison-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -1811,6 +1812,21 @@ try {
     verifyOperations(await read(),{type:"heatmap",prior:true,state:"loading",trace:"Demo completion confirmed",complete:true});
     await browser.screenshot(join(directory,"gc-ui-workspace-operations-"+width+".png"));
     console.log("Workspace operations Chromium "+width+": chart values, feedback, review gate and reflow passed");
+  }
+
+  for(const width of [320,900]){
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/workspace-comparison.html");
+    const read=()=>browser.evaluate("("+comparisonState.toString()+")()");
+    const select=async(id,value)=>browser.evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(value)+";el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    const toggle=async id=>{await browser.evaluate("document.getElementById("+JSON.stringify(id)+").focus()");await browser.pressSpace();};
+    verifyComparison(await read(),{reduced:true});
+    await select("compare-period","prior");await select("compare-type","area");await select("compare-day","2");
+    verifyComparison(await read(),{prior:true,day:2,reduced:true});
+    await toggle("compare-enabled");await toggle("motion-enabled");await toggle("motion-toggle");
+    verifyComparison(await read(),{prior:true,compare:false,day:2,motion:true,reduced:true,active:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-comparison-"+width+".png"));
+    console.log("Workspace comparison Chromium "+width+": legends, exact values, inspection and reduced motion passed");
   }
 
   // Real Chromium computed-style acceptance for the optional glass package.

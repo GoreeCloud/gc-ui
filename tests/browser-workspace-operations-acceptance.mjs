@@ -9,6 +9,7 @@ export function operationsState(){
   state:get("ops-feedback").querySelector("[data-gc-async-state]")?.dataset.gcAsyncState,
   retry:get("ops-retry").disabled,
   trace:get("ops-trace-state").textContent,
+  receipt:get("ops-receipt").textContent,
   progress:get("ops-progress").querySelector("progress")?.getAttribute("value"),
   active:[...get("ops-actions").querySelectorAll("button:not(:disabled)")].map(el=>el.dataset.action),
   history:[...get("ops-trace-log").children].map(el=>el.textContent)};
@@ -20,4 +21,5 @@ export function verifyOperations(s,{type="line",prior=false,state="ready",trace=
  assert.ok(s.caption.includes(prior?"112":"144"),"Chart caption total differs");
  assert.equal(s.state,state);assert.equal(s.retry,!["error","offline","timed-out"].includes(state));
  assert.equal(s.trace,trace);assert.equal(s.progress,complete?"1":null);
+ assert.equal(s.receipt,complete?"Synthetic receipt: synthetic-completion":"No completion receipt.");
 }

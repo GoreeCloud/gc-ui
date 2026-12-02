@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {beginReceipt,applyReceipt} from "../lab/craft-receipts.js";
+const report=(revision,state,extra={})=>({operationId:"demo-1",revision,state,...extra});
+test("host receipts preserve approval and evidence gates",()=>{
+ let s=beginReceipt("demo-1");
+ assert.throws(()=>applyReceipt(s,report(1,"running")),RangeError);
+ s=applyReceipt(s,report(1,"approved"));
+ s=applyReceipt(s,report(2,"running",{done:1,total:3}));
+ assert.throws(()=>applyReceipt(s,report(3,"complete")),TypeError);
+ assert.throws(()=>applyReceipt(s,report(3,"complete",{evidenceId:"receipt",done:2,total:3})),RangeError);
+ s=applyReceipt(s,report(3,"complete",{evidenceId:"receipt",done:3,total:3,secret:"not retained"}));
+ assert.equal(s.state,"complete");assert.equal(s.evidenceId,"receipt");assert.equal(Object.hasOwn(s,"secret"),false);
+ assert.throws(()=>applyReceipt(s,report(4,"running")),RangeError);
+});
+test("mismatched, stale and malformed receipts fail closed",()=>{
+ const s=beginReceipt("demo-1");
+ assert.throws(()=>beginReceipt("<script>"),TypeError);
+ assert.throws(()=>applyReceipt(s,report(1,"approved",{operationId:"other"})),TypeError);
+ assert.throws(()=>applyReceipt(s,report(2,"approved")),RangeError);
+ const a=applyReceipt(s,report(1,"approved"));
+ const r=applyReceipt(a,report(2,"running",{done:2,total:3}));
+ assert.throws(()=>applyReceipt(r,report(3,"running",{done:1,total:3})),RangeError);
+ assert.throws(()=>applyReceipt(r,report(3,"running",{done:NaN,total:3})),RangeError);
+ assert.throws(()=>applyReceipt(r,report(3,"running",{done:2,total:4})),RangeError);
+ assert.equal(applyReceipt(r,report(3,"running")).done,2);
+ assert.throws(()=>applyReceipt(r,report(3,"complete",{evidenceId:"receipt"})),RangeError);
+ assert.throws(()=>applyReceipt(r,report(3,"complete",{evidenceId:"receipt",done:2,total:2})),RangeError);
+ assert.equal(applyReceipt(r,report(3,"failed")).state,"failed");
+});

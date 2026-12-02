@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
 import { operationsState, verifyOperations } from "./browser-workspace-operations-acceptance.mjs";
+import { comparisonState, verifyComparison } from "./browser-workspace-comparison-acceptance.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -252,6 +253,18 @@ try{
           await page.locator('[data-action="finish"]').click();
           verifyOperations(await page.evaluate(operationsState),{type:"heatmap",prior:true,state:"loading",trace:"Demo completion confirmed",complete:true});
           assert.deepEqual(errors,[],engine+" uncaught operations preview errors");
+          await page.emulateMedia({reducedMotion:"reduce"});
+          await page.goto(base+"/lab/workspace-comparison.html",{waitUntil:"load"});
+          verifyComparison(await page.evaluate(comparisonState),{reduced:true});
+          await page.locator("#compare-period").selectOption("prior");
+          await page.locator("#compare-day").selectOption("2");
+          await page.locator("#compare-type").selectOption("area");
+          await page.locator("#compare-enabled").uncheck();
+          await page.locator("#motion-enabled").check();
+          await page.locator("#motion-toggle").click();
+          verifyComparison(await page.evaluate(comparisonState),{prior:true,compare:false,day:2,motion:true,reduced:true,active:true});
+          assert.deepEqual(errors,[],engine+" uncaught comparison preview errors");
+
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }

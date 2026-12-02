@@ -28,3 +28,13 @@ Browser qualification is wired to the existing isolated Chromium and Firefox/Web
 - Added an independently imported Flutter preview adapter using the caller's existing semantic Material theme for exact-value series and status feedback, plus the same gated trace transition rules. Local Flutter 3.27.4: offline dependency resolution, 23/23 full package tests, focused analysis clean. This is not a deployed Android APK or Linux application, nor full native chart parity.
 - Web npm run check passed 338/338 tests. Added Chromium and Firefox/WebKit acceptance for all chart types, data agreement, compact geometry, explicit retry and trace gating. Hosted execution and visual inspection pending.
 - Consumer migrations and Stable 1.0 remain unchanged. No new dependencies, service calls, production data, publishing, or deployment. Generated Flutter build/cache/lock artifacts excluded from commit.
+
+## Comparative data and receipt model — 2026-12-01 CST
+
+The preceding commit 17a984820f22716ac3c2d3087d91a8958311fb65 passed all seven hosted checks, including Chromium, Firefox/WebKit, Flutter and cross-Node package reproducibility.
+
+The comparison lab adds a shared-scale line/area comparison with solid/dashed legends, signed total and daily differences, a native day selector, a hide-comparison option, and matching exact-value tables. A local motion example is disabled by default and uses canonical transition tokens only when enabled; system reduced motion overrides it. The Flutter adapter adds an accessible comparative exact-value readout, not native line/area drawing parity.
+
+The host receipt reducer validates operation IDs, ordered revisions, permitted state changes, measured progress and completion evidence references. It rejects stale or mismatched receipts, inconsistent measurements and premature completion. Arbitrary extra report fields are not retained. The operations lab uses only explicitly simulated receipts. The reducer is a presentation contract, not authentication, permission enforcement, a verified evidence store or real backend integration; a real host must independently enforce all of those boundaries.
+
+Local web check: 342 tests passed. Flutter 3.27.4: 24 tests passed; focused analysis clean after formatting corrections. Browser acceptance assertions added for exact values, legend/filter behavior, keyboard interaction, reduced motion and simulated receipt display. Exact new hosted CI, human visual review, native runtime verification, stable exports and consumer integration remain outstanding.
