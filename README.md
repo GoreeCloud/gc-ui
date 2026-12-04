@@ -40,6 +40,10 @@ There is no tracking, persistence, network access, third-party font, or bundled 
 
 The availability-feedback controller now also captures planned form submissions (including Enter and requestSubmit) and planned submitters, without altering implemented forms. Real backend permissions remain independent.
 
+## Workspace Craft (experimental)
+
+The [workspace preview](docs/WORKSPACE_CRAFT_PREVIEW.md) includes original charts, comparison and operational patterns. The [private preview package](experimental/workspace/README.md) is separate from the Stable 1.0 exports; no published SDK or consumer migration is implied.
+
 ## Planned-feature feedback (alpha)
 
 The shared `initAvailabilityFeedback()` controller keeps intentionally planned native button/link actions visible and announces truthful, accessible "Not available yet" feedback without side effects. It intercepts only marked native controls and is **not** a security or authorization gate. The reference lab includes a planned Mesh integrations control; other applications are not yet migrated. See [availability-feedback contract and safety boundaries](docs/AVAILABILITY_FEEDBACK.md).

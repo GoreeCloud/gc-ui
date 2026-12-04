@@ -16,6 +16,9 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
+import { operationsState, verifyOperations } from "./browser-workspace-operations-acceptance.mjs";
+import { comparisonState, verifyComparison } from "./browser-workspace-comparison-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -33,7 +36,7 @@ const server = createServer(async (req, res) => {
     if (req.method !== "GET") { res.writeHead(405); res.end(); return; }
     const url = new URL(req.url, "http://localhost");
     const relative = url.pathname === "/lab/" ? "lab/index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (!/^(src|lab|tests|assets)\//.test(relative)) { res.writeHead(404); res.end(); return; }
+    if (!/^(src|lab|tests|assets)\//.test(relative) && !/^experimental\/workspace\/src\/(charts|comparison|receipts)\.js$/.test(relative)) { res.writeHead(404); res.end(); return; }
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep)) { res.writeHead(403); res.end(); return; }
     const bytes = await readFile(file);
@@ -1826,6 +1829,75 @@ try {
     {fast:"0ms",base:"0ms",slow:"0ms"},"Configured application bypassed reduced motion");
   console.log("Chromium app-scoped reduced-motion tokens: passed");
 
+
+  // Workspace Craft: source page interactions and compact geometry.
+  for(const width of [320,900]){
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/workspace-craft.html");
+    const read=()=>browser.evaluate("("+workspaceState.toString()+")()");
+    const activate=async selector=>{
+      await browser.evaluate("document.querySelector("+JSON.stringify(selector)+").focus()");
+      await browser.pressSpace();
+    };
+    verifyWorkspace(await read(),{reduced:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-craft-light-"+width+".png"));
+    await activate('input[value="prior"]');
+    await activate("#craft-dark");
+    await activate("#craft-approve");
+    const approved=await read();
+    verifyWorkspace(approved,{prior:true,theme:"dark",review:"approved",reduced:true});
+    assert.equal(approved.focused,"craft-reset");
+    await activate("#craft-reset");
+    await activate("#craft-decline");
+    verifyWorkspace(await read(),{prior:true,theme:"dark",review:"declined",reduced:true});
+    await activate("#craft-reset");
+    verifyWorkspace(await read(),{prior:true,theme:"dark",reduced:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-craft-dark-"+width+".png"));
+    console.log("Workspace craft Chromium "+width+": keyboard activation, chart values and review focus passed");
+  }
+
+  // Operations preview: real computed geometry and bounded, local interactions.
+  for(const width of [320,900]){
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/workspace-operations.html");
+    const read=()=>browser.evaluate("("+operationsState.toString()+")()");
+    const select=async(id,value)=>browser.evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(value)+";el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    const activate=async action=>{
+      await browser.evaluate("document.querySelector('[data-action="+action+"]').focus()");
+      await browser.pressSpace();
+    };
+    verifyOperations(await read());
+    await select("ops-period","prior");
+    for(const type of ["line","area","stacked","radial","heatmap"]){
+      await select("ops-chart-type",type);
+      verifyOperations(await read(),{type,prior:true});
+    }
+    await select("ops-state","error");
+    verifyOperations(await read(),{type:"heatmap",prior:true,state:"error"});
+    await browser.evaluate("document.getElementById('ops-retry').focus()");
+    await browser.pressSpace();
+    verifyOperations(await read(),{type:"heatmap",prior:true,state:"loading"});
+    assert.ok(!(await read()).active.includes("start"));
+    await activate("approve");await activate("start");await activate("finish");
+    verifyOperations(await read(),{type:"heatmap",prior:true,state:"loading",trace:"Demo completion confirmed",complete:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-operations-"+width+".png"));
+    console.log("Workspace operations Chromium "+width+": chart values, feedback, review gate and reflow passed");
+  }
+
+  for(const width of [320,900]){
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/workspace-comparison.html");
+    const read=()=>browser.evaluate("("+comparisonState.toString()+")()");
+    const select=async(id,value)=>browser.evaluate("(()=>{const el=document.getElementById("+JSON.stringify(id)+");el.value="+JSON.stringify(value)+";el.dispatchEvent(new Event('change',{bubbles:true}));})()");
+    const toggle=async id=>{await browser.evaluate("document.getElementById("+JSON.stringify(id)+").focus()");await browser.pressSpace();};
+    verifyComparison(await read(),{reduced:true});
+    await select("compare-period","prior");await select("compare-type","area");await select("compare-day","2");
+    verifyComparison(await read(),{prior:true,day:2,reduced:true});
+    await toggle("compare-enabled");await toggle("motion-enabled");await toggle("motion-toggle");
+    verifyComparison(await read(),{prior:true,compare:false,day:2,motion:true,reduced:true,active:true});
+    await browser.screenshot(join(directory,"gc-ui-workspace-comparison-"+width+".png"));
+    console.log("Workspace comparison Chromium "+width+": legends, exact values, inspection and reduced motion passed");
+  }
 
   // Real Chromium computed-style acceptance for the optional glass package.
   // Tests solid defaults, opt-in blur, explicit high contrast and forced colors.

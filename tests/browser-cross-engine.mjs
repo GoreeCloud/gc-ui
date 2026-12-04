@@ -5,6 +5,9 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import { workspaceState, verifyWorkspace } from "./browser-workspace-craft-acceptance.mjs";
+import { operationsState, verifyOperations } from "./browser-workspace-operations-acceptance.mjs";
+import { comparisonState, verifyComparison } from "./browser-workspace-comparison-acceptance.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -34,7 +37,7 @@ const server=createServer(async(req,res)=>{
     if(req.method!=="GET"){res.writeHead(405);res.end();return;}
     const path=new URL(req.url,"http://127.0.0.1").pathname;
     const name=path==="/lab/"?"lab/index.html":decodeURIComponent(path.slice(1));
-    if(!/^(lab|src|assets|tests)\//.test(name)){res.writeHead(404);res.end();return;}
+    if(!/^(lab|src|assets|tests)\//.test(name) && !/^experimental\/workspace\/src\/(charts|comparison|receipts)\.js$/.test(name)){res.writeHead(404);res.end();return;}
     const file=resolve(root,name);
     if(!file.startsWith(root+sep)){res.writeHead(403);res.end();return;}
     const bytes=await readFile(file);
@@ -220,6 +223,48 @@ try{
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
           }
+          await page.goto(base+"/lab/workspace-craft.html",{waitUntil:"load"});
+          verifyWorkspace(await page.evaluate(workspaceState));
+          await page.locator('input[value="prior"]').check();
+          await page.locator("#craft-dark").check();
+          await page.locator("#craft-approve").click();
+          const approved=await page.evaluate(workspaceState);
+          verifyWorkspace(approved,{prior:true,theme:"dark",review:"approved"});
+          assert.equal(approved.focused,"craft-reset");
+          await page.locator("#craft-reset").click();
+          await page.locator("#craft-decline").click();
+          await page.locator("#craft-level").focus();
+          await page.locator("#craft-level").press("ArrowRight");
+          verifyWorkspace(await page.evaluate(workspaceState),{prior:true,theme:"dark",review:"declined",level:"45%"});
+          assert.deepEqual(errors,[],engine+" uncaught workspace errors");
+          console.log(engine+" "+scenario.name+": workspace craft interaction passed");
+          await page.goto(base+"/lab/workspace-operations.html",{waitUntil:"load"});
+          verifyOperations(await page.evaluate(operationsState));
+          await page.locator("#ops-period").selectOption("prior");
+          for(const type of ["line","area","stacked","radial","heatmap"]){
+            await page.locator("#ops-chart-type").selectOption(type);
+            verifyOperations(await page.evaluate(operationsState),{type,prior:true});
+          }
+          await page.locator("#ops-state").selectOption("offline");
+          await page.locator("#ops-retry").click();
+          assert.ok(await page.locator('[data-action="start"]').isDisabled());
+          await page.locator('[data-action="approve"]').click();
+          await page.locator('[data-action="start"]').click();
+          await page.locator('[data-action="finish"]').click();
+          verifyOperations(await page.evaluate(operationsState),{type:"heatmap",prior:true,state:"loading",trace:"Demo completion confirmed",complete:true});
+          assert.deepEqual(errors,[],engine+" uncaught operations preview errors");
+          await page.emulateMedia({reducedMotion:"reduce"});
+          await page.goto(base+"/lab/workspace-comparison.html",{waitUntil:"load"});
+          verifyComparison(await page.evaluate(comparisonState),{reduced:true});
+          await page.locator("#compare-period").selectOption("prior");
+          await page.locator("#compare-day").selectOption("2");
+          await page.locator("#compare-type").selectOption("area");
+          await page.locator("#compare-enabled").uncheck();
+          await page.locator("#motion-enabled").check();
+          await page.locator("#motion-toggle").click();
+          verifyComparison(await page.evaluate(comparisonState),{prior:true,compare:false,day:2,motion:true,reduced:true,active:true});
+          assert.deepEqual(errors,[],engine+" uncaught comparison preview errors");
+
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }
