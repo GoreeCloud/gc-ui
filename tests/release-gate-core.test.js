@@ -162,3 +162,41 @@ test("post-commit external decision can qualify unchanged open gate records afte
   assert.equal(check(candidate,{externalEvidence:external}).ready,false,
     "External review cannot override unqualified source status");
 });
+
+
+test("1.1 stabilization has independent exact-version, source and evidence gates",()=>{
+  const draft=check({plan:currentPlan,pkg},{targetVersion:"1.1.0"});
+  assert.equal(draft.ready,false);
+  assert.equal(draft.target,"1.1.0");
+  assert.ok(draft.blockers.includes("Package is not version 1.1.0"));
+  assert.ok(draft.blockers.includes("Independent post-commit 1.1 evidence is required"));
+  const candidate=setup();
+  candidate.pkg.version="1.1.0";
+  candidate.plan.currentPackageVersion="1.1.0";
+  const track=candidate.plan.followOnReleases.find(x=>x.version==="1.1.0");
+  track.status="candidate-verified";
+  const external={schemaVersion:1,packageName:"@goreecloud/ui",targetVersion:"1.1.0",sourceSha:sha,
+    decision:"verified",maintainerApproval:true,reviewer:"Synthetic test reviewer",
+    reviewedAt:"2026-11-13T17:00:00Z",reviewUrl:"https://github.com/GoreeCloud/gc-ui/issues/85",
+    gates:REQUIRED_RELEASE_GATES.map(id=>({id,status:"verified",evidence:[clone(goodEvidence)]}))};
+  assert.equal(check(candidate).ready,false,"1.0 evidence cannot satisfy the independent 1.1 gates");
+  assert.equal(check(candidate,{externalEvidence:external}).ready,true,"Complete synthetic 1.1 metadata may validate; not actual approval");
+  for(const edit of [
+    x=>x.plan.followOnReleases.push(clone(track)),
+    x=>x.plan.followOnReleases[0].baselineSourceSha="0".repeat(40),
+    x=>x.plan.followOnReleases[0].scopeId="unreviewed",
+    x=>x.plan.followOnReleases[0].status="stabilizing",
+    x=>x.plan.followOnReleases[0].gates.pop(),
+    x=>x.plan.followOnReleases[0].gates[0].blocking=false,
+    x=>x.plan.followOnReleases[0].gates[0].status="verified",
+    x=>x.plan.webFoundations.candidateStableExports.pop(),
+    x=>x.plan.webFoundations.rootSymbolClassification.candidateStable.pop()
+  ]){const changed=clone(candidate);edit(changed);assert.equal(check(changed,{externalEvidence:external}).ready,false);}
+  for(const edit of [
+    x=>x.targetVersion="1.0.0",x=>x.sourceSha="0".repeat(40),
+    x=>x.maintainerApproval=false,x=>x.gates=x.gates.filter(g=>g.id!=="real-web-acceptance"),
+    x=>x.gates[0].evidence[0].testedAt="2099-01-01T00:00:00Z"
+  ]){const changed=clone(external);edit(changed);assert.equal(check(candidate,{externalEvidence:changed}).ready,false);}
+  assert.equal(check(candidate,{externalEvidence:external,cleanTree:false}).ready,false);
+  assert.equal(check(candidate,{externalEvidence:external,targetVersion:"1.2.0"}).ready,false);
+});

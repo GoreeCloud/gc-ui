@@ -2,14 +2,14 @@
 
 **Decision (founder direction, 2026-11-13):** Deliver a **narrow, verified GoreeCloud UI 1.0.0 Stable web foundation first**, then release independently validated improvements and optional platforms incrementally as **1.1.0, 1.2.0, 1.3.0, …**. A minor release is additive and backward-compatible; defects may be corrected in patch releases, and breaking Stable contracts require a new major version with migration guidance.
 
-**Current evidence:** The package is still `0.1.0-alpha.0`; this roadmap neither creates a release nor upgrades its maturity. Current GitHub CI validates alpha source, an offline installable tarball, and a local Chromium lab. The current root package entry point exports more than the proposed narrow foundation. Its compatibility boundary must be audited and documented before tagging 1.0.0. Machine-readable scope and fail-closed checks live in [release-plan.v1.json](../registry/release-plan.v1.json).
+**Current evidence (December 3, 2026):** [Stable 1.0.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0) was published December 1 Eastern (December 2 UTC), exact tag `31513cd3fd72c760b4540cd864fd0e0d87446d95`. This is the narrow web-foundation release, not a native SDK or blanket consumer acceptance. Preserve its installed package and rollback source. Machine-readable scope and fail-closed checks live in [release-plan.v1.json](../registry/release-plan.v1.json).
 
 ## Planned scope by release
 
 | Target | Stable deliverable if its own gates pass | Explicitly not inferred |
 | --- | --- | --- |
 | **1.0.0** | Web foundations: semantic tokens, CSS Canvas/Surface/Lens materials, independent theme/appearance configuration, core patterns and icons, package integrity, frozen API subset and verified browser support | No native SDKs, consumer-wide adoption, backend security services, or blanket accessibility certification |
-| **1.1.0** | Expanded and independently tested web interaction controllers plus consumer integration recipes and early verified web pilots | No automatic migration of unrelated products |
+| **1.1.0** | Stabilize backward-compatible content-first web layouts and the mandatory VQ-11 policy; qualify all included changes on the exact new source | No unqualified preview-controller promotion, native certification or automatic consumer migration |
 | **1.2.0** | *Candidate:* first working, compiled and runtime-verified native adapter, e.g. Android Compose, while maintaining the Stable web contract | Generated Kotlin/XML tokens alone are not an Android SDK |
 | **1.3.0** | *Candidate:* verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint native adapter capabilities | A Windows or Linux UI token file is not an installable OS component |
 | **1.4.0** | *Candidate:* verified SwiftUI iOS/macOS adapter capabilities and additional consumer integrations | Apple support requires its own toolchain, device and release evidence |
@@ -45,3 +45,10 @@ The shared UI defines presentation only: GoreeShield governs privacy, Wardveil c
 ### Fail-closed evidence integrity
 
 The read-only `release:status` and `release:verify` checks independently require the exact eight mandatory gating IDs, keep each `blocking: true`, verify the alpha-versus-candidate version contract and root preview compatibility boundary, and require a clean Git working tree and an exact source SHA. Verified gates require nonempty, structured HTTPS evidence records whose recorded source SHA matches that exact revision. Rewriting a gate to nonblocking or deleting it cannot manufacture readiness. Evidence URLs and summaries are **metadata**, not proof that a reviewer opened them or that a test actually passed: the release engineer still must inspect underlying CI, screenshots, packaging and real-world findings. The command never tags, publishes, deploys or accepts a release by itself.
+
+
+## 1.1.0 stabilization admission — December 3, 2026
+
+Feature expansion is frozen for this stabilization track. Reuse [PR #191](https://github.com/GoreeCloud/gc-ui/pull/191), last qualified pre-stabilization revision `b3345fb53ab6801b38a01abf1d314cd8f6ef851c` ([six hosted jobs](https://github.com/GoreeCloud/gc-ui/actions/runs/47244792980)). The independently developed icon, Workspace Craft and Cloud Lens previews are not implicitly included. Older overlapping drafts require reconciliation. The next release scope is content-first web foundations, with the 1.0 public paths and symbols preserved and no automatic promotion of preview controllers. No candidate version bump, tag or publication occurred here.
+
+The existing registry now contains an independent 1.1 track with eight open blocking gates. Run `node scripts/release-readiness.mjs --status --target 1.1.0` to inspect the next target while the actual package still says 1.0.0. Once the exact package version is deliberately changed to 1.1.0 and all version-specific contracts are requalified, the existing `release:verify` publication guard selects the 1.1 gate automatically. The next track requires a clean exact source SHA, the verified previous Stable tag, a reviewed candidate scope, independent same-version post-commit evidence and affirmative maintainer review. It rejects the old 1.0 decision record. Source gate records stay open; do not manufacture approval in the source tree. The existing 1.0 gate is unchanged in purpose. A metadata pass is never visual acceptance or authority to publish. Human screenshot-backed VQ-11 review remains mandatory; no release promotion until all eight gates and actual external evidence pass.

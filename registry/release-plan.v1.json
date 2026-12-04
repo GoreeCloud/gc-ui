@@ -169,8 +169,70 @@
   "followOnReleases": [
     {
       "version": "1.1.0",
-      "status": "planned",
-      "scope": "Expand and stabilize advanced web controllers, consumer setup recipes, initial independently verified web adoption pilots; never imply all consumers migrated"
+      "status": "stabilizing",
+      "scope": "Backward-compatible web foundation: content-first shared layouts and non-waivable VQ-11 visual acceptance. Existing 1.0 Stable export and JS-symbol contracts retained; no preview-controller promotion or platform certification. Other preview branches independently qualified before any explicit inclusion.",
+      "scopeId": "content-first-web-foundation",
+      "baselineTag": "v1.0.0",
+      "baselineSourceSha": "31513cd3fd72c760b4540cd864fd0e0d87446d95",
+      "candidateBaselineSha": "b3345fb53ab6801b38a01abf1d314cd8f6ef851c",
+      "gates": [
+        {
+          "id": "public-api-contract",
+          "requirement": "Preserve the entire frozen 1.0 export and JS-symbol contracts; audit actual candidate package and compatibility with existing consumers.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "reproducible-package",
+          "requirement": "Verify exact version 1.1.0 offline tarball, file hashes, license, declarations, icons and CSS across Node 20/22/24.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "candidate-ci",
+          "requirement": "All required exact-head source, browser, cross-engine and package reproducibility jobs pass.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "real-web-acceptance",
+          "requirement": "Review actual exact-SHA light/dark and responsive workflow renders with human screenshot-backed acceptance, including the content-first sample and fallback states.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "source-security-privacy",
+          "requirement": "Audit candidate changes, source/asset provenance, licenses and absence of new unapproved network, storage or secret handling.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "quality-and-recovery",
+          "requirement": "VQ-11 must pass without waiver; verify existing window geometry, interaction, accessibility requirements, upgrade and downgrade to v1.0.0.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "repository-release-controls",
+          "requirement": "Independently verify effective protected main and required checks on final release revision.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "release-record",
+          "requirement": "Prepare exact 1.1.0 version, release notes, artifact digests and rollback to published v1.0.0; obtain explicit external maintainer acceptance before publishing.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        }
+      ]
     },
     {
       "version": "1.2.0",
