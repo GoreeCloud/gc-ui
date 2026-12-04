@@ -822,6 +822,30 @@ try {
   assert.deepEqual(restoredOverview,{active:"#overview",crumb:"Overview"},
     "Returning to top must restore Overview as the visible current section");
   console.log("Chromium Studio scroll positions: sidebar selection and toolbar context track actual visible sections");
+  // On compact viewports the dock represents the same visible section group,
+  // not a stale hash. Verify scroll clearance at the actual document end.
+  for (const width of [320,390]) {
+    await browser.setViewport(width,900,{dark:width===390});
+    await browser.navigate(base+"/lab/");
+    for (const [id,destination] of [["foundations","#premium"],["components","#components"],["forms","#forms"],["iconography","#components"]]) {
+      await browser.evaluate('document.getElementById("'+id+'").scrollIntoView({block:"start",behavior:"instant"})');
+      await delay(90);
+      const state=JSON.parse(await browser.evaluate(`(()=>{const dock=document.getElementById("demo-bottom-nav"),main=document.getElementById("main");return JSON.stringify({active:[...dock.querySelectorAll("a[aria-current=page]")].map(a=>a.getAttribute("href")),marked:dock.querySelectorAll("a[data-gc-active]").length,hash:location.hash,clearance:parseFloat(getComputedStyle(main).paddingBottom),dockHeight:dock.getBoundingClientRect().height});})()`));
+      assert.deepEqual(state.active,[destination],"Compact Studio dock must track visible group "+id+" "+width+"px "+JSON.stringify(state));
+      assert.equal(state.marked,1);
+      assert.equal(state.hash,"","Scroll must not rewrite history");
+      assert.ok(state.clearance>=state.dockHeight,"Dock clearance");
+    }
+    await browser.evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
+    await delay(90);
+    const end=JSON.parse(await browser.evaluate(`(()=>{const dock=document.getElementById("demo-bottom-nav").getBoundingClientRect(),last=document.querySelector("#iconography .gc-lab-reference-region:last-child")||document.getElementById("iconography");return JSON.stringify({dockTop:dock.top,contentBottom:last.getBoundingClientRect().bottom});})()`));
+    assert.ok(end.contentBottom<=end.dockTop+1,"Final content cannot be reached above dock "+JSON.stringify(end));
+    await browser.evaluate('window.scrollTo({top:0,behavior:"instant"})');
+    await delay(90);
+    assert.equal(await browser.evaluate('document.querySelector("#demo-bottom-nav a[aria-current=page]")?.getAttribute("href")'),"#overview");
+    console.log("Chromium Studio mobile reading location and final content clearance "+width+"px passed");
+  }
+
 
   // The icon gallery must be a genuine searchable/grouped reference, not 42
   // indistinguishable dummy cards or unverified new icon assets.

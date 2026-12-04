@@ -147,7 +147,7 @@ export function initStudioSectionFinder(rail, controller) {
  * it never mutates location.hash, history, or the shared navigation API.
  * A manual #anchor navigation still updates normally via the shared rail.
  */
-export function initStudioViewportNavigation(rail) {
+export function initStudioViewportNavigation(rail, { dock, dockController } = {}) {
   if (!rail || typeof rail.querySelectorAll !== "function") {
     throw new TypeError("Studio viewport navigation requires its rail element");
   }
@@ -167,6 +167,13 @@ export function initStudioViewportNavigation(rail) {
   if (!entries.length || entries.some(entry => !entry.section || !entry.label)) {
     throw new Error("Studio viewport navigation needs real labeled section destinations");
   }
+  // The compact dock groups the nine Studio sections into four real destinations.
+  // This is a lab presentation mapping, not a change to the shared route API.
+  const dockGroups = {
+    overview:"overview", identity:"overview", foundations:"premium",
+    premium:"premium", "rounded-windows":"premium", components:"components",
+    patterns:"components", forms:"forms", iconography:"components"
+  };
   let frame = 0, disposed = false;
 
   function sync() {
@@ -178,7 +185,9 @@ export function initStudioViewportNavigation(rail) {
     let current = entries[0];
     if (win.scrollY > 1) {
       const readingTop = Math.max(0, toolbar.getBoundingClientRect().bottom) + 20;
-      const readingBottom = Math.max(readingTop + 1, win.innerHeight - 16);
+      const dockRect = dock?.getBoundingClientRect();
+      const readingBottom = Math.max(readingTop + 1,
+        Math.min(win.innerHeight - 16, dockRect?.height > 0 ? dockRect.top : Infinity));
       let mostVisible = -1;
       for (const entry of entries) {
         const rect = entry.section.getBoundingClientRect();
@@ -197,6 +206,16 @@ export function initStudioViewportNavigation(rail) {
       else entry.link.removeAttribute("aria-current");
     }
     breadcrumb.textContent = current.label;
+    // Preserve the shared controller's unknown-fragment fail-closed behavior.
+    // A valid native anchor or the unfragmented document can show the current
+    // visible group without rewriting history or announcing an unknown route.
+    if (dock && dockController && dock.getBoundingClientRect().height > 0 &&
+        (!win.location.hash || doc.getElementById(win.location.hash.slice(1)))) {
+      const target = dockGroups[current.section.id];
+      const destination = [...dock.querySelectorAll("a[href]")].find(
+        link => link.getAttribute("href") === "#" + target);
+      if (destination) dockController.select(destination);
+    }
   }
 
   function schedule() {

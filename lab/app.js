@@ -7,7 +7,6 @@ defineCustomElements();
 // Tablet starts icon-only, desktop shows full labels; the user can override either.
 const studioRail = initNavigationRail(document.querySelector(".gc-lab-rail"));
 initStudioSectionFinder(document.querySelector(".gc-lab-rail"), studioRail);
-initStudioViewportNavigation(document.querySelector(".gc-lab-rail"));
 const root = document.documentElement;
 // Keep anchor destinations below the actual wrapping sticky toolbar.
 const studioToolbar = document.querySelector(".gc-lab-toolbar");
@@ -157,7 +156,9 @@ initCombobox(document.querySelector("#demo-combobox"),
   });
 
 // Real local hash destinations; the floating dock tracks URL history automatically.
-initBottomNavigation(document.querySelector("#demo-bottom-nav"), { content:document.querySelector("#main") });
+const studioDock = document.querySelector("#demo-bottom-nav");
+const studioDockController = initBottomNavigation(studioDock, { content:document.querySelector("#main") });
+initStudioViewportNavigation(document.querySelector(".gc-lab-rail"), { dock:studioDock, dockController:studioDockController });
 initBottomNavigation(document.querySelector("#demo-window-nav"));
 
 // Signal Constellation reads illustrative DOM records only; no live service polling.
