@@ -4,7 +4,7 @@
   "style": "original-uniform-24px-line-glyphs",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.8,
-  "count": 235,
+  "count": 265,
   "defaultAccessibility": "decorative; label icon-only controls",
   "icons": [
     {
@@ -946,6 +946,126 @@
     {
       "name": "toggleOff",
       "symbolId": "gc-icon-toggleOff"
+    },
+    {
+      "name": "homeFilled",
+      "symbolId": "gc-icon-homeFilled"
+    },
+    {
+      "name": "compassFilled",
+      "symbolId": "gc-icon-compassFilled"
+    },
+    {
+      "name": "mapPinFilled",
+      "symbolId": "gc-icon-mapPinFilled"
+    },
+    {
+      "name": "bookmarkFilled",
+      "symbolId": "gc-icon-bookmarkFilled"
+    },
+    {
+      "name": "starFilled",
+      "symbolId": "gc-icon-starFilled"
+    },
+    {
+      "name": "heartFilled",
+      "symbolId": "gc-icon-heartFilled"
+    },
+    {
+      "name": "pinFilled",
+      "symbolId": "gc-icon-pinFilled"
+    },
+    {
+      "name": "checkCircleFilled",
+      "symbolId": "gc-icon-checkCircleFilled"
+    },
+    {
+      "name": "plusCircleFilled",
+      "symbolId": "gc-icon-plusCircleFilled"
+    },
+    {
+      "name": "minusCircleFilled",
+      "symbolId": "gc-icon-minusCircleFilled"
+    },
+    {
+      "name": "folderFilled",
+      "symbolId": "gc-icon-folderFilled"
+    },
+    {
+      "name": "fileFilled",
+      "symbolId": "gc-icon-fileFilled"
+    },
+    {
+      "name": "mailFilled",
+      "symbolId": "gc-icon-mailFilled"
+    },
+    {
+      "name": "messageFilled",
+      "symbolId": "gc-icon-messageFilled"
+    },
+    {
+      "name": "calendarFilled",
+      "symbolId": "gc-icon-calendarFilled"
+    },
+    {
+      "name": "checkboxFilled",
+      "symbolId": "gc-icon-checkboxFilled"
+    },
+    {
+      "name": "imageFilled",
+      "symbolId": "gc-icon-imageFilled"
+    },
+    {
+      "name": "phoneFilled",
+      "symbolId": "gc-icon-phoneFilled"
+    },
+    {
+      "name": "userFilled",
+      "symbolId": "gc-icon-userFilled"
+    },
+    {
+      "name": "shieldFilled",
+      "symbolId": "gc-icon-shieldFilled"
+    },
+    {
+      "name": "lockFilled",
+      "symbolId": "gc-icon-lockFilled"
+    },
+    {
+      "name": "cloudFilled",
+      "symbolId": "gc-icon-cloudFilled"
+    },
+    {
+      "name": "bellFilled",
+      "symbolId": "gc-icon-bellFilled"
+    },
+    {
+      "name": "playFilled",
+      "symbolId": "gc-icon-playFilled"
+    },
+    {
+      "name": "pauseFilled",
+      "symbolId": "gc-icon-pauseFilled"
+    },
+    {
+      "name": "stopFilled",
+      "symbolId": "gc-icon-stopFilled"
+    },
+    {
+      "name": "moonFilled",
+      "symbolId": "gc-icon-moonFilled"
+    },
+    {
+      "name": "alertFilled",
+      "symbolId": "gc-icon-alertFilled"
+    },
+    {
+      "name": "infoFilled",
+      "symbolId": "gc-icon-infoFilled"
+    },
+    {
+      "name": "errorFilled",
+      "symbolId": "gc-icon-errorFilled"
     }
   ]
 }

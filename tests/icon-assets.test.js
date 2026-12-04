@@ -32,8 +32,8 @@ test("TypeScript subpaths and sprite assets are included in npm export surface",
   assert.ok(!pkg.files.includes("assets/"),"Do not bundle official brand masters by broad assets directory");
 });
 
-test("expanded glyph family has at least 235 distinct safe geometries",()=>{
-  assert.ok(ICON_NAMES.length>=235);
+test("expanded glyph family has at least 265 distinct safe geometries",()=>{
+  assert.ok(ICON_NAMES.length>=265);
   const bodies=ICON_NAMES.map(name=>iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g,""));
   assert.equal(new Set(bodies).size,bodies.length);
   for(const body of bodies){
@@ -42,5 +42,16 @@ test("expanded glyph family has at least 235 distinct safe geometries",()=>{
   }
   for(const name of ["fingerprint","calendarCheck","gitBranch","accessibility","cloudOff","phone","folderOpen","chartLine"]){
     assert.ok(ICON_NAMES.includes(name),name);
+  }
+});
+
+test("filled variants retain their corresponding outline names and intentional negative space",()=>{
+  const filled=ICON_NAMES.filter(n=>n.endsWith("Filled"));
+  assert.equal(filled.length,30);
+  for(const name of filled){
+    assert.ok(ICON_NAMES.includes(name.slice(0,-6)),name);
+    const svg=iconSvg(name);
+    assert.match(svg,/fill="currentColor" stroke="none" fill-rule="evenodd"/);
+    assert.notEqual(svg,iconSvg(name.slice(0,-6)));
   }
 });
