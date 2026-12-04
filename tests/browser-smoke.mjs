@@ -2361,6 +2361,64 @@ try {
 
   // Exercise the dedicated semantic-feedback lab in a real browser. Keep
   // this separate from Node DOM mocks and retain source-bound screenshots.
+  // Native overlays must animate only on opt-in, never delay focus or dismissal.
+  for (const reducedMotion of [false,true]) {
+    await browser.setViewport(1440,900,{reducedMotion});
+    await browser.navigate(base+"/lab/");
+    for (const [trigger,selector,close,expected] of [
+      ["#open-dialog","#demo-dialog","#dialog-cancel","gc-overlay-enter"],
+      ["#demo-drawer-open","#demo-drawer","#demo-drawer-close","gc-drawer-enter"],
+      ["#open-command","#command-dialog",null,"gc-overlay-enter"],
+      ["#demo-action-trigger","#demo-action-menu",null,"gc-menu-enter"]
+    ]) {
+      await browser.evaluate(`(()=>{const t=document.querySelector(${JSON.stringify(trigger)});t.scrollIntoView({block:"center",behavior:"instant"});t.focus({preventScroll:true});})()`);
+      await delay(120);
+      const overlay=JSON.parse(await browser.evaluate(`(()=>{
+        const t=document.querySelector(${JSON.stringify(trigger)}), e=document.querySelector(${JSON.stringify(selector)});
+        t.click();
+        const open=e.localName==="dialog"?e.open:e.matches(":popover-open");
+        const result={open,animation:getComputedStyle(e).animationName,
+          running:e.getAnimations().some(a=>a.playState==="running"),focused:e.contains(document.activeElement)};
+        if (${JSON.stringify(close)}) document.querySelector(${JSON.stringify(close)}).click();
+        else if(e.localName==="dialog") e.close();
+        else e.hidePopover();
+        result.closed=e.localName==="dialog"?!e.open:!e.matches(":popover-open");
+        return JSON.stringify(result);
+      })()`));
+      assert.equal(overlay.open,true,selector);
+      assert.equal(overlay.animation,reducedMotion?"none":expected,selector);
+      assert.equal(overlay.running,!reducedMotion,selector);
+      assert.equal(overlay.focused,true,selector);
+      assert.equal(overlay.closed,true,selector);
+    }
+  }
+  // Real long popup scrolling remains interactive, even under native focus changes.
+  await browser.setViewport(900,760,{reducedMotion:true});
+  await browser.navigate(base+"/lab/");
+  const longMenu=JSON.parse(await browser.evaluate(`(async()=>{
+    const {initActionMenu}=await import("/src/menu.js");
+    const host=document.createElement("section"),trigger=document.createElement("button"),menu=document.createElement("div");
+    host.style.cssText="position:fixed;top:20px;left:20px;z-index:1000";
+    trigger.textContent="Local actions";menu.className="gc-menu gc-overlay-motion";
+    menu.setAttribute("role","menu");menu.setAttribute("popover","auto");
+    menu.style.maxBlockSize="100px";
+    for(let i=0;i<12;i++){const b=document.createElement("button");b.className="gc-menu__item";b.setAttribute("role","menuitem");b.textContent="Action "+i;menu.append(b);}
+    host.append(trigger,menu);document.body.append(host);
+    const api=initActionMenu(trigger,menu,{onSelect(){}});
+    try {
+      trigger.focus();
+      trigger.dispatchEvent(new KeyboardEvent("keydown",{key:"F10",shiftKey:true,bubbles:true,cancelable:true}));
+      const opened=menu.matches(":popover-open");
+      menu.scrollTop=menu.scrollHeight;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const internal=menu.matches(":popover-open")&&menu.scrollTop>0;
+      document.dispatchEvent(new Event("scroll"));
+      return JSON.stringify({opened,internal,closed:!menu.matches(":popover-open")});
+    } finally {api.dispose();host.remove();}
+  })()`));
+  assert.deepEqual(longMenu,{opened:true,internal:true,closed:true});
+  console.log("Chromium overlay entrances, native dismissal, reduced motion and scrollable menus passed");
+
   // Screenshot-led review of the actual preview controls (not mockups).
   for (const [name,width,height,dark] of [["desktop-light",1440,900,false],["mobile-dark",390,844,true]]) {
     await browser.setViewport(width,height,{dark,reducedMotion:true});

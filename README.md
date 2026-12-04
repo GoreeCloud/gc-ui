@@ -30,7 +30,7 @@ Linux graphical clients must still use Qt Quick 6.12.0, Flutter Linux Desktop or
 - **Cloud Canvas / Cloud Surface / Cloud Lens** material hierarchy with solid-glass alternatives.
 - **Neutral** default and optional **Iris / Lagoon / Ember / Moss** accent families, separately defined light and dark palettes, and high-contrast, reduced-motion and reduced-transparency rules.
 - Shared tokens for color, typography, four-pixel spacing, shape, elevation, motion, icon size, control dimensions, breakpoints and z-index.
-- Source candidate: flat content-row actions with stable selection geometry and interruptible detail motion in the content-first reference lab; reduced-motion and forced-color alternatives remain explicit.
+- Source candidate: flat content-row actions with stable selection geometry, interruptible detail motion, and opt-in native overlay entrances; action menus preserve internal scrolling, support contextual keyboard activation and RTL anchoring. Reduced-motion and forced-color alternatives remain explicit.
 - Native-first styled buttons, cards, form fields, switches, tabs, chips, badges, alerts, dialogs, accordions, drawers, range sliders, breadcrumbs, steppers, structured detail lists, toolbars, **adaptive collapsible tablet/desktop/web navigation rails**, navigation tables, toasts, progress and loading patterns.
 - An original 24px line-glyph icon set with optional GC icon custom element.
 - Framework-independent JS utilities for themes, reactive custom accents on OS appearance changes, tabs, native disclosure groups, roving button selection, range outputs, modal drawers, dialog focus return and toasts.

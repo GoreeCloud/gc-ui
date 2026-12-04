@@ -355,3 +355,33 @@ test("native beforetoggle synchronously aborts pending work before delayed toggl
   f.menu.emit("beforetoggle",{newState:"closed"});
   assert.equal(f.isOpen(),false);
 });
+
+test("scrolling inside a long menu preserves it; scrolling outside dismisses",()=>{
+  const f=fixture();
+  const api=initActionMenu(f.trigger,f.menu,{onSelect(){}});
+  api.open();
+  f.doc.emit("scroll",{target:f.menu});
+  assert.equal(f.isOpen(),true);
+  f.doc.emit("scroll",{target:f.items[0]});
+  assert.equal(f.isOpen(),true);
+  f.doc.emit("scroll",{target:f.doc});
+  assert.equal(f.isOpen(),false);
+  api.dispose();
+});
+test("context menu keyboard shortcuts open and RTL anchors to the leading edge",()=>{
+  const f=fixture();
+  f.view.getComputedStyle=()=>({direction:"rtl"});
+  f.trigger.getBoundingClientRect=()=>({left:250,right:300,top:30,bottom:72});
+  const api=initActionMenu(f.trigger,f.menu,{onSelect(){}});
+  const context=f.trigger.emit("keydown",{key:"ContextMenu"});
+  assert.equal(context.defaultPrevented,true);
+  assert.equal(f.isOpen(),true);
+  assert.equal(f.menu.style.left,"80px");
+  assert.equal(f.doc.activeElement,f.items[0]);
+  api.close();
+  assert.equal(f.trigger.emit("keydown",{key:"F10"}).defaultPrevented,false);
+  assert.equal(f.isOpen(),false);
+  assert.equal(f.trigger.emit("keydown",{key:"F10",shiftKey:true}).defaultPrevented,true);
+  assert.equal(f.isOpen(),true);
+  api.dispose();
+});
