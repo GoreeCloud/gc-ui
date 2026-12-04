@@ -1515,6 +1515,11 @@ try {
     }
     assert.ok(actual.left>=0 && actual.right<=actual.width+1,"Floating dock exceeds viewport "+JSON.stringify(actual));
     assert.ok(actual.bottom<=844 && actual.height>=50,"Floating dock height/position incorrect "+JSON.stringify(actual));
+    const compact=JSON.parse(await browser.evaluate(`(()=>{const dock=document.querySelector("#demo-bottom-nav"),r=dock.getBoundingClientRect(),links=[...dock.querySelectorAll("a")];return JSON.stringify({width:r.width,height:r.height,center:(r.left+r.right)/2,targets:links.map(a=>{const b=a.getBoundingClientRect(),g=a.querySelector("gc-icon").getBoundingClientRect(),l=a.querySelector("span").getBoundingClientRect();return {w:b.width,h:b.height,glyphOffset:Math.abs((g.left+g.right-b.left-b.right)/2),labelOffset:Math.abs((l.left+l.right-b.left-b.right)/2)}})});})()`));
+    assert.ok(compact.height<=72&&compact.width<=360,"Standard-scale dock is oversized "+JSON.stringify(compact));
+    assert.ok(Math.abs(compact.center-width/2)<=1,"Dock is not centered");
+    assert.ok(compact.targets.every(t=>t.w>=44&&t.h>=44&&t.glyphOffset<=1&&t.labelOffset<=1),"Misaligned or undersized destinations "+JSON.stringify(compact));
+    console.log("Compact dock @ "+width+"px: "+JSON.stringify(compact));
     assert.ok(parseFloat(actual.radius)>=26,"Bottom nav lost rounded capsule "+JSON.stringify(actual));
     assert.ok(actual.active && actual.activeColor===actual.expected,"Dock selected state unreadable "+JSON.stringify(actual));
     assert.ok(actual.padding>=actual.height,"Dock occludes content "+JSON.stringify(actual));

@@ -789,9 +789,9 @@
   transform:translateX(-50%);
   display:flex;
   gap:var(--gc-space-1);
-  inline-size:min(620px,calc(100vw - 2 * var(--gc-space-4) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
-  max-inline-size:100%;
-  padding:var(--gc-space-2);
+  inline-size:max-content;
+  max-inline-size:min(480px,calc(100vw - 2 * var(--gc-space-4) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+  padding:var(--gc-space-1);
   border:1px solid var(--gc-outline-soft);
   border-radius:var(--gc-radius-full);
   color:var(--gc-text);
@@ -805,9 +805,9 @@
   flex-direction:column;
   justify-content:center;
   align-items:center;
-  min-inline-size:0;
+  min-inline-size:max(64px,var(--gc-touch-min));
   min-block-size:var(--gc-control-lg);
-  padding:var(--gc-space-2) var(--gc-space-1);
+  padding:var(--gc-space-1) var(--gc-space-2);
   gap:var(--gc-space-1);
   border-radius:var(--gc-radius-full);
   color:var(--gc-text-soft);
@@ -821,6 +821,7 @@
     transform var(--gc-motion-fast) var(--gc-ease);
 }
 .gc-bottom-nav__link > :first-child { flex-shrink:0; }
+.gc-bottom-nav__link > gc-icon { display:inline-flex; align-items:center; justify-content:center; }
 .gc-bottom-nav__link > span { display:block; max-inline-size:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .gc-bottom-nav__link[aria-current="page"] {
   background:var(--gc-brand-container);
@@ -977,7 +978,7 @@
   }
   .gc-app .gc-bottom-nav {
     left:50vw; /* fixed to viewport, not a widened body containing block */
-    max-inline-size:calc(100vw - 32px);
+    max-inline-size:min(480px,calc(100vw - 2 * var(--gc-space-4) - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
   }
   .gc-app .gc-toast-region {
     inset-inline-end:auto;
@@ -1033,16 +1034,15 @@
   inset-inline-start:auto;
   inset-block-end:auto;
   transform:none;
-  inline-size:min(540px,calc(100% - 2 * var(--gc-space-4)));
-  max-inline-size:calc(100% - 2 * var(--gc-space-4));
+  inline-size:max-content;
+  max-inline-size:min(480px,calc(100% - 2 * var(--gc-space-4)));
   margin:var(--gc-space-3) auto var(--gc-space-4);
-  padding:var(--gc-space-2);
+  padding:var(--gc-space-1);
 }
 @media(max-width:600px) {
   
   .gc-app .gc-window--app-shell > .gc-bottom-nav--window {
-    inline-size:calc(100% - 2 * var(--gc-space-3));
-    max-inline-size:calc(100% - 2 * var(--gc-space-3));
+    max-inline-size:min(480px,calc(100% - 2 * var(--gc-space-3)));
     margin-block-end:var(--gc-space-3);
   }
 }
