@@ -16,10 +16,10 @@ function render(focusId=null,kind="check"){
     const entries=tasks.filter(t=>group==="done"?t.done:!t.done&&t.group===group);
     const list=$(group+"-list");
     list.replaceChildren(...entries.map(t=>{
-      const li=document.createElement("li"),label=document.createElement("label"),check=document.createElement("input"),name=document.createElement("span"),move=document.createElement("button");
+      const li=document.createElement("li"),label=document.createElement("label"),check=document.createElement("input"),name=document.createElement("span"),indicator=document.createElement("span"),move=document.createElement("button");
       label.className="task-row";check.type="checkbox";check.checked=t.done;check.dataset.taskId=t.id;name.textContent=t.title;
-      label.append(check,name);li.append(label);
-      if(!t.done){move.type="button";move.className="gc-button gc-button--quiet";move.dataset.moveId=t.id;move.textContent=t.group==="next"?"Later":"Next up";move.setAttribute("aria-label","Move "+t.title+" to "+move.textContent);move.title=move.getAttribute("aria-label");li.append(move);}
+      indicator.className="task-check-face";indicator.setAttribute("aria-hidden","true");const glyph=document.createElement("gc-icon");glyph.setAttribute("name","check");glyph.setAttribute("size","16");indicator.append(glyph);name.className="task-name";label.append(check,indicator,name);li.append(label);
+      if(!t.done){move.type="button";move.className="gc-button gc-button--quiet";move.dataset.moveId=t.id;move.textContent=t.group==="next"?"Later":"Next up";move.setAttribute("aria-label","Move "+t.title+" to "+move.textContent);move.title=move.getAttribute("aria-label");const arrow=document.createElement("gc-icon");arrow.setAttribute("name",t.group==="next"?"arrowRight":"arrowLeft");arrow.setAttribute("size","16");move.append(arrow);li.append(move);}
       return li;
     }));
     $(group+"-count").textContent=String(entries.length);$(group+"-empty").hidden=entries.length!==0;

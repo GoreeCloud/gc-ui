@@ -13,7 +13,7 @@
 <section class="notes-library" aria-labelledby="library-heading">
 <header class="notes-library-head"><div><h2 id="library-heading" tabindex="-1">Notebook</h2><p class="gc-support">Local samples · Session only</p></div><button class="gc-button gc-button--icon" id="new-note" aria-label="New note" type="button"><gc-icon name="plus" size="20"></gc-icon></button></header>
 <label class="notes-search"><gc-icon name="search" size="20"></gc-icon><span class="wf-sr">Search notes</span><input type="search" id="note-search" placeholder="Find a note" autocomplete="off"></label>
-<p id="note-count" class="gc-support notes-count" role="status"></p>
+<div class="notes-filter-bar"><div class="notes-filters" role="group" aria-label="Filter notebook"><button type="button" data-note-filter="all" aria-pressed="true">All notes</button><button type="button" data-note-filter="pinned" aria-pressed="false">Pinned</button></div><p id="note-count" class="gc-support notes-count" role="status"></p></div>
 <ul id="note-list" class="notes-list" aria-label="Notes"></ul>
 <p id="notes-empty" class="gc-support" hidden>No matching notes. Clear the search or start a new note.</p>
 </section>
@@ -21,7 +21,7 @@
 <header class="notes-editor-toolbar"><button type="button" class="gc-button gc-button--quiet notes-return" id="return-notes"><gc-icon name="arrowLeft" size="20"></gc-icon> Notebook</button><span id="editor-status" class="gc-support" role="status">Choose a note to edit.</span><button type="button" class="gc-button gc-button--quiet" id="pin-note" aria-pressed="false" disabled><gc-icon name="sparkle" size="20"></gc-icon><span>Pin</span></button></header>
 <div class="notes-page" id="note-page" hidden>
 <p class="notes-category gc-support" id="note-category"></p>
-<label for="note-title" class="wf-sr">Note title</label><input id="note-title" class="notes-title" placeholder="Untitled note" maxlength="100" autocomplete="off">
+<label for="note-title" class="wf-sr">Note title</label><textarea id="note-title" class="notes-title" rows="1" placeholder="Untitled note" maxlength="100" autocomplete="off"></textarea>
 <label for="note-body" class="wf-sr">Note contents</label><textarea id="note-body" class="notes-body" rows="12" maxlength="12000" placeholder="Start writing…"></textarea>
 <footer class="notes-footer"><span id="word-count" class="gc-support"></span><span class="gc-support">Plain text · Not saved</span></footer>
 </div><p id="editor-empty" class="gc-support notes-editor-empty">Choose a note or create one.</p>

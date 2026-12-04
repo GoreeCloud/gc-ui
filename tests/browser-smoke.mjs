@@ -406,11 +406,21 @@ try {
       const empty=!$("notes-empty").hidden;
       search.value="";search.dispatchEvent(new Event("input"));
       const retained=list.children.length===5;
-      return JSON.stringify({original,editorVisible,titleSize,filtered,selected,words,safe,pinned,empty,retained,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
+      document.querySelector('[data-note-filter="pinned"]').click();
+      const pinFilter=list.children.length===2&&[...list.querySelectorAll(".notes-list-meta")].every(m=>m.textContent.startsWith("Pinned"));
+      document.querySelector('[data-note-filter="all"]').click();
+      list.querySelector('[data-note-id="1"]').click();
+      const title=$("note-title");
+      title.value="A long note title that should wrap across several lines on the small writing surface";
+      title.dispatchEvent(new Event("input"));
+      const wrapped=title.scrollHeight<=title.clientHeight+1;
+      title.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
+      const writingFocus=document.activeElement===$("note-body");
+      return JSON.stringify({pinFilter,wrapped,writingFocus,original,editorVisible,titleSize,filtered,selected,words,safe,pinned,empty,retained,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
     })()`));
     assert.ok(notes.titleSize>=28);
     delete notes.titleSize;
-    assert.deepEqual(notes,{original:4,editorVisible:true,filtered:true,selected:true,words:true,safe:true,pinned:true,empty:true,retained:true,noOverflow:true,cards:0});
+    assert.deepEqual(notes,{pinFilter:true,wrapped:true,writingFocus:true,original:4,editorVisible:true,filtered:true,selected:true,words:true,safe:true,pinned:true,empty:true,retained:true,noOverflow:true,cards:0});
     await browser.navigate(base+"/lab/tasks.html");
     if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-tasks-"+width+".png"));
     const tasks=JSON.parse(await browser.evaluate(`(()=>{
@@ -419,17 +429,19 @@ try {
       const start=$("task-progress").value===1&&$("task-progress").max===6;
       document.querySelector('[data-task-id="1"]').click();
       const done=$("done-list").children.length===2&&$("task-progress").value===2;
+      const checkedFace=document.querySelector('[data-task-id="1"] + .task-check-face');
+      const marked=checkedFace.getAttribute("aria-hidden")==="true"&&getComputedStyle(checkedFace.querySelector("gc-icon")).visibility==="visible";
       document.querySelector('[data-task-id="1"]').click();
       const restored=$("next-list").children.length===3;
       document.querySelector('[data-move-id="1"]').click();
       const moved=$("later-list").children.length===3&&document.activeElement.dataset.moveId==="1";
       input.value="   ";form.requestSubmit();const rejected=!input.validity.valid;
       input.value="<b>Local task</b>";input.dispatchEvent(new Event("input"));$("task-group").value="later";form.requestSubmit();
-      const last=$("later-list").lastElementChild.querySelector(".task-row span");
+      const last=$("later-list").lastElementChild.querySelector(".task-row .task-name");
       const added=$("task-progress").max===7&&last.textContent==="<b>Local task</b>"&&!last.children.length;
-      return JSON.stringify({start,done,restored,moved,rejected,added,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
+      return JSON.stringify({marked,start,done,restored,moved,rejected,added,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
     })()`));
-    assert.deepEqual(tasks,{start:true,done:true,restored:true,moved:true,rejected:true,added:true,noOverflow:true,cards:0});
+    assert.deepEqual(tasks,{marked:true,start:true,done:true,restored:true,moved:true,rejected:true,added:true,noOverflow:true,cards:0});
     console.log("Chromium purpose-driven notes and tasks @ "+width+"px: workflow, state and layout passed");
   }
   for(const width of [320,390,900,1440]) {
@@ -444,7 +456,7 @@ try {
       await Promise.all([...grid.querySelectorAll("img")].map(i=>i.decode()));
       const loaded=grid.children.length===3;
       grid.firstElementChild.click();const opened=$("photo-viewer").open;
-      $("photo-next").click();const advanced=$("photo-title").textContent==="The Blue Marble";
+      $("photo-next").click();const advanced=$("photo-title").textContent==="The Blue Marble"&&$("photo-position").textContent==="2 of 3";
       $("photo-favorite").click();const favorite=$("photo-favorite").getAttribute("aria-pressed")==="true";
       $("photo-close").click();await new Promise(r=>setTimeout(r,40));
       $("photo-filter").value="favorites";$("photo-filter").dispatchEvent(new Event("change"));

@@ -112,3 +112,37 @@
 @media(forced-colors:active) {
   .task-progress progress { appearance:auto; }
 }
+
+/* Phase 7B: manuscript-focused notebook and a distinct completion language. */
+.notes-filter-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--gc-space-2); margin-block:var(--gc-space-2); }
+.notes-filter-bar .notes-count { margin:0; }
+.notes-filters { display:flex; flex-wrap:wrap; gap:var(--gc-space-3); min-inline-size:0; }
+.notes-filters button { background:transparent; border:0; border-block-end:2px solid transparent; color:var(--gc-text-soft); padding:var(--gc-space-2) 0; min-block-size:var(--gc-touch-min); font-weight:600; font-size:var(--gc-type-support); }
+.notes-filters button[aria-pressed=true] { border-block-end-color:var(--gc-brand); color:var(--gc-text); }
+.notes-filters button:hover { color:var(--gc-text); }
+.gc-app .notes-title { resize:none; overflow:hidden; min-block-size:1.5em; letter-spacing:-.025em; }
+.gc-app .notes-body { line-height:1.85; }
+.notes-page { max-inline-size:44rem; }
+.notes-library-head .gc-button { border-radius:var(--gc-radius-sm); }
+.notes-list button[aria-pressed=true] { box-shadow:none; border-inline-start:3px solid var(--gc-brand); }
+.notes-list button { border-inline-start:3px solid transparent; }
+[dir=rtl] .notes-list button[aria-pressed=true] { box-shadow:none; }
+.task-row { position:relative; }
+.task-row input { position:absolute; inline-size:20px; block-size:20px; opacity:0; }
+.task-row .task-check-face { flex:none; inline-size:22px; block-size:22px; border:1.5px solid var(--gc-text-soft); border-radius:50%; display:grid; place-items:center; transition:background-color var(--gc-motion-fast) var(--gc-ease),border-color var(--gc-motion-fast) var(--gc-ease); }
+.task-check-face gc-icon { visibility:hidden; }
+.task-row input:checked + .task-check-face { background:var(--gc-brand); border-color:var(--gc-brand); color:var(--gc-on-brand); text-decoration:none; }
+.task-row input:checked + .task-check-face gc-icon { visibility:visible; }
+.task-row:hover .task-check-face { border-color:var(--gc-brand); }
+.task-row .task-name { flex:1; }
+.task-group li button { display:inline-flex; align-items:center; gap:var(--gc-space-1); padding-inline:var(--gc-space-2); }
+.task-group li button gc-icon { color:var(--gc-text-soft); }
+[dir=rtl] .task-group li button gc-icon { transform:scaleX(-1); }
+.task-group header { border-block-end-color:var(--gc-outline-soft); }
+.task-group h3 { font-weight:650; }
+@media(prefers-reduced-motion:reduce) { .task-row .task-check-face { transition:none; } }
+@media(forced-colors:active) {
+ .task-row input { opacity:1; position:static; }
+ .task-row .task-check-face { display:none; }
+ .notes-filters button[aria-pressed=true] { border-color:Highlight; }
+}

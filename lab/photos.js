@@ -12,6 +12,7 @@ $("appearance").addEventListener("change",e=>document.documentElement.dataset.gc
 function visible(){return photos.filter(p=>$("photo-filter").value==="all"||favorites.has(p.id));}
 function render(){
  const entries=visible();
+ grid.dataset.count=String(entries.length);
  grid.replaceChildren(...entries.map(p=>{
   const b=document.createElement("button"),img=document.createElement("img"),caption=document.createElement("span"),title=document.createElement("strong"),date=document.createElement("small");
   b.type="button";b.dataset.photo=p.id;b.className="photo-tile";img.src="./media/"+p.id+".jpg";img.alt=p.alt;
@@ -20,7 +21,7 @@ function render(){
  }));
  $("photo-count").textContent=entries.length+" photo"+(entries.length===1?"":"s");$("photo-empty").hidden=!!entries.length;
 }
-function show(index){current=(index+sequence.length)%sequence.length;const p=sequence[current];$("photo-full").hidden=false;$("photo-error").hidden=true;$("photo-full").src="./media/"+p.id+".jpg";$("photo-full").alt=p.alt;$("photo-title").textContent=p.title;$("photo-credit").textContent=p.date+" · "+p.credit;$("photo-prev").disabled=$("photo-next").disabled=sequence.length<2;const fav=favorites.has(p.id);$("photo-favorite").setAttribute("aria-pressed",String(fav));$("photo-favorite").textContent=fav?"Remove favorite":"Favorite";}
+function show(index){current=(index+sequence.length)%sequence.length;const p=sequence[current];$("photo-full").hidden=false;$("photo-error").hidden=true;$("photo-full").src="./media/"+p.id+".jpg";$("photo-full").alt=p.alt;$("photo-title").textContent=p.title;$("photo-position").textContent=(current+1)+" of "+sequence.length;$("photo-credit").textContent=p.date+" · "+p.credit;$("photo-prev").disabled=$("photo-next").disabled=sequence.length<2;const fav=favorites.has(p.id);$("photo-favorite").setAttribute("aria-pressed",String(fav));$("photo-favorite").textContent=fav?"Remove favorite":"Favorite";}
 grid.addEventListener("click",e=>{const b=e.target.closest("button[data-photo]");if(!b)return;returnId=b.dataset.photo;sequence=visible();show(sequence.findIndex(p=>p.id===returnId));viewer.showModal();});
 $("photo-prev").addEventListener("click",()=>show(current-1));$("photo-next").addEventListener("click",()=>show(current+1));
 $("photo-favorite").addEventListener("click",()=>{const id=sequence[current].id;favorites.has(id)?favorites.delete(id):favorites.add(id);show(current);});
