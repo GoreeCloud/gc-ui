@@ -34,6 +34,8 @@ const filter = document.querySelector("#filter");
 const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
+const inspector = document.querySelector("#file-inspector");
+const actions = document.querySelector("#preview-actions");
 let selected = null;
 let reveal = null;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,6 +57,12 @@ function select(row, { animate = false } = {}) {
   document.querySelector("#preview-title").textContent = sample?.title ?? "";
   document.querySelector("#preview-text").textContent = sample?.body ?? "";
   preview.hidden = !sample;
+  actions.hidden = !sample;
+  inspector.hidden = !sample;
+  document.querySelector("#inspector-name").textContent = sample ? button.dataset.file : "";
+  document.querySelector("#inspector-kind").textContent = sample ? button.dataset.kind : "";
+  document.querySelector("#inspector-lines").textContent = sample ? String(sample.body.split("\n").length) : "";
+  if (!sample) inspector.open = false;
   for (const item of rows) item.querySelector("button").setAttribute("aria-pressed", String(item === row));
   // Reveal only after a real selection. Content and selection update immediately;
   // repeated selections, filtering and preference changes cancel the previous motion.
@@ -83,6 +91,14 @@ function updateFilter() {
   // Never leave the preview implying that a filtered-out item remains selected.
   if (selected?.hidden) select(null);
 }
+document.querySelector("#show-in-browse").addEventListener("click", () => {
+  if (selected && !selected.hidden) selected.querySelector("button").focus();
+});
+document.querySelector("#clear-preview").addEventListener("click", () => {
+  // Move focus before hiding the contextual action that was activated.
+  filter.focus();
+  select(null);
+});
 filter.addEventListener("input", updateFilter);
 for (const row of rows) row.querySelector("button").addEventListener("click", () => select(row, { animate: true }));
 updateFilter();

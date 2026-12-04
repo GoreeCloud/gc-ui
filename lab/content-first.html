@@ -38,13 +38,27 @@
       <p id="empty-results" class="gc-support cf-empty" hidden>No matching files. Change your filter.</p>
     </section>
     <section class="gc-content-pane cf-detail" aria-labelledby="detail-heading">
-      <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2></div>
+      <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2>
+        <div class="gc-context-actions" role="group" aria-label="Preview actions" id="preview-actions" hidden>
+          <button class="gc-button gc-button--quiet" id="show-in-browse" type="button">Show in list</button>
+          <button class="gc-button gc-button--quiet" id="clear-preview" type="button">Clear selection</button>
+        </div>
+      </div>
       <p id="selected-file" class="gc-section-title" aria-live="polite">Select a sample file</p>
       <p class="gc-support" id="selected-kind">No file selected.</p>
       <article class="cf-document gc-readable" id="document-preview" aria-labelledby="preview-title" hidden>
         <h3 class="gc-heading" id="preview-title"></h3>
         <p id="preview-text"></p>
       </article>
+      <details class="gc-content-inspector" id="file-inspector" hidden>
+        <summary>Sample details</summary>
+        <dl>
+          <dt>Name</dt><dd id="inspector-name"></dd>
+          <dt>Type</dt><dd id="inspector-kind"></dd>
+          <dt>Preview lines</dt><dd id="inspector-lines"></dd>
+          <dt>Source</dt><dd>Local demonstration</dd>
+        </dl>
+      </details>
     </section>
   </div>
   </div>

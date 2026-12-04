@@ -288,6 +288,38 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Contextual actions and native details always describe the actual selection.
+  for (const [width,dark] of [[390,true],[1440,false]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/content-first.html");
+    const inspectorState=JSON.parse(await browser.evaluate(`(()=>{
+      const inspector=document.querySelector("#file-inspector"),actions=document.querySelector("#preview-actions");
+      const summary=inspector.querySelector("summary"),rows=[...document.querySelectorAll("#files button")];
+      const filter=document.querySelector("#filter"),name=document.querySelector("#inspector-name");
+      const initial=!inspector.hidden&&!actions.hidden&&!inspector.open&&name.textContent==="Travel notes.md";
+      summary.click();
+      const disclosed=inspector.open&&document.querySelector("#inspector-lines").textContent==="3";
+      rows[0].click();
+      const updated=inspector.open&&name.textContent==="Family photos"&&
+        document.querySelector("#inspector-kind").textContent==="Folder"&&document.querySelector("#inspector-lines").textContent==="4";
+      document.querySelector("#show-in-browse").click();
+      const focused=document.activeElement===rows[0];
+      document.querySelector("#clear-preview").focus();
+      document.querySelector("#clear-preview").click();
+      const cleared=inspector.hidden&&!inspector.open&&actions.hidden&&name.textContent===""&&
+        rows.every(row=>row.getAttribute("aria-pressed")==="false")&&document.activeElement===filter;
+      rows[2].click();summary.click();
+      filter.value="reading";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      const filtered=inspector.hidden&&!inspector.open&&actions.hidden&&name.textContent==="";
+      return JSON.stringify({initial,disclosed,updated,focused,cleared,filtered,
+        noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(inspectorState,{initial:true,disclosed:true,updated:true,focused:true,cleared:true,filtered:true,noOverflow:true});
+    await browser.evaluate(`(()=>{const filter=document.querySelector("#filter");filter.value="";filter.dispatchEvent(new Event("input",{bubbles:true}));document.querySelectorAll("#files button")[0].click();document.querySelector("#file-inspector summary").click();document.documentElement.dataset.gcTheme="${dark?"dark":"light"}";})()`);
+    await browser.screenshot(join(contentFirstShots,"gc-ui-content-first-inspector-"+width+(dark?"-dark":"-light")+".png"));
+  }
+  console.log("Chromium contextual workspace actions, native disclosure, selection and focus passed");
+
   // Native width adjustment, constrained-container reflow and reset.
   await browser.setViewport(1440,844);
   await browser.navigate(base+"/lab/content-first.html");
@@ -624,6 +656,7 @@ try {
     const immediate=links[1].getAttribute("aria-current")==="page"&&count()===1;
     navigate(links[2]);
     const second=icon(links[2]).getAnimations()[0];
+    getComputedStyle(icon(links[1])).animationName;
     return JSON.stringify({initial,immediate,geometry:Math.abs(rect.x-after.x)<.1&&Math.abs(rect.width-after.width)<.1,
       started:!!first,interrupted:first?.playState==="idle",latest:!!second&&count()===1});
   })()`));
@@ -635,9 +668,16 @@ try {
     const noMotion=()=>links.every(x=>x.querySelector("gc-icon").getAnimations().length===0);
     const cancelled=noMotion();
     history.replaceState(null,"",links[3].hash);window.dispatchEvent(new Event("hashchange"));
-    return JSON.stringify({cancelled,instant:noMotion(),selected:links[3].getAttribute("aria-current")==="page"});
+    return JSON.stringify({cancelled,instant:noMotion(),selected:links[3].getAttribute("aria-current")==="page",
+      diagnostic:{media:matchMedia("(prefers-reduced-motion: reduce)").matches,
+        animations:links.flatMap(x=>x.querySelector("gc-icon").getAnimations().map(a=>({type:a.constructor.name,state:a.playState,name:a.animationName}))),
+        token:getComputedStyle(links[3]).getPropertyValue("--gc-motion-base"),marker:links[3].hasAttribute("data-gc-dock-motion")}});
+
   })()`));
-  assert.deepEqual(dockMotionReduced,{cancelled:true,instant:true,selected:true});
+  const {diagnostic:dockMotionDiagnostic,...dockMotionResult}=dockMotionReduced;
+  assert.deepEqual(dockMotionResult,{cancelled:true,instant:true,selected:true},JSON.stringify(dockMotionDiagnostic));
+  assert.equal(dockMotionDiagnostic.media,true,"Reduced-motion emulation must actually be enabled");
+  assert.equal(dockMotionDiagnostic.marker,false,"No new motion marker under reduced motion");
   console.log("Chromium floating dock: immediate current-page state, stable geometry, interruption and reduced motion passed");
 
 

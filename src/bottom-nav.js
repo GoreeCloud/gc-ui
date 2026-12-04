@@ -43,31 +43,24 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
   }
   let disposed = false;
   let selected = null;
-  let activeMotion = null;
+  let motionLink = null;
   const motionEnabled = nav.classList?.contains("gc-bottom-nav--motion");
+  const queries = ["(prefers-reduced-motion: reduce)", "(forced-colors: active)"];
   const motionPreferences = motionEnabled && typeof win.matchMedia === "function"
-    ? ["(prefers-reduced-motion: reduce)", "(forced-colors: active)"].map(query => win.matchMedia(query)) : [];
-  // Read the individual queries at selection time as well as listening for changes.
-  // Combined MediaQueryList values may lag individual browser emulation updates.
-  const motionAllowed = () => motionPreferences.length === 2 &&
+    ? queries.map(query => win.matchMedia(query)) : [];
+  const motionAllowed = () => motionPreferences.length === queries.length &&
     !motionPreferences.some(preference => preference.matches) &&
-    !win.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-    !win.matchMedia("(forced-colors: active)").matches;
-  const stopMotion = () => { activeMotion?.cancel(); activeMotion = null; };
+    !queries.some(query => win.matchMedia(query).matches);
+  const stopMotion = () => {
+    motionLink?.removeAttribute("data-gc-dock-motion");
+    motionLink = null;
+  };
   const animateSelection = link => {
     if (!motionAllowed()) return;
-    const icon = link.querySelector?.("gc-icon, svg");
-    if (typeof icon?.animate !== "function") return;
-    const style = win.getComputedStyle(nav);
-    const duration = Number.parseFloat(style.getPropertyValue("--gc-motion-base"));
-    const easing = style.getPropertyValue("--gc-ease-expressive").trim();
-    if (!(duration > 0) || !easing) return;
-    // The selected surface and semantics are already in place. Animate only
-    // the decorative icon; the link's hit area and text remain stationary.
-    activeMotion = icon.animate(
-      [{ transform:"translateY(3px)" }, { transform:"none" }],
-      { duration, easing }
-    );
+    // CSS independently gates the decorative icon motion. A stale media
+    // notification must never start a JavaScript animation in reduced motion.
+    motionLink = link;
+    link.setAttribute("data-gc-dock-motion", "");
   };
   const enabled = link => Boolean(link && links.includes(link) && !link.hidden &&
     !link.closest?.("[hidden]") && link.getAttribute("aria-disabled") !== "true");

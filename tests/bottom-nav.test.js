@@ -335,40 +335,35 @@ test("computed direction honors nested overrides and navigation leaves IME and m
  api.dispose();
 });
 test("opt-in dock motion is interruptible, preference-aware, and never delays selection",()=>{
- const f=fixture(),animations=[];
+ const f=fixture();
  f.nav.classList={contains:name=>name==="gc-bottom-nav--motion"};
  const preference=element();preference.matches=false;
  f.win.matchMedia=()=>preference;
- f.win.getComputedStyle=()=>({getPropertyValue:key=>key==="--gc-motion-base"?"220ms":"cubic-bezier(.16,1,.3,1)"});
- for(const link of f.links)link.querySelector=()=>({animate(frames,options){
-   const result={link,frames,options,cancelled:false,cancel(){this.cancelled=true}};
-   animations.push(result);return result;
- }});
+ const moving=()=>f.links.filter(link=>link.getAttribute("data-gc-dock-motion")!==null);
  const api=initBottomNavigation(f.nav);
- assert.equal(animations.length,0);
+ assert.deepEqual(moving(),[]);
  api.select(f.links[1]);
  assert.equal(f.links[1].getAttribute("aria-current"),"page");
- assert.equal(animations.length,1);
- api.select(f.links[1]);assert.equal(animations.length,1);
- api.select(f.links[2]);
- assert.equal(animations[0].cancelled,true);
- assert.equal(animations.length,2);
+ assert.deepEqual(moving(),[f.links[1]]);
+ api.select(f.links[1]);assert.deepEqual(moving(),[f.links[1]]);
+ api.select(f.links[2]);assert.deepEqual(moving(),[f.links[2]]);
  preference.matches=true;preference.emit("change");
- assert.equal(animations[1].cancelled,true);
- api.select(f.links[3]);assert.equal(animations.length,2);
+ assert.deepEqual(moving(),[]);
+ api.select(f.links[3]);assert.deepEqual(moving(),[]);
  assert.equal(f.links[3].getAttribute("aria-current"),"page");
  preference.matches=false;preference.emit("change");
- api.select(f.links[0]);assert.equal(animations.length,3);
+ assert.deepEqual(moving(),[]);
+ api.select(f.links[0]);assert.deepEqual(moving(),[f.links[0]]);
  f.win.location.hash="#unknown";api.sync();
- assert.equal(animations[2].cancelled,true);
+ assert.deepEqual(moving(),[]);
  assert.ok(f.links.every(link=>link.getAttribute("aria-current")===null));
  api.select(f.links[0]);api.select(f.links[1]);
- assert.equal(animations.length,4);
- api.dispose();assert.equal(animations[3].cancelled,true);
+ assert.deepEqual(moving(),[f.links[1]]);
+ api.dispose();assert.deepEqual(moving(),[]);
 });
 
 test("dock selection reads live individual motion preferences even before a change notification",()=>{
- const f=fixture(), animations=[];
+ const f=fixture();
  f.nav.classList={contains:()=>true};
  const cachedReduced=element(), cachedForced=element();
  cachedReduced.matches=false;cachedForced.matches=false;
@@ -377,16 +372,16 @@ test("dock selection reads live individual motion preferences even before a chan
    if(queries++<2)return query.includes("reduced-motion")?cachedReduced:cachedForced;
    return {matches:query.includes("reduced-motion")?liveReduced:liveForced};
  };
- f.win.getComputedStyle=()=>({getPropertyValue:key=>key==="--gc-motion-base"?"220ms":"ease"});
- for(const link of f.links)link.querySelector=()=>({animate(){
-   const animation={cancel(){}};animations.push(animation);return animation;
- }});
+ const moving=()=>f.links.filter(link=>link.getAttribute("data-gc-dock-motion")!==null);
  const api=initBottomNavigation(f.nav);
- liveReduced=true;api.select(f.links[1]);
- assert.equal(animations.length,0);
- liveReduced=false;liveForced=true;api.select(f.links[2]);
- assert.equal(animations.length,0);
- liveForced=false;api.select(f.links[3]);
- assert.equal(animations.length,1);
+ liveReduced=true;api.select(f.links[1]);assert.deepEqual(moving(),[]);
+ liveReduced=false;liveForced=true;api.select(f.links[2]);assert.deepEqual(moving(),[]);
+ liveForced=false;api.select(f.links[3]);assert.deepEqual(moving(),[f.links[3]]);
  api.dispose();
+});
+
+test("dock CSS independently suppresses decorative motion in reduced motion and forced colors",()=>{
+ const css=readFileSync(new URL("../src/components.css",import.meta.url),"utf8");
+ assert.match(css,/\@media \(prefers-reduced-motion:no-preference\) and \(forced-colors:none\) \{\s*\.gc-bottom-nav--motion [^}]*animation:gc-dock-destination-enter/);
+ assert.match(css,/\@media \(prefers-reduced-motion:reduce\), \(forced-colors:active\) \{[^}]*\}\s*\.gc-bottom-nav--motion [^}]*animation:none!important/);
 });
