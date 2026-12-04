@@ -81,6 +81,7 @@ function safeEvidence(reportPath, entry) {
   ensure((kind === ".png" && isPng) || ((kind === ".jpeg" || kind === ".jpg") && isJpeg) || (kind === ".webp" && isWebp), "Evidence magic bytes do not match image type");
   ensure(/^[a-f0-9]{64}$/.test(entry.sha256), "Evidence SHA-256 must be 64 lowercase hexadecimal characters");
   ensure(createHash("sha256").update(bytes).digest("hex") === entry.sha256, "Image hash mismatch (stale or substituted screenshot)");
+  return { real, dev: statSync(real).dev, ino: statSync(real).ino };
 }
 function gate(reportPath, items) {
   ensure(existsSync(reportPath), "Review report does not exist");
@@ -153,9 +154,20 @@ function fidelity(reportPath, expectedSha) {
     const c = v.comparisons.find(x => x.surfaceId === surface.id);
     ensure(c && meaningful(c.referenceRevision, 5) && meaningful(c.checklistRevision, 5) && meaningful(c.matchedConditions, 20), "Missing matched reference/checklist/conditions for " + surface.id);
     ensure(c.reference && c.actual, "Reference and actual image required");
-    safeEvidence(reportPath,c.reference);
-    safeEvidence(reportPath,c.actual);
-    ensure(c.reference.sha256 !== c.actual.sha256, "Reference and actual evidence must be independently captured");
+    const referenceFile = safeEvidence(reportPath,c.reference);
+    const actualFile = safeEvidence(reportPath,c.actual);
+    ensure(referenceFile.real !== actualFile.real && (referenceFile.dev !== actualFile.dev || referenceFile.ino !== actualFile.ino), "Reference and actual evidence must be separate files");
+    // Equal bytes can be the correct result of two genuinely separate captures.
+    // Require distinct, reviewable capture receipts, not artificially different pixels.
+    const captures = [c.referenceCapture, c.actualCapture];
+    for (const capture of captures) {
+      ensure(meaningful(capture?.id, 5) && meaningful(capture.evidence, 10), "Capture provenance required for reference and actual");
+      let url;
+      try { url = new URL(capture.evidence); } catch {}
+      ensure(url?.protocol === "https:" && !url.username && !url.password, "Capture evidence must be a reviewable HTTPS link");
+    }
+    ensure(c.referenceCapture.id !== c.actualCapture.id && c.referenceCapture.evidence !== c.actualCapture.evidence, "Independent capture receipts must be distinct");
+    ensure(c.referenceCapture.revision === c.referenceRevision && c.actualCapture.revision === expectedSha, "Capture receipt revision mismatch");
     ensure(surface.evidence.some(e => e.path === c.actual.path && e.sha256 === c.actual.sha256), "Actual comparison not bound to reviewed surface");
     check(c.layout, "Layout/composition", 20, 95);
     check(c.typography, "Typography/spacing", 20, 95);

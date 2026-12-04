@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -103,7 +103,7 @@ function fidelityFixture() {
   f.report.fidelity={schema:"gc.visual-fidelity.v1",implementer:"Fixture implementer",independentReviewer:"Fixture reviewer",
     approval:{status:"approved",reference:"Synthetic test approval",approvedBy:"Fixture founder"},
     review:{status:"pass",evidence:"Synthetic review receipt"},accessibility:{status:"pass",evidence:"Synthetic accessibility receipt"},device:{status:"pass",evidence:"Synthetic target-device receipt"},
-    comparisons:f.report.surfaces.map(s=>({surfaceId:s.id,referenceRevision:"fixture-reference",checklistRevision:"fixture-checklist",matchedConditions:"Synthetic matched viewport and theme",reference:{path:"reference.png",sha256:createHash("sha256").update(reference).digest("hex")},actual:s.evidence[0],layout:checks(20),typography:checks(20),tokens:checks(1),genericCardViolations:0,cardReview:"Synthetic content-first review",deviations:[]}))};
+    comparisons:f.report.surfaces.map(s=>({surfaceId:s.id,referenceRevision:"fixture-reference",checklistRevision:"fixture-checklist",matchedConditions:"Synthetic matched viewport and theme",reference:{path:"reference.png",sha256:createHash("sha256").update(reference).digest("hex")},actual:s.evidence[0],referenceCapture:{id:"reference-run",evidence:"https://example.test/reference",revision:"fixture-reference"},actualCapture:{id:"actual-run",evidence:"https://example.test/actual",revision:f.report.sourceSha},layout:checks(20),typography:checks(20),tokens:checks(1),genericCardViolations:0,cardReview:"Synthetic content-first review",deviations:[]}))};
   return f;
 }
 test("VFS evidence accepts exact source and 95 percent minor-only layout threshold",()=>{
@@ -121,8 +121,25 @@ test("VFS blocks missing references, major defects, token failure, generic cards
     c=>{c.tokens[0].status="fail";},
     c=>{c.genericCardViolations=1;},
     c=>{c.layout[1].id=c.layout[0].id;},
-    c=>{c.reference=c.actual;}
+    c=>{c.reference=c.actual;},
+    c=>{delete c.referenceCapture;},
+    c=>{c.actualCapture.id=c.referenceCapture.id;},
+    c=>{c.actualCapture.evidence=c.referenceCapture.evidence;},
+    c=>{c.actualCapture.revision="b".repeat(40);},
+    c=>{c.referenceCapture.revision="wrong-reference";},
+    c=>{c.actualCapture.evidence="http://example.test/actual";}
   ];
   for(const mutate of cases){const f=fidelityFixture();try{mutate(f.report.fidelity.comparisons[0]);f.save();assert.notEqual(run("--fidelity",f.reportPath,f.report.sourceSha).status,0);}finally{f.dispose();}}
   const f=fidelityFixture();try{f.report.fidelity.comparisons.pop();f.save();assert.notEqual(run("--fidelity",f.reportPath,f.report.sourceSha).status,0);delete f.report.fidelity;f.save();assert.notEqual(run("--fidelity",f.reportPath,f.report.sourceSha).status,0);}finally{f.dispose();}
+});
+
+test("VFS accepts byte-identical independent captures but rejects reused files and hardlinks",()=>{
+  const f=fidelityFixture();try{
+    const reference=join(f.dir,"reference.png");
+    writeFileSync(reference,tinyPng);
+    for(const c of f.report.fidelity.comparisons)c.reference.sha256=c.actual.sha256;
+    f.save();const r=run("--fidelity",f.reportPath,f.report.sourceSha);assert.equal(r.status,0,r.stderr);
+    rmSync(reference);linkSync(f.image,reference);
+    f.save();assert.match(run("--fidelity",f.reportPath,f.report.sourceSha).stderr,/separate files/);
+  }finally{f.dispose();}
 });
