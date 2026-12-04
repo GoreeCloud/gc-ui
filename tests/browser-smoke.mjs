@@ -795,7 +795,7 @@ try {
     'shortcutFocused,route:location.hash,crumb:document.querySelector("#gc-lab-current-section").textContent,'+
     'focusedSection:document.activeElement?.id});})()'));
   assert.deepEqual(studioFind,{
-    matched:["#rounded-windows"],groupNames:["THE SYSTEM"],
+    matched:["#rounded-windows"],groupNames:["Design system"],
     matchStatus:"1 section found.",empty:true,
     emptyStatus:"No matching sections. Try another search.",
     restored:9,shortcutFocused:true,route:"#forms",crumb:"Forms",focusedSection:"forms"
@@ -936,7 +936,21 @@ try {
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:6});
+    const craft=JSON.parse(await browser.evaluate(`(()=>{
+      const rail=document.querySelector(".gc-lab-rail"),root=document.documentElement,disclosure=document.querySelector(".gc-studio-identity-disclosure");
+      const artwork=disclosure.querySelector("figure"),summary=disclosure.querySelector("summary");
+      const resolved=document.createElement("span");resolved.style.background="var(--gc-canvas)";document.body.append(resolved);
+      const railMatches=getComputedStyle(rail).backgroundColor===getComputedStyle(resolved).backgroundColor;resolved.remove();
+      const closed=!disclosure.open&&artwork.getBoundingClientRect().height===0;
+      summary.click();const opened=disclosure.open&&artwork.getBoundingClientRect().height>0;
+      summary.click();const restored=!disclosure.open&&artwork.getBoundingClientRect().height===0;
+      const noDecorativeBackdrop=getComputedStyle(document.querySelector(".gc-lab-shell"),"::before").display==="none";
+      const validTargets=[...document.querySelectorAll(".gc-lab-overview-links a")].every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):a.pathname.endsWith("/lab/content-first.html"));
+      return JSON.stringify({railMatches,closed,opened,restored,noDecorativeBackdrop,validTargets});
+    })()`));
+    assert.deepEqual(craft,{railMatches:true,closed:true,opened:true,restored:true,noDecorativeBackdrop:true,validTargets:true});
+
     const contextual=JSON.parse(await browser.evaluate(`(()=>{const o=document.querySelector("#overview"),components=document.querySelector("#components");const surface=getComputedStyle(o);return JSON.stringify({command:!!o.querySelector("#open-command"),overviewDemos:o.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,componentDemos:components.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,background:surface.backgroundColor});})()`));
     assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
     if(width<=390){

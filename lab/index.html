@@ -19,11 +19,11 @@
 <div class="gc-lab-shell gc-navigation-shell gc-premium-shell">
   <aside class="gc-lab-rail gc-navigation-rail gc-surface" aria-label="Design lab navigation">
     <div class="gc-lab-rail-header">
-      <a class="gc-lab-logo" href="#overview" aria-label="GoreeCloud UI Studio overview"><img class="gc-lab-official-mark" src="../assets/identity/app-icon.svg" alt="" width="36" height="36"><span class="gc-navigation-rail__brand-label"><strong>GoreeCloud</strong><small>UI STUDIO</small></span></a>
+      <a class="gc-lab-logo" href="#overview" aria-label="GoreeCloud UI Studio overview"><img class="gc-lab-official-mark" src="../assets/identity/app-icon.svg" alt="" width="36" height="36"><span class="gc-navigation-rail__brand-label"><strong>GoreeCloud</strong><small>UI Studio</small></span></a>
       <button type="button" class="gc-navigation-rail__toggle" data-gc-rail-toggle aria-controls="gc-lab-rail-links" aria-label="Collapse navigation" aria-expanded="true"><gc-icon name="menu"></gc-icon><span class="gc-navigation-rail__toggle-label">Navigation</span></button>
     </div>
     <div class="gc-lab-rail-search gc-navigation-rail__secondary" role="search">
-      <label class="gc-lab-search-label" for="gc-lab-rail-search">FIND A SECTION</label>
+      <label class="gc-lab-search-label" for="gc-lab-rail-search">Find a section</label>
       <div class="gc-lab-search-field">
         <gc-icon name="search"></gc-icon>
         <input id="gc-lab-rail-search" type="search" aria-label="Find a studio section" aria-controls="gc-lab-rail-links" placeholder="Search the studio" autocomplete="off" spellcheck="false">
@@ -32,20 +32,20 @@
       <p id="gc-lab-search-status" class="gc-lab-search-status" role="status" aria-live="polite" hidden></p>
     </div>
     <nav id="gc-lab-rail-links" class="gc-nav gc-navigation-rail__links" aria-label="Design lab sections">
-      <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">DISCOVER</p>
+      <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">Start here</p>
       <a href="#overview" aria-current="page"><gc-icon name="home"></gc-icon><span class="gc-navigation-rail__label">Overview</span></a>
       <a href="#identity"><gc-icon name="sparkle"></gc-icon><span class="gc-navigation-rail__label">Identity</span></a>
       <a href="#foundations"><gc-icon name="settings"></gc-icon><span class="gc-navigation-rail__label">Foundations</span></a>
-      <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">THE SYSTEM</p>
+      <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">Design system</p>
       <a href="#premium"><gc-icon name="eye"></gc-icon><span class="gc-navigation-rail__label">Signature surfaces</span></a>
-      <a href="#rounded-windows"><gc-icon name="folder"></gc-icon><span class="gc-navigation-rail__label">Rounded windows</span></a>
-      <a href="#components"><gc-icon name="grid"></gc-icon><span class="gc-navigation-rail__label">Components</span></a>
-      <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">REFERENCE</p>
+      <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span class="gc-navigation-rail__label">Rounded windows</span></a>
+      <a href="#components"><gc-icon name="settings"></gc-icon><span class="gc-navigation-rail__label">Components</span></a>
+      <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">Reference</p>
       <a href="#patterns"><gc-icon name="list"></gc-icon><span class="gc-navigation-rail__label">Patterns</span></a>
       <a href="#forms"><gc-icon name="edit"></gc-icon><span class="gc-navigation-rail__label">Forms</span></a>
-      <a href="#iconography"><gc-icon name="shield"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
+      <a href="#iconography"><gc-icon name="search"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
     </nav>
-    <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>Design lab</strong><small>1.1.0 candidate · Local preview</small></div></div>
+    <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>1.1.0 candidate</strong><small>Unpublished · Local preview</small></div></div>
   </aside>
   <div class="gc-lab-body">
     <header class="gc-lab-toolbar gc-lens">
@@ -72,35 +72,44 @@
       <section id="overview" class="gc-lab-hero" aria-labelledby="gc-lab-hero-title">
         <div class="gc-lab-hero-copy">
           
-          <div class="gc-cluster gc-lab-status-cluster"><span class="gc-badge gc-badge--brand">1.1.0 · UNPUBLISHED CANDIDATE</span></div>
+          <div class="gc-cluster gc-lab-status-cluster"><span class="gc-badge gc-badge--brand">1.1.0 · Unpublished candidate</span></div>
           <h1 class="gc-title" id="gc-lab-hero-title">GoreeCloud UI Studio</h1>
-          <p class="gc-lab-lead">Browse the working interface examples.</p>
+          <p class="gc-lab-lead">Working examples and design references.</p>
           <button class="gc-button gc-button--quiet gc-lab-command-entry" type="button" id="open-command"><gc-icon name="search"></gc-icon> Quick commands <span class="gc-kbd">Ctrl K</span></button>
         </div>
+        <div class="gc-studio-index-head"><h2>Working examples</h2><span class="gc-support">Local reference</span></div>
         <nav class="gc-lab-overview-links" aria-label="Open working examples">
-          <a href="./content-first.html"><gc-icon name="folder"></gc-icon><span><strong>File workspace</strong><small>Browse, search and read sample documents</small></span><gc-icon name="chevronRight"></gc-icon></a>
-          <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span><strong>Window controls</strong><small>Test the actual window and command nodes</small></span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="./content-first.html"><gc-icon name="folder"></gc-icon><span><strong>File workspace</strong><small>Search, sort and read sample documents</small></span><span class="gc-studio-index-kind">Workspace</span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span><strong>Window controls</strong><small>Dismiss, dock and expand the local window</small></span><span class="gc-studio-index-kind">Interaction</span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#components"><gc-icon name="settings"></gc-icon><span><strong>Components</strong><small>Try dialogs, menus and selection controls</small></span><span class="gc-studio-index-kind">Interaction</span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#patterns"><gc-icon name="list"></gc-icon><span><strong>Workspace patterns</strong><small>Explore navigation trees and sortable tables</small></span><span class="gc-studio-index-kind">Reference</span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#forms"><gc-icon name="edit"></gc-icon><span><strong>Forms</strong><small>Exercise local validation and input states</small></span><span class="gc-studio-index-kind">Interaction</span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#iconography"><gc-icon name="search"></gc-icon><span><strong>Icon library</strong><small>Find original glyphs by name or category</small></span><span class="gc-studio-index-kind">Reference</span><gc-icon name="chevronRight"></gc-icon></a>
         </nav>
       </section>
 
       <section id="identity" class="gc-lab-section gc-ui-identity-section" aria-labelledby="identity-heading">
-        <div class="gc-ui-identity-layout">
-          <div class="gc-ui-identity-copy">
-            <div class="gc-ui-official-wordmark gc-lab-identity-wordmark" aria-label="Official GoreeCloud UI identity versions">
-              <img class="gc-ui-wordmark-light" src="../assets/identity/logo-light.svg" width="710" height="180" alt="GoreeCloud UI official identity">
-              <img class="gc-ui-wordmark-dark" src="../assets/identity/logo-dark.svg" width="710" height="180" alt="GoreeCloud UI official identity">
-            </div>
-            <p class="gc-lab-eyebrow">OFFICIAL APERTURE WEAVE IDENTITY</p>
-            <h2 class="gc-title" id="identity-heading">One mark. Three layers.</h2>
-            <p class="gc-support gc-readable">The founder-approved GoreeCloud UI symbol expresses Cloud Canvas, Surface, and Lens through three interlocking planes around an open center. The logo, icon, favicon, and interface artwork share a single verified source.</p>
-            <p class="gc-support gc-readable">This is original brand artwork and an experimental design-system lab—not evidence of a stable app or functioning product surfaces.</p>
-            <a class="gc-link" href="https://github.com/GoreeCloud/brand-assets/tree/main/products/gc-ui" target="_blank" rel="noopener noreferrer">View the authoritative identity sources</a>
+        <div class="gc-studio-identity-head">
+          <div><h2 class="gc-title" id="identity-heading">Identity</h2><p class="gc-support">Aperture Weave · Approved interim mark</p></div>
+          <div class="gc-ui-official-wordmark gc-lab-identity-wordmark" aria-label="Official GoreeCloud UI identity versions">
+            <img class="gc-ui-wordmark-light" src="../assets/identity/logo-light.svg" width="710" height="180" alt="GoreeCloud UI official identity">
+            <img class="gc-ui-wordmark-dark" src="../assets/identity/logo-dark.svg" width="710" height="180" alt="GoreeCloud UI official identity">
           </div>
-          <figure class="gc-ui-identity-artwork">
-            <img src="../assets/identity/interface-constellation.svg" alt="Official GC UI artwork illustrating the Canvas, Surface, and Lens composition as three abstract floating interface panels" width="1440" height="980" loading="lazy">
-            <figcaption>Original Aperture Weave artwork · conceptual interface illustration</figcaption>
-          </figure>
         </div>
+        <details class="gc-studio-identity-disclosure">
+          <summary>Identity artwork and source</summary>
+          <div class="gc-ui-identity-layout">
+            <div class="gc-ui-identity-copy">
+              <p class="gc-support gc-readable">The founder-approved interim symbol expresses Canvas, Surface and Lens through three interlocking planes. The mark, favicon and artwork share a verified source. A replacement identity is still needed.</p>
+              <p class="gc-support gc-readable">This conceptual illustration does not represent a working product.</p>
+              <a class="gc-link" href="https://github.com/GoreeCloud/brand-assets/tree/main/products/gc-ui" target="_blank" rel="noopener noreferrer">View authoritative identity sources</a>
+            </div>
+            <figure class="gc-ui-identity-artwork">
+              <img src="../assets/identity/interface-constellation.svg" alt="Official GC UI artwork illustrating the Canvas, Surface, and Lens composition as three abstract floating interface panels" width="1440" height="980" loading="lazy">
+              <figcaption>Original Aperture Weave artwork · conceptual interface illustration</figcaption>
+            </figure>
+          </div>
+        </details>
       </section>
 
       <section id="foundations" class="gc-lab-section" aria-labelledby="foundations-heading">
