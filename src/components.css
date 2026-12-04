@@ -214,8 +214,18 @@
 .gc-progress { inline-size:100%; block-size:10px; overflow:hidden; accent-color:var(--gc-brand); border-radius:var(--gc-radius-full); }
 .gc-meter { inline-size:100%; block-size:10px; accent-color:var(--gc-brand); }
 .gc-skeleton { border-radius:var(--gc-radius-sm); min-block-size:1.2em; background:var(--gc-surface-tonal); position:relative; overflow:hidden; }
-.gc-skeleton::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,var(--gc-lens-fill),transparent); transform:translateX(-100%); animation:gc-shimmer 1.8s ease-in-out infinite; }
-@keyframes gc-shimmer { to { transform:translateX(100%); } }
+/* A bounded tonal pulse communicates initial loading without perpetual
+   movement or decorative gradients. The placeholder remains after it settles. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-skeleton { animation:gc-loading-pulse calc(2 * var(--gc-motion-slow)) var(--gc-ease) 3; }
+}
+@keyframes gc-loading-pulse { 50% { opacity:.65; } }
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .gc-app .gc-skeleton { animation:none!important; transition:none!important; }
+}
+@media (forced-colors:active) {
+  .gc-skeleton { background:Canvas; border:1px solid CanvasText; }
+}
 .gc-empty { display:grid; justify-items:center; text-align:center; gap:var(--gc-space-3); padding:var(--gc-space-12) var(--gc-space-6); }
 .gc-toast-region { position:fixed; inset-block-end:max(var(--gc-space-6),env(safe-area-inset-bottom)); inset-inline-end:max(var(--gc-space-6),env(safe-area-inset-right)); z-index:var(--gc-z-toast); display:grid; gap:var(--gc-space-3); inline-size:min(400px,calc(100vw - 32px)); pointer-events:none; }
 .gc-toast { display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-3); padding:var(--gc-space-3) var(--gc-space-4); background:var(--gc-lens-solid); color:var(--gc-text); border:1px solid var(--gc-outline); border-inline-start:4px solid var(--gc-brand); border-radius:var(--gc-radius-md); box-shadow:var(--gc-shadow-3); pointer-events:auto; }
@@ -1501,14 +1511,35 @@
 }
 .gc-count-badge--dot { min-inline-size:10px; inline-size:10px; min-block-size:10px; block-size:10px; padding:0; background:var(--gc-text-soft); }
 .gc-task-feedback { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-2); }
-.gc-task-feedback .gc-progress { flex:1 1 160px; min-inline-size:80px; }
+.gc-task-feedback .gc-progress { flex:1 1 160px; min-inline-size:min(80px,100%); }
+.gc-task-feedback__label { flex:1 1 100%; min-inline-size:0; overflow-wrap:anywhere; order:-1; font-weight:650; }
+.gc-task-feedback__measurement { font-variant-numeric:tabular-nums; font-size:var(--gc-type-support); color:var(--gc-text-soft); }
+.gc-task-feedback[data-gc-phase="complete"] .gc-progress { accent-color:var(--gc-positive); }
+.gc-task-feedback[data-gc-phase="failed"] .gc-progress { accent-color:var(--gc-negative); }
+.gc-task-feedback[data-gc-phase="paused"] .gc-progress { accent-color:var(--gc-text-soft); }
+/* The text label remains a useful, static status when native indeterminate
+   progress would otherwise keep moving despite the user's preference. */
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .gc-task-feedback .gc-progress:indeterminate { display:none; }
+  .gc-app .gc-task-feedback * { animation:none!important; transition:none!important; }
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-task-feedback[data-gc-phase="complete"] .gc-task-feedback__phase,
+  .gc-async-feedback[data-gc-async-state="ready"] .gc-async-feedback__message {
+    animation:gc-feedback-arrive var(--gc-motion-base) var(--gc-ease-expressive);
+  }
+}
+@keyframes gc-feedback-arrive { from { transform:translateY(2px); } to { transform:none; } }
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .gc-app .gc-async-feedback__message { animation:none!important; transition:none!important; }
+}
 .gc-task-feedback__phase { color:var(--gc-text-soft); font-size:var(--gc-type-support); text-transform:capitalize; }
 .gc-task-feedback[data-gc-phase="failed"] .gc-task-feedback__phase { color:var(--gc-negative); }
 .gc-task-feedback[data-gc-phase="complete"] .gc-task-feedback__phase { color:var(--gc-positive); }
 .gc-async-feedback { display:grid; gap:var(--gc-space-3); min-inline-size:0; }
 .gc-async-feedback__placeholder { display:block; inline-size:100%; min-block-size:var(--gc-space-4); }
-.gc-async-feedback__placeholder:last-child { inline-size:70%; }
-.gc-async-feedback__message { color:var(--gc-text-soft); }
+.gc-async-feedback__placeholder:nth-last-child(2) { inline-size:70%; }
+.gc-async-feedback__message { color:var(--gc-text-soft); overflow-wrap:anywhere; order:-1; }
 .gc-async-feedback[data-gc-async-state="error"] .gc-async-feedback__message,
 .gc-async-feedback[data-gc-async-state="permission-denied"] .gc-async-feedback__message { color:var(--gc-negative); }
 @media (forced-colors:active) {

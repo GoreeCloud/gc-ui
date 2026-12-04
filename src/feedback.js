@@ -130,8 +130,12 @@ export function createTaskProgress({ label, done, total, phase = "working", conf
     progress.setAttribute("value", "1");
     progress.setAttribute("max", "1");
   }
-  region.append(progress);
+  // A queued, paused or failed task without measurements is not actively
+  // progressing. Do not show an indeterminate moving progress bar for it.
+  if (hasMeasurements || phase === "working" || phase === "complete") region.append(progress);
+  appendText(d, region, label, "gc-task-feedback__label");
   appendText(d, region, phase === "complete" ? "Complete" : phase, "gc-task-feedback__phase");
+  if (hasMeasurements) appendText(d, region, `${done} / ${total}`, "gc-task-feedback__measurement");
   return region;
 }
 
@@ -152,6 +156,8 @@ export function createAsyncFeedback({ state = "loading", label, rows = 3 } = {},
       skeleton.setAttribute("aria-hidden", "true");
       region.append(skeleton);
     }
+    // Placeholders are decorative; the human-readable loading state is not.
+    appendText(d, region, label, "gc-async-feedback__message");
   } else {
     appendText(d, region, label, "gc-async-feedback__message");
   }

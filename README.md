@@ -59,7 +59,7 @@ Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and
 
 ## Contracts and documentation
 
-- [Semantic badges, indicators, counts, progress, skeletons, and privacy contract](docs/SEMANTIC_BADGES_INDICATORS.md) — alpha web feedback API and [laboratory examples](lab/badges.html).
+- [Semantic badges, indicators, counts, progress, skeletons, and privacy contract](docs/SEMANTIC_BADGES_INDICATORS.md) — alpha web feedback API and [content-first laboratory examples](lab/badges.html), including bounded loading motion and an explicit local task lifecycle.
 
 - [Design language and semantic roles](docs/DESIGN_LANGUAGE.md)
 - [Component patterns](docs/COMPONENTS.md)
