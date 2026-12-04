@@ -131,6 +131,8 @@ test("viewport-aware studio navigation preserves native URLs and original comman
   assert.match(nav,/let current = entries\[0\];\s*if \(win\.scrollY > 1\)/);
   assert.match(nav,/setAttribute\("aria-current", "page"\)/);
   assert.match(nav,/breadcrumb\.textContent = current\.label/);
+  assert.match(nav,/dockController\.select\(destination\)/);
+  assert.match(nav,/dockGroups\[current\.section\.id\]/);
   assert.doesNotMatch(nav,/history\.replaceState|history\.pushState|location\.hash\s*=/);
   assert.match(read("lab/app.js"),/initStudioViewportNavigation/);
   assert.match(html,/class="gc-window__command-nodes"/);
