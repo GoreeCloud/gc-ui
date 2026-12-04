@@ -83,7 +83,7 @@
       "title": "Layout originality",
       "category": "Composition",
       "severity": "critical",
-      "expectation": "Workflow-specific arrangements; no unjustified repetitive card farm"
+      "expectation": "Mandatory non-waivable review: content-first, workflow-specific arrangement; permanently reject generic card-first layouts, repetitive or nested cards and boxed shortcuts; document any functionally necessary isolated surfaces"
     },
     {
       "id": "VQ-12",
