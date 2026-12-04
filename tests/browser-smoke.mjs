@@ -847,7 +847,7 @@ try {
   }
 
 
-  // The icon gallery must be a genuine searchable/grouped reference, not 90
+  // The icon gallery must be a genuine searchable/grouped reference, not 298
   // indistinguishable dummy cards or unverified new icon assets.
   for(const [width,dark] of [[1440,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
@@ -859,7 +859,7 @@ try {
       'return JSON.stringify({total:items.length,groups:sections.length,seen:new Set(items.map(x=>x.dataset.iconName)).size,'+
       'withNames:items.every(x=>x.querySelector("code")?.textContent===x.dataset.iconName),'+
       'overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1});})()'));
-    assert.deepEqual(initial,{total:90,groups:11,seen:90,withNames:true,overflow:false},
+    assert.deepEqual(initial,{total:298,groups:11,seen:298,withNames:true,overflow:false},
       "Icon reference lost original icons, grouping or responsive fit: "+width);
     const filtered=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
@@ -873,9 +873,9 @@ try {
       'clear.click();const restored=shown().length,reset=search.value===""&&category.value==="all";'+
       'category.value="protection";category.dispatchEvent(new Event("change",{bubbles:true}));'+
       'const protection=shown();return JSON.stringify({matches,filteredStatus,empty,restored,reset,protection});})()'));
-    assert.deepEqual(filtered,{matches:["chevronDown","chevronRight"],
-      filteredStatus:"2 of 90 original icons shown",empty:true,restored:90,reset:true,
-      protection:["user","users","lock","shield","eye","eyeOff"]},
+    assert.deepEqual(filtered,{matches:["chevronDown","chevronRight","chevronUp","chevronLeft"],
+      filteredStatus:"4 of 298 original icons shown",empty:true,restored:298,reset:true,
+      protection:["user","users","lock","shield","eye","eyeOff","unlock","key","fingerprint","shieldAlert","shieldOff","userPlus","userCheck","login","logout","network","wifiOff","globe","monitor","smartphone","backup","cloudOff","shieldLock","shieldScan","keyRound","passkey","userMinus","userCircle","deviceLaptop","tablet","bluetooth","ethernet","cloudDownload","cloudUpload","cloudCheck","cloudLock","userFilled","shieldFilled","lockFilled","cloudFilled"]},
       "Icon category and search control returned the wrong canonical names");
     await browser.evaluate('document.getElementById("iconography").scrollIntoView({block:"start",behavior:"instant"})');
     await delay(90);
@@ -890,7 +890,7 @@ try {
       width===1440?"gc-ui-icon-reference-desktop.png":"gc-ui-icon-reference-dark-mobile.png"));
     assert.equal(shot.width,width);
   }
-  console.log("Chromium icon reference: 90 original tokens, groups, search, empty/reset, dark mobile and screenshots passed");
+  console.log("Chromium icon reference: 298 original tokens, groups, search, empty/reset, dark mobile and screenshots passed");
 
   // Verify real responsive workflow composition, not only source-level CSS.
   for(const width of [1440,900,390]) {

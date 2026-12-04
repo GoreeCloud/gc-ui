@@ -78,6 +78,10 @@ Web CSS cannot round system-managed window chrome, compositor title bars, resize
 
 Use a floating Cloud Lens capsule at the bottom of applications with multiple primary destinations. Reserve safe-area space above gesture/home bars, preserve content inset below the scrollable view, use visible text/icon labels and native links, and avoid duplicated competing docks. Keyboard, RTL, forced colors, reduced transparency, zoom and narrow responsive widths must be tested. A single-destination screen should not show inert fake tabs. Application navigation and route authorization remain consumer-owned, subject to GoreeCloud Identity, GoreeShield privacy, Wardveil security and GoreeCloud Mesh integration controls.
 
+### Mandatory compact and premium bottom navigation — December 4, 2026
+
+Where bottom navigation is appropriate, its visible height and width must be proportionate to the destinations, content and viewport. Avoid excessive height, width, padding, stretched buttons and wasted space. Align glyphs and labels optically, distribute destinations deliberately, center the bar where appropriate, and polish selected, focus, pressed and transition states. Preserve platform hit-area minimums, legible text, safe areas, scroll clearance, keyboard access, RTL, scaling and responsive reflow; compact visuals must not shrink usable touch targets. No universal fixed width or height is prescribed. Inspect actual rendered bars across applicable viewports, themes, long labels and interaction states; correct defects before visual acceptance.
+
 ### Bottom navigation authorization boundary
 
 The optional web `onNavigate` hook must make a synchronous route approval decision. Thrown errors, unexpected values and thenable/Promise results are treated as a denial of the native default link navigation, not implicit approval. Only `true` or no decision (`undefined`) permits navigation. Applications must still enforce route permissions server-side or in their authorized router and cannot use a visual dock as an Identity or Wardveil enforcement boundary.
