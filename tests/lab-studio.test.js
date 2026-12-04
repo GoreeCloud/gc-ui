@@ -49,7 +49,7 @@ test("founder-approved WCNs remain the actual interactive preview, with no fake 
   for(const action of ["dismiss","dock","expand"])assert.match(win,new RegExp('data-gc-window-command="'+action+'"'));
   const hero=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
-  assert.match(hero,/Your workspace,<br><span class="gc-lab-highlight">your way\.<\/span>/);
+  assert.match(hero,/id="gc-lab-hero-title">GoreeCloud UI Studio<\/h1>/);
   assert.match(hero,/role="img" aria-label="Visual sample/);
   assert.doesNotMatch(hero,/data-gc-window-command=/);
   assert.match(hero,/VISUAL STUDY \/ NO DESKTOP ACTIONS/);
@@ -182,14 +182,23 @@ test("display preferences are a native group with an explicit accessible contras
 
 test("foundations use an asymmetric, readable lead panel without new brand tokens",()=>{
   assert.match(studio,/@media \(min-width:1200px\)/);
-  assert.match(studio,/\.gc-app #foundations \.gc-lab-foundations > \.gc-card:first-child \{/);
+  assert.match(studio,/\.gc-app #foundations \.gc-lab-foundations > \.gc-lab-reference-region:first-child \{/);
   assert.match(studio,/grid-row:span 2/);
   assert.match(studio,/@media \(max-width:700px\)/);
   const section=html.slice(html.indexOf('<section id="foundations"'),html.indexOf('<section id="premium"'));
-  assert.equal([...section.matchAll(/<article class="gc-card"/g)].length,3);
+  assert.equal([...section.matchAll(/<article class="gc-lab-reference-region"/g)].length,3);
   assert.match(section,/id="demo-custom-accent"/);
   assert.match(section,/id="demo-custom-color"/);
   assert.match(section,/class="gc-lab-color-context"/);
   assert.match(section,/Purposeful emphasis\./);
   assert.match(studio,/\.gc-lab-color-context-chip/);
+});
+
+
+test("Studio reference composition removes generic cards without removing actual controls",()=>{
+  assert.doesNotMatch(html,/class="gc-card(?: |")/);
+  assert.match(html,/href="\.\/content-first\.html"/);
+  assert.match(studio,/\.gc-app \.gc-lab-main \.gc-lab-reference-region \{[^}]*border-radius:0; box-shadow:none;/);
+  assert.match(studio,/@media \(max-width:600px\) and \(max-height:360px\)/);
+  assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link \{ flex-direction:row; min-block-size:var\(--gc-touch-min\)/);
 });

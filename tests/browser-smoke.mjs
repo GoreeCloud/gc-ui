@@ -418,6 +418,8 @@ try {
         "Real 400% RTL zoom focus/reflow failed "+JSON.stringify(rtl));
     }
     if(scenario.percent===400) {
+      const dockFit=JSON.parse(await browser.evaluate(`(()=>{const n=document.querySelector("#demo-bottom-nav");const r=n.getBoundingClientRect();const link=n.querySelector("a");return JSON.stringify({height:r.height,viewport:innerHeight,layout:getComputedStyle(link).flexDirection,touch:link.getBoundingClientRect().height});})()`));
+      assert.equal(dockFit.layout,"row");assert.ok(dockFit.touch>=44&&dockFit.height<dockFit.viewport*.33,"Short-viewport dock consumes excessive space "+JSON.stringify(dockFit));
       const shot=await browser.screenshot(join(zoomShots,"gc-ui-actual-browser-zoom-"+scenario.name+".png"));
       assert.equal(shot.width,scenario.width,
         "Actual browser zoom screenshot must retain physical screenshot width");
@@ -910,6 +912,8 @@ try {
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,toolbarHeight:toolbar.getBoundingClientRect().height,'+
       'selectWidth:a.width,fieldset:{width:f.width,left:f.left,right:f.right},checks,boxes});})()'));
     assert.ok(layout.scroll<=layout.width+1,"Preference group or foundation introduced horizontal overflow "+JSON.stringify(layout));
+    const flat=JSON.parse(await browser.evaluate(`(()=>{const regions=[...document.querySelectorAll(".gc-lab-reference-region")];const hero=getComputedStyle(document.querySelector(".gc-lab-hero"));return JSON.stringify({cards:document.querySelectorAll(".gc-card").length,regions:regions.length,flat:regions.every(e=>{const s=getComputedStyle(e);return s.borderRadius==="0px"&&s.boxShadow==="none";}),hero:hero.borderRadius==="0px"&&hero.boxShadow==="none"&&hero.backgroundImage==="none"});})()`));
+    assert.equal(flat.cards,0);assert.ok(flat.regions>=16&&flat.flat&&flat.hero,"Studio generic-card composition returned "+JSON.stringify(flat));
     assert.ok(layout.checks.every(x=>x.width>20&&x.right<=layout.width+1&&x.left>=-1&&x.display!=="none"),
       "Contrast/transparency switches must stay visibly labeled at "+width+"px: "+JSON.stringify(layout));
     assert.deepEqual(layout.checks.map(x=>x.label),["More contrast","Reduce transparency"]);
