@@ -169,7 +169,7 @@
   "followOnReleases": [
     {
       "version": "1.1.0",
-      "status": "stabilizing",
+      "status": "candidate-verified",
       "scope": "Backward-compatible web foundation: content-first shared layouts and non-waivable VQ-11 visual acceptance. Existing 1.0 Stable export and JS-symbol contracts retained; no preview-controller promotion or platform certification. Other preview branches independently qualified before any explicit inclusion.",
       "scopeId": "content-first-web-foundation",
       "baselineTag": "v1.0.0",
@@ -232,7 +232,8 @@
           "status": "open",
           "evidence": []
         }
-      ]
+      ],
+      "qualificationNote": "The owner accepted the revised visual direction in the December 3, 2026 project conversation, recorded in issue #193 and PR #191. Frozen UI source 0f2db7a7862cb99883550171690ed57c5bc6673a passed run 47261915797 (six jobs). Candidate status denotes scope qualification only, not Stable or publication authorization. The metadata-only successor must be requalified on its exact source, with every mandatory gate externally reviewed; protected-main and explicit maintainer release acceptance remain required."
     },
     {
       "version": "1.2.0",

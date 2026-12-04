@@ -12,7 +12,7 @@ test("web-first release targets preserve the mandatory 1.0 scope and subsequent 
   assert.equal(plan.strategy,"web-first-incremental-stable");
   assert.equal(plan.currentPackageVersion,pkg.version);
   assert.equal(pkg.version,"1.1.0","Exact version is an unpublished 1.1 candidate");
-  assert.equal(plan.followOnReleases[0].status,"stabilizing");
+  assert.equal(plan.followOnReleases[0].status,"candidate-verified","Qualified scope is not publication approval");
   assert.equal(plan.targetStableVersion,"1.0.0");
   assert.equal(plan.status,"candidate-verified","Approved foundation scope is qualified; external gates still block publication");
   assert.deepEqual(plan.followOnReleases.map(x=>x.version),["1.1.0","1.2.0","1.3.0","1.4.0","1.5.0"]);
