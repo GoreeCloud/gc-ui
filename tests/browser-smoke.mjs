@@ -235,15 +235,20 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
-  // Verify the content-first reference lab before the wider design-lab matrix.
-  for (const [width,dark] of [[390,true],[1440,false]]) {
+  // Capture exact content-first evidence before the wider design-lab matrix.
+  const contentFirstShots=join(root,"qa/screenshots");
+  await mkdir(contentFirstShots,{recursive:true});
+  for (const [width,dark] of [[320,false],[390,false],[390,true],[900,true],[1440,false],[1440,true]]) {
     await browser.setViewport(width,844,{dark});
     await browser.navigate(base+"/lab/content-first.html");
+    await browser.evaluate(`(()=>{const appearance=document.querySelector("#appearance");
+      appearance.value="${dark?"dark":"light"}";
+      appearance.dispatchEvent(new Event("change",{bubbles:true}));})()`);
+    const prefix="gc-ui-content-first-"+width+"-"+(dark?"dark":"light")+"-";
+    const browse=await browser.screenshot(join(contentFirstShots,prefix+"browse.png"));
+    assert.equal(browse.width,width);assert.equal(browse.height,844);
     const result=JSON.parse(await browser.evaluate(`(()=>{
       const filter=document.querySelector("#filter");
-      const appearance=document.querySelector("#appearance");
-      appearance.value="${dark?"dark":"light"}";
-      appearance.dispatchEvent(new Event("change",{bubbles:true}));
       const panes=[...document.querySelectorAll(".gc-content-workspace > .gc-content-pane")].map(el=>{
         const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};
       });
@@ -265,7 +270,9 @@ try {
     assert.ok(result.scroll<=result.width+1,"Content-first lab page overflow");
     assert.ok(width<768?result.panes[1].y>result.panes[0].y:result.panes[1].x>result.panes[0].x,
       "Content-first workspace did not adapt");
-    console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme and reflow passed");
+    const selected=await browser.screenshot(join(contentFirstShots,prefix+"selected.png"));
+    assert.equal(selected.width,width);assert.equal(selected.height,844);
+    console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.

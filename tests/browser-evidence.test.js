@@ -5,6 +5,7 @@ import { pngReceipt,verifyScreenshotManifest } from "../scripts/record-browser-e
 const signature=Buffer.from("89504e470d0a1a0a","hex");
 const png=(width,height)=>{const b=Buffer.alloc(10200);signature.copy(b,0);b.writeUInt32BE(13,8);b.write("IHDR",12,"ascii");b.writeUInt32BE(width,16);b.writeUInt32BE(height,20);return b;};
 const sha="540c3e049048e08edc7aec316b059cf02534f342";
+const contentFirst={"gc-ui-content-first-320-light-browse.png":[320,844],"gc-ui-content-first-320-light-selected.png":[320,844],"gc-ui-content-first-390-light-browse.png":[390,844],"gc-ui-content-first-390-light-selected.png":[390,844],"gc-ui-content-first-390-dark-browse.png":[390,844],"gc-ui-content-first-390-dark-selected.png":[390,844],"gc-ui-content-first-900-dark-browse.png":[900,844],"gc-ui-content-first-900-dark-selected.png":[900,844],"gc-ui-content-first-1440-light-browse.png":[1440,844],"gc-ui-content-first-1440-light-selected.png":[1440,844],"gc-ui-content-first-1440-dark-browse.png":[1440,844],"gc-ui-content-first-1440-dark-selected.png":[1440,844]};
 test("browser QA screenshot receipts hash real PNG bytes and validate reference pixel dimensions",()=>{
  const x=pngReceipt("gc-ui-light-desktop.png",png(1440,900));
  assert.equal(x.width,1440);assert.equal(x.height,900);
@@ -18,14 +19,18 @@ test("browser QA screenshot receipts hash real PNG bytes and validate reference 
 });
 test("manifest requires exact source, actual Chromium version, baseline frames and broad coverage",()=>{
  const names=["gc-ui-light-desktop.png","gc-ui-dark-mobile.png","gc-ui-light-mobile-320.png",
-   ...Array.from({length:50},(_,i)=>"gc-ui-extra-"+i+".png")];
- const files=names.map((name,i)=>pngReceipt(name,i===0?png(1440,900):i===1?png(390,844):i===2?png(320,760):png(390,844)));
+   ...Object.keys(contentFirst),...Array.from({length:50},(_,i)=>"gc-ui-extra-"+i+".png")];
+ const files=names.map((name,i)=>pngReceipt(name,i===0?png(1440,900):i===1?png(390,844):i===2?png(320,760):png(...(contentFirst[name]??[390,844]))));
  const scope={sourceSha:sha,browserVersion:"Chromium 141.0.7000.0",files};
  assert.equal(verifyScreenshotManifest(scope),true);
  assert.throws(()=>verifyScreenshotManifest({...scope,sourceSha:"wrong"}),/Source commit/);
  assert.throws(()=>verifyScreenshotManifest({...scope,browserVersion:"unknown"}),/Browser version/);
  assert.throws(()=>verifyScreenshotManifest({...scope,files:files.slice(0,3)}),/coverage floor/);
  assert.throws(()=>verifyScreenshotManifest({...scope,files:[...files.slice(0,52),files[0]]}),/Duplicate/);
+ for(const name of Object.keys(contentFirst)){
+   assert.throws(()=>verifyScreenshotManifest({...scope,files:files.filter(x=>x.name!==name)}),/Missing required reference viewport/);
+   assert.throws(()=>pngReceipt(name,png(100,100)),/viewport/);
+ }
 });
 test("CI captures Chromium version and screenshot hashes after browser/installed-package checks",()=>{
  const ci=readFileSync(new URL("../.github/workflows/ci.yml",import.meta.url),"utf8");
