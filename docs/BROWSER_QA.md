@@ -122,7 +122,7 @@ The reference UI Studio uses a **lab-only viewport position tracker** so that th
 
 The formerly undifferentiated icon wall is organized into five functional sections—Navigation, Actions, Workspace, People & protection, Feedback & appearance—using only the **existing canonical icon manifest**. Real native search/category controls filter tiles, show live result counts and a no-results state, and reset without storing queries or sending requests. Source additions beyond the current manifest fall into an explicit additional-icons group rather than silently disappearing.
 
-Required smoke evidence: exercise scrolling to Signature surfaces, Patterns, Forms, and Iconography and back to Overview; verify visible-section aria-current, breadcrumb and URL stability. At 1440px and 390px in light/dark, verify all 42 original icon tokens, category results, no-result/reset state, responsive width, and browser screenshots. These checks do not replace visual acceptance, manual screen-reader testing, actual zoom or consumer migration review.
+Required smoke evidence: exercise scrolling to Signature surfaces, Patterns, Forms, and Iconography and back to Overview; verify visible-section aria-current, breadcrumb and URL stability. At 1440px and 390px in light/dark, verify all 302 original icon tokens on the glyph-expansion candidate, category results, no-result/reset state, responsive width, and browser screenshots. These checks do not replace visual acceptance, manual screen-reader testing, actual zoom or consumer migration review.
 
 ## Workflow card hierarchy (components / interactions / forms)
 

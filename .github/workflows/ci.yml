@@ -26,6 +26,9 @@ jobs:
           node-version: ${{ matrix.node }}
       - name: Validate JavaScript and token contracts
         run: npm run check
+      - name: Verify deterministic native glyph export
+        if: matrix.node == '24'
+        run: python3 -m unittest discover -s tests -p test_native_glyph_export.py
       - name: Verify isolated offline package consumer
         run: |
           mkdir -p qa

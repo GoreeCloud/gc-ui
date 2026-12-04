@@ -16,3 +16,7 @@ evidence/
 
 # Locally generated CI-only package source/hash receipt
 qa/package-evidence.json
+
+# Python build-time glyph export tests
+__pycache__/
+*.pyc

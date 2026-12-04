@@ -34,16 +34,16 @@
     <nav id="gc-lab-rail-links" class="gc-nav gc-navigation-rail__links" aria-label="Design lab sections">
       <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">DISCOVER</p>
       <a href="#overview" aria-current="page"><gc-icon name="home"></gc-icon><span class="gc-navigation-rail__label">Overview</span></a>
-      <a href="#identity"><gc-icon name="sparkle"></gc-icon><span class="gc-navigation-rail__label">Identity</span></a>
-      <a href="#foundations"><gc-icon name="settings"></gc-icon><span class="gc-navigation-rail__label">Foundations</span></a>
+      <a href="#identity"><gc-icon name="brandIdentity"></gc-icon><span class="gc-navigation-rail__label">Identity</span></a>
+      <a href="#foundations"><gc-icon name="layers"></gc-icon><span class="gc-navigation-rail__label">Foundations</span></a>
       <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">THE SYSTEM</p>
-      <a href="#premium"><gc-icon name="eye"></gc-icon><span class="gc-navigation-rail__label">Signature surfaces</span></a>
-      <a href="#rounded-windows"><gc-icon name="folder"></gc-icon><span class="gc-navigation-rail__label">Rounded windows</span></a>
+      <a href="#premium"><gc-icon name="palette"></gc-icon><span class="gc-navigation-rail__label">Signature surfaces</span></a>
+      <a href="#rounded-windows"><gc-icon name="window"></gc-icon><span class="gc-navigation-rail__label">Rounded windows</span></a>
       <a href="#components"><gc-icon name="grid"></gc-icon><span class="gc-navigation-rail__label">Components</span></a>
       <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">REFERENCE</p>
       <a href="#patterns"><gc-icon name="list"></gc-icon><span class="gc-navigation-rail__label">Patterns</span></a>
-      <a href="#forms"><gc-icon name="edit"></gc-icon><span class="gc-navigation-rail__label">Forms</span></a>
-      <a href="#iconography"><gc-icon name="shield"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
+      <a href="#forms"><gc-icon name="clipboard"></gc-icon><span class="gc-navigation-rail__label">Forms</span></a>
+      <a href="#iconography"><gc-icon name="iconLibrary"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
     </nav>
     <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>Design lab</strong><small>1.1.0 candidate · Local preview</small></div></div>
   </aside>
@@ -79,7 +79,7 @@
         </div>
         <nav class="gc-lab-overview-links" aria-label="Open working examples">
           <a href="./content-first.html"><gc-icon name="folder"></gc-icon><span><strong>File workspace</strong><small>Browse, search and read sample documents</small></span><gc-icon name="chevronRight"></gc-icon></a>
-          <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span><strong>Window controls</strong><small>Test the actual window and command nodes</small></span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#rounded-windows"><gc-icon name="window"></gc-icon><span><strong>Window controls</strong><small>Test the actual window and command nodes</small></span><gc-icon name="chevronRight"></gc-icon></a>
         </nav>
       </section>
 
@@ -166,7 +166,7 @@
               <span class="gc-studio-lens-label"><gc-icon name="sparkle"></gc-icon> CLOUD LENS / FLOATING ACTIONS</span>
               <div class="gc-studio-lens-actions">
                 <a href="#patterns"><gc-icon name="list"></gc-icon> Patterns</a>
-                <a href="#forms"><gc-icon name="edit"></gc-icon> Forms</a>
+                <a href="#forms"><gc-icon name="clipboard"></gc-icon> Forms</a>
               </div>
             </nav>
           </div>
@@ -234,8 +234,8 @@
             </dl>
           </div>
           <nav id="demo-window-nav" class="gc-bottom-nav gc-bottom-nav--window" aria-label="Window preview destinations">
-            <a class="gc-bottom-nav__link" href="#rounded-windows" aria-current="page"><gc-icon name="home"></gc-icon><span>Workspace</span></a>
-            <a class="gc-bottom-nav__link" href="#foundations"><gc-icon name="sparkle"></gc-icon><span>Design</span></a>
+            <a class="gc-bottom-nav__link" href="#rounded-windows" aria-current="page"><gc-icon name="window"></gc-icon><span>Workspace</span></a>
+            <a class="gc-bottom-nav__link" href="#foundations"><gc-icon name="palette"></gc-icon><span>Design</span></a>
             <a class="gc-bottom-nav__link" href="#components"><gc-icon name="grid"></gc-icon><span>Library</span></a>
           </nav>
         </div>
@@ -251,7 +251,7 @@
             <button id="demo-action-trigger" type="button" class="gc-button gc-button--secondary" aria-haspopup="menu" aria-controls="demo-action-menu" aria-expanded="false"><gc-icon name="more"></gc-icon> Action menu</button>
             <div id="demo-action-menu" class="gc-menu" popover="auto" role="menu" aria-label="Local demo actions">
               <button type="button" class="gc-menu__item" role="menuitem" data-gc-local-action="preview"><gc-icon name="bell"></gc-icon> Preview notification</button>
-              <button type="button" class="gc-menu__item" role="menuitem" data-gc-local-action="system"><gc-icon name="sun"></gc-icon> Follow system theme</button>
+              <button type="button" class="gc-menu__item" role="menuitem" data-gc-local-action="system"><gc-icon name="monitor"></gc-icon> Follow system theme</button>
               <hr class="gc-menu__divider" aria-hidden="true">
               <button type="button" class="gc-menu__item gc-menu__item--danger" role="menuitem" disabled>Delete account (unavailable)</button>
               <p data-gc-menu-status role="status" aria-live="polite"></p>
@@ -260,11 +260,11 @@
             <button class="gc-button gc-button--outline" type="button" data-demo-toast="Outlined action activated">Outline</button>
             <button class="gc-button gc-button--quiet" type="button" data-demo-toast="Quiet action activated">Quiet</button>
             <button class="gc-button gc-button--danger" type="button" data-demo-toast="Destructive action preview; nothing was deleted">Destructive</button>
-            <button class="gc-button gc-button--icon" type="button" aria-label="Show icon action notification" data-demo-toast="Icon button activated"><gc-icon name="plus"></gc-icon></button>
+            <button class="gc-button gc-button--icon" type="button" aria-label="Show icon action notification" data-demo-toast="Icon button activated"><gc-icon name="bell"></gc-icon></button>
           </div><div class="gc-cluster gc-lab-interaction-examples" role="group" aria-label="Interactive examples">
-            <button class="gc-button gc-button--quiet" type="button" id="open-dialog"><gc-icon name="sparkle"></gc-icon> Open dialog</button>
+            <button class="gc-button gc-button--quiet" type="button" id="open-dialog"><gc-icon name="dialog"></gc-icon> Open dialog</button>
             <button class="gc-button gc-button--quiet" type="button" id="notify"><gc-icon name="bell"></gc-icon> Notification</button>
-            <button class="gc-button gc-button--quiet" type="button" data-gc-availability="planned" data-gc-feature="Mesh integrations"><gc-icon name="grid"></gc-icon> Mesh integrations · Coming soon</button>
+            <button class="gc-button gc-button--quiet" type="button" data-gc-availability="planned" data-gc-feature="Mesh integrations"><gc-icon name="network"></gc-icon> Mesh integrations · Coming soon</button>
           </div><div class="gc-cluster"><span class="gc-badge gc-badge--brand">In progress</span><span class="gc-badge gc-badge--positive">Healthy</span><span class="gc-badge gc-badge--warning">Attention</span><span class="gc-badge gc-badge--negative">Error</span></div></article>
           <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Tab navigation</h3>
             <div class="gc-tabs" role="tablist" aria-label="Material layers">
@@ -479,14 +479,14 @@
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">04 / ICONOGRAPHY</p><h2 class="gc-title" id="icons-heading">One icon language.</h2></div><p class="gc-support">Original, lightweight, 24px line glyphs. Uniform stroke language; no external icon packages.</p></div>
         <div class="gc-lab-reference-region gc-studio-icon-library" id="gc-studio-icon-library">
           <div class="gc-studio-icon-controls">
-            <div class="gc-studio-icon-intro"><p class="gc-lab-eyebrow">OFFICIAL ICON REFERENCE</p><p>Find original GoreeCloud icons by name or purpose. Labels and source token names stay visible.</p></div>
+            <div class="gc-studio-icon-intro"><p class="gc-lab-eyebrow">OFFICIAL ICON REFERENCE</p><p>Search by name or function (for example, cash, subtitles or private album). Source token names stay visible.</p></div>
             <div class="gc-studio-icon-fields">
               <label class="gc-studio-icon-field" for="gc-studio-icon-search">Search icons
-                <input type="search" id="gc-studio-icon-search" placeholder="Find an icon" autocomplete="off" spellcheck="false">
+                <input type="search" id="gc-studio-icon-search" placeholder="Search name or purpose" autocomplete="off" spellcheck="false">
               </label>
               <label class="gc-studio-icon-field" for="gc-studio-icon-category">Category
                 <select id="gc-studio-icon-category">
-                  <option value="all">All categories</option><option value="navigation">Navigation</option><option value="actions">Actions</option><option value="workspace">Workspace</option><option value="protection">People &amp; protection</option><option value="feedback">Feedback &amp; appearance</option>
+                  <option value="all">All categories</option><option value="navigation">Navigation</option><option value="actions">Actions</option><option value="workspace">Workspace</option><option value="protection">People &amp; protection</option><option value="feedback">Feedback</option><option value="banking">Banking</option><option value="photos">Photos</option><option value="videos">Video &amp; media</option><option value="settings">Settings</option><option value="albums">Albums</option><option value="ai">AI</option>
                 </select>
               </label>
               <button id="gc-studio-icon-clear" type="button" class="gc-button gc-button--outline" hidden>Clear filters</button>
@@ -502,9 +502,9 @@
 </div>
 <nav id="demo-bottom-nav" class="gc-bottom-nav" aria-label="Primary application destinations">
   <a class="gc-bottom-nav__link" href="#overview" aria-current="page"><gc-icon name="home"></gc-icon><span>Home</span></a>
-  <a class="gc-bottom-nav__link" href="#premium"><gc-icon name="sparkle"></gc-icon><span>Design</span></a>
+  <a class="gc-bottom-nav__link" href="#premium"><gc-icon name="palette"></gc-icon><span>Design</span></a>
   <a class="gc-bottom-nav__link" href="#components"><gc-icon name="grid"></gc-icon><span>Library</span></a>
-  <a class="gc-bottom-nav__link" href="#forms"><gc-icon name="edit"></gc-icon><span>Forms</span></a>
+  <a class="gc-bottom-nav__link" href="#forms"><gc-icon name="clipboard"></gc-icon><span>Forms</span></a>
 </nav>
 <div class="gc-toast-region" data-gc-toasts aria-live="polite"></div>
 <dialog class="gc-dialog" id="demo-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
@@ -529,7 +529,7 @@
     <li><button type="button" class="gc-command__item" data-gc-command="notify" data-gc-keywords="alert message preview"><gc-icon name="bell"></gc-icon> Show a notification <span class="gc-command__meta">Demo</span></button></li>
     <li><button type="button" class="gc-command__item" data-gc-command="light" data-gc-keywords="appearance day bright"><gc-icon name="sun"></gc-icon> Switch to light mode <span class="gc-command__meta">Theme</span></button></li>
     <li><button type="button" class="gc-command__item" data-gc-command="dark" data-gc-keywords="appearance night dim"><gc-icon name="moon"></gc-icon> Switch to dark mode <span class="gc-command__meta">Theme</span></button></li>
-    <li><button type="button" class="gc-command__item" data-gc-command="system" data-gc-keywords="appearance auto operating system"><gc-icon name="sync"></gc-icon> Follow system appearance <span class="gc-command__meta">Theme</span></button></li>
+    <li><button type="button" class="gc-command__item" data-gc-command="system" data-gc-keywords="appearance auto operating system"><gc-icon name="monitor"></gc-icon> Follow system appearance <span class="gc-command__meta">Theme</span></button></li>
   </ul>
   <p data-gc-command-empty hidden>No matching commands. Try another word.</p>
   <div class="gc-command__footer"><span>↑ ↓ Navigate</span><span>Enter Select</span></div>
