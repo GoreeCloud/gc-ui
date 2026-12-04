@@ -6,12 +6,22 @@
 <link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./workflows.css">
 <script type="module" src="./music.js"></script>
-<link rel="stylesheet" href="./media-workflows.css">
+<link rel="stylesheet" href="../src/glass.css"><link rel="stylesheet" href="./media-workflows.css">
 </head>
 <body class="gc-app wf-app music-app">
 <header class="wf-header"><div class="wf-location"><a href="./index.html" class="wf-back"><gc-icon name="arrowLeft" size="20"></gc-icon> Studio</a><span aria-hidden="true" class="wf-divider"></span><h1>Music</h1></div><label class="wf-theme"><span class="wf-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
 <main class="music-workspace">
-<header class="media-heading"><div><p class="gc-support">Original synthesized samples · Local audio</p><h2>Quiet studies</h2></div><span class="gc-support">3 tracks</span></header>
-<section class="music-player" aria-labelledby="now-playing-title"><figure class="music-cover"><img src="./media/earthrise.jpg" alt="Earth rising above the Moon"><figcaption class="gc-support">Cover photograph · Bill Anders / NASA</figcaption></figure><div class="music-now"><p class="gc-support">Selected track</p><h3 id="now-playing-title"></h3><p class="gc-support">GoreeCloud reference recordings</p><audio id="audio" controls preload="metadata" aria-label="Audio playback"></audio><div class="music-nav"><button type="button" class="gc-button gc-button--outline" id="track-prev"><gc-icon name="arrowLeft" size="20"></gc-icon> Previous</button><button type="button" class="gc-button gc-button--outline" id="track-next">Next <gc-icon name="arrowRight" size="20"></gc-icon></button></div><p id="audio-status" class="gc-support" role="status">Choose play to listen.</p></div></section>
-<section aria-labelledby="tracks-title" class="music-tracks"><h3 id="tracks-title">Track list</h3><ol id="track-list"></ol></section>
+<header class="media-heading"><div><p class="gc-support">Original synthesized samples · Local audio</p><h2>Quiet studies</h2></div><label class="music-material gc-support"><input id="music-solid" type="checkbox"> Reduce transparency</label></header>
+<div class="music-album">
+<figure class="music-cover"><img src="./media/earthrise.jpg" alt="Earth rising above the Moon"><figcaption class="gc-support">Cover photograph · Bill Anders / NASA</figcaption></figure>
+<section aria-labelledby="tracks-title" class="music-tracks"><header class="music-track-heading"><h3 id="tracks-title">Track list</h3><span class="gc-support">3 tracks · 36 seconds</span></header><ol id="track-list"></ol></section>
+</div>
+<section class="music-transport gc-glass-elevated" data-gc-translucent="true" aria-labelledby="now-playing-title">
+<div class="music-track-meta"><p class="gc-support">Now selected</p><h3 id="now-playing-title"></h3><p id="audio-status" class="gc-support" role="status">Choose play to listen.</p></div>
+<audio id="audio" controls preload="metadata" aria-label="Audio playback"></audio>
+<div id="music-controls" hidden>
+<div class="music-seek"><span id="elapsed">0:00</span><input type="range" id="seek" min="0" max="12" step="0.1" value="0" aria-label="Playback position" disabled><span id="duration">0:12</span></div>
+<div class="music-actions"><div class="music-nav"><button type="button" class="gc-button gc-button--quiet" id="track-prev"><gc-icon name="arrowLeft" size="20"></gc-icon> Previous</button><button type="button" class="gc-button" id="track-play">Play</button><button type="button" class="gc-button gc-button--quiet" id="track-next">Next <gc-icon name="arrowRight" size="20"></gc-icon></button></div><label class="music-volume"><span>Volume</span><input type="range" id="volume" min="0" max="1" step="0.05" value="1"></label></div>
+</div>
+</section>
 </main></body></html>

@@ -38,6 +38,7 @@ const sort = document.querySelector("#sort");
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const preview = document.querySelector("#document-preview");
 let selected = null;
+let kindFilter = "all";
 let previewMotion = null;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function stopPreviewMotion() {
@@ -95,7 +96,7 @@ function updateFilter() {
   let visible = 0;
   for (const row of rows) {
     const button = row.querySelector("button");
-    row.hidden = !(`${button.dataset.file} ${button.dataset.kind}`.toLocaleLowerCase().includes(query));
+    row.hidden = (kindFilter !== "all" && button.dataset.kind !== kindFilter) || !(`${button.dataset.file} ${button.dataset.kind}`.toLocaleLowerCase().includes(query));
     if (!row.hidden) visible++;
   }
   count.textContent = `${visible} sample file${visible === 1 ? "" : "s"}`;
@@ -114,6 +115,12 @@ sort.addEventListener("change", () => {
   if (focused instanceof HTMLElement && list.contains(focused)) focused.focus({ preventScroll: true });
 });
 filter.addEventListener("input", updateFilter);
+document.querySelector(".cf-kind-filters").addEventListener("click",event=>{
+  const button=event.target.closest("[data-kind-filter]");if(!button)return;
+  kindFilter=button.dataset.kindFilter;
+  for(const item of document.querySelectorAll("[data-kind-filter]"))item.setAttribute("aria-pressed",String(item===button));
+  updateFilter();
+});
 for (const row of rows) row.querySelector("button").addEventListener("click", event => {
   select(row, { animate: true });
   // On compact layouts the reader follows the directory, so a real selection

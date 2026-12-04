@@ -26,7 +26,7 @@ if (typeof WebSocket !== "function") throw new Error("Node 22+ WebSocket support
 const mime = {
   ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml",
-  ".json":"application/json"
+  ".json":"application/json", ".mp3":"audio/mpeg", ".jpg":"image/jpeg"
 };
 const server = createServer(async (req, res) => {
   try {
@@ -37,6 +37,21 @@ const server = createServer(async (req, res) => {
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep)) { res.writeHead(403); res.end(); return; }
     const bytes = await readFile(file);
+    // Local audio requires byte-range support for genuine native seeking.
+    if(extname(file)===".mp3") {
+      const headers={"Content-Type":"audio/mpeg","Accept-Ranges":"bytes","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+      if(req.headers.range) {
+        const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+        const start=range?.[1]?Number(range[1]):Math.max(0,bytes.length-Number(range?.[2]||0));
+        const end=range?.[1]&&range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;
+        if(!range||(!range[1]&&!range[2])||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>end||start>=bytes.length) {
+          res.writeHead(416,{...headers,"Content-Range":"bytes */"+bytes.length});res.end();return;
+        }
+        res.writeHead(206,{...headers,"Content-Range":"bytes "+start+"-"+end+"/"+bytes.length,"Content-Length":end-start+1});
+        res.end(bytes.subarray(start,end+1));return;
+      }
+      res.writeHead(200,{...headers,"Content-Length":bytes.length});res.end(bytes);return;
+    }
     res.writeHead(200, {
       "Content-Type":mime[extname(file)] || "application/octet-stream",
       "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"
@@ -265,6 +280,17 @@ try {
     assert.deepEqual(sorting.descending,[...sorting.ascending].reverse());
     assert.equal(sorting.end,"Travel notes.md");assert.equal(sorting.focusRetained,"Travel notes.md");
     assert.deepEqual(sorting.restored,sorting.original);assert.equal(sorting.pressed,"Travel notes.md");assert.equal(sorting.lines,3);
+    const kindFilter=JSON.parse(await browser.evaluate(`(()=>{
+      const button=value=>document.querySelector('[data-kind-filter="'+value+'"]');
+      button("Folder").click();
+      const folders=document.querySelectorAll("#files li:not([hidden])").length===1&&document.querySelector("#document-preview").hidden;
+      button("Markdown document").click();
+      const docs=document.querySelectorAll("#files li:not([hidden])").length===3;
+      button("all").click();
+      document.querySelector('[data-file="Travel notes.md"]').click();
+      return JSON.stringify({folders,docs,restored:document.querySelectorAll("#files li:not([hidden])").length===4});
+    })()`));
+    assert.deepEqual(kindFilter,{folders:true,docs:true,restored:true});
     const browse=await browser.screenshot(join(contentFirstShots,prefix+"browse.png"));
     assert.equal(browse.width,width);assert.equal(browse.height,844);
     const result=JSON.parse(await browser.evaluate(`(()=>{
@@ -473,14 +499,17 @@ try {
       const initial=days.querySelectorAll("button").length===31&&$("agenda-events").children.length===2;
       $("month-next").click();const next=days.querySelector('[data-date="2027-01-01"]')!==null;
       $("month-prev").click();$("month-today").click();days.querySelector('[data-date="2026-12-09"]').click();
-      const selected=$("agenda-events").children.length===1;
+      const selected=$("agenda-events").children.length===1&&$("agenda-count").textContent==="1 event";
+      days.querySelector('[data-date="2026-12-09"]').dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true,cancelable:true}));
+      const keyboard=document.activeElement.dataset.date==="2026-12-10"&&$("agenda-events").children.length===0&&days.querySelectorAll('button[tabindex="0"]').length===1;
+      days.querySelector('[data-date="2026-12-09"]').click();
       title.value="   ";$("event-form").requestSubmit();const rejected=!title.validity.valid;
       title.value="<b>Local event</b>";title.dispatchEvent(new Event("input"));$("event-form").requestSubmit();
       const created=[...$("agenda-events").querySelectorAll("li span")].some(e=>e.textContent==="<b>Local event</b>"&&!e.children.length);
       $("agenda-events").querySelector('[data-remove="5"]').click();const removed=$("agenda-events").children.length===1;
-      return JSON.stringify({initial,next,selected,rejected,created,removed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+      return JSON.stringify({keyboard,initial,next,selected,rejected,created,removed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
     })()`));
-    assert.deepEqual(calendar,{initial:true,next:true,selected:true,rejected:true,created:true,removed:true,noOverflow:true});
+    assert.deepEqual(calendar,{keyboard:true,initial:true,next:true,selected:true,rejected:true,created:true,removed:true,noOverflow:true});
     await browser.navigate(base+"/lab/music.html");
     if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-music-"+width+".png"));
     const music=JSON.parse(await browser.evaluate(`(async()=>{
@@ -489,9 +518,19 @@ try {
       const loaded=await ready();$("track-next").click();const next=$("now-playing-title").textContent==="Slow orbit";
       const nextLoaded=await ready();$("track-prev").click();const previous=$("now-playing-title").textContent==="First light";
       const previousLoaded=await ready();
-      return JSON.stringify({loaded,next,nextLoaded,previous,previousLoaded,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+      const seek=$("seek"),volume=$("volume"),lens=document.querySelector(".music-transport");
+      seek.value="5";seek.dispatchEvent(new Event("input"));
+      for(let i=0;i<40&&(a.seeking||Math.abs(a.currentTime-5)>=.2);i++)await new Promise(r=>setTimeout(r,50));
+      const seeking=Math.abs(a.currentTime-5)<.2;
+      volume.value="0.4";volume.dispatchEvent(new Event("input"));const loudness=Math.abs(a.volume-.4)<.01;
+      $("music-solid").checked=true;$("music-solid").dispatchEvent(new Event("change"));
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const solid=document.documentElement.dataset.gcTransparency==="reduce"&&getComputedStyle(lens).backdropFilter==="none";
+      $("music-solid").checked=false;$("music-solid").dispatchEvent(new Event("change"));
+      const auto=document.documentElement.dataset.gcTransparency==="auto";
+      return JSON.stringify({seeking,loudness,solid,auto,loaded,next,nextLoaded,previous,previousLoaded,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
     })()`));
-    assert.deepEqual(music,{loaded:true,next:true,nextLoaded:true,previous:true,previousLoaded:true,noOverflow:true});
+    assert.deepEqual(music,{seeking:true,loudness:true,solid:true,auto:true,loaded:true,next:true,nextLoaded:true,previous:true,previousLoaded:true,noOverflow:true});
     console.log("Chromium photos/calendar/music @ "+width+"px: media decoding, workflows and reflow passed");
   }
   // Stress the independent applications rather than treating Studio reflow as

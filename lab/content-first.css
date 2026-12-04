@@ -90,3 +90,9 @@
 /* Press feedback is immediate and never moves individual file rows. */
 #files .cf-row:enabled:active { transform:none; background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
 #files .cf-row:enabled:active :is(.gc-support,.cf-icon) { color:inherit; }
+
+.cf-kind-filters { display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-3); margin-block-end:var(--gc-space-2); }
+.cf-kind-filters button { background:transparent; border:0; border-block-end:2px solid transparent; color:var(--gc-text-soft); padding:var(--gc-space-2) 0; min-block-size:var(--gc-touch-min); font-weight:600; font-size:var(--gc-type-support); max-inline-size:100%; overflow-wrap:anywhere; white-space:normal; }
+.cf-kind-filters button[aria-pressed=true] { border-block-end-color:var(--gc-brand); color:var(--gc-text); }
+.cf-kind-filters button:hover { color:var(--gc-text); }
+@media(forced-colors:active) { .cf-kind-filters button[aria-pressed=true] { border-color:Highlight; } }
