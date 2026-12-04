@@ -14,6 +14,33 @@ export const STUDIO_ICON_GROUPS = Object.freeze([
 ]);
 const humanize = name => name.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./, c=>c.toUpperCase());
 
+// Search by intent without renaming canonical glyph tokens or conflating distinct actions.
+const PURPOSE_KEYWORDS = Object.freeze({
+  bank: "financial institution branch account", wallet: "balance money payment",
+  banknote: "cash currency bill", transfer: "bank payment send money remittance",
+  creditCard: "debit payment card", savings: "piggy bank deposit saving",
+  spendingChart: "expenses spending finance report", receipt: "transaction proof invoice",
+  photo: "picture photograph still image", image: "picture photograph still image",
+  album: "photo collection", albums: "photo collections library",
+  albumAdd: "new album create collection", albumShared: "shared collection people",
+  albumLock: "private album protected collection", favorite: "like favorite heart",
+  recordVideo: "capture video recording", play: "start playback", pause: "pause playback",
+  captions: "closed captions subtitles cc", trimVideo: "cut video editing",
+  volumeOff: "mute audio", wifiOff: "wireless disconnected", monitor: "desktop screen",
+  settings: "preferences configuration gear", sliders: "adjust preferences controls",
+  accessibility: "assistive access", aiPrompt: "instruction input prompt",
+  aiSummarize: "summary condense extract key points", aiGenerate: "create generation",
+  aiChat: "assistant conversation", aiImage: "generated picture", aiModel: "model neural network",
+  shield: "security privacy protection", lock: "private secure locked",
+  trash: "delete remove bin", restore: "recover undo deletion", search: "find lookup"
+});
+const normalizedSearch = value => value.normalize("NFKC").toLocaleLowerCase().trim();
+export function matchesStudioIcon(name, query) {
+  const words=normalizedSearch(query).split(/\s+/).filter(Boolean);
+  const haystack=normalizedSearch([name,humanize(name),PURPOSE_KEYWORDS[name]||""].join(" "));
+  return words.every(word=>haystack.includes(word));
+}
+
 export function initStudioIconLibrary(root, iconNames) {
   if (!root || !Array.isArray(iconNames) || !iconNames.length ||
       iconNames.some(name=>typeof name!=="string")) {
@@ -63,16 +90,17 @@ export function initStudioIconLibrary(root, iconNames) {
   let disposed=false;
   function filter() {
     if(disposed)return 0;
-    const term=search.value.trim().toLocaleLowerCase(),selected=category.value;
+    const term=search.value.trim(),selected=category.value;
     let shown=0;
+    const counts=new Map();
     for(const item of all) {
-      const hit=(!term||item.dataset.iconName.toLocaleLowerCase().includes(term)||
-        humanize(item.dataset.iconName).toLocaleLowerCase().includes(term))&&
+      const hit=matchesStudioIcon(item.dataset.iconName,term)&&
         (selected==="all"||selected===item.dataset.iconGroup);
-      item.hidden=!hit;if(hit)shown++;
+      item.hidden=!hit;
+      if(hit){shown++;counts.set(item.dataset.iconGroup,(counts.get(item.dataset.iconGroup)||0)+1);}
     }
     for(const entry of sections) {
-      const n=entry.group.names.filter(name=>all.some(i=>i.dataset.iconName===name&&!i.hidden)).length;
+      const n=counts.get(entry.group.id)||0;
       entry.section.hidden=n===0;entry.counter.textContent=String(n).padStart(2,"0");
     }
     count.textContent=shown?shown+" of "+all.length+" original icons shown":
