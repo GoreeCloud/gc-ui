@@ -58,8 +58,15 @@ test("founder-approved WCNs remain the actual interactive preview, with no fake 
   assert.match(studio,/\.gc-lab-preview-node--dismiss\s*\{\s*background:var\(--gc-wcn-crimson\)/);
 });
 
-test("hero keeps every real demo and the lab-only planned availability control",()=>{
+test("contextual demonstrations keep every real demo and the lab-only planned availability control",()=>{
   for(const id of ["open-dialog","open-command","notify"])assert.match(html,new RegExp('id="'+id+'"'));
+  const overview=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
+  const componentSection=html.slice(html.indexOf('<section id="components"'),html.indexOf('<section id="patterns"'));
+  assert.match(overview,/id="open-command"/);
+  assert.doesNotMatch(overview,/id="(?:open-dialog|notify)"|data-gc-feature="Mesh integrations"/);
+  assert.match(componentSection,/id="open-dialog"/);
+  assert.match(componentSection,/id="notify"/);
+  assert.match(componentSection,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-availability="planned"/);
   assert.match(html,/id="appearance"/);

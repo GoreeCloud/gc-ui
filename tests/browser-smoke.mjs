@@ -919,6 +919,8 @@ try {
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
     assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    const contextual=JSON.parse(await browser.evaluate(`(()=>{const o=document.querySelector("#overview"),components=document.querySelector("#components");const surface=getComputedStyle(o);return JSON.stringify({command:!!o.querySelector("#open-command"),overviewDemos:o.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,componentDemos:components.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,background:surface.backgroundColor});})()`));
+    assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
     if(width<=390){
       assert.ok(layout.selectWidth>=112,"Compact native theme select must stay readable: "+JSON.stringify(layout));
       assert.ok(layout.toolbarHeight<=240,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));

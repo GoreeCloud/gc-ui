@@ -732,3 +732,13 @@
 .gc-app #premium .gc-frost-demo { margin-block:var(--gc-space-5); }
 .gc-app .gc-lab-overview-links { margin-block-start:var(--gc-space-3); }
 .gc-app .gc-lab-overview-links a { padding-block:var(--gc-space-2); }
+
+/* The opening view is an index of actual work, not an isolated marketing
+   surface. Demonstrations live in the component reference. */
+.gc-app .gc-lab-hero { background:transparent; padding-block:var(--gc-space-2) var(--gc-space-3); }
+.gc-app .gc-lab-hero .gc-badge--brand { background:transparent; border:0; border-radius:0; padding-inline:0; color:var(--gc-text-soft); }
+.gc-app .gc-lab-hero .gc-lab-lead { margin-block:var(--gc-space-1) var(--gc-space-2); }
+.gc-app .gc-lab-command-entry { min-block-size:44px; padding-inline:0; color:var(--gc-text); font-weight:650; }
+.gc-app .gc-lab-interaction-examples { border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-2); }
+.gc-app .gc-lab-interaction-examples .gc-button { min-block-size:44px; white-space:normal; overflow-wrap:anywhere; max-inline-size:100%; }
+@media (forced-colors:active) { .gc-app .gc-lab-hero .gc-badge--brand { color:CanvasText; } .gc-app .gc-lab-interaction-examples { border-color:CanvasText; } }
