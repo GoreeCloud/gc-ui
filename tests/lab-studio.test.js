@@ -64,7 +64,7 @@ test("contextual demonstrations keep every real demo and the lab-only planned av
   const componentSection=html.slice(html.indexOf('<section id="components"'),html.indexOf('<section id="patterns"'));
   assert.match(overview,/id="open-command"/);
   assert.doesNotMatch(overview,/id="(?:open-dialog|notify)"|data-gc-feature="Mesh integrations"/);
-  assert.match(componentSection,/id="open-dialog"><gc-icon name="sparkle"><\/gc-icon> Open dialog<\/button>/);
+  assert.match(componentSection,/id="open-dialog"><gc-icon name="dialog"><\/gc-icon> Open dialog<\/button>/);
   assert.match(componentSection,/id="notify"/);
   assert.match(componentSection,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-feature="Mesh integrations"/);
@@ -222,4 +222,16 @@ test("compact preferences keep their native labels together without hiding setti
   assert.equal((links.match(/<a href=/g)||[]).length,2);
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
+});
+
+// Founder semantic audit: match actual destination or action rather than decorative symbols.
+test("Studio destination and action glyphs match their actual purpose",()=>{
+  const source=read("lab/index.html");
+  for(const [target,name] of Object.entries({identity:"brandIdentity",foundations:"layers",premium:"palette","rounded-windows":"window",iconography:"iconLibrary",forms:"clipboard"})){
+    assert.ok(source.includes('href="#'+target+'"><gc-icon name="'+name+'"'),target);
+  }
+  assert.match(source,/id="open-dialog"><gc-icon name="dialog"/);
+  assert.match(source,/aria-label="Show icon action notification"[^>]*><gc-icon name="bell"/);
+  assert.match(source,/data-gc-feature="Mesh integrations"><gc-icon name="network"/);
+  assert.match(source,/data-gc-local-action="system"><gc-icon name="monitor"/);
 });

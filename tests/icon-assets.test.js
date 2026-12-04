@@ -112,7 +112,7 @@ test("domain glyphs preserve canonical geometry and accessibility defaults",()=>
 });
 
 test("expanded glyph family has at least 265 distinct safe geometries",()=>{
-  assert.ok(ICON_NAMES.length===298);
+  assert.ok(ICON_NAMES.length===302);
   const bodies=ICON_NAMES.map(name=>iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g,""));
   assert.equal(new Set(bodies).size,bodies.length);
   for(const body of bodies){

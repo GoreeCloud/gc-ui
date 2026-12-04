@@ -4,7 +4,7 @@
   "style": "original-uniform-24px-line-glyphs",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.8,
-  "count": 298,
+  "count": 302,
   "defaultAccessibility": "decorative; label icon-only controls",
   "icons": [
     {
@@ -1198,6 +1198,22 @@
     {
       "name": "aiWorkflow",
       "symbolId": "gc-icon-aiWorkflow"
+    },
+    {
+      "name": "brandIdentity",
+      "symbolId": "gc-icon-brandIdentity"
+    },
+    {
+      "name": "iconLibrary",
+      "symbolId": "gc-icon-iconLibrary"
+    },
+    {
+      "name": "dialog",
+      "symbolId": "gc-icon-dialog"
+    },
+    {
+      "name": "recordVideo",
+      "symbolId": "gc-icon-recordVideo"
     }
   ]
 }

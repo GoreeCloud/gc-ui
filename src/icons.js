@@ -297,7 +297,11 @@ const GLYPHS = Object.freeze({
   aiGenerate: '<path d="m3 17 11-11 4 4L7 21zM11 9l4 4M6 2v6M3 5h6m11-3v4m-2-2h4M19 16v4m-2-2h4"/>',
   aiSummarize: '<path d="M3 4h9l3 3v5M12 4v4h3M6 9h3M6 12h5M3 4v16h7m2-5h6m-3-3 3 3-3 3M13 21h8M17 8h4"/>',
   aiImage: '<path d="M12 4H3v16h18v-8M3 17l5-5 5 5 3-4 5 4"/><path d="m17 2 1.2 3.8L22 7l-3.8 1.2L17 12l-1.2-3.8L12 7l3.8-1.2z"/>',
-  aiWorkflow: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v9h9M9 6h9v5m-3-3 3 3 3-3"/>'
+  aiWorkflow: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v9h9M9 6h9v5m-3-3 3 3 3-3"/>',
+  brandIdentity: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 7 3 3-3 3-3-3zM13 8h5m-5 4h5M6 16h12"/>',
+  iconLibrary: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="6.5" r="3.5"/><path d="m6.5 14 3.5 6H3zM14 14h7v7h-7z"/>',
+  dialog: '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="6" y="8" width="12" height="9" rx="1.5"/><path d="M9 11h6m-2 3h2"/>',
+  recordVideo: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2z" fill="currentColor" stroke="none" fill-rule="evenodd"/>'
 });
 export const ICON_NAMES = Object.freeze(Object.keys(GLYPHS));
 export function hasIcon(name) { return Object.hasOwn(GLYPHS, name); }

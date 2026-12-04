@@ -1,6 +1,6 @@
 # GoreeCloud UI — Original glyph and iconography contract
 
-**Status:** Consolidated 298-name development preview; published Stable unchanged. No vendor assets, proprietary icon fonts or remote icon services.
+**Status:** Consolidated 302-name development preview; published Stable unchanged. No vendor assets, proprietary icon fonts or remote icon services.
 
 ## Core rules
 
@@ -61,7 +61,7 @@ The SVG reference uses a same-origin relative path provided by the integrating a
 
 ## Consolidated catalogue
 
-298 names: 268 outline/base glyphs and 30 filled variants. The 15 overlapping additions use the broader raster-reviewed preview geometry; 33 unique domain names are retained. The prior cloud silhouette correction is carried forward. No Stable promotion is implied. The canonical names remain distinct for compatibility across the previews; where symbols have similar meaning (photo/image, favorite/heart, display/monitor, language/globe), select consistently for the actual product context rather than treating different names as evidence of different behavior. Use toggleOn/toggleOff for actual state, transfer for financial transfer only with clear labeling, and trimVideo with a visible trim label. Dense album, AI and financial icons require contextual labels at small sizes.
+302 names: 272 outline/base glyphs and 30 filled variants. The 15 overlapping additions use the broader raster-reviewed preview geometry; 33 unique domain names are retained. The prior cloud silhouette correction is carried forward. Four additional purpose-specific symbols (brandIdentity, iconLibrary, dialog and recordVideo) address gaps found during the rendered Studio audit. No Stable promotion is implied. The canonical names remain distinct for compatibility across the previews; where symbols have similar meaning (photo/image, favorite/heart, display/monitor, language/globe), select consistently for the actual product context rather than treating different names as evidence of different behavior. Use toggleOn/toggleOff for actual state, transfer for financial transfer only with clear labeling, and trimVideo with a visible trim label. Dense album, AI and financial icons require contextual labels at small sizes.
 
 ### Raster quality gate
 
