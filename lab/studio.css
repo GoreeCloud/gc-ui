@@ -560,67 +560,6 @@
 }
 
 
-/* Workflow-oriented content geometry: avoid orphaned half-width tables and
-   arbitrary fifth cards in the component and interaction references. */
-@media (min-width:1081px) {
-  .gc-app #components > .gc-grid--two,
-  .gc-app #patterns > .gc-grid--two {
-    gap:18px; align-items:start;
-  }
-  .gc-app #components > .gc-grid--two > article:last-child {
-    grid-column:1 / -1;
-  }
-  .gc-app #components > .gc-grid--two > article:last-child .gc-table-wrap {
-    inline-size:100%; max-inline-size:100%;
-  }
-  .gc-app #patterns > .gc-grid--two > article:last-child {
-    grid-column:1 / -1;
-    display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);
-    align-items:start; gap:14px 30px;
-  }
-  .gc-app #patterns > .gc-grid--two > article:last-child > h3 {
-    grid-column:1; grid-row:1; margin:0;
-  }
-  .gc-app #patterns > .gc-grid--two > article:last-child > p:first-of-type {
-    grid-column:1; grid-row:2; max-inline-size:45ch; margin:0;
-  }
-  .gc-app #patterns > .gc-grid--two > article:last-child > .gc-tree {
-    grid-column:2; grid-row:1 / span 2; min-inline-size:0;
-  }
-  .gc-app #patterns > .gc-grid--two > article:last-child > p:last-child {
-    grid-column:2; grid-row:3; margin:0;
-  }
-}
-/* The working form is primary; planned Mesh setup is a distinct, quieter
-   example rather than a competing action or a misleading connected service. */
-.gc-app #forms #demo-form { border-block-start:3px solid var(--gc-brand); }
-.gc-app #forms #demo-planned-form {
-  background:var(--gc-surface-tonal); box-shadow:none;
-  border-color:var(--gc-outline-soft);
-}
-.gc-app #forms #demo-planned-form > p { line-height:1.6; }
-.gc-app #forms .gc-grid--two { align-items:start; gap:18px; }
-/* Tablet and phone references need one complete task per row, not squeezed
-   pairs of dense UI controls and empty half-columns. */
-@media (max-width:1080px) {
-  .gc-app #components > .gc-grid--two,
-  .gc-app #patterns > .gc-grid--two,
-  .gc-app #forms > .gc-grid--two {
-    display:grid; grid-template-columns:minmax(0,1fr);
-    gap:16px;
-  }
-  .gc-app #components > .gc-grid--two > *,
-  .gc-app #patterns > .gc-grid--two > *,
-  .gc-app #forms > .gc-grid--two > * {
-    grid-column:auto; grid-row:auto; min-inline-size:0;
-  }
-}
-@media (forced-colors:active) {
-  .gc-app #forms #demo-form { border-block-start-color:Highlight; }
-  .gc-app #forms #demo-planned-form { border-color:CanvasText; }
-}
-
-
 /* Deliberate, always-accessible working toolbar. Avoid four unrelated
    tiny labels and switches competing across a single undifferentiated row. */
 .gc-app .gc-lab-toolbar.gc-lens {
@@ -711,44 +650,6 @@
   .gc-app .gc-lab-toolbar-accessibility-switches { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 }
 
-/* Foundational examples should have an editorial lead, not three equally
-   weighted generic placeholder tiles. No token or behavior changes. */
-@media (min-width:1200px) {
-  .gc-app #foundations .gc-lab-foundations {
-    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
-    grid-template-rows:auto auto; align-items:stretch; gap:15px;
-  }
-  .gc-app #foundations .gc-lab-foundations > .gc-lab-reference-region {
-    min-block-size:0; padding:26px 30px;
-  }
-  .gc-app #foundations .gc-lab-foundations > .gc-lab-reference-region:first-child {
-    grid-row:span 2; display:flex; flex-direction:column;
-    min-block-size:360px;
-  }
-  .gc-app #foundations .gc-lab-foundations > .gc-lab-reference-region:first-child > .gc-lab-colors {
-    margin-block-start:20px;
-  }
-  .gc-app #foundations .gc-lab-foundations > .gc-lab-reference-region:not(:first-child) {
-    min-block-size:180px;
-  }
-  .gc-app #foundations .gc-lab-shapes { margin-block-start:18px; }
-  .gc-app #foundations .gc-lab-shapes span { block-size:42px; }
-  .gc-app #foundations .gc-lab-type-sample { padding-block-start:10px; }
-  .gc-app #foundations .gc-lab-type-sample b { font-size:58px; }
-}
-@media (max-width:700px) {
-  .gc-app #foundations .gc-lab-foundations {
-    display:grid; grid-template-columns:minmax(0,1fr);
-  }
-  .gc-app #foundations .gc-lab-foundations > .gc-lab-reference-region { min-block-size:0; }
-}
-@media (forced-colors:active) {
-  .gc-app .gc-lab-toolbar-accessibility {
-    border-color:CanvasText;
-  }
-}
-
-
 /* The semantic lead demonstrates an actual token-based color relationship;
    fill visual space with meaningful hierarchy rather than blank ornament. */
 .gc-app .gc-lab-color-context {
@@ -834,3 +735,27 @@
   .gc-app .gc-lab-hero h1,.gc-lab-hero .gc-lab-lead,.gc-lab-hero .gc-lab-status-cluster .gc-support { color:CanvasText; }
   .gc-app .gc-lab-main .gc-lab-reference-region { border-block-start-color:CanvasText; }
 }
+
+/* Continuous reference document: no tile grids or duplicate mock window. */
+.gc-app .gc-lab-hero { display:block; }
+.gc-app .gc-lab-hero-copy { max-inline-size:none; }
+.gc-app .gc-lab-overview-links { margin-block-start:var(--gc-space-5); }
+.gc-app .gc-lab-overview-links a { display:flex; align-items:center; min-block-size:var(--gc-control-lg); gap:var(--gc-space-3); border-block-start:1px solid var(--gc-outline-soft); padding:var(--gc-space-3) 0; text-decoration:none; color:var(--gc-text); }
+.gc-lab-overview-links a > gc-icon { flex:none; }
+.gc-lab-overview-links a > span { display:grid; flex:1; min-inline-size:0; gap:var(--gc-space-1); overflow-wrap:anywhere; }
+.gc-lab-overview-links small { color:var(--gc-text-soft); }
+.gc-lab-overview-links a:focus-visible { outline-offset:-2px; }
+.gc-app .gc-lab-reference-flow { display:block; min-inline-size:0; }
+.gc-app .gc-lab-reference-flow > .gc-lab-reference-region { display:flex; flex-direction:column; align-items:stretch; inline-size:100%; min-inline-size:0; min-block-size:0; max-inline-size:none; padding:var(--gc-space-5) 0; gap:var(--gc-space-3); }
+.gc-app .gc-lab-reference-flow > .gc-lab-reference-region > h3 { margin:0; }
+.gc-app .gc-lab-reference-flow > .gc-lab-reference-region > .gc-support { margin-block:0; }
+.gc-app .gc-lab-reference-flow > .gc-lab-reference-region > .gc-table-wrap { inline-size:100%; min-inline-size:0; }
+.gc-app #forms .gc-lab-reference-region > .gc-field { max-inline-size:44rem; }
+.gc-app #forms .gc-lab-reference-region > .gc-button { align-self:flex-start; }
+.gc-app .gc-lab-color-context { border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0; background:transparent; padding-inline:0; }
+.gc-app #foundations .gc-lab-colors { max-inline-size:44rem; }
+.gc-app #foundations .gc-lab-shapes { max-inline-size:32rem; }
+.gc-app #foundations .gc-lab-type-sample { margin:0; }
+.gc-app #premium .gc-studio-showcase { border:0; border-radius:0; box-shadow:none; background:transparent; padding-inline:0; }
+.gc-app #premium .gc-showcase__content { padding-inline:0; }
+@media (forced-colors:active) { .gc-app .gc-lab-overview-links a { border-block-start-color:CanvasText; } }

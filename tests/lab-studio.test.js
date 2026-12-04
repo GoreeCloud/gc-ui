@@ -50,9 +50,11 @@ test("founder-approved WCNs remain the actual interactive preview, with no fake 
   const hero=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
   assert.match(hero,/id="gc-lab-hero-title">GoreeCloud UI Studio<\/h1>/);
-  assert.match(hero,/role="img" aria-label="Visual sample/);
+  assert.match(hero,/aria-label="Open working examples"/);
+  assert.match(hero,/href="#rounded-windows"/);
+  assert.doesNotMatch(hero,/gc-lab-scene|gc-lab-preview/);
   assert.doesNotMatch(hero,/data-gc-window-command=/);
-  assert.match(hero,/VISUAL STUDY \/ NO DESKTOP ACTIONS/);
+  assert.match(hero,/href="\.\/content-first\.html"/);
   assert.match(studio,/\.gc-lab-preview-node--dismiss\s*\{\s*background:var\(--gc-wcn-crimson\)/);
 });
 
@@ -151,23 +153,16 @@ test("icon reference is searchable, grouped, responsive, and uses only canonical
 });
 
 
-test("workflow layouts promote real tables and navigation rather than orphaned fifth cards",()=>{
-  for(const section of ["components","patterns","forms"]) {
-    assert.match(html,new RegExp('id="'+section+'" class="gc-lab-section"'));
+test("working references use continuous reading order",()=>{
+  for(const id of ["components","patterns","forms"]) {
+    const section=html.slice(html.indexOf('<section id="'+id+'"'),html.indexOf('<section id="',html.indexOf('<section id="'+id+'"')+15));
+    assert.match(section,/class="gc-lab-reference-flow"/);
+    assert.doesNotMatch(section,/class="gc-grid gc-grid--two"/);
   }
-  assert.match(studio,/\.gc-app #components > \.gc-grid--two > article:last-child \{\s*grid-column:1 \/ -1/);
-  assert.match(studio,/\.gc-app #patterns > \.gc-grid--two > article:last-child \{\s*grid-column:1 \/ -1/);
-  assert.match(studio,/\.gc-app #patterns > \.gc-grid--two > article:last-child > \.gc-tree/);
-  assert.match(studio,/\.gc-app #forms #demo-form \{ border-block-start:3px solid var\(--gc-brand\)/);
-  assert.match(studio,/\.gc-app #forms #demo-planned-form \{/);
-  assert.match(studio,/@media \(max-width:1080px\)/);
-  assert.match(studio,/@media \(forced-colors:active\)/);
-  assert.match(html,/id="demo-sort-table"/);
-  assert.match(html,/id="demo-tree"/);
-  assert.match(html,/id="demo-form"/);
-  assert.match(html,/id="demo-planned-form"/);
+  assert.match(studio,/\.gc-app \.gc-lab-reference-flow \{ display:block;/);
+  assert.match(studio,/\.gc-lab-reference-flow > \.gc-lab-reference-region \{[^}]*inline-size:100%/);
+  for(const id of ["demo-sort-table","demo-tree","demo-form","demo-planned-form"])assert.ok(html.includes('id="'+id+'"'));
 });
-
 
 test("display preferences are a native group with an explicit accessible contrast/transparency fieldset",()=>{
   assert.match(html, /class="gc-lab-toolbar-controls" role="group" aria-label="Display preferences"/);
@@ -180,12 +175,10 @@ test("display preferences are a native group with an explicit accessible contras
   assert.doesNotMatch(read("lab/app.js"),/window\.localStorage|document\.cookie/);
 });
 
-test("foundations use an asymmetric, readable lead panel without new brand tokens",()=>{
-  assert.match(studio,/@media \(min-width:1200px\)/);
-  assert.match(studio,/\.gc-app #foundations \.gc-lab-foundations > \.gc-lab-reference-region:first-child \{/);
-  assert.match(studio,/grid-row:span 2/);
-  assert.match(studio,/@media \(max-width:700px\)/);
+test("foundations use ordered full-width examples without new brand tokens",()=>{
   const section=html.slice(html.indexOf('<section id="foundations"'),html.indexOf('<section id="premium"'));
+  assert.match(section,/class="gc-lab-reference-flow gc-lab-foundations"/);
+  assert.doesNotMatch(section,/class="gc-grid/);
   assert.equal([...section.matchAll(/<article class="gc-lab-reference-region"/g)].length,3);
   assert.match(section,/id="demo-custom-accent"/);
   assert.match(section,/id="demo-custom-color"/);
@@ -193,7 +186,6 @@ test("foundations use an asymmetric, readable lead panel without new brand token
   assert.match(section,/Purposeful emphasis\./);
   assert.match(studio,/\.gc-lab-color-context-chip/);
 });
-
 
 test("Studio reference composition removes generic cards without removing actual controls",()=>{
   assert.doesNotMatch(html,/class="gc-card(?: |")/);

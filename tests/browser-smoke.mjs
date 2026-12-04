@@ -876,21 +876,19 @@ try {
     const geometry=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;'+
       'const box=id=>document.querySelector(id).getBoundingClientRect();'+
-      'const components=box("#components > .gc-grid--two"),table=box("#components > .gc-grid--two > article:last-child");'+
-      'const patterns=box("#patterns > .gc-grid--two"),tree=box("#patterns > .gc-grid--two > article:last-child");'+
-      'const forms=box("#forms > .gc-grid--two"),form=box("#demo-form");'+
+      'const components=box("#components > .gc-lab-reference-flow"),table=box("#components > .gc-lab-reference-flow > article:last-child");'+
+      'const patterns=box("#patterns > .gc-lab-reference-flow"),tree=box("#patterns > .gc-lab-reference-flow > article:last-child");'+
+      'const forms=box("#forms > .gc-lab-reference-flow"),form=box("#demo-form");'+
       'return JSON.stringify({viewport:root.clientWidth,scroll:root.scrollWidth,'+
       'tableRatio:table.width/components.width,treeRatio:tree.width/patterns.width,'+
-      'formRatio:form.width/forms.width,treeLayout:getComputedStyle(document.querySelector("#patterns > .gc-grid--two > article:last-child")).display,'+
+      'formRatio:form.width/forms.width,treeLayout:getComputedStyle(document.querySelector("#patterns > .gc-lab-reference-flow > article:last-child")).display,'+
       'plannedBackground:getComputedStyle(document.querySelector("#demo-planned-form")).backgroundColor});})()'));
     assert.ok(geometry.scroll<=geometry.viewport+1,
       "Workflow panel layout introduced horizontal overflow: "+width+" "+JSON.stringify(geometry));
     assert.ok(geometry.tableRatio>.94 && geometry.treeRatio>.94,
       "Sortable table or interactive tree was stranded in an orphan half-column: "+JSON.stringify(geometry));
-    if(width<=1080)assert.ok(geometry.formRatio>.94,
-      "Tablet/phone working form must have a complete row: "+JSON.stringify(geometry));
-    else assert.equal(geometry.treeLayout,"grid",
-      "Desktop tree navigation reference must use an intentional two-column panel");
+    assert.ok(geometry.formRatio>.94,"Working form must have a complete row: "+JSON.stringify(geometry));
+    assert.equal(geometry.treeLayout,"flex","Hierarchical reference uses continuous reading order");
     console.log("Chromium workflow compositions "+width+"px: full-width table/tree, planned form and no overflow passed");
   }
 
@@ -917,14 +915,10 @@ try {
     assert.ok(layout.checks.every(x=>x.width>20&&x.right<=layout.width+1&&x.left>=-1&&x.display!=="none"),
       "Contrast/transparency switches must stay visibly labeled at "+width+"px: "+JSON.stringify(layout));
     assert.deepEqual(layout.checks.map(x=>x.label),["More contrast","Reduce transparency"]);
-    if(width===1440){
-      assert.ok(layout.boxes[0].height>layout.boxes[1].height*1.55 &&
-        layout.boxes[1].left>layout.boxes[0].left,
-        "Desktop foundations need an asymmetric primary surface, not three equal cards: "+JSON.stringify(layout));
-    }else {
-      assert.ok(layout.boxes[0].top<layout.boxes[1].top&&layout.boxes[1].top<layout.boxes[2].top,
-        "Compact foundations must follow a full-width reading order: "+JSON.stringify(layout));
-    }
+    assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
+      "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
+    const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:3});
     if(width===320) assert.ok(layout.selectWidth>=250,
       "At narrow widths, native theme select must remain readable: "+JSON.stringify(layout));
     const live=JSON.parse(await browser.evaluate(
