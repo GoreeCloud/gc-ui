@@ -121,6 +121,7 @@ test("cannot silently promote preview exports or omit root API classification",(
 });
 test("current exact-version draft remains blocked without fabricated acceptance",()=>{
   const result=evaluateReleaseReadiness(currentPlan,pkg,{sourceSha:sha,cleanTree:true});
+  assert.equal(result.target,"1.1.0");
   assert.equal(result.ready,false);
   assert.ok(result.blockers.includes("Open gate: public-api-contract"));
   assert.ok(result.blockers.includes("Open gate: release-record"));
@@ -165,7 +166,7 @@ test("post-commit external decision can qualify unchanged open gate records afte
 
 
 test("1.1 stabilization has independent exact-version, source and evidence gates",()=>{
-  const draft=check({plan:currentPlan,pkg},{targetVersion:"1.1.0"});
+  const draft=check({plan:{...currentPlan,currentPackageVersion:"1.0.0"},pkg:{...pkg,version:"1.0.0"}},{targetVersion:"1.1.0"});
   assert.equal(draft.ready,false);
   assert.equal(draft.target,"1.1.0");
   assert.ok(draft.blockers.includes("Package is not version 1.1.0"));

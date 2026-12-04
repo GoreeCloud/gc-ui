@@ -3,7 +3,7 @@
   "authority": "GoreeCloud UI",
   "strategy": "web-first-incremental-stable",
   "status": "candidate-verified",
-  "currentPackageVersion": "1.0.0",
+  "currentPackageVersion": "1.1.0",
   "targetStableVersion": "1.0.0",
   "versioning": {
     "scheme": "Semantic Versioning",
@@ -174,7 +174,7 @@
       "scopeId": "content-first-web-foundation",
       "baselineTag": "v1.0.0",
       "baselineSourceSha": "31513cd3fd72c760b4540cd864fd0e0d87446d95",
-      "candidateBaselineSha": "b3345fb53ab6801b38a01abf1d314cd8f6ef851c",
+      "candidateBaselineSha": "67d20fd1e64bbd409640414075d0e371921e15a7",
       "gates": [
         {
           "id": "public-api-contract",
