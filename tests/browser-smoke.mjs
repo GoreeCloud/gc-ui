@@ -1322,7 +1322,7 @@ try {
     assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
     if(width<=390){
       assert.ok(layout.selectWidth>=112,"Compact native theme select must stay readable: "+JSON.stringify(layout));
-      assert.ok(layout.toolbarHeight<=240,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));
+      assert.ok(layout.toolbarHeight<=155,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));
     }
     const live=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,c=document.querySelector("#contrast"),t=document.querySelector("#transparency");'+
@@ -1533,6 +1533,23 @@ try {
     console.log("Chromium CSS root text "+percent+"% @ "+width+"px: no horizontal overflow");
   }
 
+  // Ubuntu CI's wider font metrics exposed a long, unbroken Studio lead at
+  // 320px/400%. Exercise fallback font metrics without clipping the root.
+  await browser.setViewport(320,900,{dark:false});
+  await browser.navigate(base+"/lab/");
+  const fallbackReflow=JSON.parse(await browser.evaluate(`(()=>{
+    const root=document.documentElement;root.style.fontSize="400%";
+    const results=[];
+    for(const font of ["system-ui","DejaVu Sans","Arial","Liberation Sans"]){
+      document.body.style.fontFamily=font;
+      const lead=document.querySelector(".gc-lab-hero-copy .gc-lab-lead"),range=document.createRange();
+      range.selectNodeContents(lead);
+      results.push({font,width:root.clientWidth,scroll:root.scrollWidth,right:range.getBoundingClientRect().right});
+    }
+    return JSON.stringify(results);
+  })()`));
+  assert.ok(fallbackReflow.every(x=>x.scroll<=x.width+1&&x.right<=x.width+1),"Fallback font reflow: "+JSON.stringify(fallbackReflow));
+  console.log("Chromium 320px/400% Studio fallback font reflow passed");
   // Full-lab 400% typography under alternate accessibility/display conditions.
   // This is still CSS root-font emulation, never a claim of browser zoom.
   for (const mode of [
