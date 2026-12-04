@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media collection — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./content-first.css">
+<script type="module" src="./media.js"></script>
+</head>
+<body class="gc-app gc-content-first">
+<header class="gc-content-toolbar cf-toolbar">
+  <a class="cf-back" href="./content-first.html">File workspace</a>
+  <label class="cf-appearance" for="appearance"><span class="gc-label">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
+<main class="cf-main">
+  <header class="cf-title-row"><div><h1 class="gc-title">Media collection</h1><p class="gc-content-meta">5 existing GoreeCloud identity assets · Local reference</p></div></header>
+  <section aria-labelledby="collection-heading">
+    <h2 id="collection-heading" class="gc-heading" style="margin-block:var(--gc-space-5)">Identity artwork</h2>
+    <ul class="gc-content-media gc-media-gallery" id="media-gallery">
+      <li><button type="button" class="gc-media-item" aria-haspopup="dialog" data-description="Square application artwork"><img src="../assets/identity/app-icon.svg" alt="" data-gc-matte="light"><span>App icon</span></button></li>
+      <li><button type="button" class="gc-media-item" aria-haspopup="dialog" data-description="Landscape interface illustration"><img src="../assets/identity/interface-constellation.svg" alt="" data-gc-matte="dark"><span>Interface constellation</span></button></li>
+      <li><button type="button" class="gc-media-item" aria-haspopup="dialog" data-description="Square identity symbol"><img src="../assets/identity/symbol.svg" alt="" data-gc-matte="light"><span>Aperture Weave symbol</span></button></li>
+      <li><button type="button" class="gc-media-item" aria-haspopup="dialog" data-description="Wordmark for a light background"><img src="../assets/identity/logo-light.svg" alt="" data-gc-matte="light"><span>Light wordmark</span></button></li>
+      <li><button type="button" class="gc-media-item" aria-haspopup="dialog" data-description="Wordmark for a dark background"><img src="../assets/identity/logo-dark.svg" alt="" data-gc-matte="dark"><span>Dark wordmark</span></button></li>
+    </ul>
+  </section>
+</main>
+<dialog class="gc-dialog gc-media-viewer gc-overlay-motion" id="media-viewer" aria-labelledby="media-title">
+  <header class="gc-media-viewer__bar">
+    <div><h2 class="gc-content-heading" id="media-title"></h2><p id="media-position" class="gc-content-meta gc-content-numeric" role="status"></p></div>
+    <button type="button" class="gc-button gc-button--quiet" id="media-close" autofocus>Close</button>
+  </header>
+  <img class="gc-media-viewer__image" id="media-image" alt="">
+  <p class="gc-content-meta" id="media-description"></p>
+  <div class="gc-media-viewer__bar" role="group" aria-label="Browse media">
+    <button type="button" class="gc-button gc-button--outline" id="media-prev">Previous</button>
+    <button type="button" class="gc-button gc-button--outline" id="media-next">Next</button>
+  </div>
+</dialog>
+</body>
+</html>

@@ -289,3 +289,7 @@ Use `gc-context-actions` for visible, named groups of real actions associated wi
 ### Content typography and list density (web source candidate)
 
 Within a content-first root, use `gc-content-heading`, `gc-content-meta`, `gc-content-numeric`, `gc-content-prose`, and `gc-content-row-label` to establish a hierarchy from the existing type, readable-measure, color and spacing tokens. These are presentation roles, not replacements for native headings, lists or paragraphs. A list may opt into `data-gc-density="compact"` to reduce row padding while retaining the canonical 44px minimum target and unchanged body/support type. Comfortable density remains the default; neither mode truncates names or hides metadata. The native density selector in the local lab has no persistence.
+
+### Content-first media gallery (web source candidate)
+
+Use a semantic list of native `gc-media-item` buttons within `gc-content-media gc-media-gallery`, with images and readable names. Media thumbnails are the only visual surfaces. A `gc-dialog gc-media-viewer` provides a justified isolated viewing surface with contained images, native modal focus, explicit previous/next and close actions, bounded Home/End and logical-direction arrow navigation. The example uses the existing identity artwork without modification, with canonical neutral mattes for assets intended for light/dark backgrounds. The reference is local; it does not implement photo uploads, storage or full-screen OS APIs. A preference-gated entrance or image reveal must never delay the selection or dismissal.

@@ -292,6 +292,8 @@ try {
   for (const [width,dark] of [[1440,false],[390,true]]) {
     await browser.setViewport(width,844,{dark,reducedMotion:true});
     await browser.navigate(base+"/lab/content-first.html");
+    await browser.evaluate(`(()=>{const a=document.querySelector("#appearance");a.value="${dark?"dark":"light"}";a.dispatchEvent(new Event("change",{bubbles:true}));})()`);
+    assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"),dark?"dark":"light");
     const density=JSON.parse(await browser.evaluate(`(()=>{
       const list=document.querySelector("#files"),control=document.querySelector("#density");
       const row=list.querySelector("button"),name=row.querySelector("strong"),meta=row.querySelector(".gc-content-meta");
@@ -325,6 +327,45 @@ try {
     assert.deepEqual(enlarged,{noOverflow:true,target:true,visible:true,contains:true,text:true});
   }
   console.log("Chromium content typography: density, focus, metadata, enlarged RTL wrapping passed");
+
+  // Local media gallery: real image decode, modal navigation, bounded positions and focus.
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/media.html");
+    const media=JSON.parse(await browser.evaluate(`(async()=>{
+      const tiles=[...document.querySelectorAll("#media-gallery button")],dialog=document.querySelector("#media-viewer");
+      await Promise.all(tiles.map(tile=>tile.querySelector("img").decode()));
+      const appearance=document.querySelector("#appearance");
+      appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));
+      const count=tiles.length, noCards=document.querySelectorAll(".gc-card").length===0;
+      const noOverflow=document.documentElement.scrollWidth<=innerWidth+1;
+      return JSON.stringify({count,noCards,noOverflow,theme:document.documentElement.dataset.gcTheme});
+    })()`));
+    assert.deepEqual(media,{count:5,noCards:true,noOverflow:true,theme:dark?"dark":"light"});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-media-gallery-"+width+(dark?"-dark":"-light")+".png"));
+    const viewer=JSON.parse(await browser.evaluate(`(async()=>{
+      const tiles=[...document.querySelectorAll("#media-gallery button")],dialog=document.querySelector("#media-viewer");
+      const prev=document.querySelector("#media-prev"),next=document.querySelector("#media-next"),img=document.querySelector("#media-image");
+      const key=key=>dialog.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      const position=()=>document.querySelector("#media-position").textContent;
+      tiles[0].focus();tiles[0].click();
+      const opened=dialog.open&&document.activeElement.id==="media-close"&&prev.getAttribute("aria-disabled")==="true";
+      prev.click();const bounded=position()==="1 of 5";
+      next.click();const moved=position()==="2 of 5";
+      key("End");const end=position()==="5 of 5"&&next.getAttribute("aria-disabled")==="true";
+      dialog.dir="rtl";key("ArrowRight");const rtl=position()==="4 of 5";
+      key("Home");const home=position()==="1 of 5";
+      await img.decode();
+      const fit=getComputedStyle(img).objectFit==="contain",motion=img.getAnimations().length===0;
+      const rect=dialog.getBoundingClientRect();
+      return JSON.stringify({opened,bounded,moved,end,rtl,home,fit,motion,contained:rect.width<=innerWidth&&rect.height<=innerHeight});
+    })()`));
+    assert.deepEqual(viewer,{opened:true,bounded:true,moved:true,end:true,rtl:true,home:true,fit:true,motion:true,contained:true});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-media-viewer-"+width+(dark?"-dark":"-light")+".png"));
+    const closed=await browser.evaluate(`(async()=>{document.querySelector("#media-close").click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return !document.querySelector("#media-viewer").open&&document.activeElement===document.querySelector("#media-gallery button");})()`);
+    assert.equal(closed,true,"Media dialog must close and restore invoker focus");
+  }
+  console.log("Chromium media gallery: decoding, reflow, bounded RTL navigation, containment and restored focus passed");
 
   // Contextual actions and native details always describe the actual selection.
   for (const [width,dark] of [[390,true],[1440,false]]) {
