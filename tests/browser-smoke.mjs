@@ -288,6 +288,42 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Opt-in content rows: stable geometry, interruption and live reduced-motion changes.
+  await browser.setViewport(1440,844);
+  await browser.navigate(base+"/lab/content-first.html");
+  const motion=JSON.parse(await browser.evaluate(`(()=>{
+    const rows=[...document.querySelectorAll("#files button")];
+    const preview=document.querySelector("#document-preview");
+    const row=rows[2], text=row.querySelector(".cf-row-text");
+    const before=text.getBoundingClientRect().x;
+    row.focus(); row.click();
+    const first=preview.getAnimations()[0];
+    const after=text.getBoundingClientRect().x;
+    const immediate=document.querySelector("#selected-file").textContent;
+    rows[3].click();
+    const second=preview.getAnimations()[0];
+    return JSON.stringify({stable:Math.abs(before-after)<.1,immediate,
+      focused:document.activeElement===row,started:!!first,
+      interrupted:first?.playState==="idle",replaced:!!second&&first!==second,
+      latest:document.querySelector("#selected-file").textContent});
+  })()`));
+  assert.deepEqual(motion,{stable:true,immediate:"Recipe index.md",focused:true,
+    started:true,interrupted:true,replaced:true,latest:"Reading list.md"});
+  await browser.setViewport(1440,844,{reducedMotion:true});
+  const contentReduced=JSON.parse(await browser.evaluate(`(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const rows=[...document.querySelectorAll("#files button")];
+    const preview=document.querySelector("#document-preview");
+    const cancelled=preview.getAnimations().length===0;
+    rows[0].click();
+    return JSON.stringify({cancelled,instant:preview.getAnimations().length===0,
+      selected:document.querySelector("#selected-file").textContent,
+      duration:getComputedStyle(rows[0]).transitionDuration});
+  })()`));
+  assert.ok(contentReduced.cancelled&&contentReduced.instant);
+  assert.equal(contentReduced.selected,"Family photos");
+  assert.ok(Number.parseFloat(contentReduced.duration)<=.00001);
+  console.log("Chromium content-first row geometry and interruptible/reduced motion passed");
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{

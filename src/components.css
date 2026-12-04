@@ -34,6 +34,35 @@
 .gc-content-first .gc-content-list > li { min-inline-size:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding:var(--gc-space-3) var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-list > li > * { min-inline-size:0; }
 .gc-content-first .gc-content-list > li:last-child { border-block-end:0; }
+/* A flat, full-width native row action; selection never shifts the text baseline. */
+.gc-content-first .gc-content-list > li:has(> .gc-content-action) { padding:0; }
+.gc-content-first .gc-content-action {
+  display:flex; justify-content:flex-start; text-align:start; inline-size:100%;
+  min-block-size:var(--gc-control-lg); padding:var(--gc-space-2) var(--gc-space-3);
+  gap:var(--gc-space-3); border-radius:0; border-inline-start:3px solid transparent;
+  white-space:normal; box-shadow:none; overflow-wrap:anywhere;
+  transition:background-color var(--gc-motion-fast) var(--gc-ease),
+    color var(--gc-motion-fast) var(--gc-ease),border-color var(--gc-motion-fast) var(--gc-ease);
+}
+.gc-content-first .gc-content-action:enabled:is(:hover,:active) { filter:none; box-shadow:none; transform:none; }
+@media (hover:hover) {
+  .gc-content-first .gc-content-action:enabled:hover:not([aria-pressed="true"]) { background:var(--gc-surface-tonal); }
+}
+.gc-content-first .gc-content-action[aria-pressed="true"] {
+  background:var(--gc-brand-container); color:var(--gc-on-brand-container);
+  border-inline-start-color:var(--gc-brand); box-shadow:none;
+}
+.gc-content-first .gc-content-action[aria-pressed="true"] .gc-support { color:inherit; }
+.gc-content-first .gc-content-action:focus-visible { outline-offset:-3px; }
+@media (forced-colors:active) {
+  .gc-content-first .gc-content-action[aria-pressed="true"] {
+    outline:2px solid Highlight; outline-offset:-2px; border-inline-start-color:Highlight;
+  }
+  .gc-content-first .gc-content-action:focus-visible { outline:3px dashed Highlight; outline-offset:-4px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .gc-content-first .gc-content-action { transition:none; }
+}
 .gc-content-first .gc-content-table { border-radius:0; border:0; box-shadow:none; max-inline-size:100%; overflow-x:auto; }
 .gc-content-first .gc-content-media { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--gc-space-1); }
 .gc-content-first .gc-content-media > * { min-inline-size:0; }

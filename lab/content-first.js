@@ -35,10 +35,18 @@ const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
 let selected = null;
+let reveal = null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) reveal?.cancel();
+});
 appearance.addEventListener("change", () => {
   if (["light", "dark"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
 });
-function select(row) {
+function select(row, { animate = false } = {}) {
+  if (row === selected && animate) return;
+  reveal?.cancel();
+  reveal = null;
   selected = row;
   const button = row?.querySelector("button");
   const sample = button && samples.get(button.dataset.file);
@@ -48,6 +56,19 @@ function select(row) {
   document.querySelector("#preview-text").textContent = sample?.body ?? "";
   preview.hidden = !sample;
   for (const item of rows) item.querySelector("button").setAttribute("aria-pressed", String(item === row));
+  // Reveal only after a real selection. Content and selection update immediately;
+  // repeated selections, filtering and preference changes cancel the previous motion.
+  if (sample && animate && !reducedMotion.matches && typeof preview.animate === "function") {
+    const style = getComputedStyle(preview);
+    const duration = Number.parseFloat(style.getPropertyValue("--gc-motion-base"));
+    const easing = style.getPropertyValue("--gc-ease").trim();
+    if (duration > 0 && easing) {
+      reveal = preview.animate(
+        [{ transform: "translateY(4px)" }, { transform: "none" }],
+        { duration, easing }
+      );
+    }
+  }
 }
 function updateFilter() {
   const query = filter.value.trim().toLocaleLowerCase();
@@ -63,6 +84,6 @@ function updateFilter() {
   if (selected?.hidden) select(null);
 }
 filter.addEventListener("input", updateFilter);
-for (const row of rows) row.querySelector("button").addEventListener("click", () => select(row));
+for (const row of rows) row.querySelector("button").addEventListener("click", () => select(row, { animate: true }));
 updateFilter();
 select(rows.find(row => !row.hidden && row.querySelector("button").dataset.file === "Travel notes.md") ?? null);

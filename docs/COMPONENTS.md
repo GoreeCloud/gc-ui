@@ -265,3 +265,9 @@ The native command palette now passes a second `onSelect(button, { signal })` ar
 ## Semantic feedback extension (web alpha)
 
 For eight badge families, labeled status indicators, privacy-aware counts, native progress, and skeleton/terminal asynchronous states, see [Semantic badges and indicators](SEMANTIC_BADGES_INDICATORS.md). The implementation is in `src/feedback.js` (`@goreecloud/ui/feedback`); use existing `gc-badge`, `gc-chip`, `gc-progress`, `gc-skeleton`, and semantic tokens. These passive visual primitives do not issue achievements, grant Identity permissions, verify claims, or enforce GoreeShield controls. The [lab](../lab/badges.html) uses illustrative states.
+
+## Flat content-row actions (web source candidate)
+
+Within a `gc-content-first` workflow, a native `button.gc-button.gc-button--quiet.gc-content-action` directly inside a `gc-content-list > li` occupies the full row without creating an elevated card. Use `aria-pressed` for persistent toggle/selection state only; update the associated detail content immediately and keep focus on the activating button. The logical leading selection indicator reserves its width in every state. Hover is limited to hover-capable devices; keyboard focus is distinct from selection, including forced colors. The row does not scale on press. Transitions use the existing fast motion token and are disabled for reduced motion.
+
+The [content-first lab](../lab/content-first.html) demonstrates interruptible, token-timed detail motion on real selection. Initial content and filtering do not animate. Motion is decorative feedback only: the new content is immediately available and preference changes cancel active motion. No new controller or runtime dependency is introduced; native and consumer acceptance remain separate.
