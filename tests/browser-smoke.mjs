@@ -670,7 +670,7 @@ try {
     history.replaceState(null,"",links[3].hash);window.dispatchEvent(new Event("hashchange"));
     return JSON.stringify({cancelled,instant:noMotion(),selected:links[3].getAttribute("aria-current")==="page",
       diagnostic:{media:matchMedia("(prefers-reduced-motion: reduce)").matches,
-        animations:links.flatMap(x=>x.querySelector("gc-icon").getAnimations().map(a=>({type:a.constructor.name,state:a.playState,name:a.animationName}))),
+        animations:links.flatMap(x=>x.querySelector("gc-icon").getAnimations().map(a=>({type:a.constructor.name,state:a.playState,name:a.animationName,property:a.transitionProperty,duration:a.effect?.getTiming().duration}))),
         token:getComputedStyle(links[3]).getPropertyValue("--gc-motion-base"),marker:links[3].hasAttribute("data-gc-dock-motion")}});
 
   })()`));
@@ -895,6 +895,38 @@ try {
       width===820?"gc-ui-rail-tablet-expanded.png":"gc-ui-rail-desktop-collapsed.png"));
     console.log("Chromium adaptive navigation rail @ "+width+"px: focus, collapse, route and geometry passed");
   }
+
+  // Navigation rail keyboard traversal and viewport-driven focus continuity.
+  await browser.setViewport(1440,900,{reducedMotion:true});
+  await browser.navigate(base+"/lab/");
+  const railKeyboard=JSON.parse(await browser.evaluate(`(()=>{
+    const rail=document.querySelector(".gc-navigation-rail"),nav=rail.querySelector("nav");
+    const links=[...nav.querySelectorAll("a[href]")],first=links[0],second=links[1];
+    const current=()=>links.filter(link=>link.getAttribute("aria-current")==="page").map(link=>link.getAttribute("href")).join(",");
+    const before=current();
+    const key=(link,key,extra={})=>link.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true,...extra}));
+    first.focus();key(first,"ArrowDown");
+    const forward=document.activeElement===second;
+    second.hidden=true;first.focus();key(first,"ArrowDown");
+    const skipped=document.activeElement===links[2];
+    second.hidden=false;key(links[2],"End");
+    const end=document.activeElement===links.at(-1);
+    key(links.at(-1),"Home");
+    const home=document.activeElement===first;
+    const modified=key(first,"ArrowDown",{shiftKey:true})&&document.activeElement===first;
+    const unchanged=current()===before;
+    rail.querySelector("#gc-lab-rail-search").focus();
+    return JSON.stringify({forward,skipped,end,home,modified,unchanged,searchFocused:document.activeElement.id==="gc-lab-rail-search"});
+  })()`));
+  assert.deepEqual(railKeyboard,{forward:true,skipped:true,end:true,home:true,modified:true,unchanged:true,searchFocused:true});
+  await browser.setViewport(820,900,{reducedMotion:true});
+  await delay(150);
+  const railFocus=JSON.parse(await browser.evaluate(`(()=>{
+    const rail=document.querySelector(".gc-navigation-rail"),toggle=rail.querySelector("[data-gc-rail-toggle]");
+    return JSON.stringify({collapsed:rail.dataset.gcCollapsed,focused:document.activeElement===toggle});
+  })()`));
+  assert.deepEqual(railFocus,{collapsed:"true",focused:true});
+  console.log("Chromium navigation rail: keyboard traversal, filtering and automatic collapse focus passed");
 
   // Functional studio sidebar discovery: filtering, empty state, Escape,
   // keyboard / shortcut, Enter navigation, and collapsed-rail recovery.

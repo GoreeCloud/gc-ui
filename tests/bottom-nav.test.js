@@ -383,5 +383,5 @@ test("dock selection reads live individual motion preferences even before a chan
 test("dock CSS independently suppresses decorative motion in reduced motion and forced colors",()=>{
  const css=readFileSync(new URL("../src/components.css",import.meta.url),"utf8");
  assert.match(css,/\@media \(prefers-reduced-motion:no-preference\) and \(forced-colors:none\) \{\s*\.gc-bottom-nav--motion [^}]*animation:gc-dock-destination-enter/);
- assert.match(css,/\@media \(prefers-reduced-motion:reduce\), \(forced-colors:active\) \{[^}]*\}\s*\.gc-bottom-nav--motion [^}]*animation:none!important/);
+ assert.match(css,/\@media \(prefers-reduced-motion:reduce\), \(forced-colors:active\) \{[\s\S]*?\.gc-bottom-nav--motion \.gc-bottom-nav__link > :is\(gc-icon,svg\) \{\s*transition:none!important; animation:none!important/);
 });

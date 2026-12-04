@@ -996,8 +996,13 @@
   to { transform:none; }
 }
 @media (prefers-reduced-motion:reduce), (forced-colors:active) {
-  .gc-bottom-nav--motion .gc-bottom-nav__link { transition:none; }
-  .gc-bottom-nav--motion .gc-bottom-nav__link > :is(gc-icon,svg) { animation:none!important; }
+  /* Override the global .01ms reduced-motion compatibility rule as well:
+     otherwise it turns the icon's default transition-property:all into
+     short-lived color transitions when aria-current changes. */
+  .gc-bottom-nav--motion .gc-bottom-nav__link,
+  .gc-bottom-nav--motion .gc-bottom-nav__link > :is(gc-icon,svg) {
+    transition:none!important; animation:none!important;
+  }
 }
 
 /* Link foreground specificity must exceed the global .gc-app a color rule. */
