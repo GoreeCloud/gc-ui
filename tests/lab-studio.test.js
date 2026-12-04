@@ -194,3 +194,12 @@ test("Studio reference composition removes generic cards without removing actual
   assert.match(studio,/@media \(max-width:600px\) and \(max-height:360px\)/);
   assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link \{ flex-direction:row; min-block-size:var\(--gc-touch-min\)/);
 });
+
+
+test("material reference and actual window do not contain generic feature tile grids",()=>{
+ assert.doesNotMatch(html,/class="gc-feature-grid(?: |")|class="gc-studio-reading-card"/);
+ assert.match(html,/class="gc-lab-material-notes"/);
+ assert.match(studio,/\.gc-app #premium \.gc-studio-showcase \{ display:block; \}/);
+ assert.match(html,/id="demo-window" role="region"/);
+ assert.match(html,/class="gc-frost-demo"/);
+});

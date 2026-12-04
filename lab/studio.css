@@ -302,7 +302,7 @@
 .gc-app .gc-lab-main .gc-card--tonal { box-shadow:none; }
 .gc-app .gc-lab-icon-tile { border-radius:13px; background:var(--gc-surface); box-shadow:none; }
 .gc-app .gc-lab-icon-tile:hover { transform:none; box-shadow:0 5px 18px rgba(22,28,49,.08); }
-.gc-app #premium .gc-showcase { box-shadow:var(--gc-shadow-1); border-radius:var(--gc-radius-lg); }
+.gc-app #premium .gc-showcase { box-shadow:none; border-radius:0; }
 .gc-app #premium .gc-showcase__title { font-size:clamp(30px,3vw,46px); }
 .gc-app #premium .gc-showcase__orbit { opacity:.5; }
 .gc-app .gc-frost-stage { background:var(--gc-surface-tonal); }
@@ -331,7 +331,7 @@
 .gc-studio-material-key dt { font-weight:750; font-size:13px; color:var(--gc-text); line-height:1.5; }
 .gc-studio-material-key dt > span { font-size:10px; color:var(--gc-brand); letter-spacing:.03em; margin-inline-end:5px; }
 .gc-studio-material-key dd { margin:3px 0 0; color:var(--gc-text-soft); font-size:11px; line-height:1.5; }
-.gc-studio-reading-card {
+.gc-studio-reading-flow {
   min-inline-size:0; inline-size:min(100%,400px);
   border-radius:var(--gc-radius-lg); border:1px solid var(--gc-outline-soft);
   background:var(--gc-surface); color:var(--gc-text);
@@ -406,7 +406,7 @@
   background:var(--gc-lens-solid); backdrop-filter:none; -webkit-backdrop-filter:none;
 }
 @media (forced-colors:active) {
-  .gc-studio-reading-card,.gc-app #premium .gc-studio-lens-dock,
+  .gc-studio-reading-flow,.gc-app #premium .gc-studio-lens-dock,
   .gc-app #premium .gc-studio-lens-actions a { border:1px solid CanvasText; box-shadow:none; }
   .gc-studio-reading-mark { border:1px solid CanvasText; }
 }
@@ -759,3 +759,18 @@
 .gc-app #premium .gc-studio-showcase { border:0; border-radius:0; box-shadow:none; background:transparent; padding-inline:0; }
 .gc-app #premium .gc-showcase__content { padding-inline:0; }
 @media (forced-colors:active) { .gc-app .gc-lab-overview-links a { border-block-start-color:CanvasText; } }
+
+/* Materials are a functional reference, not a collection of promotional tiles.
+   The separate frosted specimens remain to test the distinct optical roles. */
+.gc-app #premium .gc-studio-showcase { display:block; }
+.gc-app #premium .gc-showcase__content { padding:var(--gc-space-4) 0; }
+.gc-app #premium .gc-studio-material-stage { display:block; position:relative; padding:var(--gc-space-4) 0; min-block-size:0; border:0; border-block-start:1px solid var(--gc-outline-soft); background:transparent; }
+.gc-app #premium .gc-studio-reading-flow { inline-size:100%; border:0; border-radius:0; box-shadow:none; background:transparent; overflow:visible; }
+.gc-app #premium .gc-studio-reading-header,.gc-app #premium .gc-studio-reading-content,.gc-app #premium .gc-studio-reading-footer { padding-inline:0; }
+.gc-app #premium .gc-studio-reading-content { max-inline-size:65ch; }
+.gc-app #premium .gc-studio-lens-dock { position:relative; inset:auto; inline-size:fit-content; max-inline-size:100%; margin-block-start:var(--gc-space-3); }
+.gc-app .gc-lab-material-notes { margin-block:var(--gc-space-3); min-inline-size:0; }
+.gc-app .gc-lab-material-notes > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--gc-space-2) var(--gc-space-4); padding-block:var(--gc-space-3); border-block-start:1px solid var(--gc-outline-soft); }
+.gc-app .gc-lab-material-notes dt { flex:0 1 10rem; min-inline-size:0; font-weight:650; overflow-wrap:anywhere; }
+.gc-app .gc-lab-material-notes dd { flex:1 1 16rem; min-inline-size:0; margin:0; color:var(--gc-text-soft); overflow-wrap:anywhere; }
+@media (forced-colors:active) { .gc-app .gc-lab-material-notes > div { border-block-start-color:CanvasText; } .gc-app #premium .gc-studio-reading-flow { border:0; } }

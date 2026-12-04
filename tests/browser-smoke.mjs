@@ -1516,16 +1516,17 @@ try {
     await selectLabAppearance(dark);
     const result=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,section=document.querySelector("#premium");'+
-      'const surface=section.querySelector(".gc-showcase"),tile=section.querySelector(".gc-feature-tile");const action=section.querySelector(".gc-showcase__actions a.gc-button");const probe=document.createElement("span");probe.style.color="var(--gc-on-brand)";section.append(probe);const expectedAction=getComputedStyle(probe).color;probe.remove();'+
+      'const surface=section.querySelector(".gc-showcase"),reading=section.querySelector(".gc-studio-reading-flow");const action=section.querySelector(".gc-showcase__actions a.gc-button");const probe=document.createElement("span");probe.style.color="var(--gc-on-brand)";section.append(probe);const expectedAction=getComputedStyle(probe).color;probe.remove();'+
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
       'decorativeOverlay:getComputedStyle(surface,"::before").display,'+
       'radius:getComputedStyle(surface).borderTopLeftRadius,'+
       'anchorColor:getComputedStyle(action).color,expectedAction:expectedAction,'+
-      'tile:getComputedStyle(tile).backgroundColor});})()'));
+      'flow:getComputedStyle(surface).display,readingRadius:getComputedStyle(reading).borderRadius,readingShadow:getComputedStyle(reading).boxShadow,tiles:document.querySelectorAll("#premium .gc-feature-grid,#demo-window .gc-feature-grid").length});})()'));
     assert.ok(result.scroll<=result.width+1,"Premium lab page overflow: "+JSON.stringify(result));
     assert.equal(result.decorativeOverlay,"none","Signature material study reintroduced a decorative overlay");
     assert.equal(result.anchorColor,result.expectedAction,"Primary anchor button text is not readable on its brand fill");
-    assert.ok(parseFloat(result.radius)>=18,"Signature surface lost its premium shape");
+    assert.equal(parseFloat(result.radius),0,"Reference wrapper must not resemble a card");
+    assert.equal(result.flow,"block");assert.equal(result.readingRadius,"0px");assert.equal(result.readingShadow,"none");assert.equal(result.tiles,0,"Generic feature tiles returned");
     await browser.evaluate('document.querySelector("#premium").scrollIntoView({behavior:"instant",block:"start"})');
     await delay(150);
     const shot=await browser.screenshot(join(directory,filename));

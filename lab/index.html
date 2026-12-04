@@ -151,7 +151,7 @@
           </div>
           <div class="gc-showcase__visual gc-studio-material-stage" aria-label="Illustrative material composition with working section links">
             <p class="gc-studio-stage-label">CANVAS / CONTEXT</p>
-            <article class="gc-studio-reading-card" aria-label="Cloud Surface reading example">
+            <article class="gc-studio-reading-flow" aria-label="Cloud Surface reading example">
               <header class="gc-studio-reading-header">
                 <span class="gc-studio-reading-mark"><gc-icon name="cloud"></gc-icon></span>
                 <span class="gc-studio-reading-title"><strong>Reading space</strong><small>SURFACE / SOLID MATERIAL</small></span>
@@ -209,23 +209,11 @@
             </div>
           </div>
         </section>
-        <div class="gc-feature-grid" style="margin-block-start:var(--gc-space-4)">
-          <article class="gc-feature-tile">
-            <span class="gc-feature-tile__icon" aria-hidden="true"><gc-icon name="sparkle"></gc-icon></span>
-            <h3 class="gc-heading">Expressive hierarchy</h3>
-            <p>Clear typography, editorial rhythm, and meaningful emphasis make information feel considered.</p>
-          </article>
-          <article class="gc-feature-tile">
-            <span class="gc-feature-tile__icon" aria-hidden="true"><gc-icon name="grid"></gc-icon></span>
-            <h3 class="gc-heading">Purposeful materials</h3>
-            <p>Canvas for context, Surface for reading, and Lens only where floating depth helps.</p>
-          </article>
-          <article class="gc-feature-tile">
-            <span class="gc-feature-tile__icon" aria-hidden="true"><gc-icon name="shield"></gc-icon></span>
-            <h3 class="gc-heading">Polish with restraint</h3>
-            <p>Accessible contrast, responsive reflow, reduced-motion fallback and usable focus states.</p>
-          </article>
-        </div>
+        <dl class="gc-lab-material-notes" aria-label="Material usage guidance">
+          <div><dt>Hierarchy</dt><dd>Use type, alignment and spacing to guide attention.</dd></div>
+          <div><dt>Materials</dt><dd>Canvas for context, Surface for content, Lens for temporary controls.</dd></div>
+          <div><dt>Accessibility</dt><dd>Respect contrast, reflow, reduced motion and visible focus.</dd></div>
+        </dl>
       </section>
 
       <section id="rounded-windows" class="gc-lab-section" aria-labelledby="windows-heading">
@@ -247,11 +235,11 @@
             <h3 class="gc-title">Every edge, considered.</h3>
             <p class="gc-support gc-readable">An application window should feel intentional at every size. All four corners remain rounded—even in compact and maximized states. The right-aligned circular nodes operate <strong>only this local browser preview</strong>, not your desktop window manager.</p>
             <a class="gc-button gc-button--secondary" href="#forms">Explore forms</a>
-            <div class="gc-feature-grid" style="margin-block-start:var(--gc-space-3)">
-              <div class="gc-feature-tile"><h4 class="gc-heading">Soft geometry</h4><p>Canonical radius scale.</p></div>
-              <div class="gc-feature-tile"><h4 class="gc-heading">Clear hierarchy</h4><p>Controls with purpose.</p></div>
-              <div class="gc-feature-tile"><h4 class="gc-heading">Native respect</h4><p>OS chrome needs native adapters.</p></div>
-            </div>
+            <dl class="gc-lab-material-notes" aria-label="Window properties">
+              <div><dt>Geometry</dt><dd>Canonical radius scale</dd></div>
+              <div><dt>Controls</dt><dd>Working local window commands</dd></div>
+              <div><dt>Native support</dt><dd>OS chrome requires a native adapter</dd></div>
+            </dl>
           </div>
           <nav id="demo-window-nav" class="gc-bottom-nav gc-bottom-nav--window" aria-label="Window preview destinations">
             <a class="gc-bottom-nav__link" href="#rounded-windows" aria-current="page"><gc-icon name="home"></gc-icon><span>Workspace</span></a>
