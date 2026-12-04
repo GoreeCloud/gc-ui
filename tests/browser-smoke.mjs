@@ -15,6 +15,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
+import { ICON_NAMES } from "../src/icons.js";
+import { STUDIO_ICON_GROUPS } from "../lab/studio-icon-library.js";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -768,7 +770,7 @@ try {
     "Returning to top must restore Overview as the visible current section");
   console.log("Chromium Studio scroll positions: sidebar selection and toolbar context track actual visible sections");
 
-  // The icon gallery must be a genuine searchable/grouped reference, not 42
+  // The icon gallery must be a genuine searchable/grouped reference, not a fixed number of
   // indistinguishable dummy cards or unverified new icon assets.
   for(const [width,dark] of [[1440,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
@@ -780,7 +782,7 @@ try {
       'return JSON.stringify({total:items.length,groups:sections.length,seen:new Set(items.map(x=>x.dataset.iconName)).size,'+
       'withNames:items.every(x=>x.querySelector("code")?.textContent===x.dataset.iconName),'+
       'overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1});})()'));
-    assert.deepEqual(initial,{total:42,groups:5,seen:42,withNames:true,overflow:false},
+    assert.deepEqual(initial,{total:ICON_NAMES.length,groups:STUDIO_ICON_GROUPS.length,seen:ICON_NAMES.length,withNames:true,overflow:false},
       "Icon reference lost original icons, grouping or responsive fit: "+width);
     const filtered=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
@@ -794,9 +796,9 @@ try {
       'clear.click();const restored=shown().length,reset=search.value===""&&category.value==="all";'+
       'category.value="protection";category.dispatchEvent(new Event("change",{bubbles:true}));'+
       'const protection=shown();return JSON.stringify({matches,filteredStatus,empty,restored,reset,protection});})()'));
-    assert.deepEqual(filtered,{matches:["chevronDown","chevronRight"],
-      filteredStatus:"2 of 42 original icons shown",empty:true,restored:42,reset:true,
-      protection:["user","users","lock","shield","eye","eyeOff"]},
+    assert.deepEqual(filtered,{matches:STUDIO_ICON_GROUPS.flatMap(g=>g.names).filter(name=>name.toLowerCase().includes("chevron")),
+      filteredStatus:STUDIO_ICON_GROUPS.flatMap(g=>g.names).filter(name=>name.toLowerCase().includes("chevron")).length+" of "+ICON_NAMES.length+" original icons shown",empty:true,restored:ICON_NAMES.length,reset:true,
+      protection:STUDIO_ICON_GROUPS.find(g=>g.id==="protection").names},
       "Icon category and search control returned the wrong canonical names");
     await browser.evaluate('document.getElementById("iconography").scrollIntoView({block:"start",behavior:"instant"})');
     await delay(90);

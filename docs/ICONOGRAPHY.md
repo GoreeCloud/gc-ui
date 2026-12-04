@@ -1,6 +1,6 @@
 # GoreeCloud UI — Original glyph and iconography contract
 
-**Status:** Expanded 150-glyph development preview; published Stable 1.0.0 remains unchanged. No vendor assets, proprietary icon fonts or remote icon services.
+**Status:** Expanded 235-glyph development preview; published Stable 1.0.0 remains unchanged. No vendor assets, proprietary icon fonts or remote icon services.
 
 ## Core rules
 
@@ -34,8 +34,12 @@ The SVG reference uses a same-origin relative path provided by the integrating a
 
 ## Expanded catalogue (development preview)
 
-150 distinct semantic glyph names, including all 42 original glyphs with unchanged geometry and 108 additions. Search by name or filter by category in the existing UI Studio icon reference. The five groups cover navigation, actions, workspace (including communications, media and infrastructure), people and protection, and feedback and appearance.
+235 distinct semantic glyph names, including all 42 original names and 193 additions. The development preview refines the legacy cloud silhouette to eliminate edge clipping; the published Stable geometry is unchanged. Search by name or filter by category in the existing UI Studio icon reference. The five groups cover navigation, actions, workspace (including communications, media and infrastructure), people and protection, and feedback and appearance.
 
 Use currentColor and the existing 24-unit grid, 1.8 stroke and rounded caps/joins. No remote assets, font dependency, tracking or new brand palette. These interface glyphs are not approved product launcher artwork. Use an accessible control name for icon-only actions, and do not use a glyph alone to express security or status. For standalone meaningful graphics provide an accessible name in the consuming view. Native VectorDrawable/Compose, Qt and Flutter rendering and small-size visual review remain acceptance gates. No new stable package has been published.
 
 Examples: `iconSvg("fingerprint")`, `iconSvg("calendarCheck", { size: 20 })`, `iconSvg("gitBranch")`. Existing names and sprite IDs remain compatible.
+
+### Raster quality gate
+
+Run `python3 scripts/audit-glyph-raster.py --output /path/to/private/qa` on Linux with installed librsvg, Cairo and Pillow. This renders every glyph at 16, 20, 24 and 32 px with two neutral foregrounds, checks theme-invariant alpha, visible ink, edge clearance and distinct 96px raster masks, and writes local contact sheets and a JSON report. It does not measure semantic recognition or native-device acceptance; review the sheets at actual size. Do not publish QA output containing other data.

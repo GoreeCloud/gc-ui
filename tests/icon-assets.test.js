@@ -32,8 +32,8 @@ test("TypeScript subpaths and sprite assets are included in npm export surface",
   assert.ok(!pkg.files.includes("assets/"),"Do not bundle official brand masters by broad assets directory");
 });
 
-test("expanded glyph family has at least 150 distinct safe geometries",()=>{
-  assert.ok(ICON_NAMES.length>=150);
+test("expanded glyph family has at least 235 distinct safe geometries",()=>{
+  assert.ok(ICON_NAMES.length>=235);
   const bodies=ICON_NAMES.map(name=>iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g,""));
   assert.equal(new Set(bodies).size,bodies.length);
   for(const body of bodies){
