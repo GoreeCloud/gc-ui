@@ -85,9 +85,9 @@ const GLYPHS = Object.freeze({
   aiAssistant: '<rect x="4" y="6" width="16" height="14" rx="4"/><path d="M12 6V3M2 11v4m20-4v4M8 11h.01M16 11h.01M9 15c2 2 4 2 6 0"/>',
   aiModel: '<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><circle cx="12" cy="13" r="2.5"/><path d="M12 7.5v3M10 14.5l-3 2m7-2 3 2M7.5 18h9"/>',
   aiChat: '<path d="M13 20H4l2-4a7 7 0 0 1-3-6c0-4 4-7 9-7h2"/><path d="m17 7 1.5 4.5L23 13l-4.5 1.5L17 19l-1.5-4.5L11 13l4.5-1.5z"/>',
-  aiPrompt: '<path d="M4 4h16v16H4zM7 8l4 4-4 4m7 0h3"/>',
+  aiPrompt: '<path d="M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 8h10m-10 4h6"/><path d="M16 11v3m-1.5-1.5h3"/>',
   aiGenerate: '<path d="m3 18 12-12 4 4L7 22zM12 9l4 4M6 2v6M3 5h6m12-3v4m-2-2h4M19 16v4m-2-2h4"/>',
-  aiSummarize: '<path d="M4 3h11l4 4v14H4zM15 3v5h4M7 11h8M7 15h5M7 18h3"/>',
+  aiSummarize: '<path d="M3 4h9l3 3v5M12 4v4h3M6 9h3M6 12h5M3 4v16h7m2-5h6m-3-3 3 3-3 3M13 21h8M17 8h4"/>',
   aiImage: '<path d="M13 4H3v16h18v-8M3 17l5-5 5 5 3-4 5 4"/><path d="m18 2 1.2 3.8L23 7l-3.8 1.2L18 12l-1.2-3.8L13 7l3.8-1.2z"/>',
   aiWorkflow: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v9h9M9 6h9v5m-3-3 3 3 3-3"/>'
 });
