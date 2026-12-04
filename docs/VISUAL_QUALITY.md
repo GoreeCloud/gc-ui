@@ -53,6 +53,15 @@ Record visual/design decisions separately from technical evidence. Passing Node 
 
 During visual acceptance, inspect representative rendered screens (including settings, lists, dashboards, empty states and dialogs) at supported sizes and text scales. Record and correct redundant text rows and wasted space, then verify accessibility and real workflows. This is an ecosystem-wide requirement, not a claim of consumer conformance. The authoritative requirement is recorded in OpenCloud's Purpose-Driven Application Interface Design Standard.
 
+## Compact navigation, component completeness and purpose-matched iconography — December 4, 2026
+
+Mandatory founder requirements for all GoreeCloud applications, services, websites and graphical interfaces:
+
+- Bottom navigation must be compact, proportionate, optically aligned and premium, without oversized padding or stretched buttons. Preserve safe areas, accessible hit targets and responsive behavior. Apply the [navigation contract](WINDOWS_AND_NAVIGATION.md).
+- When a necessary UI component is absent or insufficient, create or improve a first-party component or integrate a suitable third-party component, selecting whichever best improves the actual product's polish and functionality. Evaluate compatibility, licensing, provenance, accessibility, performance, maintenance and security; adapt to canonical tokens, native behavior and content-first visual direction. Existing approval controls remain in force. Never settle for inferior generic substitutes merely because they exist.
+- Glyph accuracy is mandatory; application iconography must also reflect the product's actual purpose or description. Create or source appropriate missing glyphs under the [iconography contract](ICONOGRAPHY.md).
+- Inspect rendered navigation, components and iconography in representative workflows, themes, viewport sizes, scaling and interaction states. Record and correct defects before visual acceptance. This requirement is not proof of adoption, visual acceptance or Stable qualification.
+
 ## Reusable composition API
 
 Core component CSS provides the premium shell, showcase composition, content/visual/floating/metrics elements, editorial overline, metric, and three-up responsive feature tiles. These are shared application primitives, not showcase-only mockups. Dense settings, operating-system utilities and dashboards can remain premium through consistent typography, spacing, focus, refinement and selective depth without adding decorative marketing heroes to every view.
