@@ -319,3 +319,50 @@ test("RTL overflowed destinations receive nearest native focus scroll and clean 
  f.nav.emit("focusin",{target:f.links[3]});
  assert.equal(actual.length,1,"Dispose removes focus accommodation");
 });
+
+test("computed direction honors nested overrides and navigation leaves IME and modified keys alone",()=>{
+ const f=fixture();f.doc.documentElement.dir="rtl";
+ f.win.getComputedStyle=()=>({direction:"ltr"});
+ const api=initBottomNavigation(f.nav);
+ for(const extra of [{isComposing:true},{keyCode:229},{shiftKey:true},{defaultPrevented:true}]){
+   f.nav.emit("keydown",{target:f.links[0],key:"ArrowRight",...extra});
+   assert.equal(f.doc.activeElement,null);
+ }
+ const e=f.nav.emit("keydown",{target:f.links[0],key:"ArrowRight"});
+ assert.equal(e.defaultPrevented,true);
+ assert.equal(f.doc.activeElement,f.links[1]);
+ assert.equal(f.links[0].getAttribute("aria-current"),"page");
+ api.dispose();
+});
+test("opt-in dock motion is interruptible, preference-aware, and never delays selection",()=>{
+ const f=fixture(),animations=[];
+ f.nav.classList={contains:name=>name==="gc-bottom-nav--motion"};
+ const preference=element();preference.matches=false;
+ f.win.matchMedia=()=>preference;
+ f.win.getComputedStyle=()=>({getPropertyValue:key=>key==="--gc-motion-base"?"220ms":"cubic-bezier(.16,1,.3,1)"});
+ for(const link of f.links)link.querySelector=()=>({animate(frames,options){
+   const result={link,frames,options,cancelled:false,cancel(){this.cancelled=true}};
+   animations.push(result);return result;
+ }});
+ const api=initBottomNavigation(f.nav);
+ assert.equal(animations.length,0);
+ api.select(f.links[1]);
+ assert.equal(f.links[1].getAttribute("aria-current"),"page");
+ assert.equal(animations.length,1);
+ api.select(f.links[1]);assert.equal(animations.length,1);
+ api.select(f.links[2]);
+ assert.equal(animations[0].cancelled,true);
+ assert.equal(animations.length,2);
+ preference.matches=true;preference.emit("change");
+ assert.equal(animations[1].cancelled,true);
+ api.select(f.links[3]);assert.equal(animations.length,2);
+ assert.equal(f.links[3].getAttribute("aria-current"),"page");
+ preference.matches=false;preference.emit("change");
+ api.select(f.links[0]);assert.equal(animations.length,3);
+ f.win.location.hash="#unknown";api.sync();
+ assert.equal(animations[2].cancelled,true);
+ assert.ok(f.links.every(link=>link.getAttribute("aria-current")===null));
+ api.select(f.links[0]);api.select(f.links[1]);
+ assert.equal(animations.length,4);
+ api.dispose();assert.equal(animations[3].cancelled,true);
+});

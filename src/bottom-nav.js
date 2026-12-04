@@ -43,6 +43,26 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
   }
   let disposed = false;
   let selected = null;
+  let activeMotion = null;
+  const motionEnabled = nav.classList?.contains("gc-bottom-nav--motion");
+  const motionPreference = motionEnabled
+    ? win.matchMedia?.("(prefers-reduced-motion: reduce), (forced-colors: active)") : null;
+  const stopMotion = () => { activeMotion?.cancel(); activeMotion = null; };
+  const animateSelection = link => {
+    if (!motionPreference || motionPreference.matches) return;
+    const icon = link.querySelector?.("gc-icon, svg");
+    if (typeof icon?.animate !== "function") return;
+    const style = win.getComputedStyle(nav);
+    const duration = Number.parseFloat(style.getPropertyValue("--gc-motion-base"));
+    const easing = style.getPropertyValue("--gc-ease-expressive").trim();
+    if (!(duration > 0) || !easing) return;
+    // The selected surface and semantics are already in place. Animate only
+    // the decorative icon; the link's hit area and text remain stationary.
+    activeMotion = icon.animate(
+      [{ transform:"translateY(3px)" }, { transform:"none" }],
+      { duration, easing }
+    );
+  };
   const enabled = link => Boolean(link && links.includes(link) && !link.hidden &&
     !link.closest?.("[hidden]") && link.getAttribute("aria-disabled") !== "true");
   const choices = () => links.filter(enabled);
@@ -50,6 +70,9 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
 
   const select = link => {
     if (disposed || !enabled(link)) return false;
+    const changed = selected !== link;
+    const previous = selected;
+    if (changed) stopMotion();
     selected = link;
     for (const item of links) {
       if (item === link) {
@@ -60,6 +83,7 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
         item.removeAttribute("data-gc-active");
       }
     }
+    if (changed && previous) animateSelection(link);
     return true;
   };
   const syncFromLocation = () => {
@@ -73,6 +97,7 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
     else {
       // Browser history can leave the dock's route set. Never present a stale
       // selection as the current page, even when it was selected earlier.
+      stopMotion();
       selected = null;
       for (const item of links) {
         item.removeAttribute("aria-current");
@@ -114,12 +139,14 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
     select(link); // Navigation remains native; callback must not claim backend success.
   };
   const onKey = event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+        event.key === "Process" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const item = event.target?.closest?.("a[href]");
     const available = choices();
     const index = available.indexOf(item);
     if (index < 0) return;
-    const rtl = nav.dir === "rtl" || doc.documentElement?.dir === "rtl";
+    const direction = win.getComputedStyle?.(nav)?.direction;
+    const rtl = (direction || nav.dir || doc.documentElement?.dir) === "rtl";
     const forward = rtl ? "ArrowLeft" : "ArrowRight";
     const backward = rtl ? "ArrowRight" : "ArrowLeft";
     let next = -1;
@@ -173,6 +200,7 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
     // Resize fallback and device orientation updates.
     win.addEventListener("resize", updateClearance);
   }
+  motionPreference?.addEventListener?.("change", stopMotion);
   nav.addEventListener("click", onClick);
   nav.addEventListener("keydown", onKey);
   nav.addEventListener("focusin", onFocusIn);
@@ -197,6 +225,8 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      stopMotion();
+      motionPreference?.removeEventListener?.("change", stopMotion);
       nav.removeEventListener("click", onClick);
       nav.removeEventListener("keydown", onKey);
       nav.removeEventListener("focusin", onFocusIn);

@@ -33,7 +33,8 @@ test("window-owned navigation is a real distinct, bounded app-shell pattern",()=
  assert.ok(section.includes("left:auto"));
  assert.ok(section.includes("inline-size:min(540px,calc(100% - 2 * var(--gc-space-4)))"));
  const lab=load("lab/index.html");
- assert.ok(lab.includes('id="demo-window-nav" class="gc-bottom-nav gc-bottom-nav--window"'));
+ const dockClasses=lab.match(/id="demo-window-nav" class="([^"]+)"/)?.[1].split(/\s+/)??[];
+ assert.ok(dockClasses.includes("gc-bottom-nav") && dockClasses.includes("gc-bottom-nav--window"));
  assert.ok(lab.includes('aria-label="Window preview destinations"'));
  assert.ok(lab.includes("gc-window--app-shell"));
 });

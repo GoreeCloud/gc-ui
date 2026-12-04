@@ -7,7 +7,7 @@ Changes are grouped by released versions only when their corresponding artifact 
 - Opt-in content-first toolbar, continuous workspace, flat list/table and immersive media compositions; permanent non-waivable VQ-11. Existing window geometry, tokens, JS, icons and public exports preserved.
 - Independent 1.1 release evidence and fail-closed publication gate. Candidate version is not a release; review #193 and exact-source acceptance before promotion.
 - No native certification, new dependencies, preview-controller promotion or experimental branch integration.
-- Proposed follow-up (not part of the qualified source): reusable flat content-row actions, consistent selection/focus states, interruptible detail motion, opt-in native overlay entrances, and context-menu keyboard, scrolling and RTL refinements. Requires fresh exact-source review before inclusion in a release.
+- Proposed follow-up (not part of the qualified source): reusable flat content-row actions, consistent selection/focus states, interruptible detail motion, opt-in native overlay entrances, context-menu keyboard, scrolling and RTL refinements, and opt-in dock destination motion with direction-aware keyboard handling. Requires fresh exact-source review before inclusion in a release.
 
 ## 1.0.0 — Stable web foundation (December 1, 2026 Eastern)
 

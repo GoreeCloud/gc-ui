@@ -571,6 +571,38 @@ try {
     "Known history route failed to restore unique current destination");
   console.log("Chromium bottom navigation: unmatched route clears selection, known route restores it");
 
+  await browser.setViewport(390,844);
+  await browser.navigate(base+"/lab/");
+  const dockMotion=JSON.parse(await browser.evaluate(`(()=>{
+    const nav=document.querySelector("#demo-bottom-nav"),links=[...nav.querySelectorAll("a[href]")];
+    const icon=link=>link.querySelector("gc-icon");
+    const navigate=link=>{history.replaceState(null,"",link.hash);window.dispatchEvent(new Event("hashchange"));};
+    const count=()=>links.filter(x=>x.getAttribute("aria-current")==="page").length;
+    const initial=links.every(x=>icon(x).getAnimations().length===0);
+    const rect=links[1].getBoundingClientRect();
+    navigate(links[1]);
+    const first=icon(links[1]).getAnimations()[0];
+    const after=links[1].getBoundingClientRect();
+    const immediate=links[1].getAttribute("aria-current")==="page"&&count()===1;
+    navigate(links[2]);
+    const second=icon(links[2]).getAnimations()[0];
+    return JSON.stringify({initial,immediate,geometry:Math.abs(rect.x-after.x)<.1&&Math.abs(rect.width-after.width)<.1,
+      started:!!first,interrupted:first?.playState==="idle",latest:!!second&&count()===1});
+  })()`));
+  assert.deepEqual(dockMotion,{initial:true,immediate:true,geometry:true,started:true,interrupted:true,latest:true});
+  await browser.setViewport(390,844,{reducedMotion:true});
+  const dockMotionReduced=JSON.parse(await browser.evaluate(`(async()=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const links=[...document.querySelectorAll("#demo-bottom-nav a[href]")];
+    const noMotion=()=>links.every(x=>x.querySelector("gc-icon").getAnimations().length===0);
+    const cancelled=noMotion();
+    history.replaceState(null,"",links[3].hash);window.dispatchEvent(new Event("hashchange"));
+    return JSON.stringify({cancelled,instant:noMotion(),selected:links[3].getAttribute("aria-current")==="page"});
+  })()`));
+  assert.deepEqual(dockMotionReduced,{cancelled:true,instant:true,selected:true});
+  console.log("Chromium floating dock: immediate current-page state, stable geometry, interruption and reduced motion passed");
+
+
   // Real Chromium native popover: typeahead must cycle repeated initial
   // letters without activating an action, respect IME, and reset on outside
   // dismissal. A local mock in the lab never touches service accounts.
