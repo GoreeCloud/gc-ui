@@ -247,6 +247,24 @@ try {
     const prefix="gc-ui-content-first-"+width+"-"+(dark?"dark":"light")+"-";
     const initial=JSON.parse(await browser.evaluate(`(()=>{const rows=[...document.querySelectorAll("#files > li")];return JSON.stringify({rows:rows.length,selected:document.querySelector("#selected-file").textContent,pressed:rows.filter(r=>r.querySelector("button").getAttribute("aria-pressed")==="true").length,preview:!document.querySelector("#document-preview").hidden,targets:rows.every(r=>{const b=r.querySelector("button").getBoundingClientRect();return b.height>=44&&Math.abs(b.width-r.getBoundingClientRect().width)<=1;})});})()`));
     assert.deepEqual(initial,{rows:4,selected:"Travel notes.md",pressed:1,preview:true,targets:true});
+    const sorting=JSON.parse(await browser.evaluate(`(()=>{
+      const sort=document.querySelector("#sort");
+      const names=()=>[...document.querySelectorAll("#files button")].map(b=>b.dataset.file);
+      const original=names();
+      sort.value="name-asc";sort.dispatchEvent(new Event("change"));
+      const ascending=names();
+      const first=document.querySelector("#files button");first.focus();
+      first.dispatchEvent(new KeyboardEvent("keydown",{key:"End",bubbles:true,cancelable:true}));
+      const end=document.activeElement.dataset.file;
+      sort.value="name-desc";sort.dispatchEvent(new Event("change"));
+      const descending=names();const focusRetained=document.activeElement.dataset.file;
+      sort.value="original";sort.dispatchEvent(new Event("change"));
+      return JSON.stringify({original,ascending,descending,end,focusRetained,restored:names(),pressed:document.querySelector("#files button[aria-pressed=true]").dataset.file,lines:document.querySelectorAll("#preview-text li").length});
+    })()`));
+    assert.deepEqual(sorting.ascending,["Family photos","Reading list.md","Recipe index.md","Travel notes.md"]);
+    assert.deepEqual(sorting.descending,[...sorting.ascending].reverse());
+    assert.equal(sorting.end,"Travel notes.md");assert.equal(sorting.focusRetained,"Travel notes.md");
+    assert.deepEqual(sorting.restored,sorting.original);assert.equal(sorting.pressed,"Travel notes.md");assert.equal(sorting.lines,3);
     const browse=await browser.screenshot(join(contentFirstShots,prefix+"browse.png"));
     assert.equal(browse.width,width);assert.equal(browse.height,844);
     const result=JSON.parse(await browser.evaluate(`(()=>{
