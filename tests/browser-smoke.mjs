@@ -245,6 +245,8 @@ try {
       appearance.value="${dark?"dark":"light"}";
       appearance.dispatchEvent(new Event("change",{bubbles:true}));})()`);
     const prefix="gc-ui-content-first-"+width+"-"+(dark?"dark":"light")+"-";
+    const initial=JSON.parse(await browser.evaluate(`(()=>{const rows=[...document.querySelectorAll("#files > li")];return JSON.stringify({rows:rows.length,selected:document.querySelector("#selected-file").textContent,pressed:rows.filter(r=>r.querySelector("button").getAttribute("aria-pressed")==="true").length,preview:!document.querySelector("#document-preview").hidden,targets:rows.every(r=>{const b=r.querySelector("button").getBoundingClientRect();return b.height>=44&&Math.abs(b.width-r.getBoundingClientRect().width)<=1;})});})()`));
+    assert.deepEqual(initial,{rows:4,selected:"Travel notes.md",pressed:1,preview:true,targets:true});
     const browse=await browser.screenshot(join(contentFirstShots,prefix+"browse.png"));
     assert.equal(browse.width,width);assert.equal(browse.height,844);
     const result=JSON.parse(await browser.evaluate(`(()=>{
@@ -253,15 +255,18 @@ try {
         const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};
       });
       filter.value="recipe";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      const cleared=document.querySelector("#document-preview").hidden&&document.querySelector("#selected-file").textContent==="Select a sample file";
       const visible=[...document.querySelectorAll("#files > li")].filter(el=>!el.hidden);
       visible[0]?.querySelector("button").click();
       return JSON.stringify({panes,visible:visible.length,count:document.querySelector("#result-count").textContent,
+        cleared,preview:document.querySelector("#preview-title").textContent,previewVisible:!document.querySelector("#document-preview").hidden,
         selected:document.querySelector("#selected-file").textContent,
         pressed:visible[0]?.querySelector("button").getAttribute("aria-pressed"),
         mode:document.documentElement.dataset.gcTheme,scroll:document.documentElement.scrollWidth,width:innerWidth,
         cardCount:document.querySelectorAll(".gc-card").length});
     })()`));
     assert.equal(result.visible,1);
+    assert.equal(result.cleared,true);assert.equal(result.preview,"Recipe index");assert.equal(result.previewVisible,true);
     assert.equal(result.count,"1 sample file");
     assert.equal(result.selected,"Recipe index.md");
     assert.equal(result.pressed,"true");
@@ -272,6 +277,15 @@ try {
       "Content-first workspace did not adapt");
     const selected=await browser.screenshot(join(contentFirstShots,prefix+"selected.png"));
     assert.equal(selected.width,width);assert.equal(selected.height,844);
+    const empty=JSON.parse(await browser.evaluate(`(()=>{const filter=document.querySelector("#filter");
+      filter.value="no matching synthetic item";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      const emptyVisible=!document.querySelector("#empty-results").hidden;
+      const previewCleared=document.querySelector("#document-preview").hidden;
+      const count=document.querySelector("#result-count").textContent;
+      filter.value="";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      return JSON.stringify({emptyVisible,previewCleared,count,restored:[...document.querySelectorAll("#files > li")].filter(r=>!r.hidden).length,emptyHidden:document.querySelector("#empty-results").hidden});
+    })()`));
+    assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
   // Light is now the unconfigured default, including on an OS-dark device.
