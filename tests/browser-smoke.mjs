@@ -875,7 +875,7 @@ try {
       'const protection=shown();return JSON.stringify({matches,filteredStatus,empty,restored,reset,protection});})()'));
     assert.deepEqual(filtered,{matches:["chevronDown","chevronRight","chevronUp","chevronLeft"],
       filteredStatus:"4 of 302 original icons shown",empty:true,restored:302,reset:true,
-      protection:["user","users","lock","shield","eye","eyeOff","unlock","key","fingerprint","shieldAlert","shieldOff","userPlus","userCheck","login","logout","network","wifiOff","globe","monitor","smartphone","backup","cloudOff","shieldLock","shieldScan","keyRound","passkey","userMinus","userCircle","deviceLaptop","tablet","bluetooth","ethernet","cloudDownload","cloudUpload","cloudCheck","cloudLock","userFilled","shieldFilled","lockFilled","cloudFilled"]},
+      protection:["user","users","lock","shield","eye","eyeOff","unlock","key","fingerprint","shieldAlert","shieldOff","userPlus","userCheck","login","logout","shieldLock","shieldScan","keyRound","passkey","userMinus","userCircle","cloudLock","userFilled","shieldFilled","lockFilled","folderLock","eyeCheck"]},
       "Icon category and search control returned the wrong canonical names");
     await browser.evaluate('document.getElementById("iconography").scrollIntoView({block:"start",behavior:"instant"})');
     await delay(90);

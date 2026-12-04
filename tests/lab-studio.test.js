@@ -235,3 +235,12 @@ test("Studio destination and action glyphs match their actual purpose",()=>{
   assert.match(source,/data-gc-feature="Mesh integrations"><gc-icon name="network"/);
   assert.match(source,/data-gc-local-action="system"><gc-icon name="monitor"/);
 });
+
+// Domain filters must match the real purpose of glyphs, not their original insertion order.
+test("Studio glyph categories keep device, media and protection purposes distinct",()=>{
+  const source=read("lab/studio-icon-library.js");
+  const groups=Object.fromEntries([...source.matchAll(/id:"([^"]+)"[^\n]*names:\[([^\]]+)\]/g)].map(m=>[m[1],JSON.parse("["+m[2]+"]")]));
+  for(const [group,names] of Object.entries({settings:["settings","monitor","network","wifiOff","battery","volumeLow"],videos:["play","playFilled","recordVideo","micOff","rewind"],photos:["image","imageFilled","photo","camera"],protection:["shield","lock","folderLock","eyeCheck"],workspace:["backup","cloudDownload","cloudCheck"]})){
+    for(const name of names) assert.ok(groups[group].includes(name),group+":"+name);
+  }
+});
