@@ -172,24 +172,24 @@ export function initStudioViewportNavigation(rail) {
   function sync() {
     frame = 0;
     if (disposed) return;
-    // Select the section contributing the greatest *visible reading area*.
-    // A short final section may never reach the sticky toolbar's top edge at
-    // the document bottom, especially after narrowing a filter. A top-only
-    // threshold then leaves the previous section falsely selected.
-    const readingTop = Math.max(0, toolbar.getBoundingClientRect().bottom) + 20;
-    const readingBottom = Math.max(readingTop + 1, win.innerHeight - 16);
-    let current = entries[0], mostVisible = -1;
-    for (const entry of entries) {
-      const rect = entry.section.getBoundingClientRect();
-      const visible = Math.max(0,
-        Math.min(rect.bottom, readingBottom) - Math.max(rect.top, readingTop));
-      if (visible > mostVisible) { mostVisible = visible; current = entry; }
-    }
-    // If no section is intersecting (e.g. an inter-section break), preserve
-    // the nearest preceding section; this does not change the URL route.
-    if (mostVisible <= 0) {
+    // The beginning of the document is always Overview, even when that
+    // short section occupies less of the viewport than the next section.
+    // Elsewhere retain the visible-area policy for short final sections.
+    let current = entries[0];
+    if (win.scrollY > 1) {
+      const readingTop = Math.max(0, toolbar.getBoundingClientRect().bottom) + 20;
+      const readingBottom = Math.max(readingTop + 1, win.innerHeight - 16);
+      let mostVisible = -1;
       for (const entry of entries) {
-        if (entry.section.getBoundingClientRect().top <= readingTop) current = entry;
+        const rect = entry.section.getBoundingClientRect();
+        const visible = Math.max(0,
+          Math.min(rect.bottom, readingBottom) - Math.max(rect.top, readingTop));
+        if (visible > mostVisible) { mostVisible = visible; current = entry; }
+      }
+      if (mostVisible <= 0) {
+        for (const entry of entries) {
+          if (entry.section.getBoundingClientRect().top <= readingTop) current = entry;
+        }
       }
     }
     for (const entry of entries) {

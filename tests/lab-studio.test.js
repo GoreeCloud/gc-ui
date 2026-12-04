@@ -128,6 +128,7 @@ test("viewport-aware studio navigation preserves native URLs and original comman
   assert.match(nav,/requestAnimationFrame\(sync\)/);
   assert.match(nav,/addEventListener\("scroll", schedule, \{ passive: true \}\)/);
   assert.match(nav,/Math\.min\(rect\.bottom, readingBottom\) - Math\.max\(rect\.top, readingTop\)/);
+  assert.match(nav,/let current = entries\[0\];\s*if \(win\.scrollY > 1\)/);
   assert.match(nav,/setAttribute\("aria-current", "page"\)/);
   assert.match(nav,/breadcrumb\.textContent = current\.label/);
   assert.doesNotMatch(nav,/history\.replaceState|history\.pushState|location\.hash\s*=/);
