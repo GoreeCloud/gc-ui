@@ -56,6 +56,21 @@ const targetVersion=nextStatus||pkg.version==="1.1.0"?"1.1.0":"1.0.0";
 const result=evaluateReleaseReadiness(read("registry/release-plan.v1.json"),pkg,{
   sourceSha:sha,cleanTree:clean,externalEvidence,targetVersion
 });
+if(targetVersion==="1.1.0"){
+  try{
+    const input=process.env.GC_UI_VFS_REPORT_FILE;
+    if(!input||!isAbsolute(input))throw new Error("Private absolute VFS report path required");
+    const path=realpathSync(input);
+    const out=relative(root,path);
+    if(out===""||(!out.startsWith(".."+sep)&&out!==".."&&!isAbsolute(out)))throw new Error("VFS report must be outside worktree");
+    const info=statSync(path);
+    if(!info.isFile()||info.size>1048576)throw new Error("Invalid VFS report size/type");
+    execFileSync(process.execPath,[join(root,"scripts/visual-review.mjs"),"--fidelity",path,sha||""],{cwd:root,timeout:15000,stdio:"pipe"});
+  }catch{
+    result.blockers.push("VFS: missing, invalid or stale independent visual fidelity report");
+    result.ready=false;
+  }
+}
 if(strict){
   if(result.ready){
     console.log("Stable "+targetVersion+" candidate metadata validated for "+sha+

@@ -1,7 +1,7 @@
 # GoreeCloud UI — Premium visual quality contract
 
 **Status:** Mandatory design quality requirement. Implementation remains alpha pending evidence.  
-**Authority:** Founder-approved GoreeCloud UI design language and 100 UI/UX principles in the authorized GoreeCloud Drive.
+**Authority:** Founder-approved GoreeCloud UI design language and 100 UI/UX principles in authoritative OpenCloud.
 
 ## Non-negotiable identity
 
@@ -12,7 +12,7 @@ No GoreeCloud product should ship with a generic, unfinished, flat-by-default or
 
 ## Exceptional craftsmanship and rejection of generic design
 
-**Mandatory founder directive (November 14, 2026):** Every GoreeCloud-controlled screen must exhibit exceptional craftsmanship, intentional hierarchy, coherent product character, and distinctive polish. The [authoritative craftsmanship and anti–AI-slop standard](https://drive.google.com/file/d/1IAcE_0j-FGu_qi3nhzfHvDINfuI_lVVR/view) strengthens the existing visual-audit procedure. These requirements apply equally to first-party and imported/rebranded interfaces; implementation, adoption and visual acceptance remain independently verified.
+**Mandatory founder directive (November 14, 2026):** Every GoreeCloud-controlled screen must exhibit exceptional craftsmanship, intentional hierarchy, coherent product character, and distinctive polish. The authoritative OpenCloud craftsmanship and anti–AI-slop standard strengthens the existing visual-audit procedure. These requirements apply equally to first-party and imported/rebranded interfaces; implementation, adoption and visual acceptance remain independently verified.
 
 Review the **whole rendered workflow**, not just a marketing hero or a single attractive component:
 
@@ -73,7 +73,7 @@ Automated checks verify the CSS contracts and some actual Chromium geometry and 
 
 Preserve approved neutral defaults, optional user accents, original icons, tokens, native conventions, readable density, safe areas, privacy, security, accessibility and selective Cloud Lens depth. No new brand palette or competing design system. This direction supersedes older card-first guidance without silently breaking compatibility primitives. Retrofit existing consumers incrementally. Generic card-first UI fails visual acceptance; no affected screen or product may claim visual acceptance or Stable based on nonconforming or unreviewed UI. Whole-workflow rendered, source-linked human review is required; automated checks screen for evidence, not aesthetic quality. Existing accessibility-only advisory treatment and independent mandatory release gates remain unchanged.
 
-Canonical authority: OpenCloud `GoreeCloud/GoreeCloud-Instructions.md` §11 and the existing Exceptional UI Craftsmanship and Purpose-Driven Application Interface Design standards.
+Canonical authority: OpenCloud `GoreeCloud/Directive.md` §11 and the existing Exceptional UI Craftsmanship and Purpose-Driven Application Interface Design standards.
 
 ### Shared web composition preview
 
@@ -84,3 +84,11 @@ Open the [functional content-first composition lab](../lab/content-first.html) f
 **Stabilization refinement:** the reference file workspace demonstrates full-row native button targets, canonical original folder/file glyphs, a compact searchable directory and a readable synthetic document preview. Selected content is real sample text, not a blank placeholder. Filtering clears a hidden selection, zero results are explicit, and no application data is connected. Lab-specific CSS is intentionally outside the packaged UI runtime. Rendered mobile/tablet/desktop evidence and human review remain required.
 
 **Owner visual rejection — December 3, 2026:** VQ-11 failed for `ab60af2e5b30ca611b918868cfd9dcf57c7c2b23`: flat wrappers still looked like cards. Do not promote that revision. Replace the underlying tile composition with a continuous full-width reading order, remove the faux landing workspace, and provide links to actual functional examples. Requalify rendered workflows and obtain new human acceptance. Existing packaged runtime APIs remain compatible.
+
+## GoreeCloud Visual Fidelity Standard (VFS) — December 4, 2026
+
+Founder-approved, mandatory for all graphical consumers and future Stable qualification. Canonical authority: OpenCloud `GoreeCloud/Directive.md` §11 and `Standards/Standard - Exceptional GoreeCloud UI Craftsmanship and Anti-AI-Slop.md`. Approved concepts are acceptance references, not loose inspiration. Use functional content-first components, verified tokens and platform conventions; no generic card layouts. Match content, viewport, theme and scale, capture the actual build, compare, correct and recapture. Keep reference approval and source SHA, independently reviewed predeclared checklist revisions, actual screenshots and approved reference images, and target-device/accessibility receipts private with synthetic data.
+
+The existing visual review report remains compatible for historic audit use. For new VFS qualification add `fidelity` with schema `gc.visual-fidelity.v1`, `implementer`, `independentReviewer`, `approval: {status:"approved", reference, approvedBy}`, and `review`, `accessibility`, `device` each with `status:"pass", evidence`. For every surface supply one comparison with surfaceId, referenceRevision, checklistRevision, matchedConditions, reference and actual (relative path and SHA-256), layout, typography and tokens arrays of {id, expectation, observation, severity, status}, genericCardViolations:0, cardReview, and deviations (minor only, with description and disposition). Each layout and typography list needs at least 20 applicable predeclared checks and 95% pass; tokens 100%; all major and critical checks pass. Record excluded checks and substantive deviations in independent review; do not remove failed checks or mistake pixel similarity for design fidelity.
+
+Run `node scripts/visual-review.mjs --fidelity REPORT.json EXACT_SOURCE_SHA`. The existing report and image hash validation runs first. For current unpublished 1.1 Stable qualification, set `GC_UI_VFS_REPORT_FILE` to an absolute private report path outside the Git checkout; the release-readiness command validates it against HEAD in addition to existing gates. Missing, stale or failing evidence blocks qualification. This validates evidence structure, not actual reviewer identity, approval, aesthetics, WCAG conformance or device provenance. Independently inspect all evidence before signoff. Existing published anchors remain unchanged; every consumer must independently adopt and qualify.
