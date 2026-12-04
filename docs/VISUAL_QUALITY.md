@@ -35,7 +35,7 @@ Record visual/design decisions separately from technical evidence. Passing Node 
 
 1. **Signature hierarchy.** Establish display, title, section, body, supporting and label hierarchy with canonical typography and readable line lengths. Give the primary action clear priority.
 2. **Material architecture.** Cloud Canvas is quiet opaque context; Cloud Surface protects reading and interaction; Cloud Lens is reserved for floating navigation or ephemeral controls. Keep essential text on predictable, opaque surfaces.
-3. **Expressive without copying.** Derive accents, outlines and material colors from existing semantic tokens. Use original glyphs and compositions, not vendor graphics, fonts or platform clones.
+3. **Expressive without copying.** Derive accents, outlines and material colors from existing semantic tokens. Use semantically appropriate original glyphs or appropriately licensed third-party glyphs under the [mandatory iconography contract](ICONOGRAPHY.md); do not copy vendor graphics, proprietary fonts or platform clones. Reject unrelated placeholder symbols and verify glyph-to-action correspondence in the rendered interface.
 4. **Spatial rhythm and responsive reach.** Honor touch minimums and safe areas. Reflow hero, dense workspace and controls at actual narrow CSS widths; avoid page-level horizontal overflow.
 5. **Layering and states.** Polish hover, pressed, focus, selected, busy, disabled, empty and error feedback. Optical alignment, restrained highlight and shadows must communicate hierarchy.
 6. **Motion with intent.** Use short, nonblocking transitions that never gate task completion. Remove nonessential movement under reduced-motion preferences; never require ornamental perpetual animation.
@@ -52,6 +52,15 @@ Record visual/design decisions separately from technical evidence. Passing Node 
 - Preserve readability, touch targets, safe areas, text scaling, wrapping, keyboard and screen-reader access, and essential instructions, warnings, errors, privacy and security information.
 
 During visual acceptance, inspect representative rendered screens (including settings, lists, dashboards, empty states and dialogs) at supported sizes and text scales. Record and correct redundant text rows and wasted space, then verify accessibility and real workflows. This is an ecosystem-wide requirement, not a claim of consumer conformance. The authoritative requirement is recorded in OpenCloud's Purpose-Driven Application Interface Design Standard.
+
+## Compact navigation, component completeness and purpose-matched iconography — December 4, 2026
+
+Mandatory founder requirements for all GoreeCloud applications, services, websites and graphical interfaces:
+
+- Bottom navigation must be compact, proportionate, optically aligned and premium, without oversized padding or stretched buttons. Preserve safe areas, accessible hit targets and responsive behavior. Apply the [navigation contract](WINDOWS_AND_NAVIGATION.md).
+- When a necessary UI component is absent or insufficient, create or improve a first-party component or integrate a suitable third-party component, selecting whichever best improves the actual product's polish and functionality. Evaluate compatibility, licensing, provenance, accessibility, performance, maintenance and security; adapt to canonical tokens, native behavior and content-first visual direction. Existing approval controls remain in force. Never settle for inferior generic substitutes merely because they exist.
+- Glyph accuracy is mandatory; application iconography must also reflect the product's actual purpose or description. Create or source appropriate missing glyphs under the [iconography contract](ICONOGRAPHY.md).
+- Inspect rendered navigation, components and iconography in representative workflows, themes, viewport sizes, scaling and interaction states. Record and correct defects before visual acceptance. This requirement is not proof of adoption, visual acceptance or Stable qualification.
 
 ## Reusable composition API
 
