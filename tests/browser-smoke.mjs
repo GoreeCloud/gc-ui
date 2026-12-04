@@ -378,6 +378,58 @@ try {
     assert.deepEqual(actual,{initialized:true,cancelled:true,applied:true,invalid:true,whitespaceRejected:true,valid:true,staleHidden:true,comfortable:true,reset:true});
     console.log("Chromium component craft @ "+width+"px: appearance commit/cancel, validation, literal preview, density and reset passed");
   }
+  for(const [width,dark] of [[320,false],[390,true],[900,true],[1440,false]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/notes.html");
+    const notes=JSON.parse(await browser.evaluate(`(()=>{
+      const $=id=>document.getElementById(id),list=$("note-list"),search=$("note-search");
+      $("appearance").value="${dark?"dark":"light"}";$("appearance").dispatchEvent(new Event("change"));
+      const original=list.children.length;
+      list.querySelector('[data-note-id="1"]').click();
+      const compact=matchMedia("(max-width:760px)").matches;
+      const editorVisible=getComputedStyle(document.querySelector(".notes-editor")).display!=="none";
+      const titleSize=parseFloat(getComputedStyle($("note-title")).fontSize);
+      if(compact)$("return-notes").click();
+      search.value="garden";search.dispatchEvent(new Event("input"));
+      const filtered=list.children.length===1;
+      list.querySelector("button").click();const selected=$("note-title").value==="Garden observations";
+      $("note-body").value="three local words";$("note-body").dispatchEvent(new Event("input"));
+      const words=$("word-count").textContent==="3 words";
+      if(compact)$("return-notes").click();
+      $("new-note").click();$("note-title").value="<b>Literal note</b>";$("note-title").dispatchEvent(new Event("input"));
+      $("pin-note").click();
+      const safe=list.firstChild.querySelector("strong").textContent==="<b>Literal note</b>"&&!list.firstChild.querySelector("strong").children.length;
+      const pinned=$("pin-note").getAttribute("aria-pressed")==="true";
+      if(compact)$("return-notes").click();
+      search.value="no match xyz";search.dispatchEvent(new Event("input"));
+      const empty=!$("notes-empty").hidden;
+      search.value="";search.dispatchEvent(new Event("input"));
+      const retained=list.children.length===5;
+      return JSON.stringify({original,editorVisible,titleSize,filtered,selected,words,safe,pinned,empty,retained,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.ok(notes.titleSize>=28);
+    delete notes.titleSize;
+    assert.deepEqual(notes,{original:4,editorVisible:true,filtered:true,selected:true,words:true,safe:true,pinned:true,empty:true,retained:true,noOverflow:true,cards:0});
+    await browser.navigate(base+"/lab/tasks.html");
+    const tasks=JSON.parse(await browser.evaluate(`(()=>{
+      const $=id=>document.getElementById(id),input=$("task-title"),form=$("add-task");
+      $("appearance").value="${dark?"dark":"light"}";$("appearance").dispatchEvent(new Event("change"));
+      const start=$("task-progress").value===1&&$("task-progress").max===6;
+      document.querySelector('[data-task-id="1"]').click();
+      const done=$("done-list").children.length===2&&$("task-progress").value===2;
+      document.querySelector('[data-task-id="1"]').click();
+      const restored=$("next-list").children.length===3;
+      document.querySelector('[data-move-id="1"]').click();
+      const moved=$("later-list").children.length===3&&document.activeElement.dataset.moveId==="1";
+      input.value="   ";form.requestSubmit();const rejected=!input.validity.valid;
+      input.value="<b>Local task</b>";input.dispatchEvent(new Event("input"));$("task-group").value="later";form.requestSubmit();
+      const last=$("later-list").lastElementChild.querySelector(".task-row span");
+      const added=$("task-progress").max===7&&last.textContent==="<b>Local task</b>"&&!last.children.length;
+      return JSON.stringify({start,done,restored,moved,rejected,added,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.deepEqual(tasks,{start:true,done:true,restored:true,moved:true,rejected:true,added:true,noOverflow:true,cards:0});
+    console.log("Chromium purpose-driven notes and tasks @ "+width+"px: workflow, state and layout passed");
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
@@ -1032,7 +1084,7 @@ try {
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:6});
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:8});
     const craft=JSON.parse(await browser.evaluate(`(()=>{
       const rail=document.querySelector(".gc-lab-rail"),root=document.documentElement,disclosure=document.querySelector(".gc-studio-identity-disclosure");
       const artwork=disclosure.querySelector("figure"),summary=disclosure.querySelector("summary");
@@ -1042,7 +1094,7 @@ try {
       summary.click();const opened=disclosure.open&&artwork.getBoundingClientRect().height>0;
       summary.click();const restored=!disclosure.open&&artwork.getBoundingClientRect().height===0;
       const noDecorativeBackdrop=getComputedStyle(document.querySelector(".gc-lab-shell"),"::before").display==="none";
-      const validTargets=[...document.querySelectorAll(".gc-lab-overview-links a")].every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):a.pathname.endsWith("/lab/content-first.html"));
+      const validTargets=[...document.querySelectorAll(".gc-lab-overview-links a")].every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):["content-first.html","notes.html","tasks.html"].some(page=>a.pathname.endsWith("/lab/"+page)));
       return JSON.stringify({railMatches,closed,opened,restored,noDecorativeBackdrop,validTargets});
     })()`));
     assert.deepEqual(craft,{railMatches:true,closed:true,opened:true,restored:true,noDecorativeBackdrop:true,validTargets:true});

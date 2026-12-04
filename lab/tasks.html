@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Task planner — GoreeCloud UI</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./workflows.css">
+<script type="module" src="./tasks.js"></script>
+</head>
+<body class="gc-app wf-app tasks-app">
+<header class="wf-header"><div class="wf-location"><a href="./index.html" class="wf-back"><gc-icon name="arrowLeft" size="20"></gc-icon> Studio</a><span aria-hidden="true" class="wf-divider"></span><h1>Tasks</h1></div><label class="wf-theme"><span class="wf-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="task-sheet">
+<header class="task-heading"><div><p class="gc-support task-kicker">Personal list · Local samples</p><h2>My plan</h2></div><div class="task-progress"><span id="task-progress-label" class="gc-support"></span><progress id="task-progress" class="gc-progress" aria-labelledby="task-progress-label" max="1" value="0"></progress></div></header>
+<form id="add-task" class="task-composer"><label for="task-title" class="wf-sr">New task</label><input class="gc-input" id="task-title" required maxlength="140" placeholder="Add a task…" autocomplete="off"><label for="task-group" class="wf-sr">Task group</label><select class="gc-select" id="task-group"><option value="next">Next up</option><option value="later">Later</option></select><button class="gc-button" type="submit"><gc-icon name="plus" size="20"></gc-icon> Add</button></form>
+<p class="gc-support" id="task-status" role="status">Changes stay in this visit.</p>
+<section class="task-group" aria-labelledby="next-heading"><header><h3 id="next-heading">Next up</h3><span id="next-count" class="gc-support"></span></header><ul id="next-list"></ul><p id="next-empty" class="gc-support" hidden>Nothing next up. Add a task when you're ready.</p></section>
+<section class="task-group" aria-labelledby="later-heading"><header><h3 id="later-heading">Later</h3><span id="later-count" class="gc-support"></span></header><ul id="later-list"></ul><p id="later-empty" class="gc-support" hidden>No tasks scheduled for later.</p></section>
+<details class="task-completed" open><summary>Completed <span id="done-count" class="gc-support"></span></summary><ul id="done-list"></ul><p id="done-empty" class="gc-support" hidden>No completed tasks yet.</p></details>
+</main>
+</body></html>
