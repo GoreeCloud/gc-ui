@@ -2182,7 +2182,7 @@ try {
       'const css=getComputedStyle(lens),cards=[...board.querySelectorAll("[data-gc-signal-list] > li")];'+
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
       'rect:{left:r.left,right:r.right,width:r.width},'+
-      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden})),'+
+      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden,radius:getComputedStyle(c).borderRadius,shadow:getComputedStyle(c).boxShadow})),'+
       'filters:board.querySelectorAll("[data-gc-signal-filter]").length,'+
       'text:board.querySelector(".gc-signal-board__description").textContent,'+
       'blur:css.backdropFilter||css.webkitBackdropFilter,'+
@@ -2191,7 +2191,7 @@ try {
       "Signal board escaped viewport "+scenario.name);
     assert.ok(visual.scroll<=visual.width+1,"Signal board caused page overflow "+scenario.name);
     assert.equal(visual.filters,4,"Live design lab signal filters are missing "+scenario.name);
-    assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1),
+    assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1&&card.radius==="0px"&&card.shadow==="none"),
       "Signal card content hidden or clipped "+scenario.name);
     assert.match(visual.text,/illustrative local records/i,"Preview is misrepresented as live");
     if(scenario.forcedColors) {
@@ -2634,9 +2634,9 @@ try {
     assert.ok(scene.stage.width>0&&scene.stage.left>=0&&scene.stage.right<=scene.documentWidth+1,
       "Signature frosted scene escaped the viewport "+scenario.name);
     assert.ok(scene.scroll<=scene.documentWidth+1,"Frost scene caused document overflow "+scenario.name);
-    assert.match(scene.base.label,/quieter kind of depth/i,"Primary frost panel lost its accessible heading");
-    assert.match(scene.overlay.label,/Elegant, not distracting/,"Floating frost panel lost its heading");
-    assert.match(scene.solid.label,/Solid where it matters/,"Opaque reading card lost its heading");
+    assert.match(scene.base.label,/Elevated Lens/i,"Primary frost panel lost its accessible heading");
+    assert.match(scene.overlay.label,/Overlay Lens/,"Floating frost panel lost its heading");
+    assert.match(scene.solid.label,/Opaque Surface/,"Opaque reading card lost its heading");
     for(const role of [scene.base,scene.overlay,scene.solid]) {
       assert.notEqual(role.border,"none","Frost scene lost a semantic material boundary");
       assert.ok(role.width>0&&role.left>=0&&role.right<=scene.documentWidth+1,

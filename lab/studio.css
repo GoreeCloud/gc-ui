@@ -1014,3 +1014,34 @@
  .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch input { flex:none; }
  .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch span { min-inline-size:0; overflow-wrap:anywhere; }
 }
+
+/* Acceptance audit: monitoring and optical specimens are continuous
+   references, not a feature-card dashboard. Keep shared preview API intact. */
+.gc-app #signal-constellation { border:0; border-block:1px solid var(--gc-outline-soft); border-radius:0; box-shadow:none; background:transparent; overflow:visible; }
+.gc-app #signal-constellation .gc-signal-board__lens { padding:var(--gc-space-3) 0; }
+.gc-app #signal-constellation .gc-signal-board__lens::before { display:none; }
+.gc-app #signal-constellation .gc-signal-board__eyebrow { letter-spacing:0; text-transform:none; }
+.gc-app #signal-constellation .gc-signal-board__body { padding:var(--gc-space-4) 0; }
+.gc-app #signal-constellation .gc-signal-board__list { display:block; border-block-start:1px solid var(--gc-outline-soft); }
+.gc-app #signal-constellation .gc-signal-card { background:transparent; border:0; border-block-end:1px solid var(--gc-outline-soft); border-radius:0; box-shadow:none; padding:var(--gc-space-3) 0; }
+.gc-app #signal-constellation .gc-signal-card h4 { margin:var(--gc-space-1) 0; }
+.gc-app #signal-constellation .gc-signal-card p { margin:0; font-size:var(--gc-type-support); }
+.gc-app #signal-constellation .gc-timeflow-panel { padding:0; padding-inline-start:var(--gc-space-4); border:0; border-inline-start:1px solid var(--gc-outline-soft); border-radius:0; background:transparent; }
+.gc-app #signal-constellation :is(.gc-signal-board__empty,.gc-timeflow__empty) { border:0; padding-inline:0; border-radius:0; }
+.gc-app #signal-constellation .gc-signal-board__filters > button { border:0; border-block-end:2px solid transparent; border-radius:0; padding-inline:var(--gc-space-2); background:transparent; }
+.gc-app #signal-constellation .gc-signal-board__filters > button[aria-pressed=true] { border-block-end-color:var(--gc-brand); color:var(--gc-text); }
+.gc-app .gc-frost-stage { display:block; padding:0; border:0; border-block:1px solid var(--gc-outline-soft); border-radius:0; background:var(--gc-canvas); }
+.gc-app .gc-frost-stage__aside { display:block; }
+.gc-app .gc-frost-stage::before { inset:0; inline-size:100%; block-size:100%; aspect-ratio:auto; border-radius:0; transform:none; box-shadow:none; opacity:1; background:none; border:0; border-inline-start:var(--gc-space-6) solid var(--gc-brand-container); }
+.gc-app .gc-frost-stage::after { display:none; }
+.gc-app .gc-frost-stage .gc-frost-panel { min-block-size:0; display:block; padding:var(--gc-space-3) var(--gc-space-4); border-radius:0; border:0; border-block-start:1px solid var(--gc-outline-soft); border-block-end:1px solid var(--gc-outline-soft); box-shadow:none; }
+.gc-app .gc-frost-stage .gc-frost-panel h4 { margin-block:var(--gc-space-1); }
+.gc-app .gc-frost-stage .gc-frost-panel p { margin-block:var(--gc-space-1); }
+.gc-app .gc-frost-stage .gc-frost-panel__rule { display:none; }
+@media(max-width:1000px) {
+ .gc-app #signal-constellation .gc-timeflow-panel { padding-inline-start:0; border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-4); }
+}
+@media(forced-colors:active) {
+ .gc-app #signal-constellation .gc-signal-board__filters > button[aria-pressed=true] { border-color:Highlight; }
+}
+:root:is([data-gc-contrast="more"],[data-gc-transparency="reduce"]) .gc-app .gc-frost-stage::before { display:none; }
