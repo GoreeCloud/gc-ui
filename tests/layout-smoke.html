@@ -28,14 +28,17 @@ frame.addEventListener("load",()=>{
      right:Math.round(element.getBoundingClientRect().right)
    }));
    const narrow=width<=600;
-   const grid=win.getComputedStyle(controls).display==="grid";
-   const selectFit=selects.every(element=>element.getBoundingClientRect().right<=width+1);
+   const wrapping=win.getComputedStyle(controls).display==="flex"&&win.getComputedStyle(controls).flexWrap==="wrap";
+   const selectFit=selects.length===2&&selects.every(element=>{
+     const r=element.getBoundingClientRect(),parent=element.closest(".gc-lab-preference"),label=element.labels?.[0];
+     return r.left>=-1&&r.right<=width+1&&r.width>=112&&r.height>=44&&parent&&label&&parent.contains(label)&&label.getBoundingClientRect().width>0;
+   });
    if(documentWidth>width+1)throw new Error("Horizontal overflow: "+JSON.stringify({width,documentWidth,offenders}));
-   if(narrow && !grid)throw new Error("Mobile theme controls must be a 2-column grid");
-   if(narrow && !selectFit)throw new Error("Theme control extends beyond mobile viewport");
+   if(narrow && !wrapping)throw new Error("Mobile theme controls must wrap at available text scale");
+   if(narrow && !selectFit)throw new Error("Theme control is clipped, too small, or has lost its associated visible label");
    document.documentElement.dataset.gcLayout="pass";
    document.documentElement.dataset.gcViewport=String(width);
-   document.querySelector("#layout-result").textContent=JSON.stringify({width,documentWidth,grid,selectFit});
+   document.querySelector("#layout-result").textContent=JSON.stringify({width,documentWidth,wrapping,selectFit});
  } catch(error) {
    document.documentElement.dataset.gcLayout="fail";
    document.querySelector("#layout-result").textContent=String(error);
