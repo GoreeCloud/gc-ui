@@ -1,0 +1,19 @@
+# Cloud Lens optical materials — experimental preview
+
+This is a lab-only extension of existing Cloud Lens materials, inspired by Glisse (https://github.com/0kzh/glisse). It adds soft, frosted, luminous and solid examples without altering the stable web candidate, public exports, default appearance or existing tokens. Open `lab/glass-preview.html` from the repository's local HTTP server.
+
+The preview uses native CSS blur and token-derived optical rims, not true refraction or copied shaders. No React dependency, upstream code, telemetry, storage or external asset is added. Explicit transparency and resource preferences, OS increased contrast, reduced transparency, reduced data and forced colors suppress the enhanced treatment. No animated shader or motion is introduced. Existing semantic roles retain authority.
+
+Glisse integration is deferred pending review of source, dependency integrity, license and shader provenance, and an isolated browser/performance/security evaluation. Its claimed performance is not a GoreeCloud benchmark. Native equivalents require separate Android/Linux acceptance. No Stable release, package publication or consumer deployment is implied.
+
+Acceptance before production: exact candidate CI, real Chromium/Firefox/WebKit computed styles and visual review, contrast on varied backgrounds, keyboard and screen-reader review, unsupported-renderer fallback, GPU/power profiling and founder acceptance. Keep this preview separate from Stable 1.0 issue #85 and draft PR #156.
+
+## Upstream preliminary risk review — 2026-12-01
+
+Reviewed upstream commit [91ea5e9](https://github.com/0kzh/glisse/commit/91ea5e93786588b57c952ba28add1a4192caecc0), whose package metadata identifies 1.0.2, MIT license and React/React DOM peer dependencies. The license identifies the upstream author's copyright; it does not independently establish rights over any reconstructed Apple implementation. The author's public announcement describes reconstructing decompiled macOS Metal shaders. Treat provenance as unresolved, not a finding of infringement. Do not vendor the shaders or install the package pending an independent review and documented rights. The inspected renderer excerpts involve canvas, WebGL2, media texture handling, animation frames, mutation and resize observers; privacy review must include which underlying media is processed, resource lifetime, context loss and cleanup. This was a limited static inspection, not a comprehensive security assessment or runtime test. No upstream code was executed or added.
+
+Added shared computed-style acceptance to existing isolated Chromium and Firefox/WebKit runners. It checks actual optical preview geometry, material differentiation when the browser supports it, opaque unsupported-renderer fallback, explicit dark appearance, reversible reduction and conservation, and Chromium forced-colors/system-reduced-transparency. The Chromium runner also records four source-bound screenshots. Hosted results must be read back before claiming a pass. No GPU or battery qualification is implied by headless tests.
+
+## Original GPU shader experiment
+
+The optional lab GPU preview implements an independently authored GLSL ES 3.00 vertex/fragment pair. It bends an analytically generated grayscale pattern around a rounded lens and adds a restrained optical edge. It uses no Glisse/Apple shader code or constants, textures, DOM capture, personal media, external dependencies or continuous animation. It is disabled by default, bounded to a 640 by 320 canvas, and performs one draw per opt-in/theme change. Context loss, compilation failure, unsupported WebGL, accessibility preferences and resource conservation restore an opaque fallback. The preview does not establish live DOM refraction, cross-platform shader compatibility, GPU performance or verified visual parity. Glisse shader redistribution remains unqualified pending provenance evidence.

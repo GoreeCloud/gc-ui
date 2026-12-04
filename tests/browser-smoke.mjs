@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { opticalState, verifyOpticalState } from "./browser-glass-optical-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -1908,6 +1909,33 @@ try {
     {fast:"0ms",base:"0ms",slow:"0ms"},"Configured application bypassed reduced motion");
   console.log("Chromium app-scoped reduced-motion tokens: passed");
 
+
+  // Experimental optical preview: actual source page, reversible preferences.
+  for(const width of [320,900]){
+    await browser.setViewport(width,844);
+    await browser.navigate(base+"/lab/glass-preview.html");
+    const read=()=>browser.evaluate("("+opticalState.toString()+")()");
+    const toggle=async id=>browser.evaluate("document.getElementById("+JSON.stringify(id)+").click()");
+    verifyOpticalState(await read());
+    await browser.screenshot(join(directory,"gc-ui-optical-preview-light-"+width+".png"));
+    await toggle("dark");
+    verifyOpticalState(await read(),{theme:"dark"});
+    await toggle("reduce");
+    verifyOpticalState(await read(),{solid:true,theme:"dark"});
+    await toggle("conserve");
+    await toggle("reduce");
+    verifyOpticalState(await read(),{solid:true,theme:"dark"});
+    await toggle("conserve");
+    verifyOpticalState(await read(),{theme:"dark"});
+    await browser.screenshot(join(directory,"gc-ui-optical-preview-dark-"+width+".png"));
+    console.log("Optical preview Chromium "+width+": material distinction, reversible preferences and reflow");
+  }
+  await browser.setViewport(390,844,{forcedColors:true});
+  await browser.navigate(base+"/lab/glass-preview.html");
+  verifyOpticalState(await browser.evaluate("("+opticalState.toString()+")()"),{solid:true});
+  await browser.setViewport(390,844,{reducedTransparency:true});
+  await browser.navigate(base+"/lab/glass-preview.html");
+  verifyOpticalState(await browser.evaluate("("+opticalState.toString()+")()"),{solid:true});
 
   // Real Chromium computed-style acceptance for the optional glass package.
   // Tests solid defaults, opt-in blur, explicit high contrast and forced colors.

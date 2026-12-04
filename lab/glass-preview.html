@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoreeCloud UI — Cloud Lens optical preview</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="../src/glass.css">
+<link rel="stylesheet" href="./glass-preview.css">
+</head>
+<body class="gc-app">
+<main class="gc-container gc-stack" style="padding-block:24px">
+<a href="./">Return to design lab</a>
+<h1>Cloud Lens optical preview</h1>
+<p>Experimental, color-neutral materials. Optional original GPU refraction is available for a synthetic scene; no external renderer is loaded.</p>
+<div class="gc-glass-preview-actions">
+<label class="gc-check"><input type="checkbox" id="dark"> Dark appearance</label>
+<label class="gc-check"><input type="checkbox" id="reduce"> Reduce transparency</label>
+<label class="gc-check"><input type="checkbox" id="conserve"> Conserve resources</label>
+</div>
+<div class="gc-glass-preview-stage">
+<div class="gc-glass-preview-grid">
+<section class="gc-glass-elevated" data-gc-translucent="true" data-gc-glass-style="soft"><h2>Soft</h2><p>Subtle diffusion for supporting controls.</p></section>
+<section class="gc-glass-elevated" data-gc-translucent="true" data-gc-glass-style="frosted"><h2>Frosted</h2><p>Existing Cloud Lens diffusion for navigation.</p></section>
+<section class="gc-glass-elevated" data-gc-translucent="true" data-gc-glass-style="luminous"><h2>Luminous</h2><p>Decorative optical edges for floating controls.</p></section>
+<section class="gc-glass-solid"><h2>Solid</h2><p>Opaque material for reading and sensitive content.</p></section>
+</div>
+</div>
+<section class="gc-glass-solid gc-shader-panel" aria-labelledby="shader-title">
+<h2 id="shader-title">Experimental GPU optics</h2>
+<p>Static geometric demonstration only. Does not read app content or personal media.</p>
+<label class="gc-check"><input type="checkbox" id="shader"> Enable shader preview</label>
+<div class="gc-shader-scene">
+<canvas id="shader-canvas" width="640" height="320" aria-hidden="true" hidden></canvas>
+</div>
+<output id="shader-status" role="status">Shader off; solid fallback.</output>
+</section>
+<output id="status" role="status">Light appearance. System transparency preference.</output>
+</main>
+<script type="module" src="./glass-preview.js"></script>
+</body>
+</html>
