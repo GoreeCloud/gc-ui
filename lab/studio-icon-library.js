@@ -1,10 +1,10 @@
 /** Lab-only, offline, accessible GoreeCloud icon reference. */
 export const STUDIO_ICON_GROUPS = Object.freeze([
-  { id:"navigation", title:"Navigation", description:"Find a place and move through it.", names:["home","search","menu","close","chevronDown","chevronRight","arrowLeft","arrowRight","more","external"] },
-  { id:"actions", title:"Actions", description:"Act on content, files and choices.", names:["plus","minus","check","edit","trash","share","download","upload","filter"] },
-  { id:"workspace", title:"Workspace", description:"Organize information and work.", names:["folder","file","calendar","clock","grid","list","cloud","sync"] },
-  { id:"protection", title:"People & protection", description:"Identity, access and visibility.", names:["user","users","lock","shield","eye","eyeOff"] },
-  { id:"feedback", title:"Feedback & appearance", description:"Communicate state and preferences.", names:["info","alert","error","settings","sun","moon","bell","help","sparkle"] }
+  { id:"navigation", title:"Navigation", description:"Find a place and move through it.", names:["home","search","menu","close","chevronDown","chevronRight","arrowLeft","arrowRight","more","external","chevronUp","chevronLeft","arrowUp","arrowDown","arrowUpRight","arrowDownLeft","firstPage","lastPage","expand","collapse","sidebar","compass","mapPin","moreVertical","sort","backToTop"] },
+  { id:"actions", title:"Actions", description:"Act on content, files and choices.", names:["plus","minus","check","edit","trash","share","download","upload","filter","copy","cut","paste","undo","redo","refresh","save","print","link","unlink","bookmark","star","heart","pin","archive","restore","sliders","checkCircle","plusCircle","minusCircle"] },
+  { id:"workspace", title:"Workspace", description:"Organize information and work.", names:["folder","file","calendar","clock","grid","list","cloud","sync","folderOpen","folderPlus","filePlus","fileCheck","fileCode","document","notebook","clipboard","inbox","mail","message","phone","contacts","calendarPlus","calendarCheck","timer","table","columns","kanban","chartBar","chartLine","chartPie","database","server","terminal","code","gitBranch","gitCommit","package","layers","image","camera","video","music","headphones"] },
+  { id:"protection", title:"People & protection", description:"Identity, access and visibility.", names:["user","users","lock","shield","eye","eyeOff","unlock","key","fingerprint","shieldAlert","shieldOff","userPlus","userCheck","login","logout","network","wifi","wifiOff","globe","monitor","smartphone","backup","cloudOff"] },
+  { id:"feedback", title:"Feedback & appearance", description:"Communicate state and preferences.", names:["info","alert","error","settings","sun","moon","bell","help","sparkle","bellOff","volume","volumeOff","play","pause","stop","skipNext","skipPrevious","mic","battery","charging","power","activity","loading","flag","questionSquare","accessibility","contrast","brightness","palette"] }
 ]);
 const humanize = name => name.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./, c=>c.toUpperCase());
 

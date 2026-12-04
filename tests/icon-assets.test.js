@@ -31,3 +31,16 @@ test("TypeScript subpaths and sprite assets are included in npm export surface",
   assert.ok(pkg.files.includes("assets/gc-icons.json"));
   assert.ok(!pkg.files.includes("assets/"),"Do not bundle official brand masters by broad assets directory");
 });
+
+test("expanded glyph family has at least 150 distinct safe geometries",()=>{
+  assert.ok(ICON_NAMES.length>=150);
+  const bodies=ICON_NAMES.map(name=>iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g,""));
+  assert.equal(new Set(bodies).size,bodies.length);
+  for(const body of bodies){
+    assert.match(body,/^(?:<(?:path|circle|rect|ellipse) [^<>]+\/>)+$/);
+    assert.doesNotMatch(body,/(?:href|style|url\(|on[a-z]+\s*=|javascript:)/i);
+  }
+  for(const name of ["fingerprint","calendarCheck","gitBranch","accessibility","cloudOff","phone","folderOpen","chartLine"]){
+    assert.ok(ICON_NAMES.includes(name),name);
+  }
+});

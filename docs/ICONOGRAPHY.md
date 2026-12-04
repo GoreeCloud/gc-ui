@@ -1,6 +1,6 @@
 # GoreeCloud UI — Original glyph and iconography contract
 
-**Status:** Original line icon family, alpha. No vendor assets, proprietary icon fonts or remote icon services.
+**Status:** Expanded 150-glyph development preview; published Stable 1.0.0 remains unchanged. No vendor assets, proprietary icon fonts or remote icon services.
 
 ## Core rules
 
@@ -26,8 +26,16 @@ Example (include the sprite in your own asset pipeline or serve it from your app
       </svg>
     </button>
 
-The SVG reference uses a same-origin relative path provided by the integrating application; it is not an external telemetry call. Test browser SVG use support and CSP restrictions where relevant. Native platform asset conversion is **not** shipped here.
+The SVG reference uses a same-origin relative path provided by the integrating application; it is not an external telemetry call. Test browser SVG use support and CSP restrictions where relevant. Native clients can consume the canonical source through reviewed build-time conversion; native platform adapters and optical acceptance are **not** shipped or qualified here.
 
 ## Verification
 
 `npm run icons:check` compares generated glyph assets byte-for-byte with the programmatic source. `tests/icon-assets.test.js` checks symbol count, names, path safety and package exports. This does not establish optical alignment in every display density or real assistive-technology acceptance.
+
+## Expanded catalogue (development preview)
+
+150 distinct semantic glyph names, including all 42 original glyphs with unchanged geometry and 108 additions. Search by name or filter by category in the existing UI Studio icon reference. The five groups cover navigation, actions, workspace (including communications, media and infrastructure), people and protection, and feedback and appearance.
+
+Use currentColor and the existing 24-unit grid, 1.8 stroke and rounded caps/joins. No remote assets, font dependency, tracking or new brand palette. These interface glyphs are not approved product launcher artwork. Use an accessible control name for icon-only actions, and do not use a glyph alone to express security or status. For standalone meaningful graphics provide an accessible name in the consuming view. Native VectorDrawable/Compose, Qt and Flutter rendering and small-size visual review remain acceptance gates. No new stable package has been published.
+
+Examples: `iconSvg("fingerprint")`, `iconSvg("calendarCheck", { size: 20 })`, `iconSvg("gitBranch")`. Existing names and sprite IDs remain compatible.
