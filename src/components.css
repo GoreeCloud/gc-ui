@@ -120,6 +120,27 @@
 .gc-nav a:hover { background:var(--gc-surface-tonal); }
 .gc-nav a[aria-current="page"] { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
 .gc-progress { inline-size:100%; block-size:10px; overflow:hidden; accent-color:var(--gc-brand); border-radius:var(--gc-radius-full); }
+/* Preserve native progress semantics while giving forced-colors users a visible
+ * track, measured fill, and a distinct nonnumeric indeterminate pattern. */
+@media (forced-colors:active) {
+  .gc-progress {
+    forced-color-adjust:none;
+    appearance:none;
+    border:1px solid CanvasText;
+    background:Canvas;
+    color:CanvasText;
+  }
+  .gc-progress::-webkit-progress-bar { background:Canvas; }
+  .gc-progress::-webkit-progress-value { background:CanvasText; }
+  .gc-progress::-moz-progress-bar { background:CanvasText; }
+  .gc-progress:indeterminate,
+  .gc-progress:indeterminate::-webkit-progress-bar {
+    background:repeating-linear-gradient(135deg,Canvas 0 4px,CanvasText 4px 6px,Canvas 6px 10px);
+  }
+  .gc-progress:indeterminate::-webkit-progress-value { background:transparent; }
+  .gc-progress:indeterminate::-moz-progress-bar { background:transparent; }
+}
+
 .gc-meter { inline-size:100%; block-size:10px; accent-color:var(--gc-brand); }
 .gc-skeleton { border-radius:var(--gc-radius-sm); min-block-size:1.2em; background:var(--gc-surface-tonal); position:relative; overflow:hidden; }
 .gc-skeleton::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,var(--gc-lens-fill),transparent); transform:translateX(-100%); animation:gc-shimmer 1.8s ease-in-out infinite; }

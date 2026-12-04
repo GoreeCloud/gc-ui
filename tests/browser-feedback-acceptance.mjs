@@ -59,6 +59,8 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
         statusTones:statuses.map(x=>x.dataset.gcTone),
         marksDecorative:statuses.every(x=>x.querySelector(".gc-indicator__mark")?.getAttribute("aria-hidden")==="true"),
         progress:progress.map(x=>({value:x.getAttribute("value"),max:x.getAttribute("max")})),
+        forcedProgressVisible:!matchMedia("(forced-colors:active)").matches||progress.every(e=>{const c=getComputedStyle(e);return c.borderTopWidth==="1px"&&c.borderTopStyle==="solid"&&c.forcedColorAdjust==="none";}),
+        forcedIndeterminatePattern:!matchMedia("(forced-colors:active)").matches||getComputedStyle(progress[1]).backgroundImage.includes("repeating-linear-gradient"),
         loadingHidden:[...loading.querySelectorAll(".gc-skeleton")].every(x=>x.getAttribute("aria-hidden")==="true"),
         placeholders:loading.querySelectorAll(".gc-skeleton").length,
         forcedPlaceholderVisible:!matchMedia("(forced-colors:active)").matches||[...loading.querySelectorAll(".gc-skeleton")].every(e=>getComputedStyle(e).borderTopWidth==="1px"),
@@ -81,6 +83,8 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     assert.deepEqual(state.statusTones,["positive","warning","neutral","positive","warning","negative","warning"]);
     assert.equal(state.marksDecorative,true);
     assert.deepEqual(state.progress,[{value:"3",max:"10"},{value:null,max:null}]);
+    assert.equal(state.forcedProgressVisible,true,"Native progress tracks must remain visible in forced colors");
+    assert.equal(state.forcedIndeterminatePattern,true,"Indeterminate progress needs a distinct nonnumeric forced-colors pattern");
     assert.equal(state.loadingHidden,true);
     assert.equal(state.placeholders,3);
     assert.equal(state.forcedPlaceholderVisible,true,"Forced-colors loading placeholders must remain visible");
@@ -143,6 +147,12 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     if (scenario.name==="mobile-dark") {
       const focused=await browser.screenshot(join(directory,"gc-ui-feedback-mobile-dark-focused.png"));
       assert.equal(focused.width,scenario.width);
+    }
+    if (scenario.forcedColors) {
+      await browser.evaluate('document.querySelector("#progress-examples").scrollIntoView({block:"center",behavior:"instant"})');
+      const progressInView=await browser.evaluate('Array.from(document.querySelectorAll("#progress-examples progress")).every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight;})');
+      assert.equal(progressInView,true,"Both forced-colors progress controls must be visible for review");
+      await browser.screenshot(join(directory,"gc-ui-feedback-progress-forced-colors.png"));
     }
     await browser.evaluate('window.scrollTo({top:0,behavior:"instant"})');
     // Screenshots support human inspection; they do not certify real-device,
