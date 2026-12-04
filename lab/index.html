@@ -470,7 +470,8 @@
             <button class="gc-button gc-button--outline" type="submit">Preview connection setup</button>
           </form>
           <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Settings & selection</h3>
-            <label class="gc-switch"><input type="checkbox" id="demo-switch" checked><span>Show motion examples</span></label>
+            <label class="gc-switch"><input type="checkbox" id="demo-switch" checked aria-describedby="demo-motion-status"><span>Enable Studio motion</span></label>
+            <p class="gc-support" id="demo-motion-status" role="status">Follows your system motion preference.</p>
             <label class="gc-radio"><input type="radio" name="sample-choice" checked><span>Keep my preferred layout</span></label>
             <label class="gc-radio"><input type="radio" name="sample-choice"><span>Use spacious layout</span></label>
             <div class="gc-cluster"><button class="gc-chip" type="button" aria-pressed="true" data-chip="1">Privacy</button><button class="gc-chip" type="button" aria-pressed="false" data-chip="1">Sync</button><button class="gc-chip" type="button" aria-pressed="false" data-chip="1">Security</button></div>

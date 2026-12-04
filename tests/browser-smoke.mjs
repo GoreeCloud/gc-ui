@@ -306,6 +306,53 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Verify actual running animation objects and immediate state changes;
+  // screenshots alone cannot establish cancellation or preference behavior.
+  for (const reducedMotion of [false,true]) {
+    await browser.setViewport(390,844,{dark:true,reducedMotion});
+    await browser.navigate(base+"/lab/content-first.html");
+    const fileMotion=JSON.parse(await browser.evaluate(`(()=>{
+      const preview=document.getElementById("document-preview");
+      const file=name=>document.querySelector('#files button[data-file="'+name+'"]');
+      const initial=preview.getAnimations().length;
+      file("Recipe index.md").click();
+      const first=preview.getAnimations()[0];
+      const selected=document.getElementById("selected-file").textContent;
+      file("Reading list.md").click();
+      const second=preview.getAnimations()[0];
+      const replaced=!first || first.playState==="idle";
+      const latest=document.getElementById("preview-title").textContent;
+      const duration=second?.effect.getTiming().duration??0;
+      file("Reading list.md").click();
+      const same=preview.getAnimations()[0]===second;
+      const filter=document.getElementById("filter");filter.value="not present";filter.dispatchEvent(new Event("input"));
+      return JSON.stringify({initial,selected,latest,replaced,duration,same,cleared:preview.hidden&&preview.getAnimations().length===0});
+    })()`));
+    assert.deepEqual(fileMotion,{initial:0,selected:"Recipe index.md",latest:"Reading list",replaced:true,duration:reducedMotion?0:220,same:true,cleared:true});
+    await browser.navigate(base+"/lab/");
+    const overlays=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.documentElement,toggle=document.getElementById("demo-switch"),dialog=document.getElementById("demo-dialog"),trigger=document.getElementById("open-dialog"),menu=document.getElementById("demo-action-menu"),action=document.getElementById("demo-action-trigger");
+      const snapshot=el=>({name:getComputedStyle(el).animationName,duration:getComputedStyle(el).animationDuration});
+      const initial=root.dataset.gcLabMotion;
+      trigger.click();const opened=dialog.open;const entry=snapshot(dialog);
+      document.getElementById("dialog-cancel").click();const closed=!dialog.open;
+      trigger.click();const reopened=dialog.open;document.getElementById("dialog-cancel").click();
+      action.scrollIntoView({block:"center",behavior:"instant"});
+      action.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true}));
+      const context=menu.matches(":popover-open"),menuEntry=snapshot(menu);
+      menu.querySelector('[role="menuitem"]').dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+      const menuClosed=!menu.matches(":popover-open"),focus=document.activeElement===action;
+      action.dispatchEvent(new KeyboardEvent("keydown",{key:"F10",shiftKey:true,bubbles:true,cancelable:true}));
+      const keyboard=menu.matches(":popover-open");menu.querySelector('[role="menuitem"]').dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+      toggle.click();const off=root.dataset.gcLabMotion;
+      trigger.click();const disabledEntry=snapshot(dialog);document.getElementById("dialog-cancel").click();
+      toggle.click();const restored=root.dataset.gcLabMotion;
+      return JSON.stringify({initial,opened,entry,closed,reopened,context,menuEntry,menuClosed,focus,keyboard,off,disabledEntry,restored});
+    })()`));
+    const expected=reducedMotion?"reduced":"enabled";
+    assert.deepEqual(overlays,{initial:expected,opened:true,entry:reducedMotion?{name:"none",duration:"0s"}:{name:"gc-studio-enter",duration:"0.22s"},closed:true,reopened:true,context:true,menuEntry:reducedMotion?{name:"none",duration:"0s"}:{name:"gc-studio-enter",duration:"0.12s"},menuClosed:true,focus:true,keyboard:true,off:"reduced",disabledEntry:{name:"none",duration:"0s"},restored:expected});
+    console.log("Chromium motion "+expected+": preview interruption, native overlay state, context keyboard and local preference passed");
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{

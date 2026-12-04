@@ -867,3 +867,48 @@
   .gc-studio-icon-field :is(input,select) { inline-size:100%; }
   .gc-app #iconography .gc-lab-section-head { gap:var(--gc-space-2); }
 }
+
+/* Phase 4: token-timed, native-state entrances. No exit delay or overlay
+   lifecycle interception: Esc, focus, and native dismissal stay synchronous. */
+@keyframes gc-studio-enter {
+  from { transform:translateY(6px); }
+  to { transform:translateY(0); }
+}
+@keyframes gc-studio-drawer-enter {
+  from { transform:translateX(var(--gc-studio-drawer-offset,12px)); }
+  to { transform:translateX(0); }
+}
+[dir="rtl"] .gc-drawer { --gc-studio-drawer-offset:-12px; }
+:root[data-gc-lab-motion="enabled"] .gc-app :is(.gc-dialog,.gc-command)[open] {
+  animation:gc-studio-enter var(--gc-motion-base) var(--gc-ease-expressive);
+}
+:root[data-gc-lab-motion="enabled"] .gc-app .gc-drawer[open] {
+  animation:gc-studio-drawer-enter var(--gc-motion-base) var(--gc-ease-expressive);
+}
+:root[data-gc-lab-motion="enabled"] .gc-app .gc-menu:popover-open {
+  animation:gc-studio-enter var(--gc-motion-fast) var(--gc-ease);
+}
+:root[data-gc-lab-motion="enabled"] .gc-app .gc-toast {
+  animation:gc-studio-enter var(--gc-motion-base) var(--gc-ease-expressive);
+}
+.gc-app :is(.gc-menu__item,.gc-command__item,.gc-tabs [role="tab"]) {
+  transition:background-color var(--gc-motion-fast) var(--gc-ease),color var(--gc-motion-fast) var(--gc-ease),border-color var(--gc-motion-fast) var(--gc-ease);
+}
+/* Local preference overrides token timing only in the Studio, not consumers.
+   Explicitly suppress existing continuous examples and press transforms. */
+:root[data-gc-lab-motion="reduced"] {
+  --gc-motion-fast:0ms;
+  --gc-motion-base:0ms;
+  --gc-motion-slow:0ms;
+}
+:root[data-gc-lab-motion="reduced"] .gc-app *,
+:root[data-gc-lab-motion="reduced"] .gc-app *::before,
+:root[data-gc-lab-motion="reduced"] .gc-app *::after {
+  animation:none !important;
+  transition:none !important;
+  scroll-behavior:auto !important;
+}
+:root[data-gc-lab-motion="reduced"] .gc-app .gc-button:enabled:active { transform:none; }
+@media (prefers-reduced-motion:reduce) {
+  .gc-app :is(.gc-dialog,.gc-command,.gc-drawer,.gc-menu,.gc-toast) { animation:none !important; }
+}

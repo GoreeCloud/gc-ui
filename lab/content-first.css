@@ -54,12 +54,11 @@
 .cf-document { max-inline-size:var(--gc-content-readable); margin:0 auto; }
 #preview-title { margin:0 0 var(--gc-space-8); font-size:var(--gc-type-title); font-weight:680; line-height:1.2; letter-spacing:-.035em; }
 .cf-document-lines { list-style:none; padding:0; margin:0; border-block-start:1px solid var(--gc-outline-soft); }
-.cf-document-lines li { display:grid; gap:var(--gc-space-1); padding-block:var(--gc-space-5); border-block-end:1px solid var(--gc-outline-soft); line-height:var(--gc-line-body); animation:cf-content-in var(--gc-motion-base) var(--gc-ease) both; }
+.cf-document-lines li { display:grid; gap:var(--gc-space-1); padding-block:var(--gc-space-5); border-block-end:1px solid var(--gc-outline-soft); line-height:var(--gc-line-body); }
 .cf-document-lines li strong { font-weight:650; font-size:var(--gc-type-body); }
 .cf-document-lines li span { color:var(--gc-text-soft); }
 .cf-preview-empty { max-inline-size:var(--gc-content-readable); margin:0 auto; }
 .cf-empty { padding-block:var(--gc-space-4); }
-@keyframes cf-content-in { from { opacity:.65; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
 @media (max-width:48rem) {
   .gc-content-first .cf-toolbar { padding-inline:var(--gc-space-4); }
   .gc-content-first .cf-workspace { grid-template-columns:minmax(0,1fr); }
@@ -71,7 +70,7 @@
 }
 @media (prefers-reduced-motion:reduce) {
   #files .cf-row { transition:none; }
-  .cf-document-lines li { animation:none; }
+  #files .cf-row:active { transform:none; }
 }
 @media (forced-colors:active) {
   #files .cf-row[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; }
@@ -87,3 +86,7 @@
   .cf-preview-label { display:none; }
   .cf-return { display:inline-flex; align-items:center; min-block-size:var(--gc-touch-min); color:var(--gc-text); font-size:var(--gc-type-support); font-weight:600; text-underline-offset:3px; }
 }
+
+/* Press feedback is immediate and never moves individual file rows. */
+#files .cf-row:enabled:active { transform:none; background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
+#files .cf-row:enabled:active :is(.gc-support,.cf-icon) { color:inherit; }

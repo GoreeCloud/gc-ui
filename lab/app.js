@@ -56,9 +56,21 @@ document.querySelector("#demo-form").addEventListener("submit", (event) => {
   if (!form.reportValidity()) return;
   toast("Sample input validated locally. No data was saved.", { region, kind: "positive" });
 });
-document.querySelector("#demo-switch").addEventListener("change", (event) => {
-  toast(event.target.checked ? "Motion example enabled." : "Motion example disabled. This setting is demo-only.", { region });
-});
+const motionToggle = document.querySelector("#demo-switch");
+const motionStatus = document.querySelector("#demo-motion-status");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function updateStudioMotion() {
+  // User opt-out and OS reduction both take precedence over entrance effects.
+  const enabled = motionToggle.checked && !reducedMotion.matches;
+  root.dataset.gcLabMotion = enabled ? "enabled" : "reduced";
+  motionStatus.textContent = reducedMotion.matches
+    ? "Reduced motion follows your system preference."
+    : enabled ? "Studio transitions are enabled for this visit."
+      : "Studio transitions are disabled for this visit.";
+}
+motionToggle.addEventListener("change", updateStudioMotion);
+reducedMotion.addEventListener("change", updateStudioMotion);
+updateStudioMotion();
 for (const chip of document.querySelectorAll("[data-chip]")) {
   chip.addEventListener("click", () => {
     for (const other of document.querySelectorAll("[data-chip]")) other.setAttribute("aria-pressed", String(other === chip));
@@ -105,7 +117,8 @@ initCommandPalette(document.querySelector("#command-dialog"), {
 
 
 // Native popover with local, authorized demonstration actions only.
-initActionMenu(document.querySelector("#demo-action-trigger"),
+const demoActionTrigger = document.querySelector("#demo-action-trigger");
+const demoActionMenu = initActionMenu(demoActionTrigger,
   document.querySelector("#demo-action-menu"), {
     onSelect(item) {
       const action = item.getAttribute("data-gc-local-action");
@@ -119,6 +132,17 @@ initActionMenu(document.querySelector("#demo-action-trigger"),
     }
   });
 
+
+// Context-menu invocation is an alternative to the visible native button.
+demoActionTrigger.addEventListener("contextmenu", event => {
+  event.preventDefault();
+  demoActionMenu.open();
+});
+demoActionTrigger.addEventListener("keydown", event => {
+  if (event.isComposing || (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10"))) return;
+  event.preventDefault();
+  demoActionMenu.open();
+});
 
 // Browser-native semantic table; only the three displayed example rows are sorted.
 const sortStatus = document.querySelector("#demo-sort-status");

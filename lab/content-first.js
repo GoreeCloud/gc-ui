@@ -38,10 +38,30 @@ const sort = document.querySelector("#sort");
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const preview = document.querySelector("#document-preview");
 let selected = null;
+let previewMotion = null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function stopPreviewMotion() {
+  previewMotion?.cancel();
+  previewMotion = null;
+}
+reducedMotion.addEventListener("change", stopPreviewMotion);
+function enterPreview() {
+  if (reducedMotion.matches || typeof preview.animate !== "function") return;
+  const style = getComputedStyle(preview);
+  const duration = style.getPropertyValue("--gc-motion-base").trim();
+  const milliseconds = duration.endsWith("ms") ? parseFloat(duration) : parseFloat(duration) * 1000;
+  if (!Number.isFinite(milliseconds) || milliseconds <= 0) return;
+  previewMotion = preview.animate([
+    { transform: "translateY(6px)" },
+    { transform: "translateY(0)" }
+  ], { duration: milliseconds, easing: style.getPropertyValue("--gc-ease").trim() || "ease" });
+}
 appearance.addEventListener("change", () => {
   if (["light", "dark"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
 });
-function select(row) {
+function select(row, { animate = false } = {}) {
+  if (row === selected) return;
+  stopPreviewMotion();
   selected = row;
   const button = row?.querySelector("button");
   const sample = button && samples.get(button.dataset.file);
@@ -67,6 +87,7 @@ function select(row) {
   document.querySelector("#preview-icon").setAttribute("href",
     "../assets/gc-icons.svg#gc-icon-" + (button?.dataset.kind === "Folder" ? "folder" : "file"));
   preview.hidden = !sample;
+  if (sample && animate) enterPreview();
   for (const item of rows) item.querySelector("button").setAttribute("aria-pressed", String(item === row));
 }
 function updateFilter() {
@@ -94,7 +115,7 @@ sort.addEventListener("change", () => {
 });
 filter.addEventListener("input", updateFilter);
 for (const row of rows) row.querySelector("button").addEventListener("click", event => {
-  select(row);
+  select(row, { animate: true });
   // On compact layouts the reader follows the directory, so a real selection
   // takes the user to the content. Programmatic selection remains non-scrolling.
   if (event.isTrusted && matchMedia("(max-width: 48rem)").matches) {
