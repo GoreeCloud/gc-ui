@@ -1252,13 +1252,14 @@ try {
     assert.ok(has("heading","The window system."),
       "Window showcase's visual heading is not in accessibility tree: "+name);
     const buttons=nodes.filter(n=>n.role==="button");
-    assert.ok(buttons.some(n=>n.name==="Explore interaction"),
+    assert.ok(buttons.some(n=>n.name==="Open dialog"),
       "Real dialog action has no accessible button name: "+name);
     const missingNames=buttons.filter(n=>!String(n.name).trim());
     assert.equal(missingNames.length,0,
       "Unlabeled buttons exposed to Chromium assistive tech: "+JSON.stringify(missingNames));
 
-    await browser.evaluate('document.querySelector("#demo-dialog").showModal()');
+    const opened=await browser.evaluate('(()=>{const trigger=document.querySelector("#open-dialog");trigger.scrollIntoView({block:"center",behavior:"instant"});trigger.focus({preventScroll:true});trigger.click();return document.querySelector("#demo-dialog").open;})()');
+    assert.equal(opened,true,"Contextual dialog trigger did not open its actual modal: "+name);
     const modal=await browser.accessibilityTree();
     const labeledDialog=modal.filter(n=>n.role==="dialog"&&n.name==="Interfaces with intention.");
     assert.equal(labeledDialog.length,1,
@@ -1268,7 +1269,8 @@ try {
       "Open modal lacks its accessible close action: "+name);
     assert.ok(modal.some(n=>n.role==="button"&&n.name==="Looks good"),
       "Open modal lacks its labeled confirmation action: "+name);
-    await browser.evaluate('document.querySelector("#demo-dialog").close()');
+    const restored=JSON.parse(await browser.evaluate('(()=>{document.querySelector("#dialog-cancel").click();return JSON.stringify({closed:!document.querySelector("#demo-dialog").open,focused:document.activeElement?.id});})()'));
+    assert.deepEqual(restored,{closed:true,focused:"open-dialog"},"Closing dialog must restore contextual trigger focus: "+name);
     console.log("Chromium AX tree "+name+": named nav, 4 links, window heading, native dialog and buttons passed");
   }
 

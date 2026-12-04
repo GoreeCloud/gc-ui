@@ -64,7 +64,7 @@ test("contextual demonstrations keep every real demo and the lab-only planned av
   const componentSection=html.slice(html.indexOf('<section id="components"'),html.indexOf('<section id="patterns"'));
   assert.match(overview,/id="open-command"/);
   assert.doesNotMatch(overview,/id="(?:open-dialog|notify)"|data-gc-feature="Mesh integrations"/);
-  assert.match(componentSection,/id="open-dialog"/);
+  assert.match(componentSection,/id="open-dialog"><gc-icon name="sparkle"><\/gc-icon> Open dialog<\/button>/);
   assert.match(componentSection,/id="notify"/);
   assert.match(componentSection,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-feature="Mesh integrations"/);
