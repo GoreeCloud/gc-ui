@@ -1,3 +1,4 @@
+import { markWorkspaceChanged } from "./workspace-shell.js";
 import { defineCustomElements } from "../src/index.js";
 defineCustomElements();
 const $=id=>document.getElementById(id);
@@ -36,19 +37,19 @@ function render(focusId=null,kind="check"){
 document.querySelector(".task-sheet").addEventListener("change",e=>{
   if(!e.target.matches("input[data-task-id]"))return;
   const task=tasks.find(t=>t.id===Number(e.target.dataset.taskId));if(!task)return;
-  task.done=e.target.checked;
+  markWorkspaceChanged();task.done=e.target.checked;
   $("task-status").textContent=task.done?"Completed: "+task.title:"Restored: "+task.title;
   render(task.id);
 });
 document.querySelector(".task-sheet").addEventListener("click",e=>{
   const b=e.target.closest("button[data-move-id]");if(!b)return;
   const task=tasks.find(t=>t.id===Number(b.dataset.moveId));if(!task)return;
-  task.group=task.group==="next"?"later":"next";$("task-status").textContent="Moved to "+(task.group==="next"?"Next up":"Later")+": "+task.title;render(task.id,"move");
+  markWorkspaceChanged();task.group=task.group==="next"?"later":"next";$("task-status").textContent="Moved to "+(task.group==="next"?"Next up":"Later")+": "+task.title;render(task.id,"move");
 });
 const input=$("task-title");
-input.addEventListener("input",()=>input.setCustomValidity(""));
+input.addEventListener("input",()=>{input.setCustomValidity("");if(input.value.trim())markWorkspaceChanged();});
 $("add-task").addEventListener("submit",e=>{
   e.preventDefault();const name=input.value.trim();if(!name){input.setCustomValidity("Enter a task.");input.reportValidity();return;}
-  tasks.push({id:nextId++,title:name,group:$("task-group").value,done:false});input.value="";$("task-status").textContent="Added: "+name;render();input.focus();
+  markWorkspaceChanged();tasks.push({id:nextId++,title:name,group:$("task-group").value,done:false});input.value="";$("task-status").textContent="Added: "+name;render();input.focus();
 });
 render();

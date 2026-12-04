@@ -37,5 +37,10 @@ play.addEventListener("click",()=>{
 seek.addEventListener("input",()=>{if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value);});
 volume.addEventListener("input",()=>{audio.volume=Number(volume.value);syncTransport();});
 for(const name of ["loadedmetadata","durationchange","seeked","timeupdate","play","pause","ended","volumechange","emptied","error"])audio.addEventListener(name,syncTransport);
-$("music-solid").addEventListener("change",e=>document.documentElement.dataset.gcTransparency=e.target.checked?"reduce":"auto");
+$("music-solid").addEventListener("change",e=>{
+ const reduced=e.target.checked;
+ document.documentElement.dataset.gcTransparency=reduced?"reduce":"auto";
+ // The transport must also withdraw its explicit translucent opt-in.
+ document.querySelector(".music-transport").dataset.gcTranslucent=String(!reduced);
+});
 $("music-controls").hidden=false;audio.hidden=true;audio.controls=false;syncTransport();

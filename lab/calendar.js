@@ -1,3 +1,4 @@
+import { markWorkspaceChanged } from "./workspace-shell.js";
 import { defineCustomElements } from "../src/index.js";
 defineCustomElements();
 const $=id=>document.getElementById(id);
@@ -34,9 +35,9 @@ function render(){
 function moveMonth(delta){const d=new Date(Date.UTC(year,month+delta,1));year=d.getUTCFullYear();month=d.getUTCMonth();selected=dayKey(year,month,1);render();}
 $("month-prev").addEventListener("click",()=>moveMonth(-1));$("month-next").addEventListener("click",()=>moveMonth(1));$("month-today").addEventListener("click",()=>{year=2026;month=11;selected="2026-12-04";render();});
 $("month-days").addEventListener("click",e=>{const b=e.target.closest("button[data-date]");if(!b)return;selected=b.dataset.date;render();$("month-days").querySelector('[data-date="'+selected+'"]').focus({preventScroll:true});});
-$("agenda-events").addEventListener("click",e=>{const b=e.target.closest("button[data-remove]");if(!b)return;const index=events.findIndex(x=>x.id===Number(b.dataset.remove));if(index<0)return;events.splice(index,1);render();$("event-title").focus();$("calendar-status").textContent="Event removed from this visit.";});
-$("event-title").addEventListener("input",e=>e.target.setCustomValidity(""));
-$("event-form").addEventListener("submit",e=>{e.preventDefault();const field=$("event-title"),title=field.value.trim();if(!title){field.setCustomValidity("Enter an event title.");field.reportValidity();return;}events.push({id:nextId++,date:selected,time:$("event-time").value,title});field.value="";render();$("calendar-status").textContent="Event added for this visit.";field.focus();});render();
+$("agenda-events").addEventListener("click",e=>{const b=e.target.closest("button[data-remove]");if(!b)return;const index=events.findIndex(x=>x.id===Number(b.dataset.remove));if(index<0)return;markWorkspaceChanged();events.splice(index,1);render();$("event-title").focus();$("calendar-status").textContent="Event removed from this visit.";});
+$("event-title").addEventListener("input",e=>{e.target.setCustomValidity("");if(e.target.value.trim())markWorkspaceChanged();});
+$("event-form").addEventListener("submit",e=>{e.preventDefault();const field=$("event-title"),title=field.value.trim();if(!title){field.setCustomValidity("Enter an event title.");field.reportValidity();return;}markWorkspaceChanged();events.push({id:nextId++,date:selected,time:$("event-time").value,title});field.value="";render();$("calendar-status").textContent="Event added for this visit.";field.focus();});render();
 
 $("month-days").addEventListener("keydown",e=>{
  const b=e.target.closest("button[data-date]");if(!b)return;

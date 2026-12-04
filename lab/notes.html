@@ -11,8 +11,8 @@
 </head>
 <body class="gc-app wf-app notes-app" data-note-view="library">
 <header class="workspace-chrome">
- <div class="workspace-location"><a href="./index.html" class="workspace-home"><img src="../assets/identity/symbol.svg" alt="" width="32" height="32"><span>Studio</span></a><span class="workspace-divider" aria-hidden="true"></span><h1>Notes</h1></div>
- <div class="workspace-tools"><button type="button" class="gc-button gc-button--quiet" id="workspace-open" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded="false" title="Switch workspace" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-grid"></use></svg><span class="workspace-open-label">Workspaces</span></button><label><span class="workspace-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></div>
+ <div class="workspace-location"><a href="./index.html" class="workspace-home" title="Return to Studio"><img src="../assets/identity/symbol.svg" alt="" width="32" height="32"><span class="workspace-home-label">Studio</span></a><span class="workspace-divider" aria-hidden="true"></span><h1>Notes</h1></div>
+ <div class="workspace-tools"><button type="button" class="gc-button gc-button--quiet" id="workspace-open" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded="false" title="Switch workspace (Ctrl+K)" aria-label="Apps — switch workspace" aria-keyshortcuts="Control+K Meta+K" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-grid"></use></svg><span class="workspace-open-label">Apps</span></button><label><span class="workspace-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></div>
 </header>
 <main class="notes-workspace">
 <section class="notes-library" aria-labelledby="library-heading">
@@ -34,7 +34,11 @@
 </main>
 <dialog class="gc-dialog workspace-switcher" id="workspace-switcher" aria-labelledby="workspace-title" aria-describedby="workspace-notice">
  <header class="workspace-switcher-head"><h2 id="workspace-title">Workspaces</h2><button type="button" class="gc-button gc-button--quiet gc-button--icon" id="workspace-close" aria-label="Close workspaces"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-close"></use></svg></button></header>
- <p id="workspace-notice" class="gc-support">Local references. Opening another workspace resets unsaved sample changes.</p>
+ <div id="workspace-browse">
+ <p id="workspace-notice" class="gc-support">Local references · Changes stay in this visit.</p>
+ <label class="workspace-search"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="workspace-sr">Find a workspace or command</span><input type="search" id="workspace-search" placeholder="Find a workspace or command" autocomplete="off"></label>
+ <p id="workspace-results" class="gc-support" role="status"></p>
+ <h3 class="workspace-group-label" id="workspace-applications-label">Applications</h3>
  <nav class="workspace-destinations" aria-label="Reference workspaces">
  <a href="./content-first.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span><strong>Files</strong><small>Browse local documents</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
 <a href="./notes.html" aria-current="page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span><strong>Notes</strong><small>Write and organize notes</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg></a>
@@ -43,5 +47,11 @@
 <a href="./calendar.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-calendar"></use></svg><span><strong>Calendar</strong><small>Plan a daily agenda</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
 <a href="./music.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-list"></use></svg><span><strong>Music</strong><small>Listen to local recordings</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
  </nav>
+ <h3 class="workspace-group-label" id="workspace-context-label">Current workspace</h3>
+ <button type="button" class="workspace-command" id="workspace-command" data-target="new-note" data-action="click"><span><strong>New note</strong><small>Start a blank note</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button>
+ </div>
+ <section id="workspace-confirm" hidden>
+ <p id="workspace-leave-description"></p><div class="workspace-confirm-actions"><button type="button" id="workspace-stay" class="gc-button gc-button--outline">Keep editing</button><button type="button" id="workspace-leave" class="gc-button gc-button--danger">Discard and leave</button></div>
+ </section>
 </dialog>
 </body></html>

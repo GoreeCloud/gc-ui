@@ -1,3 +1,4 @@
+import { markWorkspaceChanged } from "./workspace-shell.js";
 import { defineCustomElements } from "../src/index.js";
 defineCustomElements();
 const $=id=>document.getElementById(id);
@@ -24,7 +25,7 @@ function render(){
 function show(index){current=(index+sequence.length)%sequence.length;const p=sequence[current];$("photo-full").hidden=false;$("photo-error").hidden=true;$("photo-full").src="./media/"+p.id+".jpg";$("photo-full").alt=p.alt;$("photo-title").textContent=p.title;$("photo-position").textContent=(current+1)+" of "+sequence.length;$("photo-credit").textContent=p.date+" · "+p.credit;$("photo-prev").disabled=$("photo-next").disabled=sequence.length<2;const fav=favorites.has(p.id);$("photo-favorite").setAttribute("aria-pressed",String(fav));$("photo-favorite").textContent=fav?"Remove favorite":"Favorite";}
 grid.addEventListener("click",e=>{const b=e.target.closest("button[data-photo]");if(!b)return;returnId=b.dataset.photo;sequence=visible();show(sequence.findIndex(p=>p.id===returnId));viewer.showModal();});
 $("photo-prev").addEventListener("click",()=>show(current-1));$("photo-next").addEventListener("click",()=>show(current+1));
-$("photo-favorite").addEventListener("click",()=>{const id=sequence[current].id;favorites.has(id)?favorites.delete(id):favorites.add(id);show(current);});
+$("photo-favorite").addEventListener("click",()=>{markWorkspaceChanged();const id=sequence[current].id;favorites.has(id)?favorites.delete(id):favorites.add(id);show(current);});
 $("photo-close").addEventListener("click",()=>viewer.close());
 viewer.addEventListener("close",()=>{render();(grid.querySelector('[data-photo="'+returnId+'"]')||$("photo-filter")).focus();});
 viewer.addEventListener("keydown",e=>{if(sequence.length>1&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();const rtl=getComputedStyle(viewer).direction==="rtl";show(current+((e.key==="ArrowLeft")!==rtl?-1:1));}});

@@ -594,6 +594,56 @@ try {
   for(let i=0;i<50;i++){if(await browser.evaluate('location.pathname.endsWith("/notes.html")&&document.readyState==="complete"'))break;await delay(100);}
   assert.equal(await browser.evaluate('location.pathname.endsWith("/notes.html")'),true);
   console.log("Chromium workspace shell: six destinations, native dialog, current-page preservation and actual navigation passed");
+  // The searchable launcher must run real commands, preserve edits on cancel,
+  // and respect keyboard/focus and narrow enlarged-text containment.
+  for(const [page,query,target] of [["content-first","Find a file","filter"],["notes","New note","note-title"],["tasks","Add a task","task-title"],["photos","Filter photos","photo-filter"],["calendar","Add an event","event-title"],["music","Playback controls","track-play"]]) {
+    await browser.setViewport(390,844,{dark:true,reducedMotion:true});
+    await browser.navigate(base+"/lab/"+page+".html");
+    const result=JSON.parse(await browser.evaluate(`(async()=>{
+      const $=id=>document.getElementById(id),d=$("workspace-switcher"),search=$("workspace-search");
+      document.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true,cancelable:true}));
+      const shortcut=d.open&&document.activeElement===search;
+      search.value="not a match xyz";search.dispatchEvent(new Event("input"));
+      const empty=$("workspace-results").textContent==="No matching destinations or commands.";
+      search.value=${JSON.stringify(query)};search.dispatchEvent(new Event("input"));
+      const found=!$("workspace-command").hidden&&[...d.querySelectorAll("nav a")].every(a=>a.hidden);
+      search.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
+      await new Promise(r=>setTimeout(r,50));
+      return JSON.stringify({shortcut,empty,found,closed:!d.open,focus:document.activeElement.id===${JSON.stringify(target)}});
+    })()`));
+    assert.deepEqual(result,{shortcut:true,empty:true,found:true,closed:true,focus:true},page);
+  }
+  await browser.navigate(base+"/lab/notes.html");
+  const safeguard=JSON.parse(await browser.evaluate(`(async()=>{
+    const $=id=>document.getElementById(id),d=$("workspace-switcher");
+    $("new-note").click();$("note-title").value="Keep this draft";$("note-title").dispatchEvent(new Event("input"));
+    $("workspace-open").click();d.querySelector('a[href="./tasks.html"]').click();
+    const guarded=!$("workspace-confirm").hidden&&$("workspace-browse").hidden&&document.activeElement===$("workspace-stay");
+    $("workspace-stay").click();await new Promise(r=>setTimeout(r,40));
+    const kept=!d.open&&$("note-title").value==="Keep this draft"&&document.activeElement===$("workspace-open");
+    document.querySelector(".workspace-home").click();
+    const studioGuard=d.open&&!$("workspace-confirm").hidden;
+    $("workspace-stay").click();await new Promise(r=>setTimeout(r,40));
+    const homeFocus=document.activeElement===document.querySelector(".workspace-home");
+    $("workspace-open").click();
+    return JSON.stringify({guarded,kept,studioGuard,homeFocus,reset:!$("workspace-browse").hidden&&$("workspace-confirm").hidden});
+  })()`));
+  assert.deepEqual(safeguard,{guarded:true,kept:true,studioGuard:true,homeFocus:true,reset:true});
+  await browser.evaluate(`[...document.querySelectorAll("#workspace-switcher nav a")].find(a=>a.pathname.endsWith("/tasks.html")).click();document.querySelector("#workspace-leave").click();true`);
+  for(let i=0;i<50;i++){if(await browser.evaluate('location.pathname.endsWith("/tasks.html")&&document.readyState==="complete"'))break;await delay(100);}
+  assert.equal(await browser.evaluate('location.pathname.endsWith("/tasks.html")'),true);
+  for(const [width,scale,forcedColors] of [[320,200,false],[390,400,true]]) {
+    await browser.setViewport(width,844,{forcedColors,reducedMotion:true});
+    await browser.navigate(base+"/lab/notes.html");
+    const geometry=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.documentElement;root.dir="rtl";root.style.fontSize="${scale}%";
+      document.querySelector("#workspace-open").click();
+      const d=document.querySelector("#workspace-switcher"),v=root.clientWidth;
+      return JSON.stringify({overflow:root.scrollWidth>v+1,controls:[...d.querySelectorAll("button,input,a")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.left< -2||r.right>v+2)}).length});
+    })()`));
+    assert.deepEqual(geometry,{overflow:false,controls:0});
+  }
+  console.log("Chromium contextual commands: six real actions, search, discard/cancel, RTL and enlarged text passed");
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
