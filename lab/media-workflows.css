@@ -1,0 +1,186 @@
+/* Purpose-driven media and time surfaces; shared semantic tokens, no cards. */
+.media-heading { display:flex; align-items:end; justify-content:space-between; gap:var(--gc-space-4); flex-wrap:wrap; margin-block-end:var(--gc-space-5); }
+.media-heading > * { min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; }
+.media-heading h2 { font-size:var(--gc-type-title); font-weight:680; margin:0; letter-spacing:-.025em; }
+.media-heading p { margin:0 0 var(--gc-space-1); }
+.media-filter select { inline-size:auto; max-inline-size:100%; }
+.photo-library,.music-workspace { max-inline-size:var(--gc-content-wide); margin-inline:auto; padding:var(--gc-space-8) var(--gc-space-6); }
+.photo-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gc-space-3); }
+.photo-tile { padding:0; background:transparent; border:0; color:var(--gc-text); text-align:start; min-inline-size:0; }
+.photo-tile img { display:block; inline-size:100%; aspect-ratio:4/3; object-fit:contain; background:#111; transition:filter var(--gc-motion-fast) var(--gc-ease); }
+.photo-tile:hover img { filter:brightness(.86); }
+.photo-tile > span { display:grid; gap:var(--gc-space-1); padding-block:var(--gc-space-3); }
+.photo-tile strong { font-weight:650; overflow-wrap:anywhere; }
+.photo-tile small { color:var(--gc-text-soft); font-size:var(--gc-type-support); }
+.gc-app .photo-viewer { inline-size:min(1000px,calc(100vw - 24px)); max-inline-size:none; max-block-size:calc(100dvh - 24px); padding:var(--gc-space-4); background:var(--gc-surface); overflow:auto; }
+.photo-viewer::backdrop { backdrop-filter:none; }
+.photo-viewer header,.photo-viewer footer { display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-2); flex-wrap:wrap; }
+.photo-viewer header > div { flex:1; min-inline-size:0; }
+.photo-viewer h2 { font-size:var(--gc-type-heading); margin:0; }
+.photo-viewer p { margin:var(--gc-space-1) 0; }
+.photo-viewer img { display:block; inline-size:100%; max-block-size:60dvh; object-fit:contain; background:#111; margin-block:var(--gc-space-3); }
+.calendar-workspace { display:grid; grid-template-columns:minmax(0,2.5fr) minmax(16rem,1fr); min-block-size:calc(100vh - 64px); }
+.calendar-month,.calendar-agenda { min-inline-size:0; padding:var(--gc-space-6); }
+.calendar-agenda { background:var(--gc-canvas); border-inline-start:1px solid var(--gc-outline-soft); }
+.calendar-nav { display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-1); }
+.calendar-grid { inline-size:100%; border-collapse:collapse; table-layout:fixed; }
+.calendar-grid th { font-size:var(--gc-type-support); font-weight:600; color:var(--gc-text-soft); padding:var(--gc-space-2) 0; overflow-wrap:anywhere; }
+.calendar-grid td { padding:0; border:1px solid var(--gc-outline-soft); vertical-align:top; block-size:clamp(52px,10vw,100px); }
+.calendar-grid button { display:flex; flex-direction:column; align-items:flex-start; gap:var(--gc-space-1); inline-size:100%; min-block-size:44px; block-size:clamp(52px,10vw,100px); padding:var(--gc-space-2); border:0; color:var(--gc-text); background:transparent; text-align:start; overflow-wrap:anywhere; }
+.calendar-grid button:hover { background:var(--gc-surface-tonal); }
+.calendar-grid button[aria-pressed=true] { background:var(--gc-brand-container); color:var(--gc-on-brand-container); box-shadow:inset 0 0 0 2px var(--gc-brand); }
+.calendar-grid small { color:var(--gc-text-soft); font-size:var(--gc-type-label); overflow-wrap:anywhere; }
+.event-count:not(:empty) { display:inline-flex; align-items:center; gap:4px; }
+.event-count:not(:empty)::before { content:""; inline-size:6px; block-size:6px; border-radius:50%; background:currentColor; }
+.calendar-grid button[aria-pressed=true] small { color:inherit; }
+.calendar-agenda h2 { margin:0 0 var(--gc-space-4); font-size:var(--gc-type-section); overflow-wrap:anywhere; }
+.calendar-agenda ul { list-style:none; padding:0; margin:0 0 var(--gc-space-6); }
+.calendar-agenda li { display:flex; align-items:center; gap:var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-2); min-inline-size:0; }
+.calendar-agenda li time { font-size:var(--gc-type-support); font-variant-numeric:tabular-nums; }
+.calendar-agenda li span { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+.calendar-agenda li button { flex:none; }
+.calendar-agenda form { display:grid; gap:var(--gc-space-3); }
+.calendar-agenda h3 { font-size:var(--gc-type-heading); margin:0; }
+.music-workspace { max-inline-size:58rem; }
+.music-player { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:var(--gc-space-6); align-items:center; border-block:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-6); }
+.music-art { aspect-ratio:1; background:var(--gc-canvas); border:1px solid var(--gc-outline-soft); display:grid; place-items:center; overflow:hidden; }
+.music-art span { grid-area:1/1; inline-size:75%; aspect-ratio:1; border:1px solid var(--gc-text-soft); border-radius:50%; }
+.music-art span:nth-child(2) { inline-size:50%; }
+.music-art span:nth-child(3) { inline-size:25%; background:var(--gc-brand); }
+.music-now { min-inline-size:0; }
+.music-now h3 { font-size:var(--gc-type-title); margin:0; overflow-wrap:anywhere; }
+.music-now p { margin:var(--gc-space-2) 0; }
+.music-now audio { display:block; inline-size:100%; max-inline-size:100%; margin-block:var(--gc-space-4); }
+.music-nav { display:flex; gap:var(--gc-space-2); flex-wrap:wrap; }
+.music-tracks { margin-block-start:var(--gc-space-6); }
+.music-tracks h3 { font-size:var(--gc-type-heading); margin:0 0 var(--gc-space-2); }
+.music-tracks ol { list-style:none; padding:0; margin:0; border-block-start:1px solid var(--gc-outline-soft); }
+.music-tracks li { border-block-end:1px solid var(--gc-outline-soft); }
+.track-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--gc-space-4); inline-size:100%; background:transparent; color:var(--gc-text); border:0; text-align:start; padding:var(--gc-space-3); min-block-size:var(--gc-touch-min); }
+.track-row span { color:var(--gc-text-soft); font-variant-numeric:tabular-nums; font-size:var(--gc-type-support); }
+.track-row strong { overflow-wrap:anywhere; }
+.track-row:hover { background:var(--gc-surface-tonal); }
+.track-row[aria-pressed=true] { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
+.track-row[aria-pressed=true] span { color:inherit; }
+@media(max-width:760px) {
+ .photo-library,.music-workspace,.calendar-month,.calendar-agenda { padding:var(--gc-space-4); }
+ .photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gc-space-2); }
+ .calendar-workspace { grid-template-columns:minmax(0,1fr); }
+ .calendar-agenda { border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); }
+ .calendar-grid button { padding:var(--gc-space-1); block-size:58px; }
+ .calendar-grid td { block-size:58px; }
+ .music-player { grid-template-columns:minmax(0,1fr); gap:var(--gc-space-4); }
+ .music-art { inline-size:min(100%,12rem); }
+}
+@media(prefers-reduced-motion:reduce) { .photo-tile img { transition:none; } }
+@media(forced-colors:active) { .calendar-grid button[aria-pressed=true],.track-row[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-2px; } }
+
+@media(max-width:350px) {
+ .calendar-month { padding-inline:var(--gc-space-1); }
+ .calendar-month .media-heading,.calendar-key { padding-inline:var(--gc-space-3); }
+}
+
+/* Second visual review: useful detail on wide calendars; playback before art on phones. */
+.calendar-event-labels { display:grid; inline-size:100%; min-inline-size:0; gap:var(--gc-space-1); }
+.calendar-event-labels > span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-inline-size:100%; font-size:var(--gc-type-label); font-weight:500; border-inline-start:2px solid var(--gc-brand); padding-inline-start:var(--gc-space-1); }
+.calendar-grid button:has(.calendar-event-labels > span) { gap:var(--gc-space-1); }
+.calendar-key { margin-block-start:var(--gc-space-2); }
+@media(min-width:1000px) { .calendar-grid td,.calendar-grid button { block-size:116px; } }
+@media(max-width:999px) { .calendar-event-labels { display:none; } }
+@media(max-width:760px) {
+ .music-player { grid-template-columns:minmax(0,1fr); }
+ .music-art { display:none; }
+ .music-player { padding-block:var(--gc-space-3); }
+ .music-tracks { margin-block-start:var(--gc-space-4); }
+}
+@media(max-width:760px) {
+ .photo-viewer footer { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); gap:var(--gc-space-1); }
+ .photo-viewer footer button { padding-inline:var(--gc-space-1); min-inline-size:0; }
+ .photo-viewer footer button gc-icon { display:none; }
+}
+
+/* Actual album imagery, not abstract filler. On compact screens preserve playback reach. */
+.music-cover { margin:0; min-inline-size:0; }
+.music-cover img { display:block; inline-size:100%; aspect-ratio:1; object-fit:cover; background:#000; }
+.music-cover figcaption { margin-block-start:var(--gc-space-2); font-size:var(--gc-type-label); overflow-wrap:anywhere; }
+.photo-tile img { background:#000; }
+.photo-unavailable { display:grid; place-items:center; min-block-size:100px; padding:var(--gc-space-3); color:var(--gc-text-soft); background:var(--gc-canvas); text-align:center; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+ .photo-grid .photo-tile:last-child:nth-child(odd) { grid-column:1 / -1; }
+ .photo-grid .photo-tile:last-child:nth-child(odd) img { aspect-ratio:16/9; }
+ .music-cover { display:none; }
+}
+@media(forced-colors:active) { .photo-unavailable { border:1px solid CanvasText; } }
+
+/* Editorial collection: a primary image and two supporting images, not equal cards. */
+.photo-collection-line { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); padding-block-end:var(--gc-space-2); margin-block-end:var(--gc-space-3); }
+.photo-collection-line p { margin:0; }
+.photo-grid[data-count="3"] { grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:var(--gc-space-4); align-items:start; }
+.photo-grid[data-count="3"] .photo-tile:first-child { grid-row:span 2; }
+.photo-grid[data-count="3"] .photo-tile:first-child img { aspect-ratio:4/3; }
+.photo-grid[data-count="3"] .photo-tile:not(:first-child) img { aspect-ratio:16/9; }
+.photo-grid[data-count="3"] .photo-tile:first-child strong { font-size:var(--gc-type-heading); }
+.photo-grid[data-count="1"] { grid-template-columns:minmax(0,32rem); }
+.photo-grid[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.photo-tile > span { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--gc-space-2); }
+.photo-tile strong { min-inline-size:0; }
+.photo-viewer #photo-position { font-variant-numeric:tabular-nums; }
+@media(max-width:760px) {
+ .photo-grid[data-count="3"] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gc-space-3); }
+ .photo-grid[data-count="3"] .photo-tile:first-child { grid-row:auto; grid-column:1/-1; }
+ .photo-grid[data-count="3"] .photo-tile:first-child img { aspect-ratio:16/10; }
+ .photo-grid[data-count="3"] .photo-tile:last-child:nth-child(odd) { grid-column:auto; }
+ .photo-grid[data-count="3"] .photo-tile:not(:first-child) img { aspect-ratio:4/3; }
+ .photo-tile > span { display:grid; gap:var(--gc-space-1); }
+}
+
+/* Signature playback: the Lens belongs to the transport, not the reading surface. */
+.music-workspace { max-inline-size:68rem; }
+.music-album { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); gap:var(--gc-space-8); align-items:start; padding-block:var(--gc-space-3) var(--gc-space-6); }
+.music-album .music-cover { display:block; }
+.music-album .music-tracks { margin:0; min-inline-size:0; }
+.music-track-heading { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:var(--gc-space-2); }
+.music-transport { position:sticky; inset-block-end:var(--gc-space-3); z-index:2; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:var(--gc-space-4); padding:var(--gc-space-4); align-items:center; }
+.music-track-meta { min-inline-size:0; overflow-wrap:anywhere; }
+.music-track-meta h3 { margin:0; font-size:var(--gc-type-heading); font-weight:650; }
+.music-track-meta p { margin:var(--gc-space-1) 0; }
+.music-transport audio { max-inline-size:100%; inline-size:100%; }
+.music-seek,.music-actions { display:flex; align-items:center; gap:var(--gc-space-2); flex-wrap:wrap; }
+.music-seek { font-size:var(--gc-type-label); font-variant-numeric:tabular-nums; }
+.music-seek input { flex:1 1 5rem; min-inline-size:0; max-inline-size:100%; accent-color:var(--gc-brand); min-block-size:var(--gc-touch-min); }
+.music-actions { justify-content:space-between; }
+.music-volume { display:flex; flex-wrap:wrap; align-items:center; font-size:var(--gc-type-support); gap:var(--gc-space-2); min-inline-size:0; max-inline-size:100%; }
+.music-volume input { inline-size:5rem; max-inline-size:100%; min-block-size:var(--gc-touch-min); accent-color:var(--gc-brand); }
+.music-material { display:flex; align-items:center; gap:var(--gc-space-2); min-block-size:var(--gc-touch-min); }
+.music-material input { accent-color:var(--gc-brand); inline-size:20px; block-size:20px; flex:none; }
+.calendar-agenda-head { border-block-end:1px solid var(--gc-outline-soft); margin-block-end:var(--gc-space-3); }
+.calendar-agenda-head h2 { margin:0; }
+.calendar-agenda-head p { margin-block:var(--gc-space-1) var(--gc-space-3); }
+.calendar-grid button[aria-pressed=true] { box-shadow:inset 0 -3px var(--gc-brand); }
+.calendar-grid button:focus-visible { outline-offset:-3px; }
+@media(max-width:760px) {
+ .music-album { grid-template-columns:minmax(0,1fr); gap:var(--gc-space-4); }
+ .music-album .music-cover { display:none; }
+ .music-transport { position:static; grid-template-columns:minmax(0,1fr); gap:var(--gc-space-2); }
+ .music-actions .music-nav { gap:var(--gc-space-1); }
+ .music-actions .music-nav button { padding-inline:var(--gc-space-2); }
+}
+@media(max-height:600px) { .music-transport { position:static; } }
+@media(forced-colors:active) { .calendar-grid button[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-2px; } }
+
+.music-actions .music-nav { align-items:center; }
+.music-actions .music-nav #track-play { min-inline-size:5rem; }
+.music-volume { justify-content:flex-end; }
+.music-transport :is(button,input):focus-visible { outline-offset:2px; }
+@media(max-width:760px) {
+ .music-workspace .media-heading { gap:var(--gc-space-1); margin-block-end:var(--gc-space-2); }
+ .music-volume { justify-content:flex-start; }
+ .music-actions .music-nav #track-play { min-inline-size:3.75rem; }
+}
+
+/* Acceptance A03: preserve useful agenda reading width at tablet sizes. */
+@media(min-width:761px) and (max-width:1100px) {
+ .calendar-workspace { grid-template-columns:minmax(0,1fr) minmax(19rem,34%); }
+ .calendar-month,.calendar-agenda { padding-inline:var(--gc-space-4); }
+}
+.calendar-agenda #agenda-events:empty { display:none; }

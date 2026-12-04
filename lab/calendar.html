@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Calendar reference — GoreeCloud UI</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./workflows.css">
+<script type="module" src="./calendar.js"></script>
+<link rel="stylesheet" href="./media-workflows.css">
+<link rel="stylesheet" href="./workspace-shell.css">
+<script type="module" src="./workspace-shell.js"></script>
+</head>
+<body class="gc-app wf-app calendar-app">
+<header class="workspace-chrome">
+ <div class="workspace-location"><a href="./index.html" class="workspace-home" title="Return to Studio"><img src="../assets/identity/symbol.svg" alt="" width="32" height="32"><span class="workspace-home-label">Studio</span></a><span class="workspace-divider" aria-hidden="true"></span><h1>Calendar</h1></div>
+ <div class="workspace-tools"><button type="button" class="gc-button gc-button--quiet" id="workspace-open" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded="false" title="Switch workspace (Ctrl+K)" aria-label="Apps — switch workspace" aria-keyshortcuts="Control+K Meta+K" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-grid"></use></svg><span class="workspace-open-label">Apps</span></button><label><span class="workspace-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></div>
+</header>
+<main class="calendar-workspace">
+<section class="calendar-month" aria-label="Month calendar">
+<header class="media-heading"><div><p class="gc-support">Sample schedule · Session only</p><h2 id="month-title" aria-live="polite"></h2></div><div class="calendar-nav"><button class="gc-button gc-button--quiet gc-button--icon" id="month-prev" aria-label="Previous month"><gc-icon name="arrowLeft" size="20"></gc-icon></button><button class="gc-button gc-button--outline" id="month-today">Sample month</button><button class="gc-button gc-button--quiet gc-button--icon" id="month-next" aria-label="Next month"><gc-icon name="arrowRight" size="20"></gc-icon></button></div></header>
+<table class="calendar-grid" aria-labelledby="month-title"><thead><tr><th scope="col">Sun</th><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th></tr></thead><tbody id="month-days"></tbody></table><p class="gc-support calendar-key">Select a date to see its full agenda. Arrow keys navigate days; dots indicate events.</p>
+</section>
+<section class="calendar-agenda" aria-labelledby="agenda-title"><header class="calendar-agenda-head"><h2 id="agenda-title"></h2><p id="agenda-count" class="gc-support" role="status"></p></header><ul id="agenda-events"></ul>
+<form id="event-form"><h3>Add event</h3><label class="gc-field">Title<input class="gc-input" id="event-title" maxlength="100" required></label><label class="gc-field">Time<input class="gc-input" id="event-time" type="time" required value="09:00"></label><button type="submit" class="gc-button">Add event</button></form><p class="gc-support" id="calendar-status" role="status">Nothing is saved or synchronized.</p></section>
+</main><dialog class="gc-dialog workspace-switcher" id="workspace-switcher" aria-labelledby="workspace-title" aria-describedby="workspace-notice">
+ <header class="workspace-switcher-head"><h2 id="workspace-title">Workspaces</h2><button type="button" class="gc-button gc-button--quiet gc-button--icon" id="workspace-close" aria-label="Close workspaces"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-close"></use></svg></button></header>
+ <div id="workspace-browse">
+ <p id="workspace-notice" class="gc-support">Local references · Changes stay in this visit.</p>
+ <label class="workspace-search"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="workspace-sr">Find a workspace or command</span><input type="search" id="workspace-search" placeholder="Find a workspace or command" autocomplete="off"></label>
+ <p id="workspace-results" class="gc-support" role="status"></p>
+ <h3 class="workspace-group-label" id="workspace-applications-label">Applications</h3>
+ <nav class="workspace-destinations" aria-label="Reference workspaces">
+ <a href="./content-first.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span><strong>Files</strong><small>Browse local documents</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./notes.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span><strong>Notes</strong><small>Write and organize notes</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./tasks.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg><span><strong>Tasks</strong><small>Plan and complete tasks</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./photos.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-eye"></use></svg><span><strong>Photos</strong><small>Browse sample photographs</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./calendar.html" aria-current="page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-calendar"></use></svg><span><strong>Calendar</strong><small>Plan a daily agenda</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg></a>
+<a href="./music.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-list"></use></svg><span><strong>Music</strong><small>Listen to local recordings</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+ </nav>
+ <h3 class="workspace-group-label" id="workspace-context-label">Current workspace</h3>
+ <button type="button" class="workspace-command" id="workspace-command" data-target="event-title" data-action="focus"><span><strong>Add an event</strong><small>Focus the selected day’s event form</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button>
+ </div>
+ <section id="workspace-confirm" hidden>
+ <p id="workspace-leave-description"></p><div class="workspace-confirm-actions"><button type="button" id="workspace-stay" class="gc-button gc-button--outline">Keep editing</button><button type="button" id="workspace-leave" class="gc-button gc-button--danger">Discard and leave</button></div>
+ </section>
+</dialog>
+</body></html>

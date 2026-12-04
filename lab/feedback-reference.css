@@ -1,0 +1,8 @@
+/* Continuous reference sections. Individual badges remain discrete specimens. */
+.gc-feedback-reference .gc-feedback-section { padding-block:var(--gc-space-4); border-block-start:1px solid var(--gc-outline-soft); min-inline-size:0; }
+.gc-feedback-reference .gc-feedback-section > h2 { margin:0; }
+.gc-feedback-reference .gc-feedback-states { display:block; min-inline-size:0; }
+.gc-feedback-reference .gc-feedback-state { padding-block:var(--gc-space-3); border-block-end:1px solid var(--gc-outline-soft); min-inline-size:0; overflow-wrap:anywhere; }
+@media(forced-colors:active) {
+ .gc-feedback-reference .gc-feedback-section,.gc-feedback-reference .gc-feedback-state { border-color:CanvasText; }
+}

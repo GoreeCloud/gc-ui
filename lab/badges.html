@@ -6,8 +6,9 @@
   <title>Semantic feedback | GoreeCloud UI laboratory</title>
   <link rel="stylesheet" href="../src/tokens.css" />
   <link rel="stylesheet" href="../src/components.css" />
+  <link rel="stylesheet" href="./feedback-reference.css" />
 </head>
-<body class="gc-app">
+<body class="gc-app gc-feedback-reference">
   <main class="gc-container gc-stack" style="padding-block:var(--gc-space-8)">
     <header>
       <p class="gc-support">GoreeCloud UI · alpha component laboratory</p>
@@ -20,16 +21,16 @@
         </select>
       </div>
     </header>
-    <section class="gc-card gc-stack" aria-labelledby="family-heading">
+    <section class="gc-feedback-section gc-stack" aria-labelledby="family-heading">
       <h2 id="family-heading" class="gc-heading">Badge families</h2>
       <div id="badge-examples" class="gc-cluster"></div>
     </section>
-    <section class="gc-card gc-stack" aria-labelledby="status-heading">
+    <section class="gc-feedback-section gc-stack" aria-labelledby="status-heading">
       <h2 id="status-heading" class="gc-heading">Status and activity</h2>
       <div id="status-examples" class="gc-cluster"></div>
       <div id="progress-examples" class="gc-stack"></div>
     </section>
-    <section class="gc-card gc-stack" aria-labelledby="notification-heading">
+    <section class="gc-feedback-section gc-stack" aria-labelledby="notification-heading">
       <h2 id="notification-heading" class="gc-heading">Notification privacy</h2>
       <p class="gc-support">Numeric example versus a private, redacted activity marker.</p>
       <div id="count-examples" class="gc-cluster"></div>
@@ -39,10 +40,10 @@
       </form>
       <p id="count-result" class="gc-support" role="status" aria-live="polite"></p>
     </section>
-    <section class="gc-card gc-stack" aria-labelledby="async-heading">
+    <section class="gc-feedback-section gc-stack" aria-labelledby="async-heading">
       <h2 id="async-heading" class="gc-heading">Async lifecycle</h2>
       <p class="gc-support">Skeleton for predictable content; labeled fallbacks for failed or offline data.</p>
-      <div id="async-examples" class="gc-grid gc-grid--two"></div>
+      <div id="async-examples" class="gc-feedback-states"></div>
     </section>
   </main>
   <script type="module">
@@ -90,8 +91,7 @@
     const async = document.getElementById('async-examples');
     for (const state of ['loading','offline','error','permission-denied']) {
       const region = document.createElement('div');
-      region.className = 'gc-surface gc-stack';
-      region.style.padding = 'var(--gc-space-4)';
+      region.className = 'gc-feedback-state gc-stack';
       const heading = document.createElement('strong'); heading.textContent = state;
       region.append(heading, createAsyncFeedback({ state, label:`Example ${state} state` }));
       async.append(region);

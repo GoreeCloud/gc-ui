@@ -16,7 +16,7 @@ test("UI Studio keeps all nine existing destinations while grouping them meaning
     "components","patterns","forms","iconography"
   ]);
   assert.deepEqual([...nav.matchAll(/gc-lab-nav-group[^>]*>([^<]+)<\/p>/g)].map(x=>x[1]),
-    ["DISCOVER","THE SYSTEM","REFERENCE"]);
+    ["Start here","Design system","Reference"]);
   assert.match(html,/data-gc-rail-toggle/);
   assert.match(html,/aria-controls="gc-lab-rail-links"/);
   assert.match(studio,/\.gc-lab-rail\[data-gc-collapsed="true"\]/);
@@ -24,7 +24,7 @@ test("UI Studio keeps all nine existing destinations while grouping them meaning
 
 test("sidebar provides a real accessible section search and contextual location",()=>{
   assert.match(html,/<div class="gc-lab-rail-search gc-navigation-rail__secondary" role="search">/);
-  assert.match(html,/<label class="gc-lab-search-label" for="gc-lab-rail-search">FIND A SECTION<\/label>/);
+  assert.match(html,/<label class="gc-lab-search-label" for="gc-lab-rail-search">Find a section<\/label>/);
   assert.match(html,/id="gc-lab-rail-search" type="search" aria-label="Find a studio section"/);
   assert.match(html,/aria-controls="gc-lab-rail-links"/);
   assert.match(html,/id="gc-lab-search-status"[^>]*role="status" aria-live="polite" hidden/);
@@ -50,7 +50,7 @@ test("founder-approved WCNs remain the actual interactive preview, with no fake 
   const hero=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
   assert.match(hero,/id="gc-lab-hero-title">GoreeCloud UI Studio<\/h1>/);
-  assert.match(hero,/aria-label="Open working examples"/);
+  assert.match(hero,/aria-label="Applications and design references"/);
   assert.match(hero,/href="#rounded-windows"/);
   assert.doesNotMatch(hero,/gc-lab-scene|gc-lab-preview/);
   assert.doesNotMatch(hero,/data-gc-window-command=/);
@@ -64,7 +64,7 @@ test("contextual demonstrations keep every real demo and the lab-only planned av
   const componentSection=html.slice(html.indexOf('<section id="components"'),html.indexOf('<section id="patterns"'));
   assert.match(overview,/id="open-command"/);
   assert.doesNotMatch(overview,/id="(?:open-dialog|notify)"|data-gc-feature="Mesh integrations"/);
-  assert.match(componentSection,/id="open-dialog"><gc-icon name="sparkle"><\/gc-icon> Open dialog<\/button>/);
+  assert.match(componentSection,/id="open-dialog"><gc-icon name="sun"><\/gc-icon> Change appearance<\/button>/);
   assert.match(componentSection,/id="notify"/);
   assert.match(componentSection,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-feature="Mesh integrations"/);
@@ -217,7 +217,9 @@ test("compact preferences keep their native labels together without hiding setti
   for(const name of ["appearance","accent"])assert.ok(html.includes('<div class="gc-lab-preference"><label class="gc-lab-compact-label" for="'+name+'">'));
   assert.match(studio,/\.gc-app \.gc-lab-preference \{ flex:1 1 8rem; flex-direction:column;/);
   const links=html.match(/<nav class="gc-lab-overview-links"[\s\S]*?<\/nav>/)?.[0];
-  assert.equal((links.match(/<a href=/g)||[]).length,2);
+  assert.equal((links.match(/<a href=/g)||[]).length,11);
+  for (const id of ["components","patterns","forms","iconography"]) assert.ok(links.includes('href="#'+id+'"'));
+  assert.match(html,/<details class="gc-studio-identity-disclosure">/);
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
 });

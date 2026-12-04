@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Notes workspace — GoreeCloud UI</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./workflows.css">
+<script type="module" src="./notes.js"></script>
+<link rel="stylesheet" href="./workspace-shell.css">
+<script type="module" src="./workspace-shell.js"></script>
+</head>
+<body class="gc-app wf-app notes-app" data-note-view="library">
+<header class="workspace-chrome">
+ <div class="workspace-location"><a href="./index.html" class="workspace-home" title="Return to Studio"><img src="../assets/identity/symbol.svg" alt="" width="32" height="32"><span class="workspace-home-label">Studio</span></a><span class="workspace-divider" aria-hidden="true"></span><h1>Notes</h1></div>
+ <div class="workspace-tools"><button type="button" class="gc-button gc-button--quiet" id="workspace-open" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded="false" title="Switch workspace (Ctrl+K)" aria-label="Apps — switch workspace" aria-keyshortcuts="Control+K Meta+K" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-grid"></use></svg><span class="workspace-open-label">Apps</span></button><label><span class="workspace-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></div>
+</header>
+<main class="notes-workspace">
+<section class="notes-library" aria-labelledby="library-heading">
+<header class="notes-library-head"><div><h2 id="library-heading" tabindex="-1">Notebook</h2><p class="gc-support">Local samples · Session only</p></div><button class="gc-button gc-button--icon" id="new-note" aria-label="New note" type="button"><gc-icon name="plus" size="20"></gc-icon></button></header>
+<label class="notes-search"><gc-icon name="search" size="20"></gc-icon><span class="wf-sr">Search notes</span><input type="search" id="note-search" placeholder="Find a note" autocomplete="off"></label>
+<div class="notes-filter-bar"><div class="notes-filters" role="group" aria-label="Filter notebook"><button type="button" data-note-filter="all" aria-pressed="true">All notes</button><button type="button" data-note-filter="pinned" aria-pressed="false">Pinned</button></div><p id="note-count" class="gc-support notes-count" role="status"></p></div>
+<ul id="note-list" class="notes-list" aria-label="Notes"></ul>
+<p id="notes-empty" class="gc-support" hidden>No matching notes. Clear the search or start a new note.</p>
+</section>
+<section class="notes-editor" aria-label="Note editor">
+<header class="notes-editor-toolbar"><button type="button" class="gc-button gc-button--quiet notes-return" id="return-notes"><gc-icon name="arrowLeft" size="20"></gc-icon> Notebook</button><span id="editor-status" class="gc-support" role="status">Choose a note to edit.</span><button type="button" class="gc-button gc-button--quiet" id="pin-note" aria-pressed="false" disabled><gc-icon name="sparkle" size="20"></gc-icon><span>Pin</span></button></header>
+<div class="notes-page" id="note-page" hidden>
+<p class="notes-category gc-support" id="note-category"></p>
+<label for="note-title" class="wf-sr">Note title</label><textarea id="note-title" class="notes-title" rows="1" placeholder="Untitled note" maxlength="100" autocomplete="off"></textarea>
+<label for="note-body" class="wf-sr">Note contents</label><textarea id="note-body" class="notes-body" rows="12" maxlength="12000" placeholder="Start writing…"></textarea>
+<footer class="notes-footer"><span id="word-count" class="gc-support"></span><span class="gc-support">Plain text · Not saved</span></footer>
+</div><p id="editor-empty" class="gc-support notes-editor-empty">Choose a note or create one.</p>
+</section>
+</main>
+<dialog class="gc-dialog workspace-switcher" id="workspace-switcher" aria-labelledby="workspace-title" aria-describedby="workspace-notice">
+ <header class="workspace-switcher-head"><h2 id="workspace-title">Workspaces</h2><button type="button" class="gc-button gc-button--quiet gc-button--icon" id="workspace-close" aria-label="Close workspaces"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-close"></use></svg></button></header>
+ <div id="workspace-browse">
+ <p id="workspace-notice" class="gc-support">Local references · Changes stay in this visit.</p>
+ <label class="workspace-search"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="workspace-sr">Find a workspace or command</span><input type="search" id="workspace-search" placeholder="Find a workspace or command" autocomplete="off"></label>
+ <p id="workspace-results" class="gc-support" role="status"></p>
+ <h3 class="workspace-group-label" id="workspace-applications-label">Applications</h3>
+ <nav class="workspace-destinations" aria-label="Reference workspaces">
+ <a href="./content-first.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span><strong>Files</strong><small>Browse local documents</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./notes.html" aria-current="page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span><strong>Notes</strong><small>Write and organize notes</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg></a>
+<a href="./tasks.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg><span><strong>Tasks</strong><small>Plan and complete tasks</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./photos.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-eye"></use></svg><span><strong>Photos</strong><small>Browse sample photographs</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./calendar.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-calendar"></use></svg><span><strong>Calendar</strong><small>Plan a daily agenda</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./music.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-list"></use></svg><span><strong>Music</strong><small>Listen to local recordings</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+ </nav>
+ <h3 class="workspace-group-label" id="workspace-context-label">Current workspace</h3>
+ <button type="button" class="workspace-command" id="workspace-command" data-target="new-note" data-action="click"><span><strong>New note</strong><small>Start a blank note</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button>
+ </div>
+ <section id="workspace-confirm" hidden>
+ <p id="workspace-leave-description"></p><div class="workspace-confirm-actions"><button type="button" id="workspace-stay" class="gc-button gc-button--outline">Keep editing</button><button type="button" id="workspace-leave" class="gc-button gc-button--danger">Discard and leave</button></div>
+ </section>
+</dialog>
+</body></html>

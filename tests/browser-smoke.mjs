@@ -26,7 +26,7 @@ if (typeof WebSocket !== "function") throw new Error("Node 22+ WebSocket support
 const mime = {
   ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml",
-  ".json":"application/json"
+  ".json":"application/json", ".mp3":"audio/mpeg", ".jpg":"image/jpeg"
 };
 const server = createServer(async (req, res) => {
   try {
@@ -37,6 +37,21 @@ const server = createServer(async (req, res) => {
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep)) { res.writeHead(403); res.end(); return; }
     const bytes = await readFile(file);
+    // Local audio requires byte-range support for genuine native seeking.
+    if(extname(file)===".mp3") {
+      const headers={"Content-Type":"audio/mpeg","Accept-Ranges":"bytes","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
+      if(req.headers.range) {
+        const range=/^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+        const start=range?.[1]?Number(range[1]):Math.max(0,bytes.length-Number(range?.[2]||0));
+        const end=range?.[1]&&range[2]?Math.min(Number(range[2]),bytes.length-1):bytes.length-1;
+        if(!range||(!range[1]&&!range[2])||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>end||start>=bytes.length) {
+          res.writeHead(416,{...headers,"Content-Range":"bytes */"+bytes.length});res.end();return;
+        }
+        res.writeHead(206,{...headers,"Content-Range":"bytes "+start+"-"+end+"/"+bytes.length,"Content-Length":end-start+1});
+        res.end(bytes.subarray(start,end+1));return;
+      }
+      res.writeHead(200,{...headers,"Content-Length":bytes.length});res.end(bytes);return;
+    }
     res.writeHead(200, {
       "Content-Type":mime[extname(file)] || "application/octet-stream",
       "Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"
@@ -247,6 +262,35 @@ try {
     const prefix="gc-ui-content-first-"+width+"-"+(dark?"dark":"light")+"-";
     const initial=JSON.parse(await browser.evaluate(`(()=>{const rows=[...document.querySelectorAll("#files > li")];return JSON.stringify({rows:rows.length,selected:document.querySelector("#selected-file").textContent,pressed:rows.filter(r=>r.querySelector("button").getAttribute("aria-pressed")==="true").length,preview:!document.querySelector("#document-preview").hidden,targets:rows.every(r=>{const b=r.querySelector("button").getBoundingClientRect();return b.height>=44&&Math.abs(b.width-r.getBoundingClientRect().width)<=1;})});})()`));
     assert.deepEqual(initial,{rows:4,selected:"Travel notes.md",pressed:1,preview:true,targets:true});
+    const sorting=JSON.parse(await browser.evaluate(`(()=>{
+      const sort=document.querySelector("#sort");
+      const names=()=>[...document.querySelectorAll("#files button")].map(b=>b.dataset.file);
+      const original=names();
+      sort.value="name-asc";sort.dispatchEvent(new Event("change"));
+      const ascending=names();
+      const first=document.querySelector("#files button");first.focus();
+      first.dispatchEvent(new KeyboardEvent("keydown",{key:"End",bubbles:true,cancelable:true}));
+      const end=document.activeElement.dataset.file;
+      sort.value="name-desc";sort.dispatchEvent(new Event("change"));
+      const descending=names();const focusRetained=document.activeElement.dataset.file;
+      sort.value="original";sort.dispatchEvent(new Event("change"));
+      return JSON.stringify({original,ascending,descending,end,focusRetained,restored:names(),pressed:document.querySelector("#files button[aria-pressed=true]").dataset.file,lines:document.querySelectorAll("#preview-text li").length});
+    })()`));
+    assert.deepEqual(sorting.ascending,["Family photos","Reading list.md","Recipe index.md","Travel notes.md"]);
+    assert.deepEqual(sorting.descending,[...sorting.ascending].reverse());
+    assert.equal(sorting.end,"Travel notes.md");assert.equal(sorting.focusRetained,"Travel notes.md");
+    assert.deepEqual(sorting.restored,sorting.original);assert.equal(sorting.pressed,"Travel notes.md");assert.equal(sorting.lines,3);
+    const kindFilter=JSON.parse(await browser.evaluate(`(()=>{
+      const button=value=>document.querySelector('[data-kind-filter="'+value+'"]');
+      button("Folder").click();
+      const folders=document.querySelectorAll("#files li:not([hidden])").length===1&&document.querySelector("#document-preview").hidden;
+      button("Markdown document").click();
+      const docs=document.querySelectorAll("#files li:not([hidden])").length===3;
+      button("all").click();
+      document.querySelector('[data-file="Travel notes.md"]').click();
+      return JSON.stringify({folders,docs,restored:document.querySelectorAll("#files li:not([hidden])").length===4});
+    })()`));
+    assert.deepEqual(kindFilter,{folders:true,docs:true,restored:true});
     const browse=await browser.screenshot(join(contentFirstShots,prefix+"browse.png"));
     assert.equal(browse.width,width);assert.equal(browse.height,844);
     const result=JSON.parse(await browser.evaluate(`(()=>{
@@ -281,13 +325,330 @@ try {
       filter.value="no matching synthetic item";filter.dispatchEvent(new Event("input",{bubbles:true}));
       const emptyVisible=!document.querySelector("#empty-results").hidden;
       const previewCleared=document.querySelector("#document-preview").hidden;
+      const compactReaderHidden=getComputedStyle(document.querySelector(".cf-detail")).display==="none";
       const count=document.querySelector("#result-count").textContent;
       filter.value="";filter.dispatchEvent(new Event("input",{bubbles:true}));
-      return JSON.stringify({emptyVisible,previewCleared,count,restored:[...document.querySelectorAll("#files > li")].filter(r=>!r.hidden).length,emptyHidden:document.querySelector("#empty-results").hidden});
+      return JSON.stringify({emptyVisible,previewCleared,compactReaderHidden,count,restored:[...document.querySelectorAll("#files > li")].filter(r=>!r.hidden).length,emptyHidden:document.querySelector("#empty-results").hidden});
     })()`));
-    assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
+    assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,compactReaderHidden:width<=768,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Verify actual running animation objects and immediate state changes;
+  // screenshots alone cannot establish cancellation or preference behavior.
+  for (const reducedMotion of [false,true]) {
+    await browser.setViewport(390,844,{dark:true,reducedMotion});
+    await browser.navigate(base+"/lab/content-first.html");
+    const fileMotion=JSON.parse(await browser.evaluate(`(()=>{
+      const preview=document.getElementById("document-preview");
+      const file=name=>document.querySelector('#files button[data-file="'+name+'"]');
+      const initial=preview.getAnimations().length;
+      file("Recipe index.md").click();
+      const first=preview.getAnimations()[0];
+      const selected=document.getElementById("selected-file").textContent;
+      file("Reading list.md").click();
+      const second=preview.getAnimations()[0];
+      const replaced=!first || first.playState==="idle";
+      const latest=document.getElementById("preview-title").textContent;
+      const duration=second?.effect.getTiming().duration??0;
+      file("Reading list.md").click();
+      const same=preview.getAnimations()[0]===second;
+      const filter=document.getElementById("filter");filter.value="not present";filter.dispatchEvent(new Event("input"));
+      return JSON.stringify({initial,selected,latest,replaced,duration,same,cleared:preview.hidden&&preview.getAnimations().length===0});
+    })()`));
+    assert.deepEqual(fileMotion,{initial:0,selected:"Recipe index.md",latest:"Reading list",replaced:true,duration:reducedMotion?0:220,same:true,cleared:true});
+    await browser.navigate(base+"/lab/");
+    const overlays=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.documentElement,toggle=document.getElementById("demo-switch"),dialog=document.getElementById("demo-dialog"),trigger=document.getElementById("open-dialog"),menu=document.getElementById("demo-action-menu"),action=document.getElementById("demo-action-trigger");
+      const snapshot=el=>({name:getComputedStyle(el).animationName,duration:getComputedStyle(el).animationDuration});
+      const initial=root.dataset.gcLabMotion;
+      trigger.click();const opened=dialog.open;const entry=snapshot(dialog);
+      document.getElementById("dialog-cancel").click();const closed=!dialog.open;
+      trigger.click();const reopened=dialog.open;document.getElementById("dialog-cancel").click();
+      action.scrollIntoView({block:"center",behavior:"instant"});
+      action.dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true}));
+      const context=menu.matches(":popover-open"),menuEntry=snapshot(menu);
+      menu.querySelector('[role="menuitem"]').dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+      const menuClosed=!menu.matches(":popover-open"),focus=document.activeElement===action;
+      action.dispatchEvent(new KeyboardEvent("keydown",{key:"F10",shiftKey:true,bubbles:true,cancelable:true}));
+      const keyboard=menu.matches(":popover-open");menu.querySelector('[role="menuitem"]').dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+      toggle.click();const off=root.dataset.gcLabMotion;
+      trigger.click();const disabledEntry=snapshot(dialog);document.getElementById("dialog-cancel").click();
+      toggle.click();const restored=root.dataset.gcLabMotion;
+      return JSON.stringify({initial,opened,entry,closed,reopened,context,menuEntry,menuClosed,focus,keyboard,off,disabledEntry,restored});
+    })()`));
+    const expected=reducedMotion?"reduced":"enabled";
+    assert.deepEqual(overlays,{initial:expected,opened:true,entry:reducedMotion?{name:"none",duration:"0s"}:{name:"gc-studio-enter",duration:"0.22s"},closed:true,reopened:true,context:true,menuEntry:reducedMotion?{name:"none",duration:"0s"}:{name:"gc-studio-enter",duration:"0.12s"},menuClosed:true,focus:true,keyboard:true,off:"reduced",disabledEntry:{name:"none",duration:"0s"},restored:expected});
+    console.log("Chromium motion "+expected+": preview interruption, native overlay state, context keyboard and local preference passed");
+  }
+  // The appearance modal and workspace form must perform real local actions.
+  for(const width of [390,1440]) {
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/");
+    const actual=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.documentElement,dialog=document.getElementById("demo-dialog"),trigger=document.getElementById("open-dialog"),appearance=document.getElementById("appearance");
+      const form=document.getElementById("demo-form"),name=document.getElementById("demo-name"),confirm=form.elements.confirm,density=document.getElementById("demo-type"),result=document.getElementById("demo-form-result"),status=document.getElementById("demo-form-status");
+      trigger.click();const initialized=dialog.querySelector("input:checked")?.value===appearance.value&&getComputedStyle(dialog,"::backdrop").backdropFilter==="none";
+      dialog.querySelector('[value="dark"]').click();document.getElementById("dialog-cancel").click();
+      const cancelled=root.dataset.gcTheme==="light";
+      trigger.click();dialog.querySelector('[value="dark"]').click();document.getElementById("dialog-confirm").click();
+      const applied=root.dataset.gcTheme==="dark"&&appearance.value==="dark"&&!dialog.open;
+      form.requestSubmit();const invalid=name.getAttribute("aria-invalid")==="true"&&confirm.getAttribute("aria-invalid")==="true"&&!document.getElementById("demo-name-error").hidden&&!document.getElementById("demo-confirm-error").hidden;
+      name.value="   ";name.dispatchEvent(new Event("input",{bubbles:true}));confirm.click();form.requestSubmit();const whitespaceRejected=!name.validity.valid;
+      name.value="<b>My workspace</b>";name.dispatchEvent(new Event("input",{bubbles:true}));density.value="compact";density.dispatchEvent(new Event("input",{bubbles:true}));form.requestSubmit();
+      const compactHeight=result.querySelector("li").getBoundingClientRect().height;
+      const previewName=document.getElementById("demo-preview-name"),valid=!result.hidden&&result.dataset.density==="compact"&&previewName.textContent==="<b>My workspace</b>"&&!previewName.children.length&&!name.hasAttribute("aria-invalid")&&!confirm.hasAttribute("aria-invalid");
+      density.value="comfortable";density.dispatchEvent(new Event("input",{bubbles:true}));const staleHidden=result.hidden;form.requestSubmit();
+      const comfortable=!result.hidden&&result.dataset.density==="comfortable"&&result.querySelector("li").getBoundingClientRect().height>compactHeight&&compactHeight>=44;
+      form.reset();const reset=result.hidden&&status.textContent==="Nothing is saved or sent."&&!name.hasAttribute("aria-invalid")&&name.value==="";
+      return JSON.stringify({initialized,cancelled,applied,invalid,whitespaceRejected,valid,staleHidden,comfortable,reset});
+    })()`));
+    assert.deepEqual(actual,{initialized:true,cancelled:true,applied:true,invalid:true,whitespaceRejected:true,valid:true,staleHidden:true,comfortable:true,reset:true});
+    console.log("Chromium component craft @ "+width+"px: appearance commit/cancel, validation, literal preview, density and reset passed");
+  }
+  for(const [width,dark] of [[320,false],[390,true],[900,true],[1440,false]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/notes.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-notes-"+width+".png"));
+    const notes=JSON.parse(await browser.evaluate(`(()=>{
+      const $=id=>document.getElementById(id),list=$("note-list"),search=$("note-search");
+      $("appearance").value="${dark?"dark":"light"}";$("appearance").dispatchEvent(new Event("change"));
+      const original=list.children.length;
+      list.querySelector('[data-note-id="1"]').click();
+      const compact=matchMedia("(max-width:760px)").matches;
+      const editorVisible=getComputedStyle(document.querySelector(".notes-editor")).display!=="none";
+      const titleSize=parseFloat(getComputedStyle($("note-title")).fontSize);
+      if(compact)$("return-notes").click();
+      search.value="garden";search.dispatchEvent(new Event("input"));
+      const filtered=list.children.length===1;
+      list.querySelector("button").click();const selected=$("note-title").value==="Garden observations";
+      $("note-body").value="three local words";$("note-body").dispatchEvent(new Event("input"));
+      const words=$("word-count").textContent==="3 words";
+      if(compact)$("return-notes").click();
+      $("new-note").click();$("note-title").value="<b>Literal note</b>";$("note-title").dispatchEvent(new Event("input"));
+      $("pin-note").click();
+      const safe=list.firstChild.querySelector("strong").textContent==="<b>Literal note</b>"&&!list.firstChild.querySelector("strong").children.length;
+      const pinned=$("pin-note").getAttribute("aria-pressed")==="true";
+      if(compact)$("return-notes").click();
+      search.value="no match xyz";search.dispatchEvent(new Event("input"));
+      const empty=!$("notes-empty").hidden;
+      search.value="";search.dispatchEvent(new Event("input"));
+      const retained=list.children.length===5;
+      document.querySelector('[data-note-filter="pinned"]').click();
+      const pinFilter=list.children.length===2&&[...list.querySelectorAll(".notes-list-meta")].every(m=>m.textContent.startsWith("Pinned"));
+      document.querySelector('[data-note-filter="all"]').click();
+      list.querySelector('[data-note-id="1"]').click();
+      const title=$("note-title");
+      title.value="A long note title that should wrap across several lines on the small writing surface";
+      title.dispatchEvent(new Event("input"));
+      const wrapped=title.scrollHeight<=title.clientHeight+1;
+      title.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
+      const writingFocus=document.activeElement===$("note-body");
+      return JSON.stringify({pinFilter,wrapped,writingFocus,original,editorVisible,titleSize,filtered,selected,words,safe,pinned,empty,retained,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.ok(notes.titleSize>=28);
+    delete notes.titleSize;
+    assert.deepEqual(notes,{pinFilter:true,wrapped:true,writingFocus:true,original:4,editorVisible:true,filtered:true,selected:true,words:true,safe:true,pinned:true,empty:true,retained:true,noOverflow:true,cards:0});
+    await browser.navigate(base+"/lab/tasks.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-tasks-"+width+".png"));
+    const tasks=JSON.parse(await browser.evaluate(`(()=>{
+      const $=id=>document.getElementById(id),input=$("task-title"),form=$("add-task");
+      $("appearance").value="${dark?"dark":"light"}";$("appearance").dispatchEvent(new Event("change"));
+      const start=$("task-progress").value===1&&$("task-progress").max===6;
+      document.querySelector('[data-task-id="1"]').click();
+      const done=$("done-list").children.length===2&&$("task-progress").value===2;
+      const checkedFace=document.querySelector('[data-task-id="1"] + .task-check-face');
+      const marked=checkedFace.getAttribute("aria-hidden")==="true"&&getComputedStyle(checkedFace.querySelector("gc-icon")).visibility==="visible";
+      document.querySelector('[data-task-id="1"]').click();
+      const restored=$("next-list").children.length===3;
+      document.querySelector('[data-move-id="1"]').click();
+      const moved=$("later-list").children.length===3&&document.activeElement.dataset.moveId==="1";
+      input.value="   ";form.requestSubmit();const rejected=!input.validity.valid;
+      input.value="<b>Local task</b>";input.dispatchEvent(new Event("input"));$("task-group").value="later";form.requestSubmit();
+      const last=$("later-list").lastElementChild.querySelector(".task-row .task-name");
+      const added=$("task-progress").max===7&&last.textContent==="<b>Local task</b>"&&!last.children.length;
+      return JSON.stringify({marked,start,done,restored,moved,rejected,added,noOverflow:document.documentElement.scrollWidth<=innerWidth+1,cards:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.deepEqual(tasks,{marked:true,start:true,done:true,restored:true,moved:true,rejected:true,added:true,noOverflow:true,cards:0});
+    console.log("Chromium purpose-driven notes and tasks @ "+width+"px: workflow, state and layout passed");
+  }
+  for(const width of [320,390,900,1440]) {
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/photos.html");
+    if(width===390||width===1440) {
+      await browser.evaluate(`Promise.all([...document.querySelectorAll("#photo-grid img")].map(i=>i.decode())).then(()=>true)`);
+      await browser.screenshot(join(contentFirstShots,"gc-ui-photos-"+width+".png"));
+    }
+    const photos=JSON.parse(await browser.evaluate(`(async()=>{
+      const $=id=>document.getElementById(id),grid=$("photo-grid");
+      await Promise.all([...grid.querySelectorAll("img")].map(i=>i.decode()));
+      const loaded=grid.children.length===3;
+      grid.firstElementChild.click();const opened=$("photo-viewer").open;
+      $("photo-next").click();const advanced=$("photo-title").textContent==="The Blue Marble"&&$("photo-position").textContent==="2 of 3";
+      $("photo-favorite").click();const favorite=$("photo-favorite").getAttribute("aria-pressed")==="true";
+      $("photo-close").click();await new Promise(r=>setTimeout(r,40));
+      $("photo-filter").value="favorites";$("photo-filter").dispatchEvent(new Event("change"));
+      const filtered=grid.children.length===1&&grid.firstElementChild.dataset.photo==="earth";
+      grid.firstElementChild.click();const scoped=$("photo-next").disabled;
+      $("photo-favorite").click();$("photo-close").click();await new Promise(r=>setTimeout(r,40));
+      return JSON.stringify({loaded,opened,advanced,favorite,filtered,scoped,empty:!$("photo-empty").hidden,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(photos,{loaded:true,opened:true,advanced:true,favorite:true,filtered:true,scoped:true,empty:true,noOverflow:true});
+    await browser.navigate(base+"/lab/calendar.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-calendar-"+width+".png"));
+    const calendar=JSON.parse(await browser.evaluate(`(()=>{
+      const $=id=>document.getElementById(id),days=$("month-days"),title=$("event-title");
+      const initial=days.querySelectorAll("button").length===31&&$("agenda-events").children.length===2;
+      $("month-next").click();const next=days.querySelector('[data-date="2027-01-01"]')!==null;
+      $("month-prev").click();$("month-today").click();days.querySelector('[data-date="2026-12-09"]').click();
+      const selected=$("agenda-events").children.length===1&&$("agenda-count").textContent==="1 event";
+      days.querySelector('[data-date="2026-12-09"]').dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true,cancelable:true}));
+      const keyboard=document.activeElement.dataset.date==="2026-12-10"&&$("agenda-events").children.length===0&&days.querySelectorAll('button[tabindex="0"]').length===1;
+      const emptyAgenda=$("agenda-count").textContent==="No events for this day."&&$("agenda-count").getAttribute("role")==="status"&&getComputedStyle($("agenda-events")).display==="none";
+      const agendaWidth=document.querySelector(".calendar-agenda").getBoundingClientRect().width;
+      days.querySelector('[data-date="2026-12-09"]').click();
+      title.value="   ";$("event-form").requestSubmit();const rejected=!title.validity.valid;
+      title.value="<b>Local event</b>";title.dispatchEvent(new Event("input"));$("event-form").requestSubmit();
+      const created=[...$("agenda-events").querySelectorAll("li span")].some(e=>e.textContent==="<b>Local event</b>"&&!e.children.length);
+      $("agenda-events").querySelector('[data-remove="5"]').click();const removed=$("agenda-events").children.length===1;
+      return JSON.stringify({emptyAgenda,agendaWidth,keyboard,initial,next,selected,rejected,created,removed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    if(width===900)assert.ok(calendar.agendaWidth>=304,"Tablet agenda must retain useful reading width");
+    delete calendar.agendaWidth;
+    assert.deepEqual(calendar,{emptyAgenda:true,keyboard:true,initial:true,next:true,selected:true,rejected:true,created:true,removed:true,noOverflow:true});
+    await browser.navigate(base+"/lab/music.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-music-"+width+".png"));
+    const music=JSON.parse(await browser.evaluate(`(async()=>{
+      const $=id=>document.getElementById(id),a=$("audio");
+      const ready=async()=>{for(let i=0;i<60&&a.readyState<1;i++)await new Promise(r=>setTimeout(r,50));return a.readyState>=1&&a.duration>=12&&a.duration<13;};
+      const loaded=await ready();$("track-next").click();const next=$("now-playing-title").textContent==="Slow orbit";
+      const nextLoaded=await ready();$("track-prev").click();const previous=$("now-playing-title").textContent==="First light";
+      const previousLoaded=await ready();
+      const seek=$("seek"),volume=$("volume"),lens=document.querySelector(".music-transport");
+      seek.value="5";seek.dispatchEvent(new Event("input"));
+      for(let i=0;i<40&&(a.seeking||Math.abs(a.currentTime-5)>=.2);i++)await new Promise(r=>setTimeout(r,50));
+      const seeking=Math.abs(a.currentTime-5)<.2;
+      volume.value="0.4";volume.dispatchEvent(new Event("input"));const loudness=Math.abs(a.volume-.4)<.01;
+      $("music-solid").checked=true;$("music-solid").dispatchEvent(new Event("change"));
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const solid=document.documentElement.dataset.gcTransparency==="reduce"&&getComputedStyle(lens).backdropFilter==="none";
+      $("music-solid").checked=false;$("music-solid").dispatchEvent(new Event("change"));
+      const auto=document.documentElement.dataset.gcTransparency==="auto";
+      return JSON.stringify({seeking,loudness,solid,auto,loaded,next,nextLoaded,previous,previousLoaded,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(music,{seeking:true,loudness:true,solid:true,auto:true,loaded:true,next:true,nextLoaded:true,previous:true,previousLoaded:true,noOverflow:true});
+    console.log("Chromium photos/calendar/music @ "+width+"px: media decoding, workflows and reflow passed");
+  }
+  // Stress the independent applications rather than treating Studio reflow as
+  // proof of the entire reference suite. Deliberate local scroll is permitted.
+  for(const page of ["content-first","notes","tasks","photos","calendar","music"]) {
+    for(const [width,forcedColors,scale] of [[320,false,200],[390,true,200],[390,false,400]]) {
+      await browser.setViewport(width,844,{dark:true,reducedMotion:true,forcedColors});
+      await browser.navigate(base+"/lab/"+page+".html");
+      const evidence=JSON.parse(await browser.evaluate(`(()=>{
+        const root=document.documentElement;root.dir="rtl";root.style.fontSize="${scale}%";
+        const appearance=document.querySelector("#appearance");appearance.value="auto";appearance.dispatchEvent(new Event("change"));
+        if("${page}"==="notes")document.querySelector("#note-list button").click();
+        if("${page}"==="photos")document.querySelector("#photo-grid button").click();
+        const viewport=root.clientWidth;
+        return JSON.stringify({viewport,scroll:root.scrollWidth,auto:root.dataset.gcTheme==="auto",focusVisible:!!document.activeElement,overflow:[...document.querySelectorAll("main button,main input,main select,dialog[open] button")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.left< -2||r.right>viewport+2)}).map(e=>e.id||e.className)});
+      })()`));
+      assert.equal(evidence.auto,true,page+" System appearance");
+      assert.ok(evidence.scroll<=evidence.viewport+1,page+" RTL "+scale+"% reflow "+JSON.stringify(evidence));
+      assert.deepEqual(evidence.overflow,[],page+" control containment @ "+scale+"%");
+    }
+    console.log("Chromium "+page+": RTL, enlarged text, forced-colors and System appearance checks passed");
+  }
+  await browser.setViewport(390,844,{reducedMotion:true});
+  await browser.navigate(base+"/lab/photos.html");
+  const recovery=JSON.parse(await browser.evaluate(`(async()=>{
+    const $=id=>document.getElementById(id);
+    document.querySelector('[data-photo="earth"]').click();
+    $("photo-full").dispatchEvent(new Event("error"));
+    const error=$("photo-full").hidden&&!$("photo-error").hidden;
+    $("photo-next").click();
+    await $("photo-full").decode();
+    const restored=!$("photo-full").hidden&&$("photo-error").hidden;
+    $("photo-close").click();await new Promise(r=>setTimeout(r,40));
+    return JSON.stringify({error,restored,focus:document.activeElement.dataset.photo==="earth"});
+  })()`));
+  assert.deepEqual(recovery,{error:true,restored:true,focus:true});
+  // All six independent references share real destinations and a native,
+  // modal switcher. Current-page selection must not reload local work.
+  for(const [i,page] of ["content-first","notes","tasks","photos","calendar","music"].entries()) {
+    await browser.setViewport(i%2?390:1440,844,{dark:!!(i%2),reducedMotion:true});
+    await browser.navigate(base+"/lab/"+page+".html");
+    const shell=JSON.parse(await browser.evaluate(`(()=>{
+      const b=document.querySelector("#workspace-open"),d=document.querySelector("#workspace-switcher");
+      b.click();const links=[...d.querySelectorAll("nav a")],current=d.querySelector('[aria-current="page"]');
+      const viewport=document.documentElement.clientWidth;
+      return JSON.stringify({open:d.open&&b.getAttribute("aria-expanded")==="true",current:current.getAttribute("href"),focus:document.activeElement===current,links:links.map(a=>a.getAttribute("href")),contained:links.every(a=>{const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=viewport+1}),noOverflow:document.documentElement.scrollWidth<=viewport+1});
+    })()`));
+    assert.deepEqual(shell,{open:true,current:"./"+page+".html",focus:true,links:["./content-first.html","./notes.html","./tasks.html","./photos.html","./calendar.html","./music.html"],contained:true,noOverflow:true});
+    const closed=JSON.parse(await browser.evaluate(`(async()=>{
+      const d=document.querySelector("#workspace-switcher"),b=document.querySelector("#workspace-open");
+      d.querySelector('[aria-current="page"]').click();await new Promise(r=>setTimeout(r,40));
+      return JSON.stringify({closed:!d.open,focus:document.activeElement===b,expanded:b.getAttribute("aria-expanded"),samePage:location.pathname.endsWith("/${page}.html")});
+    })()`));
+    assert.deepEqual(closed,{closed:true,focus:true,expanded:"false",samePage:true});
+    await browser.evaluate('document.querySelector("#workspace-open").click()');
+    await browser.evaluate('document.querySelector("#workspace-close").click()');
+    assert.equal(await browser.evaluate('document.querySelector("#workspace-switcher").open'),false);
+  }
+  await browser.navigate(base+"/lab/content-first.html");
+  await browser.evaluate(`document.querySelector("#workspace-open").click();[...document.querySelectorAll("#workspace-switcher nav a")].find(a=>a.pathname.endsWith("/notes.html")).click();true`);
+  for(let i=0;i<50;i++){if(await browser.evaluate('location.pathname.endsWith("/notes.html")&&document.readyState==="complete"'))break;await delay(100);}
+  assert.equal(await browser.evaluate('location.pathname.endsWith("/notes.html")'),true);
+  console.log("Chromium workspace shell: six destinations, native dialog, current-page preservation and actual navigation passed");
+  // The searchable launcher must run real commands, preserve edits on cancel,
+  // and respect keyboard/focus and narrow enlarged-text containment.
+  for(const [page,query,target] of [["content-first","Find a file","filter"],["notes","New note","note-title"],["tasks","Add a task","task-title"],["photos","Filter photos","photo-filter"],["calendar","Add an event","event-title"],["music","Playback controls","track-play"]]) {
+    await browser.setViewport(390,844,{dark:true,reducedMotion:true});
+    await browser.navigate(base+"/lab/"+page+".html");
+    const result=JSON.parse(await browser.evaluate(`(async()=>{
+      const $=id=>document.getElementById(id),d=$("workspace-switcher"),search=$("workspace-search");
+      document.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true,cancelable:true}));
+      const shortcut=d.open&&document.activeElement===search;
+      search.value="not a match xyz";search.dispatchEvent(new Event("input"));
+      const empty=$("workspace-results").textContent==="No matching destinations or commands.";
+      search.value=${JSON.stringify(query)};search.dispatchEvent(new Event("input"));
+      const found=!$("workspace-command").hidden&&[...d.querySelectorAll("nav a")].every(a=>a.hidden);
+      search.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true}));
+      await new Promise(r=>setTimeout(r,50));
+      return JSON.stringify({shortcut,empty,found,closed:!d.open,focus:document.activeElement.id===${JSON.stringify(target)}});
+    })()`));
+    assert.deepEqual(result,{shortcut:true,empty:true,found:true,closed:true,focus:true},page);
+  }
+  await browser.navigate(base+"/lab/notes.html");
+  const safeguard=JSON.parse(await browser.evaluate(`(async()=>{
+    const $=id=>document.getElementById(id),d=$("workspace-switcher");
+    $("new-note").click();$("note-title").value="Keep this draft";$("note-title").dispatchEvent(new Event("input"));
+    $("workspace-open").click();d.querySelector('a[href="./tasks.html"]').click();
+    const guarded=!$("workspace-confirm").hidden&&$("workspace-browse").hidden&&document.activeElement===$("workspace-stay");
+    $("workspace-stay").click();await new Promise(r=>setTimeout(r,40));
+    const kept=!d.open&&$("note-title").value==="Keep this draft"&&document.activeElement===$("workspace-open");
+    document.querySelector(".workspace-home").click();
+    const studioGuard=d.open&&!$("workspace-confirm").hidden;
+    $("workspace-stay").click();await new Promise(r=>setTimeout(r,40));
+    const homeFocus=document.activeElement===document.querySelector(".workspace-home");
+    $("workspace-open").click();
+    return JSON.stringify({guarded,kept,studioGuard,homeFocus,reset:!$("workspace-browse").hidden&&$("workspace-confirm").hidden});
+  })()`));
+  assert.deepEqual(safeguard,{guarded:true,kept:true,studioGuard:true,homeFocus:true,reset:true});
+  await browser.evaluate(`[...document.querySelectorAll("#workspace-switcher nav a")].find(a=>a.pathname.endsWith("/tasks.html")).click();document.querySelector("#workspace-leave").click();true`);
+  for(let i=0;i<50;i++){if(await browser.evaluate('location.pathname.endsWith("/tasks.html")&&document.readyState==="complete"'))break;await delay(100);}
+  assert.equal(await browser.evaluate('location.pathname.endsWith("/tasks.html")'),true);
+  for(const [width,scale,forcedColors] of [[320,200,false],[390,400,true]]) {
+    await browser.setViewport(width,844,{forcedColors,reducedMotion:true});
+    await browser.navigate(base+"/lab/notes.html");
+    const geometry=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.documentElement;root.dir="rtl";root.style.fontSize="${scale}%";
+      document.querySelector("#workspace-open").click();
+      const d=document.querySelector("#workspace-switcher"),v=root.clientWidth;
+      return JSON.stringify({overflow:root.scrollWidth>v+1,controls:[...d.querySelectorAll("button,input,a")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.left< -2||r.right>v+2)}).length});
+    })()`));
+    assert.deepEqual(geometry,{overflow:false,controls:0});
+  }
+  console.log("Chromium contextual commands: six real actions, search, discard/cancel, RTL and enlarged text passed");
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
@@ -777,7 +1138,7 @@ try {
     'shortcutFocused,route:location.hash,crumb:document.querySelector("#gc-lab-current-section").textContent,'+
     'focusedSection:document.activeElement?.id});})()'));
   assert.deepEqual(studioFind,{
-    matched:["#rounded-windows"],groupNames:["THE SYSTEM"],
+    matched:["#rounded-windows"],groupNames:["Design system"],
     matchStatus:"1 section found.",empty:true,
     emptyStatus:"No matching sections. Try another search.",
     restored:9,shortcutFocused:true,route:"#forms",crumb:"Forms",focusedSection:"forms"
@@ -837,6 +1198,30 @@ try {
       'overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1});})()'));
     assert.deepEqual(initial,{total:42,groups:5,seen:42,withNames:true,overflow:false},
       "Icon reference lost original icons, grouping or responsive fit: "+width);
+    const optical=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.querySelector("#gc-studio-icon-library"),size=root.querySelector("#gc-studio-icon-size");
+      const results=[];
+      for(const value of ["16","20","32","24"]) {
+        size.value=value;size.dispatchEvent(new Event("change"));
+        const icons=[...root.querySelectorAll("[data-icon-name] gc-icon")];
+        results.push(icons.length===42&&icons.every(icon=>icon.getAttribute("size")===value&&icon.shadowRoot.querySelector("svg").getAttribute("width")===value&&parseFloat(getComputedStyle(icon).width)===Number(value)));
+      }
+      return JSON.stringify(results);
+    })()`));
+    assert.deepEqual(optical,[true,true,true,true],"Canonical icon optical size preview must update all original glyphs");
+    const typography=JSON.parse(await browser.evaluate(`(()=>{
+      const input=document.getElementById("gc-type-preview"),reset=document.getElementById("gc-type-reset");
+      const rows=[...document.querySelectorAll("[data-type-role]")],texts=rows.map(r=>r.querySelector("[data-type-text]"));
+      const original=texts.map(t=>t.textContent);
+      const measures=rows.every(r=>r.querySelector(".gc-type-measure").textContent===getComputedStyle(r.querySelector("[data-type-text]")).fontSize);
+      const disabled=reset.disabled;
+      input.value="<b>Sample preview</b>";input.dispatchEvent(new Event("input"));
+      const safe=texts.every(t=>t.textContent==="<b>Sample preview</b>"&&!t.children.length);
+      const enabled=!reset.disabled;
+      reset.click();
+      return JSON.stringify({roles:rows.map(r=>r.dataset.typeRole),measures,disabled,safe,enabled,restored:texts.every((t,i)=>t.textContent===original[i]),focus:document.activeElement===input});
+    })()`));
+    assert.deepEqual(typography,{roles:["display","title","section","heading","body","support","label"],measures:true,disabled:true,safe:true,enabled:true,restored:true,focus:true});
     const filtered=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
       'search=root.querySelector("#gc-studio-icon-search"),category=root.querySelector("#gc-studio-icon-category"),'+
@@ -918,12 +1303,26 @@ try {
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:11});
+    const craft=JSON.parse(await browser.evaluate(`(()=>{
+      const rail=document.querySelector(".gc-lab-rail"),root=document.documentElement,disclosure=document.querySelector(".gc-studio-identity-disclosure");
+      const artwork=disclosure.querySelector("figure"),summary=disclosure.querySelector("summary");
+      const resolved=document.createElement("span");resolved.style.background="var(--gc-canvas)";document.body.append(resolved);
+      const railMatches=getComputedStyle(rail).backgroundColor===getComputedStyle(resolved).backgroundColor;resolved.remove();
+      const closed=!disclosure.open&&artwork.getBoundingClientRect().height===0;
+      summary.click();const opened=disclosure.open&&artwork.getBoundingClientRect().height>0;
+      summary.click();const restored=!disclosure.open&&artwork.getBoundingClientRect().height===0;
+      const noDecorativeBackdrop=getComputedStyle(document.querySelector(".gc-lab-shell"),"::before").display==="none";
+      const validTargets=[...document.querySelectorAll(".gc-lab-overview-links a")].every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):["content-first.html","notes.html","tasks.html","photos.html","calendar.html","music.html"].some(page=>a.pathname.endsWith("/lab/"+page)));
+      return JSON.stringify({railMatches,closed,opened,restored,noDecorativeBackdrop,validTargets});
+    })()`));
+    assert.deepEqual(craft,{railMatches:true,closed:true,opened:true,restored:true,noDecorativeBackdrop:true,validTargets:true});
+
     const contextual=JSON.parse(await browser.evaluate(`(()=>{const o=document.querySelector("#overview"),components=document.querySelector("#components");const surface=getComputedStyle(o);return JSON.stringify({command:!!o.querySelector("#open-command"),overviewDemos:o.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,componentDemos:components.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,background:surface.backgroundColor});})()`));
     assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
     if(width<=390){
       assert.ok(layout.selectWidth>=112,"Compact native theme select must stay readable: "+JSON.stringify(layout));
-      assert.ok(layout.toolbarHeight<=240,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));
+      assert.ok(layout.toolbarHeight<=155,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));
     }
     const live=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,c=document.querySelector("#contrast"),t=document.querySelector("#transparency");'+
@@ -1134,6 +1533,23 @@ try {
     console.log("Chromium CSS root text "+percent+"% @ "+width+"px: no horizontal overflow");
   }
 
+  // Ubuntu CI's wider font metrics exposed a long, unbroken Studio lead at
+  // 320px/400%. Exercise fallback font metrics without clipping the root.
+  await browser.setViewport(320,900,{dark:false});
+  await browser.navigate(base+"/lab/");
+  const fallbackReflow=JSON.parse(await browser.evaluate(`(()=>{
+    const root=document.documentElement;root.style.fontSize="400%";
+    const results=[];
+    for(const font of ["system-ui","DejaVu Sans","Arial","Liberation Sans"]){
+      document.body.style.fontFamily=font;
+      const lead=document.querySelector(".gc-lab-hero-copy .gc-lab-lead"),range=document.createRange();
+      range.selectNodeContents(lead);
+      results.push({font,width:root.clientWidth,scroll:root.scrollWidth,right:range.getBoundingClientRect().right});
+    }
+    return JSON.stringify(results);
+  })()`));
+  assert.ok(fallbackReflow.every(x=>x.scroll<=x.width+1&&x.right<=x.width+1),"Fallback font reflow: "+JSON.stringify(fallbackReflow));
+  console.log("Chromium 320px/400% Studio fallback font reflow passed");
   // Full-lab 400% typography under alternate accessibility/display conditions.
   // This is still CSS root-font emulation, never a claim of browser zoom.
   for (const mode of [
@@ -1249,10 +1665,10 @@ try {
     }
     assert.equal(has("navigation",useRail?"Primary application destinations":"Design lab sections"),false,
       "Hidden alternate navigation should not appear in assistive-tech tree");
-    assert.ok(has("heading","The window system."),
+    assert.ok(has("heading","Window system"),
       "Window showcase's visual heading is not in accessibility tree: "+name);
     const buttons=nodes.filter(n=>n.role==="button");
-    assert.ok(buttons.some(n=>n.name==="Open dialog"),
+    assert.ok(buttons.some(n=>n.name==="Change appearance"),
       "Real dialog action has no accessible button name: "+name);
     const missingNames=buttons.filter(n=>!String(n.name).trim());
     assert.equal(missingNames.length,0,
@@ -1261,13 +1677,13 @@ try {
     const opened=await browser.evaluate('(()=>{const trigger=document.querySelector("#open-dialog");trigger.scrollIntoView({block:"center",behavior:"instant"});trigger.focus({preventScroll:true});trigger.click();return document.querySelector("#demo-dialog").open;})()');
     assert.equal(opened,true,"Contextual dialog trigger did not open its actual modal: "+name);
     const modal=await browser.accessibilityTree();
-    const labeledDialog=modal.filter(n=>n.role==="dialog"&&n.name==="Interfaces with intention.");
+    const labeledDialog=modal.filter(n=>n.role==="dialog"&&n.name==="Change appearance");
     assert.equal(labeledDialog.length,1,
       "Native modal is not a single correctly named dialog in "+name+": "+
         JSON.stringify(modal.filter(n=>n.role==="dialog")));
-    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Close preview"),
+    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Cancel"),
       "Open modal lacks its accessible close action: "+name);
-    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Looks good"),
+    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Apply appearance"),
       "Open modal lacks its labeled confirmation action: "+name);
     const restored=JSON.parse(await browser.evaluate('(()=>{document.querySelector("#dialog-cancel").click();return JSON.stringify({closed:!document.querySelector("#demo-dialog").open,focused:document.activeElement?.id});})()'));
     assert.deepEqual(restored,{closed:true,focused:"open-dialog"},"Closing dialog must restore contextual trigger focus: "+name);
@@ -1766,7 +2182,7 @@ try {
       'const css=getComputedStyle(lens),cards=[...board.querySelectorAll("[data-gc-signal-list] > li")];'+
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
       'rect:{left:r.left,right:r.right,width:r.width},'+
-      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden})),'+
+      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden,radius:getComputedStyle(c).borderRadius,shadow:getComputedStyle(c).boxShadow})),'+
       'filters:board.querySelectorAll("[data-gc-signal-filter]").length,'+
       'text:board.querySelector(".gc-signal-board__description").textContent,'+
       'blur:css.backdropFilter||css.webkitBackdropFilter,'+
@@ -1775,7 +2191,7 @@ try {
       "Signal board escaped viewport "+scenario.name);
     assert.ok(visual.scroll<=visual.width+1,"Signal board caused page overflow "+scenario.name);
     assert.equal(visual.filters,4,"Live design lab signal filters are missing "+scenario.name);
-    assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1),
+    assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1&&card.radius==="0px"&&card.shadow==="none"),
       "Signal card content hidden or clipped "+scenario.name);
     assert.match(visual.text,/illustrative local records/i,"Preview is misrepresented as live");
     if(scenario.forcedColors) {
@@ -2218,9 +2634,9 @@ try {
     assert.ok(scene.stage.width>0&&scene.stage.left>=0&&scene.stage.right<=scene.documentWidth+1,
       "Signature frosted scene escaped the viewport "+scenario.name);
     assert.ok(scene.scroll<=scene.documentWidth+1,"Frost scene caused document overflow "+scenario.name);
-    assert.match(scene.base.label,/quieter kind of depth/i,"Primary frost panel lost its accessible heading");
-    assert.match(scene.overlay.label,/Elegant, not distracting/,"Floating frost panel lost its heading");
-    assert.match(scene.solid.label,/Solid where it matters/,"Opaque reading card lost its heading");
+    assert.match(scene.base.label,/Elevated Lens/i,"Primary frost panel lost its accessible heading");
+    assert.match(scene.overlay.label,/Overlay Lens/,"Floating frost panel lost its heading");
+    assert.match(scene.solid.label,/Opaque Surface/,"Opaque reading card lost its heading");
     for(const role of [scene.base,scene.overlay,scene.solid]) {
       assert.notEqual(role.border,"none","Frost scene lost a semantic material boundary");
       assert.ok(role.width>0&&role.left>=0&&role.right<=scene.documentWidth+1,
