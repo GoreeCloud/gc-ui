@@ -325,11 +325,12 @@ try {
       filter.value="no matching synthetic item";filter.dispatchEvent(new Event("input",{bubbles:true}));
       const emptyVisible=!document.querySelector("#empty-results").hidden;
       const previewCleared=document.querySelector("#document-preview").hidden;
+      const compactReaderHidden=getComputedStyle(document.querySelector(".cf-detail")).display==="none";
       const count=document.querySelector("#result-count").textContent;
       filter.value="";filter.dispatchEvent(new Event("input",{bubbles:true}));
-      return JSON.stringify({emptyVisible,previewCleared,count,restored:[...document.querySelectorAll("#files > li")].filter(r=>!r.hidden).length,emptyHidden:document.querySelector("#empty-results").hidden});
+      return JSON.stringify({emptyVisible,previewCleared,compactReaderHidden,count,restored:[...document.querySelectorAll("#files > li")].filter(r=>!r.hidden).length,emptyHidden:document.querySelector("#empty-results").hidden});
     })()`));
-    assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
+    assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,compactReaderHidden:width<=768,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
   // Verify actual running animation objects and immediate state changes;
@@ -502,14 +503,18 @@ try {
       const selected=$("agenda-events").children.length===1&&$("agenda-count").textContent==="1 event";
       days.querySelector('[data-date="2026-12-09"]').dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowRight",bubbles:true,cancelable:true}));
       const keyboard=document.activeElement.dataset.date==="2026-12-10"&&$("agenda-events").children.length===0&&days.querySelectorAll('button[tabindex="0"]').length===1;
+      const emptyAgenda=$("agenda-count").textContent==="No events for this day."&&$("agenda-count").getAttribute("role")==="status"&&getComputedStyle($("agenda-events")).display==="none";
+      const agendaWidth=document.querySelector(".calendar-agenda").getBoundingClientRect().width;
       days.querySelector('[data-date="2026-12-09"]').click();
       title.value="   ";$("event-form").requestSubmit();const rejected=!title.validity.valid;
       title.value="<b>Local event</b>";title.dispatchEvent(new Event("input"));$("event-form").requestSubmit();
       const created=[...$("agenda-events").querySelectorAll("li span")].some(e=>e.textContent==="<b>Local event</b>"&&!e.children.length);
       $("agenda-events").querySelector('[data-remove="5"]').click();const removed=$("agenda-events").children.length===1;
-      return JSON.stringify({keyboard,initial,next,selected,rejected,created,removed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+      return JSON.stringify({emptyAgenda,agendaWidth,keyboard,initial,next,selected,rejected,created,removed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
     })()`));
-    assert.deepEqual(calendar,{keyboard:true,initial:true,next:true,selected:true,rejected:true,created:true,removed:true,noOverflow:true});
+    if(width===900)assert.ok(calendar.agendaWidth>=304,"Tablet agenda must retain useful reading width");
+    delete calendar.agendaWidth;
+    assert.deepEqual(calendar,{emptyAgenda:true,keyboard:true,initial:true,next:true,selected:true,rejected:true,created:true,removed:true,noOverflow:true});
     await browser.navigate(base+"/lab/music.html");
     if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-music-"+width+".png"));
     const music=JSON.parse(await browser.evaluate(`(async()=>{

@@ -96,3 +96,8 @@
 .cf-kind-filters button[aria-pressed=true] { border-block-end-color:var(--gc-brand); color:var(--gc-text); }
 .cf-kind-filters button:hover { color:var(--gc-text); }
 @media(forced-colors:active) { .cf-kind-filters button[aria-pressed=true] { border-color:Highlight; } }
+
+/* Acceptance A02: a compact empty search has no second, inactive reader. */
+@media (max-width:48rem) {
+  .gc-content-first .cf-workspace:has(#document-preview[hidden]) .cf-detail { display:none; }
+}

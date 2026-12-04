@@ -28,8 +28,8 @@ function render(){
  $("month-days").replaceChildren(...rows);
  $("agenda-title").textContent=fmt(new Date(selected+"T00:00:00Z"),{weekday:"long",month:"short",day:"numeric"});
  const dayEvents=events.filter(e=>e.date===selected).sort((a,b)=>a.time.localeCompare(b.time));
- $("agenda-count").textContent=dayEvents.length+" event"+(dayEvents.length===1?"":"s");
- $("agenda-empty").hidden=!!dayEvents.length;
+ $("agenda-count").textContent=dayEvents.length?dayEvents.length+" event"+(dayEvents.length===1?"":"s"):"No events for this day.";
+
  $("agenda-events").replaceChildren(...dayEvents.map(e=>{const li=document.createElement("li"),time=document.createElement("time"),name=document.createElement("span"),remove=document.createElement("button");time.textContent=e.time;time.dateTime=e.time;name.textContent=e.title;remove.className="gc-button gc-button--quiet gc-button--icon";remove.type="button";remove.dataset.remove=e.id;remove.setAttribute("aria-label","Remove "+e.title);const icon=document.createElement("gc-icon");icon.setAttribute("name","trash");icon.setAttribute("size","20");remove.append(icon);li.append(time,name,remove);return li;}));
 }
 function moveMonth(delta){const d=new Date(Date.UTC(year,month+delta,1));year=d.getUTCFullYear();month=d.getUTCMonth();selected=dayKey(year,month,1);render();}
