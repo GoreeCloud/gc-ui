@@ -15,7 +15,7 @@ GoreeCloud UI combines ergonomic reach and content hierarchy, adaptable semantic
 | Material | Layer | Role |
 | --- | --- | --- |
 | Cloud Canvas | 0 | Calm, opaque application backdrop |
-| Cloud Surface | 1 | Readable cards, forms, workspaces and tonal grouping |
+| Cloud Surface | 1 | Readable forms, workspaces and functionally justified isolated surfaces |
 | Cloud Lens | 2 | Floating navigation, menus, overlays and transient controls |
 
 Frosted glass is a **signature, elegant expression of Cloud Lens**, central to the intended GoreeCloud UI experience wherever elevated navigation or transient controls benefit from contextual depth. The material uses real backdrop blur, a softly translucent semantic surface, precise outlines and restrained optical highlights; its design importance does **not** require every card, page or private reading area to become transparent. Cloud Canvas and Cloud Surface remain calm, principally opaque materials. Keep accent colors application- and user-controlled, not globally blue by default.
@@ -99,3 +99,11 @@ The `auto` mode follows CSS `prefers-color-scheme`. Use `createThemeController` 
 ### Explicit per-application transparency
 
 Optional frosted Cloud Lens components use the shared semantic material roles, but neither hue nor glass is required on every surface. A configured `.gc-app[data-gc-theme]` can independently apply `data-gc-transparency="reduce"` or `data-gc-contrast="more"`, including through `applyTheme(appRoot, { transparency: "reduce" })`. The document root and other application scopes remain unchanged. Forced-colors takes precedence even when a manual preference is enabled. The web alpha checks are not consumer or native-device acceptance.
+
+## Permanent content-first design direction — founder decision, December 3, 2026
+
+**Generic card-based UI is permanently prohibited.** Native-first, content-first, compact, expressive, intentional, accessible and distinctive is the official direction. Reject card-first dashboards, repetitive card grids, nested cards, boxed navigation shortcuts, oversized banners, redundant text and decorative containers. Use continuous canvases, flat lists and tables, compact toolbars, contextual actions, integrated navigation, adaptive split workspaces, immersive content, time-based canvases, monitoring and search/action-first compositions. A discrete surface (for example a dialog, content preview or isolated security boundary) is permitted only for a documented functional purpose, never as a loophole for a generic card-first layout.
+
+Preserve approved neutral defaults, optional user accents, original icons, tokens, native conventions, readable density, safe areas, privacy, security, accessibility and selective Cloud Lens depth. No new brand palette or competing design system. This direction supersedes older card-first guidance without silently breaking compatibility primitives. Retrofit existing consumers incrementally. Generic card-first UI fails visual acceptance; no affected screen or product may claim visual acceptance or Stable based on nonconforming or unreviewed UI. Whole-workflow rendered, source-linked human review is required; automated checks screen for evidence, not aesthetic quality. Existing accessibility-only advisory treatment and independent mandatory release gates remain unchanged.
+
+Canonical authority: OpenCloud `GoreeCloud/GoreeCloud-Instructions.md` §11 and the existing Exceptional UI Craftsmanship and Purpose-Driven Application Interface Design standards.
