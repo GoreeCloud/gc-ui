@@ -78,3 +78,5 @@ Canonical authority: OpenCloud `GoreeCloud/GoreeCloud-Instructions.md` §11 and 
 ### Shared web composition preview
 
 Use `gc-content-first` with `gc-content-toolbar`, `gc-content-workspace` / `gc-content-pane`, `gc-content-list`, `gc-content-table` and `gc-content-media`. Supply native semantic elements and real actions. These opt-in CSS primitives are a source preview; actual layout, device and consumer acceptance remain separate.
+
+Open the [functional content-first composition lab](../lab/content-first.html) from the local design-lab server. It demonstrates a flat searchable file list, real selection and detail pane, and independent light/dark switching with clearly identified synthetic data. It does not access storage.
