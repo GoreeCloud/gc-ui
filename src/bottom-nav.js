@@ -45,11 +45,17 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
   let selected = null;
   let activeMotion = null;
   const motionEnabled = nav.classList?.contains("gc-bottom-nav--motion");
-  const motionPreference = motionEnabled
-    ? win.matchMedia?.("(prefers-reduced-motion: reduce), (forced-colors: active)") : null;
+  const motionPreferences = motionEnabled && typeof win.matchMedia === "function"
+    ? ["(prefers-reduced-motion: reduce)", "(forced-colors: active)"].map(query => win.matchMedia(query)) : [];
+  // Read the individual queries at selection time as well as listening for changes.
+  // Combined MediaQueryList values may lag individual browser emulation updates.
+  const motionAllowed = () => motionPreferences.length === 2 &&
+    !motionPreferences.some(preference => preference.matches) &&
+    !win.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !win.matchMedia("(forced-colors: active)").matches;
   const stopMotion = () => { activeMotion?.cancel(); activeMotion = null; };
   const animateSelection = link => {
-    if (!motionPreference || motionPreference.matches) return;
+    if (!motionAllowed()) return;
     const icon = link.querySelector?.("gc-icon, svg");
     if (typeof icon?.animate !== "function") return;
     const style = win.getComputedStyle(nav);
@@ -200,7 +206,7 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
     // Resize fallback and device orientation updates.
     win.addEventListener("resize", updateClearance);
   }
-  motionPreference?.addEventListener?.("change", stopMotion);
+  for (const preference of motionPreferences) preference.addEventListener?.("change", stopMotion);
   nav.addEventListener("click", onClick);
   nav.addEventListener("keydown", onKey);
   nav.addEventListener("focusin", onFocusIn);
@@ -226,7 +232,7 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
       if (disposed) return;
       disposed = true;
       stopMotion();
-      motionPreference?.removeEventListener?.("change", stopMotion);
+      for (const preference of motionPreferences) preference.removeEventListener?.("change", stopMotion);
       nav.removeEventListener("click", onClick);
       nav.removeEventListener("keydown", onKey);
       nav.removeEventListener("focusin", onFocusIn);

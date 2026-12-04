@@ -366,3 +366,27 @@ test("opt-in dock motion is interruptible, preference-aware, and never delays se
  assert.equal(animations.length,4);
  api.dispose();assert.equal(animations[3].cancelled,true);
 });
+
+test("dock selection reads live individual motion preferences even before a change notification",()=>{
+ const f=fixture(), animations=[];
+ f.nav.classList={contains:()=>true};
+ const cachedReduced=element(), cachedForced=element();
+ cachedReduced.matches=false;cachedForced.matches=false;
+ let queries=0, liveReduced=false, liveForced=false;
+ f.win.matchMedia=query=>{
+   if(queries++<2)return query.includes("reduced-motion")?cachedReduced:cachedForced;
+   return {matches:query.includes("reduced-motion")?liveReduced:liveForced};
+ };
+ f.win.getComputedStyle=()=>({getPropertyValue:key=>key==="--gc-motion-base"?"220ms":"ease"});
+ for(const link of f.links)link.querySelector=()=>({animate(){
+   const animation={cancel(){}};animations.push(animation);return animation;
+ }});
+ const api=initBottomNavigation(f.nav);
+ liveReduced=true;api.select(f.links[1]);
+ assert.equal(animations.length,0);
+ liveReduced=false;liveForced=true;api.select(f.links[2]);
+ assert.equal(animations.length,0);
+ liveForced=false;api.select(f.links[3]);
+ assert.equal(animations.length,1);
+ api.dispose();
+});

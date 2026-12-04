@@ -18,7 +18,14 @@
 </header>
 <main class="cf-main">
   <header class="cf-title-row"><div><h1 class="gc-title">Files</h1><p class="gc-support">Local samples · No storage connection</p></div></header>
-  <div class="gc-content-workspace cf-workspace">
+  <div class="gc-adaptive-workspace">
+  <div class="gc-workspace-controls" id="workspace-controls" hidden>
+    <label class="gc-label" for="workspace-width">Browse width</label>
+    <input class="gc-range" id="workspace-width" type="range" min="30" max="60" step="5" value="40" aria-controls="file-workspace">
+    <output class="gc-support" id="workspace-width-value" for="workspace-width" aria-hidden="true">40%</output>
+    <button class="gc-button gc-button--quiet" id="workspace-reset" type="button">Reset width</button>
+  </div>
+  <div class="gc-content-workspace cf-workspace" id="file-workspace">
     <section class="gc-content-pane cf-browse" aria-labelledby="files-heading">
       <div class="cf-section-head"><h2 class="gc-heading" id="files-heading">Browse</h2><p class="gc-support" role="status" id="result-count"></p></div>
       <label class="cf-search"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="cf-sr">Filter sample files</span><input type="search" class="gc-input" id="filter" placeholder="Filter files" autocomplete="off" aria-controls="files"></label>
@@ -39,6 +46,7 @@
         <p id="preview-text"></p>
       </article>
     </section>
+  </div>
   </div>
 </main>
 </body>

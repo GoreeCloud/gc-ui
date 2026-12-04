@@ -288,6 +288,44 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Native width adjustment, constrained-container reflow and reset.
+  await browser.setViewport(1440,844);
+  await browser.navigate(base+"/lab/content-first.html");
+  const splitWorkspace=JSON.parse(await browser.evaluate(`(()=>{
+    const workspace=document.querySelector("#file-workspace");
+    const pane=workspace.querySelector(".cf-browse");
+    const container=workspace.parentElement;
+    const control=document.querySelector("#workspace-width");
+    const controls=document.querySelector("#workspace-controls");
+    const ratio=()=>pane.getBoundingClientRect().width/workspace.getBoundingClientRect().width;
+    const initial=ratio();
+    control.focus();
+    control.value="55";control.dispatchEvent(new Event("input",{bubbles:true}));
+    const resized=ratio(), focused=document.activeElement===control;
+    const value=control.getAttribute("aria-valuetext");
+    container.style.inlineSize="500px";
+    const stacked=Math.abs(ratio()-1)<.01&&getComputedStyle(controls).display==="none";
+    container.style.removeProperty("inline-size");
+    const restored=ratio();
+    document.querySelector("#workspace-reset").click();
+    return JSON.stringify({initial:Math.abs(initial-.4)<.01,resized:Math.abs(resized-.55)<.01,
+      focused,value,stacked,restored:Math.abs(restored-.55)<.01,reset:Math.abs(ratio()-.4)<.01,
+      output:document.querySelector("#workspace-width-value").textContent,
+      overflow:document.documentElement.scrollWidth>innerWidth+1});
+  })()`));
+  assert.deepEqual(splitWorkspace,{initial:true,resized:true,focused:true,value:"55 percent",
+    stacked:true,restored:true,reset:true,output:"40%",overflow:false});
+  await browser.setViewport(390,844);
+  await browser.navigate(base+"/lab/content-first.html");
+  const mobileSplit=JSON.parse(await browser.evaluate(`(()=>{
+    const controls=document.querySelector("#workspace-controls"),workspace=document.querySelector("#file-workspace");
+    const panes=[...workspace.querySelectorAll(".gc-content-pane")].map(e=>e.getBoundingClientRect());
+    return JSON.stringify({hidden:getComputedStyle(controls).display==="none",stacked:panes[1].top>panes[0].top,
+      noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+  })()`));
+  assert.deepEqual(mobileSplit,{hidden:true,stacked:true,noOverflow:true});
+  console.log("Chromium content-first adaptive split workspace: resize, reset, narrow container and mobile passed");
+
   // Opt-in content rows: stable geometry, interruption and live reduced-motion changes.
   await browser.setViewport(1440,844);
   await browser.navigate(base+"/lab/content-first.html");

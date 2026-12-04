@@ -30,6 +30,38 @@
 .gc-content-first .gc-content-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:0; align-items:start; }
 .gc-content-first .gc-content-pane { min-inline-size:0; padding:var(--gc-space-4); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-pane + .gc-content-pane { border-inline-start:1px solid var(--gc-outline-soft); }
+/* Container-adaptive continuous workspace; the native range is an optional
+   width control. Never animate the grid while the person is resizing. */
+.gc-content-first .gc-adaptive-workspace { container-type:inline-size; }
+.gc-content-first .gc-adaptive-workspace .gc-content-workspace {
+  grid-template-columns:minmax(0,var(--gc-workspace-leading,40%)) minmax(0,1fr);
+  align-items:stretch;
+}
+.gc-content-first .gc-workspace-controls {
+  display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap;
+  gap:var(--gc-space-3); min-inline-size:0;
+  border-block-end:1px solid var(--gc-outline-soft);
+  padding:var(--gc-space-1) var(--gc-space-4);
+}
+.gc-content-first .gc-workspace-controls .gc-range {
+  inline-size:clamp(7rem,22%,12rem); max-inline-size:100%;
+}
+.gc-content-first .gc-workspace-controls output {
+  min-inline-size:3ch; text-align:end; font-variant-numeric:tabular-nums;
+}
+@container (max-width:48rem) {
+  .gc-content-first .gc-adaptive-workspace .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+  .gc-content-first .gc-adaptive-workspace .gc-content-pane + .gc-content-pane {
+    border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft);
+  }
+  .gc-content-first .gc-adaptive-workspace .gc-workspace-controls { display:none; }
+}
+@supports not (container-type:inline-size) {
+  @media (max-width:48rem) {
+    .gc-content-first .gc-adaptive-workspace .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+    .gc-content-first .gc-adaptive-workspace .gc-workspace-controls { display:none; }
+  }
+}
 .gc-content-first .gc-content-list { list-style:none; margin:0; padding:0; }
 .gc-content-first .gc-content-list > li { min-inline-size:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding:var(--gc-space-3) var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-list > li > * { min-inline-size:0; }

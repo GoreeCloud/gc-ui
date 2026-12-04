@@ -87,3 +87,22 @@ filter.addEventListener("input", updateFilter);
 for (const row of rows) row.querySelector("button").addEventListener("click", () => select(row, { animate: true }));
 updateFilter();
 select(rows.find(row => !row.hidden && row.querySelector("button").dataset.file === "Travel notes.md") ?? null);
+
+// Native width control: no drag-only interaction, custom pointer capture or persistence.
+const workspace = document.querySelector("#file-workspace");
+const widthControl = document.querySelector("#workspace-width");
+const widthValue = document.querySelector("#workspace-width-value");
+function updateWorkspaceWidth() {
+  const width = widthControl.valueAsNumber;
+  if (!Number.isFinite(width) || width < 30 || width > 60) return;
+  workspace.style.setProperty("--gc-workspace-leading", width + "%");
+  widthControl.setAttribute("aria-valuetext", width + " percent");
+  widthValue.textContent = width + "%";
+}
+widthControl.addEventListener("input", updateWorkspaceWidth);
+document.querySelector("#workspace-reset").addEventListener("click", () => {
+  widthControl.value = "40";
+  updateWorkspaceWidth();
+});
+updateWorkspaceWidth();
+document.querySelector("#workspace-controls").hidden = false;
