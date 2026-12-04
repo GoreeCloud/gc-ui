@@ -567,6 +567,33 @@ try {
     return JSON.stringify({error,restored,focus:document.activeElement.dataset.photo==="earth"});
   })()`));
   assert.deepEqual(recovery,{error:true,restored:true,focus:true});
+  // All six independent references share real destinations and a native,
+  // modal switcher. Current-page selection must not reload local work.
+  for(const [i,page] of ["content-first","notes","tasks","photos","calendar","music"].entries()) {
+    await browser.setViewport(i%2?390:1440,844,{dark:!!(i%2),reducedMotion:true});
+    await browser.navigate(base+"/lab/"+page+".html");
+    const shell=JSON.parse(await browser.evaluate(`(()=>{
+      const b=document.querySelector("#workspace-open"),d=document.querySelector("#workspace-switcher");
+      b.click();const links=[...d.querySelectorAll("nav a")],current=d.querySelector('[aria-current="page"]');
+      const viewport=document.documentElement.clientWidth;
+      return JSON.stringify({open:d.open&&b.getAttribute("aria-expanded")==="true",current:current.getAttribute("href"),focus:document.activeElement===current,links:links.map(a=>a.getAttribute("href")),contained:links.every(a=>{const r=a.getBoundingClientRect();return r.left>=-1&&r.right<=viewport+1}),noOverflow:document.documentElement.scrollWidth<=viewport+1});
+    })()`));
+    assert.deepEqual(shell,{open:true,current:"./"+page+".html",focus:true,links:["./content-first.html","./notes.html","./tasks.html","./photos.html","./calendar.html","./music.html"],contained:true,noOverflow:true});
+    const closed=JSON.parse(await browser.evaluate(`(async()=>{
+      const d=document.querySelector("#workspace-switcher"),b=document.querySelector("#workspace-open");
+      d.querySelector('[aria-current="page"]').click();await new Promise(r=>setTimeout(r,40));
+      return JSON.stringify({closed:!d.open,focus:document.activeElement===b,expanded:b.getAttribute("aria-expanded"),samePage:location.pathname.endsWith("/${page}.html")});
+    })()`));
+    assert.deepEqual(closed,{closed:true,focus:true,expanded:"false",samePage:true});
+    await browser.evaluate('document.querySelector("#workspace-open").click()');
+    await browser.evaluate('document.querySelector("#workspace-close").click()');
+    assert.equal(await browser.evaluate('document.querySelector("#workspace-switcher").open'),false);
+  }
+  await browser.navigate(base+"/lab/content-first.html");
+  await browser.evaluate(`document.querySelector("#workspace-open").click();[...document.querySelectorAll("#workspace-switcher nav a")].find(a=>a.pathname.endsWith("/notes.html")).click();true`);
+  for(let i=0;i<50;i++){if(await browser.evaluate('location.pathname.endsWith("/notes.html")&&document.readyState==="complete"'))break;await delay(100);}
+  assert.equal(await browser.evaluate('location.pathname.endsWith("/notes.html")'),true);
+  console.log("Chromium workspace shell: six destinations, native dialog, current-page preservation and actual navigation passed");
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{

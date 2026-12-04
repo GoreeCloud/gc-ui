@@ -1,0 +1,58 @@
+/* A shared product-suite identity and real destination switcher. Reading
+   surfaces and each workflow's own toolbars remain independent. */
+.gc-app .workspace-chrome {
+ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+ gap:var(--gc-space-2) var(--gc-space-4); padding:var(--gc-space-2) var(--gc-space-6);
+ background:var(--gc-surface); border-block-end:1px solid var(--gc-outline-soft);
+}
+.workspace-location,.workspace-tools { display:flex; align-items:center; gap:var(--gc-space-3); flex-wrap:wrap; min-inline-size:0; max-inline-size:100%; }
+.workspace-home { display:inline-flex; align-items:center; gap:var(--gc-space-2); min-block-size:var(--gc-touch-min); color:var(--gc-text)!important; text-decoration:none; font-weight:600; font-size:var(--gc-type-support); }
+.workspace-home img { inline-size:32px; block-size:32px; flex:none; }
+.workspace-home span { overflow-wrap:anywhere; }
+.workspace-home:hover span { text-decoration:underline; }
+.workspace-divider { block-size:24px; border-inline-start:1px solid var(--gc-outline-soft); }
+.workspace-location h1 { font-size:var(--gc-type-heading); font-weight:680; margin:0; overflow-wrap:anywhere; }
+.workspace-tools .gc-select { inline-size:auto; max-inline-size:100%; min-inline-size:0; }
+.workspace-tools label { min-inline-size:0; max-inline-size:100%; }
+.gc-app #workspace-open { display:inline-flex; align-items:center; gap:var(--gc-space-2); min-block-size:var(--gc-touch-min); padding-inline:var(--gc-space-3); max-inline-size:100%; white-space:normal; overflow-wrap:anywhere; font-weight:600; box-shadow:none; }
+.workspace-chrome svg,.workspace-switcher svg { inline-size:20px; block-size:20px; flex:none; color:inherit; }
+.workspace-sr { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.gc-app .workspace-switcher { padding:var(--gc-space-5); inline-size:min(32rem,calc(100% - 24px)); max-inline-size:calc(100% - 24px); max-block-size:calc(100dvh - 24px); overflow:auto; border-radius:var(--gc-radius-lg); }
+.workspace-switcher::backdrop { backdrop-filter:none; }
+.workspace-switcher-head { display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-2); }
+.workspace-switcher-head h2 { margin:0; font-size:var(--gc-type-section); font-weight:680; overflow-wrap:anywhere; min-inline-size:0; }
+.workspace-switcher-head button { flex:none; }
+.workspace-switcher > p { margin-block:var(--gc-space-2) var(--gc-space-4); overflow-wrap:anywhere; }
+.workspace-destinations { display:grid; gap:0; border-block-start:1px solid var(--gc-outline-soft); }
+.workspace-destinations a { display:flex; align-items:center; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding:var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); color:var(--gc-text); text-decoration:none; }
+.workspace-destinations a > span { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+.workspace-destinations strong,.workspace-destinations small { display:block; }
+.workspace-destinations strong { font-size:var(--gc-type-body); font-weight:600; }
+.workspace-destinations small { font-size:var(--gc-type-support); color:var(--gc-text-soft); }
+.workspace-destinations a:hover { background:var(--gc-surface-tonal); }
+.workspace-destinations a[aria-current=page] { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
+.workspace-destinations a[aria-current=page] small { color:inherit; }
+.workspace-destinations a:focus-visible { outline-offset:-3px; }
+@media(prefers-reduced-motion:no-preference) {
+ .workspace-destinations a { transition:background-color var(--gc-motion-fast) var(--gc-ease); }
+ .workspace-switcher[open] { animation:workspace-enter var(--gc-motion-base) var(--gc-ease); }
+ @keyframes workspace-enter { from { transform:translateY(6px); } to { transform:translateY(0); } }
+}
+@media(max-width:760px) {
+ .gc-app .workspace-chrome { padding-inline:var(--gc-space-4); gap:var(--gc-space-2); }
+ .workspace-location,.workspace-tools { gap:var(--gc-space-2); }
+ .workspace-home img { inline-size:26px; block-size:26px; }
+ .gc-app #workspace-open { padding-inline:var(--gc-space-2); }
+ .workspace-tools { justify-content:flex-end; }
+ .gc-app .workspace-switcher { padding:var(--gc-space-4); }
+}
+@media(forced-colors:active) {
+ .workspace-destinations a[aria-current=page] { outline:2px solid Highlight; outline-offset:-2px; }
+}
+/* Compact chrome keeps the workspace title and controls in one line when they fit.
+   At enlarged text sizes, the same controls wrap rather than clip. */
+@media(max-width:760px) {
+ .gc-app #workspace-open { inline-size:var(--gc-touch-min); padding:0; justify-content:center; }
+ .workspace-open-label { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+ .workspace-location h1 { font-size:var(--gc-type-heading); }
+}

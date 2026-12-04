@@ -6,9 +6,14 @@
 <link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./workflows.css">
 <script type="module" src="./tasks.js"></script>
+<link rel="stylesheet" href="./workspace-shell.css">
+<script type="module" src="./workspace-shell.js"></script>
 </head>
 <body class="gc-app wf-app tasks-app">
-<header class="wf-header"><div class="wf-location"><a href="./index.html" class="wf-back"><gc-icon name="arrowLeft" size="20"></gc-icon> Studio</a><span aria-hidden="true" class="wf-divider"></span><h1>Tasks</h1></div><label class="wf-theme"><span class="wf-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<header class="workspace-chrome">
+ <div class="workspace-location"><a href="./index.html" class="workspace-home"><img src="../assets/identity/symbol.svg" alt="" width="32" height="32"><span>Studio</span></a><span class="workspace-divider" aria-hidden="true"></span><h1>Tasks</h1></div>
+ <div class="workspace-tools"><button type="button" class="gc-button gc-button--quiet" id="workspace-open" aria-haspopup="dialog" aria-controls="workspace-switcher" aria-expanded="false" title="Switch workspace" hidden><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-grid"></use></svg><span class="workspace-open-label">Workspaces</span></button><label><span class="workspace-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></div>
+</header>
 <main class="task-sheet">
 <header class="task-heading"><div><p class="gc-support task-kicker">Personal list · Local samples</p><h2>My plan</h2></div><div class="task-progress"><span id="task-progress-label" class="gc-support"></span><progress id="task-progress" class="gc-progress" aria-labelledby="task-progress-label" max="1" value="0"></progress></div></header>
 <form id="add-task" class="task-composer"><label for="task-title" class="wf-sr">New task</label><input class="gc-input" id="task-title" required maxlength="140" placeholder="Add a task…" autocomplete="off"><label for="task-group" class="wf-sr">Task group</label><select class="gc-select" id="task-group"><option value="next">Next up</option><option value="later">Later</option></select><button class="gc-button" type="submit"><gc-icon name="plus" size="20"></gc-icon> Add</button></form>
@@ -17,4 +22,16 @@
 <section class="task-group" aria-labelledby="later-heading"><header><h3 id="later-heading">Later</h3><span id="later-count" class="gc-support"></span></header><ul id="later-list"></ul><p id="later-empty" class="gc-support" hidden>No tasks scheduled for later.</p></section>
 <details class="task-completed" open><summary>Completed <span id="done-count" class="gc-support"></span></summary><ul id="done-list"></ul><p id="done-empty" class="gc-support" hidden>No completed tasks yet.</p></details>
 </main>
+<dialog class="gc-dialog workspace-switcher" id="workspace-switcher" aria-labelledby="workspace-title" aria-describedby="workspace-notice">
+ <header class="workspace-switcher-head"><h2 id="workspace-title">Workspaces</h2><button type="button" class="gc-button gc-button--quiet gc-button--icon" id="workspace-close" aria-label="Close workspaces"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-close"></use></svg></button></header>
+ <p id="workspace-notice" class="gc-support">Local references. Opening another workspace resets unsaved sample changes.</p>
+ <nav class="workspace-destinations" aria-label="Reference workspaces">
+ <a href="./content-first.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span><strong>Files</strong><small>Browse local documents</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./notes.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span><strong>Notes</strong><small>Write and organize notes</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./tasks.html" aria-current="page"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg><span><strong>Tasks</strong><small>Plan and complete tasks</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-check"></use></svg></a>
+<a href="./photos.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-eye"></use></svg><span><strong>Photos</strong><small>Browse sample photographs</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./calendar.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-calendar"></use></svg><span><strong>Calendar</strong><small>Plan a daily agenda</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+<a href="./music.html"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-list"></use></svg><span><strong>Music</strong><small>Listen to local recordings</small></span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></a>
+ </nav>
+</dialog>
 </body></html>
