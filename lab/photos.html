@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Photos reference — GoreeCloud UI</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./workflows.css">
+<script type="module" src="./photos.js"></script>
+<link rel="stylesheet" href="./media-workflows.css">
+</head>
+<body class="gc-app wf-app photos-app">
+<header class="wf-header"><div class="wf-location"><a href="./index.html" class="wf-back"><gc-icon name="arrowLeft" size="20"></gc-icon> Studio</a><span aria-hidden="true" class="wf-divider"></span><h1>Photos</h1></div><label class="wf-theme"><span class="wf-sr">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="photo-library">
+<header class="media-heading"><div><p class="gc-support">Sample collection · NASA</p><h2>Beyond Earth</h2></div><label class="media-filter"><span class="wf-sr">Filter photos</span><select class="gc-select" id="photo-filter"><option value="all">All photos</option><option value="favorites">Favorites</option></select></label></header>
+<p class="gc-support" id="photo-count" role="status"></p>
+<div id="photo-grid" class="photo-grid" aria-label="Photo collection"></div><p id="photo-empty" class="gc-support" hidden>No favorites yet. Open a photo and mark it as a favorite.</p>
+<p class="gc-support">Public-domain sample photography · <a href="./media/README.md">Image credits</a></p>
+</main>
+<dialog id="photo-viewer" class="gc-dialog photo-viewer" aria-labelledby="photo-title">
+<header><div><h2 id="photo-title"></h2><p id="photo-credit" class="gc-support"></p></div><button id="photo-close" class="gc-button gc-button--quiet gc-button--icon" aria-label="Close photo" type="button"><gc-icon name="close" size="20"></gc-icon></button></header>
+<img id="photo-full" alt="">
+<footer><button id="photo-prev" class="gc-button gc-button--quiet" type="button"><gc-icon name="arrowLeft" size="20"></gc-icon> Previous</button><button id="photo-favorite" class="gc-button gc-button--outline" aria-pressed="false" type="button">Favorite</button><button id="photo-next" class="gc-button gc-button--quiet" type="button">Next <gc-icon name="arrowRight" size="20"></gc-icon></button></footer>
+</dialog></body></html>

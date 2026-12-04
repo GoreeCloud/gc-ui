@@ -430,6 +430,56 @@ try {
     assert.deepEqual(tasks,{start:true,done:true,restored:true,moved:true,rejected:true,added:true,noOverflow:true,cards:0});
     console.log("Chromium purpose-driven notes and tasks @ "+width+"px: workflow, state and layout passed");
   }
+  for(const width of [320,390,900,1440]) {
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/photos.html");
+    if(width===390||width===1440) {
+      await browser.evaluate(`Promise.all([...document.querySelectorAll("#photo-grid img")].map(i=>i.decode())).then(()=>true)`);
+      await browser.screenshot(join(contentFirstShots,"gc-ui-photos-"+width+".png"));
+    }
+    const photos=JSON.parse(await browser.evaluate(`(async()=>{
+      const $=id=>document.getElementById(id),grid=$("photo-grid");
+      await Promise.all([...grid.querySelectorAll("img")].map(i=>i.decode()));
+      const loaded=grid.children.length===3;
+      grid.firstElementChild.click();const opened=$("photo-viewer").open;
+      $("photo-next").click();const advanced=$("photo-title").textContent==="The Blue Marble";
+      $("photo-favorite").click();const favorite=$("photo-favorite").getAttribute("aria-pressed")==="true";
+      $("photo-close").click();await new Promise(r=>setTimeout(r,40));
+      $("photo-filter").value="favorites";$("photo-filter").dispatchEvent(new Event("change"));
+      const filtered=grid.children.length===1&&grid.firstElementChild.dataset.photo==="earth";
+      grid.firstElementChild.click();const scoped=$("photo-next").disabled;
+      $("photo-favorite").click();$("photo-close").click();await new Promise(r=>setTimeout(r,40));
+      return JSON.stringify({loaded,opened,advanced,favorite,filtered,scoped,empty:!$("photo-empty").hidden,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(photos,{loaded:true,opened:true,advanced:true,favorite:true,filtered:true,scoped:true,empty:true,noOverflow:true});
+    await browser.navigate(base+"/lab/calendar.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-calendar-"+width+".png"));
+    const calendar=JSON.parse(await browser.evaluate(`(()=>{
+      const $=id=>document.getElementById(id),days=$("month-days"),title=$("event-title");
+      const initial=days.querySelectorAll("button").length===31&&$("agenda-events").children.length===2;
+      $("month-next").click();const next=days.querySelector('[data-date="2027-01-01"]')!==null;
+      $("month-prev").click();$("month-today").click();days.querySelector('[data-date="2026-12-09"]').click();
+      const selected=$("agenda-events").children.length===1;
+      title.value="   ";$("event-form").requestSubmit();const rejected=!title.validity.valid;
+      title.value="<b>Local event</b>";title.dispatchEvent(new Event("input"));$("event-form").requestSubmit();
+      const created=[...$("agenda-events").querySelectorAll("li span")].some(e=>e.textContent==="<b>Local event</b>"&&!e.children.length);
+      $("agenda-events").querySelector('[data-remove="5"]').click();const removed=$("agenda-events").children.length===1;
+      return JSON.stringify({initial,next,selected,rejected,created,removed,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(calendar,{initial:true,next:true,selected:true,rejected:true,created:true,removed:true,noOverflow:true});
+    await browser.navigate(base+"/lab/music.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-music-"+width+".png"));
+    const music=JSON.parse(await browser.evaluate(`(async()=>{
+      const $=id=>document.getElementById(id),a=$("audio");
+      const ready=async()=>{for(let i=0;i<60&&a.readyState<1;i++)await new Promise(r=>setTimeout(r,50));return a.readyState>=1&&a.duration>=12&&a.duration<13;};
+      const loaded=await ready();$("track-next").click();const next=$("now-playing-title").textContent==="Slow orbit";
+      const nextLoaded=await ready();$("track-prev").click();const previous=$("now-playing-title").textContent==="First light";
+      const previousLoaded=await ready();
+      return JSON.stringify({loaded,next,nextLoaded,previous,previousLoaded,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(music,{loaded:true,next:true,nextLoaded:true,previous:true,previousLoaded:true,noOverflow:true});
+    console.log("Chromium photos/calendar/music @ "+width+"px: media decoding, workflows and reflow passed");
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
@@ -1084,7 +1134,7 @@ try {
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:8});
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:11});
     const craft=JSON.parse(await browser.evaluate(`(()=>{
       const rail=document.querySelector(".gc-lab-rail"),root=document.documentElement,disclosure=document.querySelector(".gc-studio-identity-disclosure");
       const artwork=disclosure.querySelector("figure"),summary=disclosure.querySelector("summary");
@@ -1094,7 +1144,7 @@ try {
       summary.click();const opened=disclosure.open&&artwork.getBoundingClientRect().height>0;
       summary.click();const restored=!disclosure.open&&artwork.getBoundingClientRect().height===0;
       const noDecorativeBackdrop=getComputedStyle(document.querySelector(".gc-lab-shell"),"::before").display==="none";
-      const validTargets=[...document.querySelectorAll(".gc-lab-overview-links a")].every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):["content-first.html","notes.html","tasks.html"].some(page=>a.pathname.endsWith("/lab/"+page)));
+      const validTargets=[...document.querySelectorAll(".gc-lab-overview-links a")].every(a=>a.hash?!!document.getElementById(a.hash.slice(1)):["content-first.html","notes.html","tasks.html","photos.html","calendar.html","music.html"].some(page=>a.pathname.endsWith("/lab/"+page)));
       return JSON.stringify({railMatches,closed,opened,restored,noDecorativeBackdrop,validTargets});
     })()`));
     assert.deepEqual(craft,{railMatches:true,closed:true,opened:true,restored:true,noDecorativeBackdrop:true,validTargets:true});

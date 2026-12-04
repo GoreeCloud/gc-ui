@@ -217,7 +217,7 @@ test("compact preferences keep their native labels together without hiding setti
   for(const name of ["appearance","accent"])assert.ok(html.includes('<div class="gc-lab-preference"><label class="gc-lab-compact-label" for="'+name+'">'));
   assert.match(studio,/\.gc-app \.gc-lab-preference \{ flex:1 1 8rem; flex-direction:column;/);
   const links=html.match(/<nav class="gc-lab-overview-links"[\s\S]*?<\/nav>/)?.[0];
-  assert.equal((links.match(/<a href=/g)||[]).length,8);
+  assert.equal((links.match(/<a href=/g)||[]).length,11);
   for (const id of ["components","patterns","forms","iconography"]) assert.ok(links.includes('href="#'+id+'"'));
   assert.match(html,/<details class="gc-studio-identity-disclosure">/);
   assert.match(links,/href="\.\/content-first\.html"/);
