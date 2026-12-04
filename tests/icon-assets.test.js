@@ -31,3 +31,82 @@ test("TypeScript subpaths and sprite assets are included in npm export surface",
   assert.ok(pkg.files.includes("assets/gc-icons.json"));
   assert.ok(!pkg.files.includes("assets/"),"Do not bundle official brand masters by broad assets directory");
 });
+
+// Additive domain catalogue: every glyph must have distinct geometry and serialize safely.
+test("domain glyphs preserve canonical geometry and accessibility defaults",()=>{
+  const domains={
+  "banking": [
+    "bank",
+    "wallet",
+    "creditCard",
+    "banknote",
+    "transfer",
+    "receipt",
+    "savings",
+    "spendingChart"
+  ],
+  "photos": [
+    "photo",
+    "camera",
+    "crop",
+    "rotatePhoto",
+    "adjustExposure",
+    "favorite",
+    "portrait",
+    "photoCompare"
+  ],
+  "videos": [
+    "video",
+    "play",
+    "pause",
+    "stop",
+    "skipNext",
+    "film",
+    "trimVideo",
+    "captions"
+  ],
+  "settings": [
+    "sliders",
+    "toggle",
+    "palette",
+    "display",
+    "volume",
+    "wifi",
+    "language",
+    "accessibility"
+  ],
+  "albums": [
+    "album",
+    "albums",
+    "albumAdd",
+    "albumShared",
+    "albumLock",
+    "albumCover",
+    "collection",
+    "albumSort"
+  ],
+  "ai": [
+    "aiAssistant",
+    "aiModel",
+    "aiChat",
+    "aiPrompt",
+    "aiGenerate",
+    "aiSummarize",
+    "aiImage",
+    "aiWorkflow"
+  ]
+};
+  const names=Object.values(domains).flat();
+  assert.equal(names.length,48);
+  assert.equal(new Set(names).size,48);
+  const shapes=new Set();
+  for(const name of names){
+    assert.ok(ICON_NAMES.includes(name),name);
+    const svg=iconSvg(name,{size:16});
+    assert.match(svg,/width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"/);
+    assert.match(svg,/aria-hidden="true"/);
+    assert.doesNotMatch(svg,/<script|\bon\w+=|<image|href=|<style/i);
+    const shape=svg.slice(svg.indexOf(">")+1,-6);
+    assert.ok(!shapes.has(shape),name);shapes.add(shape);
+  }
+});

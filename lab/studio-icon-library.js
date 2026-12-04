@@ -4,7 +4,13 @@ export const STUDIO_ICON_GROUPS = Object.freeze([
   { id:"actions", title:"Actions", description:"Act on content, files and choices.", names:["plus","minus","check","edit","trash","share","download","upload","filter"] },
   { id:"workspace", title:"Workspace", description:"Organize information and work.", names:["folder","file","calendar","clock","grid","list","cloud","sync"] },
   { id:"protection", title:"People & protection", description:"Identity, access and visibility.", names:["user","users","lock","shield","eye","eyeOff"] },
-  { id:"feedback", title:"Feedback & appearance", description:"Communicate state and preferences.", names:["info","alert","error","settings","sun","moon","bell","help","sparkle"] }
+  { id:"feedback", title:"Feedback & appearance", description:"Communicate state and preferences.", names:["info","alert","error","settings","sun","moon","bell","help","sparkle"] },
+  { id:"banking", title:"Banking", description:"Accounts, payments and financial activity.", names:["bank","wallet","creditCard","banknote","transfer","receipt","savings","spendingChart"] },
+  { id:"photos", title:"Photos", description:"Capture, browse and edit still images.", names:["photo","camera","crop","rotatePhoto","adjustExposure","favorite","portrait","photoCompare"] },
+  { id:"videos", title:"Videos", description:"Playback, recording and editing.", names:["video","play","pause","stop","skipNext","film","trimVideo","captions"] },
+  { id:"settings", title:"Settings", description:"Personalization, devices and preferences.", names:["sliders","toggle","palette","display","volume","wifi","language","accessibility"] },
+  { id:"albums", title:"Albums", description:"Organize, share and curate collections.", names:["album","albums","albumAdd","albumShared","albumLock","albumCover","collection","albumSort"] },
+  { id:"ai", title:"AI", description:"Assistants, models and generation workflows.", names:["aiAssistant","aiModel","aiChat","aiPrompt","aiGenerate","aiSummarize","aiImage","aiWorkflow"] }
 ]);
 const humanize = name => name.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./, c=>c.toUpperCase());
 

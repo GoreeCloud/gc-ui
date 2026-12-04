@@ -148,7 +148,7 @@ test("icon reference is searchable, grouped, responsive, and uses only canonical
   assert.match(html,/id="gc-studio-icon-category"/);
   assert.match(html,/id="gc-studio-icon-results" role="status" aria-live="polite"/);
   assert.match(html,/id="gc-studio-icon-clear"/);
-  for(const category of ["navigation","actions","workspace","protection","feedback"]){
+  for(const category of ["navigation","actions","workspace","protection","feedback","banking","photos","videos","settings","albums","ai"]){
     assert.match(source,new RegExp('id:"'+category+'"'));
     assert.match(html,new RegExp('value="'+category+'"'));
   }

@@ -10,6 +10,17 @@
 - Purely decorative icons are hidden from assistive technology. Icon-only buttons need an actual accessible name on the **button**, not just their graphic.
 - Avoid color alone for meaning. Prefer labeled status or action text where an icon would be ambiguous.
 
+## Domain expansion (unreleased follow-on)
+
+The 48 additional original glyphs are grouped by purpose in the searchable Design Lab. Existing names and geometry remain unchanged. Use action labels for ambiguous symbols; a glyph does not imply an implemented payment, AI, or media capability.
+
+- **Banking:** `bank`, `wallet`, `creditCard`, `banknote`, `transfer`, `receipt`, `savings`, `spendingChart`
+- **Photos:** `photo`, `camera`, `crop`, `rotatePhoto`, `adjustExposure`, `favorite`, `portrait`, `photoCompare`
+- **Videos:** `video`, `play`, `pause`, `stop`, `skipNext`, `film`, `trimVideo`, `captions`
+- **Settings:** `sliders`, `toggle`, `palette`, `display`, `volume`, `wifi`, `language`, `accessibility`
+- **Albums:** `album`, `albums`, `albumAdd`, `albumShared`, `albumLock`, `albumCover`, `collection`, `albumSort`
+- **AI:** `aiAssistant`, `aiModel`, `aiChat`, `aiPrompt`, `aiGenerate`, `aiSummarize`, `aiImage`, `aiWorkflow`
+
 ## JavaScript API
 
 Import `ICON_NAMES`, `hasIcon`, `iconSvg` from `@goreecloud/ui/icons` or the primary module. `iconSvg(name, { size: 24, decorative: true })` accepts only predefined glyph names and a bounded size. `gc-icon` is a progressive enhancement provided by `defineCustomElements()`.
