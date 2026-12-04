@@ -193,10 +193,26 @@
 .gc-content-first .gc-media-viewer__image {
   display:block; inline-size:100%; block-size:clamp(10rem,58dvh,36rem);
   object-fit:contain; background:var(--gc-surface-tonal); border-radius:var(--gc-radius-sm);
+  /* Let the browser own vertical scrolling and pinch zoom. Only deliberate
+     horizontal touch gestures on the image can navigate the collection. */
+  touch-action:pan-y pinch-zoom;
 }
 .gc-content-first .gc-media-viewer__bar .gc-button { min-block-size:var(--gc-touch-min); white-space:normal; }
 .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte="light"] { background:#F7F7F7; }
 .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte="dark"] { background:#202020; }
+@media (max-width:600px) {
+  .gc-content-first .gc-media-gallery {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
+    gap:var(--gc-space-4) var(--gc-space-2);
+  }
+  .gc-content-first .gc-media-item img { padding:var(--gc-space-2); }
+  .gc-content-first .gc-media-viewer__image {
+    block-size:clamp(8rem,min(58dvh,calc(100vw - 56px)),36rem);
+  }
+}
+@media (max-height:480px) {
+  .gc-content-first .gc-media-viewer__image { block-size:clamp(6rem,42dvh,16rem); }
+}
 @media (prefers-reduced-motion:reduce), (forced-colors:active) {
   .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image,.gc-media-viewer) {
     animation:none!important; transition:none!important;
@@ -204,7 +220,7 @@
 }
 @media (forced-colors:active) {
   .gc-content-first .gc-media-item img { border:1px solid CanvasText; }
-  .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte] { forced-color-adjust:none; }
+  .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image):is([data-gc-matte="light"],[data-gc-matte="dark"]) { forced-color-adjust:none; }
 }
 @media (max-width: 48rem) {
   .gc-content-first .gc-content-workspace { grid-template-columns:minmax(0,1fr); }

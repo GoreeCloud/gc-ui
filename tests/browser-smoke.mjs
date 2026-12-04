@@ -213,6 +213,13 @@ async function startBrowser() {
           type:"mouseWheel",x,y,deltaX,deltaY:0,pointerType:"mouse"
         });
       },
+      swipeTouch:async(x,y,dx,dy)=>{
+        await command("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y,id:1}]});
+        for(const fraction of [.25,.5,.75,1]){
+          await command("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+dx*fraction,y:y+dy*fraction,id:1}]});
+        }
+        await command("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      },
       pressSpace:async()=>{
         const key={key:" ",code:"Space",windowsVirtualKeyCode:32,nativeVirtualKeyCode:32};
         await command("Input.dispatchKeyEvent",{type:"keyDown",...key});
@@ -361,7 +368,33 @@ try {
       return JSON.stringify({opened,bounded,moved,end,rtl,home,fit,motion,contained:rect.width<=innerWidth&&rect.height<=innerHeight});
     })()`));
     assert.deepEqual(viewer,{opened:true,bounded:true,moved:true,end:true,rtl:true,home:true,fit:true,motion:true,contained:true});
+    // Reset the test-only direction before taking the default LTR evidence.
+    await browser.evaluate('document.querySelector("#media-viewer").removeAttribute("dir")');
     await browser.screenshot(join(contentFirstShots,"gc-ui-media-viewer-"+width+(dark?"-dark":"-light")+".png"));
+    if(width===390){
+      const stage=JSON.parse(await browser.evaluate(`(()=>{
+        const tiles=[...document.querySelectorAll("#media-gallery button")],image=document.querySelector("#media-image"),r=image.getBoundingClientRect();
+        return JSON.stringify({x:r.x+r.width*.75,y:r.y+r.height*.5,twoColumns:tiles[0].getBoundingClientRect().top===tiles[1].getBoundingClientRect().top,
+          width:r.width,height:r.height,touch:getComputedStyle(image).touchAction});
+      })()`));
+      assert.equal(stage.twoColumns,true);assert.ok(stage.height<=stage.width+4);
+      assert.match(stage.touch,/pan-y/);assert.match(stage.touch,/pinch-zoom/);
+      await browser.swipeTouch(Math.round(stage.x),Math.round(stage.y),-Math.round(stage.width*.5),0);
+      assert.equal(await browser.evaluate('document.querySelector("#media-position").textContent'),"2 of 5","Actual touch swipe must advance media");
+      const ignored=JSON.parse(await browser.evaluate(`(()=>{
+        const image=document.querySelector("#media-image"),dialog=document.querySelector("#media-viewer");
+        const position=()=>document.querySelector("#media-position").textContent;
+        const emit=(type,id,x,y,primary=true,pointerType="touch")=>image.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType,isPrimary:primary,clientX:x,clientY:y,bubbles:true}));
+        emit("pointerdown",10,200,200);emit("pointerup",10,205,330);const vertical=position()==="2 of 5";
+        emit("pointerdown",11,200,200);emit("pointercancel",11,100,200);emit("pointerup",11,100,200);const cancelled=position()==="2 of 5";
+        emit("pointerdown",12,200,200);emit("pointerdown",13,210,210,false);emit("pointerup",13,100,210,false);emit("pointerup",12,100,200);const multiple=position()==="2 of 5";
+        emit("pointerdown",14,200,200,true,"mouse");emit("pointerup",14,100,200,true,"mouse");const mouse=position()==="2 of 5";
+        dialog.dir="rtl";emit("pointerdown",15,100,200);emit("pointerup",15,200,200);const rtl=position()==="3 of 5";
+        dialog.removeAttribute("dir");
+        return JSON.stringify({vertical,cancelled,multiple,mouse,rtl});
+      })()`));
+      assert.deepEqual(ignored,{vertical:true,cancelled:true,multiple:true,mouse:true,rtl:true});
+    }
     const closed=await browser.evaluate(`(async()=>{document.querySelector("#media-close").click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return !document.querySelector("#media-viewer").open&&document.activeElement===document.querySelector("#media-gallery button");})()`);
     assert.equal(closed,true,"Media dialog must close and restore invoker focus");
   }

@@ -22,3 +22,10 @@ test("media uses contain fit and suppresses animation in preference modes",()=>{
  assert.match(script,/getComputedStyle\(dialog\).direction==="rtl"/);
  assert.match(script,/dialog.addEventListener\("close",cancelMotion\)/);
 });
+
+import {mediaSwipeDelta} from "../lab/media-gesture.js";
+test("media swipe geometry is deliberate, bounded and direction-aware",()=>{
+ assert.equal(mediaSwipeDelta({dx:-90,dy:12,elapsed:180}),1);
+ assert.equal(mediaSwipeDelta({dx:90,dy:12,elapsed:180,rtl:true}),1);
+ for(const input of [{dx:40,dy:0,elapsed:100},{dx:90,dy:80,elapsed:100},{dx:90,dy:0,elapsed:900},{dx:NaN,dy:0,elapsed:100}])assert.equal(mediaSwipeDelta(input),0);
+});
