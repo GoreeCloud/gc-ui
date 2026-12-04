@@ -66,3 +66,15 @@ Review actual application screenshots at mobile, tablet and desktop sizes across
 Automated checks verify the CSS contracts and some actual Chromium geometry and computed styles. They do not certify aesthetic excellence or accessibility. A generated screenshot proves that the browser rendered something, not that it looks premium.
 
 **Release boundary:** The composition library is alpha. Native OS component parity, actual consumer adoption, signed stable release and complete human accessibility acceptance remain unverified.
+
+## Permanent content-first design direction — founder decision, December 3, 2026
+
+**Generic card-based UI is permanently prohibited.** Native-first, content-first, compact, expressive, intentional, accessible and distinctive is the official direction. Reject card-first dashboards, repetitive card grids, nested cards, boxed navigation shortcuts, oversized banners, redundant text and decorative containers. Use continuous canvases, flat lists and tables, compact toolbars, contextual actions, integrated navigation, adaptive split workspaces, immersive content, time-based canvases, monitoring and search/action-first compositions. A discrete surface (for example a dialog, content preview or isolated security boundary) is permitted only for a documented functional purpose, never as a loophole for a generic card-first layout.
+
+Preserve approved neutral defaults, optional user accents, original icons, tokens, native conventions, readable density, safe areas, privacy, security, accessibility and selective Cloud Lens depth. No new brand palette or competing design system. This direction supersedes older card-first guidance without silently breaking compatibility primitives. Retrofit existing consumers incrementally. Generic card-first UI fails visual acceptance; no affected screen or product may claim visual acceptance or Stable based on nonconforming or unreviewed UI. Whole-workflow rendered, source-linked human review is required; automated checks screen for evidence, not aesthetic quality. Existing accessibility-only advisory treatment and independent mandatory release gates remain unchanged.
+
+Canonical authority: OpenCloud `GoreeCloud/GoreeCloud-Instructions.md` §11 and the existing Exceptional UI Craftsmanship and Purpose-Driven Application Interface Design standards.
+
+### Shared web composition preview
+
+Use `gc-content-first` with `gc-content-toolbar`, `gc-content-workspace` / `gc-content-pane`, `gc-content-list`, `gc-content-table` and `gc-content-media`. Supply native semantic elements and real actions. These opt-in CSS primitives are a source preview; actual layout, device and consumer acceptance remain separate.
