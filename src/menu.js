@@ -50,7 +50,9 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
     const inset = 8;
     const viewportWidth = doc.documentElement.clientWidth || view.innerWidth;
     const viewportHeight = view.innerHeight;
-    const left = Math.max(inset, Math.min(rect.left, viewportWidth - width - inset));
+    const rtl = view.getComputedStyle?.(trigger)?.direction === "rtl";
+    const anchor = rtl ? rect.right - width : rect.left;
+    const left = Math.max(inset, Math.min(anchor, viewportWidth - width - inset));
     const below = rect.bottom + inset;
     const above = rect.top - height - inset;
     const top = below + height <= viewportHeight - inset
@@ -124,7 +126,8 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
   const onTriggerKey = event => {
     // Keep legacy IME process keys under native input control.
     if (event.isComposing || event.keyCode === 229 || event.key === "Process") return;
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const contextKey = event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
+    if (!contextKey && event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     open(event.key === "ArrowUp");
   };
@@ -200,7 +203,11 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
     // Outside click should preserve where the person moved focus.
     if (!showing && !disposed && menu.contains(doc.activeElement)) trigger.focus();
   };
-  const onScroll = () => { if (isOpen()) close(false); };
+  const onScroll = event => {
+    // Scrolling a long menu (including keyboard-induced scrolling) is part
+    // of its workflow. Only scrolling outside the popup invalidates its anchor.
+    if (isOpen() && !menu.contains(event.target)) close(false);
+  };
   trigger.setAttribute("aria-haspopup", "menu");
   trigger.setAttribute("aria-expanded", "false");
   if (menu.id) trigger.setAttribute("aria-controls", menu.id);

@@ -140,3 +140,38 @@ test("legacy rail selection survives unknown URL by default and invalid mode fai
   assert.throws(()=>initNavigationRail(bad.rail,{unknownRoute:"trust-me"}),RangeError);
   assert.equal(bad.win.listeners.size,0);
 });
+
+test("rail keyboard traversal skips filtered and disabled links without changing route",()=>{
+  const f=fixture(), c=f.init();
+  for(const link of f.links){
+    link.closest=selector=>selector==="a[href]"?link:null;
+    link.focus=()=>{f.doc.activeElement=link;};
+  }
+  const key=(link,key,extra={})=>f.nav.emit("keydown",{target:link,key,...extra});
+  assert.equal(key(f.links[0],"ArrowDown").defaultPrevented,true);
+  assert.equal(f.doc.activeElement,f.links[1]);
+  assert.equal(key(f.links[1],"ArrowDown").defaultPrevented,true);
+  assert.equal(f.doc.activeElement,f.links[0]);
+  assert.equal(key(f.links[0],"End").defaultPrevented,true);
+  assert.equal(f.doc.activeElement,f.links[1]);
+  f.links[1].hidden=true;
+  key(f.links[0],"ArrowUp");
+  assert.equal(f.doc.activeElement,f.links[0]);
+  for(const extra of [{isComposing:true},{shiftKey:true},{ctrlKey:true},{defaultPrevented:true}]){
+    const before=f.doc.activeElement;
+    key(f.links[0],"End",extra);assert.equal(f.doc.activeElement,before);
+  }
+  assert.equal(f.links[0].getAttribute("aria-current"),"page");
+  c.dispose();assert.equal(key(f.links[0],"End").defaultPrevented,false);
+});
+test("automatic collapse returns focus from hidden secondary content to toggle",()=>{
+  const f=fixture(), c=f.init();
+  const search={closest:selector=>selector===".gc-navigation-rail__secondary"?search:null};
+  f.rail.contains=el=>el===search;
+  f.toggle.focus=()=>{f.doc.activeElement=f.toggle;};
+  f.doc.activeElement=search;
+  f.media.matches=true;f.media.emit("change");
+  assert.equal(c.collapsed,true);
+  assert.equal(f.doc.activeElement,f.toggle);
+  c.dispose();
+});

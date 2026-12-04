@@ -46,6 +46,11 @@ export function initNavigationRail(rail, { collapsed, unknownRoute = "preserve" 
 
   const apply = next => {
     if (disposed) return false;
+    // A viewport-driven collapse can hide a focused search or secondary
+    // control. Move focus before hiding it, without activating any route.
+    const focused = doc.activeElement;
+    if (next && focused && rail.contains?.(focused) &&
+        focused.closest?.(".gc-navigation-rail__secondary")) toggle.focus();
     isCollapsed = next;
     rail.setAttribute("data-gc-collapsed",String(next));
     shell.setAttribute("data-gc-rail-collapsed",String(next));
@@ -97,10 +102,28 @@ export function initNavigationRail(rail, { collapsed, unknownRoute = "preserve" 
       event.preventDefault();
     }
   };
+  const onKey = event => {
+    if (disposed || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+        event.key === "Process" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target?.closest?.("a[href]");
+    const available = links.filter(item => !item.hidden && !item.closest?.("[hidden]") &&
+      item.getAttribute("aria-disabled") !== "true");
+    const index = available.indexOf(link);
+    if (index < 0) return;
+    let next;
+    if (event.key === "ArrowDown") next = (index + 1) % available.length;
+    else if (event.key === "ArrowUp") next = (index - 1 + available.length) % available.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = available.length - 1;
+    else return;
+    event.preventDefault();
+    available[next].focus();
+  };
   const onToggle = () => setCollapsed(!isCollapsed);
   const onMedia = () => { if (!manual) apply(Boolean(media?.matches)); };
   toggle.addEventListener("click",onToggle);
   nav.addEventListener("click",onClick);
+  nav.addEventListener("keydown",onKey);
   win.addEventListener("hashchange",sync);
   win.addEventListener("popstate",sync);
   media?.addEventListener?.("change",onMedia);
@@ -116,6 +139,7 @@ export function initNavigationRail(rail, { collapsed, unknownRoute = "preserve" 
       disposed = true;
       toggle.removeEventListener("click",onToggle);
       nav.removeEventListener("click",onClick);
+      nav.removeEventListener("keydown",onKey);
       win.removeEventListener("hashchange",sync);
       win.removeEventListener("popstate",sync);
       media?.removeEventListener?.("change",onMedia);

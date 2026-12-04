@@ -77,6 +77,33 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     assert.deepEqual(state.progress,[{value:"3",max:"10"},{value:null,max:null}]);
     assert.equal(state.loadingHidden,true);
     assert.equal(state.placeholders,3);
+    const feedbackMotion=JSON.parse(await browser.evaluate(`(()=>{
+      const loading=document.querySelector('[data-gc-async-state="loading"]'),skeleton=loading.querySelector(".gc-skeleton");
+      const style=getComputedStyle(skeleton),working=document.querySelector("#progress-examples progress:indeterminate");
+      return JSON.stringify({label:loading.querySelector(".gc-async-feedback__message").textContent,
+        animation:style.animationName,iterations:style.animationIterationCount,indeterminate:getComputedStyle(working).display,
+        cardCount:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.equal(feedbackMotion.label,"Example loading state");
+    assert.equal(feedbackMotion.animation,scenario.forcedColors?"none":"gc-loading-pulse");
+    if(!scenario.forcedColors)assert.equal(feedbackMotion.iterations,"3");
+    assert.equal(feedbackMotion.indeterminate==="none",scenario.forcedColors);
+    assert.equal(feedbackMotion.cardCount,0);
+    const lifecycle=JSON.parse(await browser.evaluate(`(()=>{
+      const region=document.querySelector("#task-lifecycle"),advance=document.querySelector("#task-advance"),
+        pause=document.querySelector("#task-pause"),fail=document.querySelector("#task-fail"),restart=document.querySelector("#task-retry");
+      const state=()=>({phase:region.querySelector(".gc-task-feedback").dataset.gcPhase,value:region.querySelector("progress").value});
+      advance.click();pause.click();advance.click();
+      const paused=state(),blocked=advance.disabled;
+      pause.click();advance.click();fail.focus();fail.click();
+      const failed=state(),recovery=region.textContent.includes("Restart to try again"),focus=document.activeElement===restart;
+      restart.click();for(let i=0;i<4;i++)advance.click();
+      const complete=state(),confirmed=region.textContent.includes("All four local steps completed"),disabled=advance.disabled;
+      restart.click();
+      return JSON.stringify({paused,blocked,failed,recovery,focus,complete,confirmed,disabled,restarted:state()});
+    })()`));
+    assert.deepEqual(lifecycle,{paused:{phase:"paused",value:1},blocked:true,failed:{phase:"failed",value:2},
+      recovery:true,focus:true,complete:{phase:"complete",value:4},confirmed:true,disabled:true,restarted:{phase:"working",value:0}});
     assert.deepEqual(state.asyncStates,["loading","offline","error","permission-denied"]);
     assert.equal(state.visibleText,"12");
     assert.equal(state.visibleAccessibleName,"12 example unread mentions");
@@ -144,7 +171,7 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     assert.equal(shot.width,scenario.width);
     for(const state of ["loading","offline","error","permission-denied"]) {
       const visible=await browser.evaluate('((state)=>{const e=document.querySelector("[data-gc-async-state="+state+"]");'+
-        'e.closest(".gc-surface").scrollIntoView({block:"center",behavior:"instant"});'+
+        'e.closest(".gc-feedback-example").scrollIntoView({block:"center",behavior:"instant"});'+
         'const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1;})('+JSON.stringify(state)+')');
       assert.equal(visible,true,"Async review state not visible: "+state+" "+scenario.name);
       await browser.screenshot(join(directory,"gc-ui-review-async-"+state+"-"+scenario.name+".png"));
@@ -152,4 +179,17 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     console.log("Chromium semantic feedback "+scenario.name+
       ": badges, statuses, privacy, progress, async states and layout passed");
   }
+  await browser.setViewport(390,844,{reducedMotion:true});
+  await browser.navigate(base+"/lab/badges.html");
+  const reduced=JSON.parse(await browser.evaluate(`(async()=>{
+    for(let i=0;i<60&&!document.querySelector(".gc-skeleton");i++)await new Promise(resolve=>setTimeout(resolve,50));
+    const skeleton=document.querySelector(".gc-skeleton"),working=document.querySelector("#progress-examples progress:indeterminate");
+    for(let i=0;i<4;i++)document.querySelector("#task-advance").click();
+    const phase=document.querySelector("#task-lifecycle .gc-task-feedback__phase");
+    return JSON.stringify({media:matchMedia("(prefers-reduced-motion:reduce)").matches,
+      skeleton:getComputedStyle(skeleton).animationName,working:getComputedStyle(working).display,
+      complete:getComputedStyle(phase).animationName,phase:phase.textContent});
+  })()`));
+  assert.deepEqual(reduced,{media:true,skeleton:"none",working:"none",complete:"none",phase:"Complete"});
+  console.log("Chromium feedback reduced motion: static loading, progress and completion passed");
 }

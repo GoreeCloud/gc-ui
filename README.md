@@ -30,6 +30,7 @@ Linux graphical clients must still use Qt Quick 6.12.0, Flutter Linux Desktop or
 - **Cloud Canvas / Cloud Surface / Cloud Lens** material hierarchy with solid-glass alternatives.
 - **Neutral** default and optional **Iris / Lagoon / Ember / Moss** accent families, separately defined light and dark palettes, and high-contrast, reduced-motion and reduced-transparency rules.
 - Shared tokens for color, typography, four-pixel spacing, shape, elevation, motion, icon size, control dimensions, breakpoints and z-index.
+- Source candidate: flat content-row actions with stable selection geometry, interruptible detail motion, and opt-in native overlay entrances; action menus preserve internal scrolling, support contextual keyboard activation and RTL anchoring. Reduced-motion and forced-color alternatives remain explicit.
 - Native-first styled buttons, cards, form fields, switches, tabs, chips, badges, alerts, dialogs, accordions, drawers, range sliders, breadcrumbs, steppers, structured detail lists, toolbars, **adaptive collapsible tablet/desktop/web navigation rails**, navigation tables, toasts, progress and loading patterns.
 - An original 24px line-glyph icon set with optional GC icon custom element.
 - Framework-independent JS utilities for themes, reactive custom accents on OS appearance changes, tabs, native disclosure groups, roving button selection, range outputs, modal drawers, dialog focus return and toasts.
@@ -58,7 +59,7 @@ Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and
 
 ## Contracts and documentation
 
-- [Semantic badges, indicators, counts, progress, skeletons, and privacy contract](docs/SEMANTIC_BADGES_INDICATORS.md) — alpha web feedback API and [laboratory examples](lab/badges.html).
+- [Semantic badges, indicators, counts, progress, skeletons, and privacy contract](docs/SEMANTIC_BADGES_INDICATORS.md) — alpha web feedback API and [content-first laboratory examples](lab/badges.html), including bounded loading motion and an explicit local task lifecycle.
 
 - [Design language and semantic roles](docs/DESIGN_LANGUAGE.md)
 - [Component patterns](docs/COMPONENTS.md)
@@ -133,7 +134,7 @@ The founder-approved **GoreeCloud UI Window Command Nodes** are the flat, glyph-
 
 ## Floating bottom navigation
 
-The responsive gc-bottom-nav capsule floats above device gesture insets, with native links, original icons, visible labels, selected-state contrast, mobile reflow and an optional keyboard/route controller. See docs/COMPONENTS.md. Actual routing authorization and native OS navigation remain consumer responsibilities.
+The responsive gc-bottom-nav capsule floats above device gesture insets, with native links, original icons, visible labels, selected-state contrast, mobile reflow and an optional keyboard/route controller. The source candidate adds opt-in, interruptible destination icon motion, computed-direction keyboard navigation, and vertical rail traversal with collapse focus recovery. The content-first reference lab demonstrates container-adaptive, adjustable split workspaces using a native range and reset control, plus integrated contextual actions, a native metadata inspector and optional list density with shared content typography roles. The [media collection lab](lab/media.html) demonstrates a native-dialog viewer of existing local identity assets, compact phone galleries and supplementary touch navigation. See docs/COMPONENTS.md. Actual routing authorization and native OS navigation remain consumer responsibilities.
 
 When a browser `hashchange` or `popstate` leaves the dock's known same-origin destinations, the controller now clears stale `aria-current` and active styling. A recognized route restores exactly one current destination. On initialization it also clears any stale server-rendered current marker for an unrecognized fragment or pathname; an explicit same-document initial marker is retained only when the URL has no fragment. This updates only presentation; consumers remain responsible for real navigation, history state, and authorization.
 

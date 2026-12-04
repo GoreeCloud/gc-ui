@@ -51,3 +51,7 @@ The icon-only presentation visually clips label text without removing it from th
 `tests/navigation-rail.test.js` checks responsive defaults, explicit user override, accessible labels, route synchronization, disabled links, controller disposal and restoration. `tests/browser-smoke.mjs` renders real Chromium desktop (1440×900), tablet (820×900) and phone (390×844) states, checks expansion width, tooltip/readable label, focus, current destination, horizontal overflow and navigation presentation, and saves before/after screenshots.
 
 Manual screen-reader operation (Orca, NVDA, VoiceOver, TalkBack), physical tablet/desktop visual approval, OS text enlargement, RTL and multi-consumer acceptance are separate open gates; a CI pass does not certify them. Native desktop/Android/iOS adapters must separately implement the analogous platform behavior in native UI rather than claiming this web controller is a native SDK. The lab is a development reference and does not make every GoreeCloud consumer automatically compliant.
+
+### Keyboard continuity (web source candidate)
+
+Up/Down and Home/End move focus among visible enabled destinations, without activating links or changing the selected page; Tab and Enter retain their native meanings. Modified or composition keystrokes are not intercepted. Automatic or explicit collapse moves focus from a secondary control that will become hidden to the rail toggle. Keep real navigation and accessible labels intact; this is a source-level web refinement, not native or consumer acceptance.

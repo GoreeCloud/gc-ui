@@ -319,3 +319,69 @@ test("RTL overflowed destinations receive nearest native focus scroll and clean 
  f.nav.emit("focusin",{target:f.links[3]});
  assert.equal(actual.length,1,"Dispose removes focus accommodation");
 });
+
+test("computed direction honors nested overrides and navigation leaves IME and modified keys alone",()=>{
+ const f=fixture();f.doc.documentElement.dir="rtl";
+ f.win.getComputedStyle=()=>({direction:"ltr"});
+ const api=initBottomNavigation(f.nav);
+ for(const extra of [{isComposing:true},{keyCode:229},{shiftKey:true},{defaultPrevented:true}]){
+   f.nav.emit("keydown",{target:f.links[0],key:"ArrowRight",...extra});
+   assert.equal(f.doc.activeElement,null);
+ }
+ const e=f.nav.emit("keydown",{target:f.links[0],key:"ArrowRight"});
+ assert.equal(e.defaultPrevented,true);
+ assert.equal(f.doc.activeElement,f.links[1]);
+ assert.equal(f.links[0].getAttribute("aria-current"),"page");
+ api.dispose();
+});
+test("opt-in dock motion is interruptible, preference-aware, and never delays selection",()=>{
+ const f=fixture();
+ f.nav.classList={contains:name=>name==="gc-bottom-nav--motion"};
+ const preference=element();preference.matches=false;
+ f.win.matchMedia=()=>preference;
+ const moving=()=>f.links.filter(link=>link.getAttribute("data-gc-dock-motion")!==null);
+ const api=initBottomNavigation(f.nav);
+ assert.deepEqual(moving(),[]);
+ api.select(f.links[1]);
+ assert.equal(f.links[1].getAttribute("aria-current"),"page");
+ assert.deepEqual(moving(),[f.links[1]]);
+ api.select(f.links[1]);assert.deepEqual(moving(),[f.links[1]]);
+ api.select(f.links[2]);assert.deepEqual(moving(),[f.links[2]]);
+ preference.matches=true;preference.emit("change");
+ assert.deepEqual(moving(),[]);
+ api.select(f.links[3]);assert.deepEqual(moving(),[]);
+ assert.equal(f.links[3].getAttribute("aria-current"),"page");
+ preference.matches=false;preference.emit("change");
+ assert.deepEqual(moving(),[]);
+ api.select(f.links[0]);assert.deepEqual(moving(),[f.links[0]]);
+ f.win.location.hash="#unknown";api.sync();
+ assert.deepEqual(moving(),[]);
+ assert.ok(f.links.every(link=>link.getAttribute("aria-current")===null));
+ api.select(f.links[0]);api.select(f.links[1]);
+ assert.deepEqual(moving(),[f.links[1]]);
+ api.dispose();assert.deepEqual(moving(),[]);
+});
+
+test("dock selection reads live individual motion preferences even before a change notification",()=>{
+ const f=fixture();
+ f.nav.classList={contains:()=>true};
+ const cachedReduced=element(), cachedForced=element();
+ cachedReduced.matches=false;cachedForced.matches=false;
+ let queries=0, liveReduced=false, liveForced=false;
+ f.win.matchMedia=query=>{
+   if(queries++<2)return query.includes("reduced-motion")?cachedReduced:cachedForced;
+   return {matches:query.includes("reduced-motion")?liveReduced:liveForced};
+ };
+ const moving=()=>f.links.filter(link=>link.getAttribute("data-gc-dock-motion")!==null);
+ const api=initBottomNavigation(f.nav);
+ liveReduced=true;api.select(f.links[1]);assert.deepEqual(moving(),[]);
+ liveReduced=false;liveForced=true;api.select(f.links[2]);assert.deepEqual(moving(),[]);
+ liveForced=false;api.select(f.links[3]);assert.deepEqual(moving(),[f.links[3]]);
+ api.dispose();
+});
+
+test("dock CSS independently suppresses decorative motion in reduced motion and forced colors",()=>{
+ const css=readFileSync(new URL("../src/components.css",import.meta.url),"utf8");
+ assert.match(css,/\@media \(prefers-reduced-motion:no-preference\) and \(forced-colors:none\) \{\s*\.gc-bottom-nav--motion [^}]*animation:gc-dock-destination-enter/);
+ assert.match(css,/\@media \(prefers-reduced-motion:reduce\), \(forced-colors:active\) \{[\s\S]*?\.gc-bottom-nav--motion \.gc-bottom-nav__link > :is\(gc-icon,svg\) \{\s*transition:none!important; animation:none!important/);
+});

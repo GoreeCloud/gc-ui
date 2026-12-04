@@ -233,7 +233,7 @@
               <div><dt>Native support</dt><dd>OS chrome requires a native adapter</dd></div>
             </dl>
           </div>
-          <nav id="demo-window-nav" class="gc-bottom-nav gc-bottom-nav--window" aria-label="Window preview destinations">
+          <nav id="demo-window-nav" class="gc-bottom-nav gc-bottom-nav--window gc-bottom-nav--motion" aria-label="Window preview destinations">
             <a class="gc-bottom-nav__link" href="#rounded-windows" aria-current="page"><gc-icon name="home"></gc-icon><span>Workspace</span></a>
             <a class="gc-bottom-nav__link" href="#foundations"><gc-icon name="sparkle"></gc-icon><span>Design</span></a>
             <a class="gc-bottom-nav__link" href="#components"><gc-icon name="grid"></gc-icon><span>Library</span></a>
@@ -249,7 +249,7 @@
           <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Buttons & actions</h3><div class="gc-cluster">
             <button class="gc-button" type="button" data-demo-toast="Primary action activated">Primary</button>
             <button id="demo-action-trigger" type="button" class="gc-button gc-button--secondary" aria-haspopup="menu" aria-controls="demo-action-menu" aria-expanded="false"><gc-icon name="more"></gc-icon> Action menu</button>
-            <div id="demo-action-menu" class="gc-menu" popover="auto" role="menu" aria-label="Local demo actions">
+            <div id="demo-action-menu" class="gc-menu gc-overlay-motion" popover="auto" role="menu" aria-label="Local demo actions">
               <button type="button" class="gc-menu__item" role="menuitem" data-gc-local-action="preview"><gc-icon name="bell"></gc-icon> Preview notification</button>
               <button type="button" class="gc-menu__item" role="menuitem" data-gc-local-action="system"><gc-icon name="sun"></gc-icon> Follow system theme</button>
               <hr class="gc-menu__divider" aria-hidden="true">
@@ -500,26 +500,26 @@
     </main>
   </div>
 </div>
-<nav id="demo-bottom-nav" class="gc-bottom-nav" aria-label="Primary application destinations">
+<nav id="demo-bottom-nav" class="gc-bottom-nav gc-bottom-nav--motion" aria-label="Primary application destinations">
   <a class="gc-bottom-nav__link" href="#overview" aria-current="page"><gc-icon name="home"></gc-icon><span>Home</span></a>
   <a class="gc-bottom-nav__link" href="#premium"><gc-icon name="sparkle"></gc-icon><span>Design</span></a>
   <a class="gc-bottom-nav__link" href="#components"><gc-icon name="grid"></gc-icon><span>Library</span></a>
   <a class="gc-bottom-nav__link" href="#forms"><gc-icon name="edit"></gc-icon><span>Forms</span></a>
 </nav>
 <div class="gc-toast-region" data-gc-toasts aria-live="polite"></div>
-<dialog class="gc-dialog" id="demo-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
+<dialog class="gc-dialog gc-overlay-motion" id="demo-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-copy">
   <div class="gc-cluster"><span class="gc-lab-small-icon"><gc-icon name="sparkle"></gc-icon></span><span class="gc-badge gc-badge--brand">Cloud Lens</span></div>
   <h2 class="gc-title" id="dialog-title" style="margin-block:20px 12px">Interfaces with intention.</h2>
   <p id="dialog-copy" class="gc-support">This native dialog uses the browser's keyboard and focus behavior, with a purposeful elevated surface and clear way back.</p>
   <div class="gc-dialog__actions"><button class="gc-button gc-button--outline" id="dialog-cancel" type="button">Close preview</button><button class="gc-button" id="dialog-confirm" type="button">Looks good</button></div>
 </dialog>
-<dialog id="demo-drawer" class="gc-drawer" aria-labelledby="demo-drawer-title">
+<dialog id="demo-drawer" class="gc-drawer gc-overlay-motion" aria-labelledby="demo-drawer-title">
   <div class="gc-drawer__header"><h2 id="demo-drawer-title" class="gc-heading">GoreeCloud drawer</h2><button class="gc-button gc-button--icon gc-button--quiet" id="demo-drawer-close" type="button" aria-label="Close side drawer"><gc-icon name="close"></gc-icon></button></div>
   <p class="gc-support">A native modal side panel with Escape support and focus return. No account settings are modified.</p>
   <nav class="gc-nav" aria-label="Drawer destinations"><a href="#foundations">Foundations</a><a href="#components">Components</a><a href="#patterns">Patterns</a></nav>
 </dialog>
 
-<dialog class="gc-command" id="command-dialog" aria-labelledby="command-title" aria-describedby="command-hint">
+<dialog class="gc-command gc-overlay-motion" id="command-dialog" aria-labelledby="command-title" aria-describedby="command-hint">
   <div class="gc-command__header"><h2 class="gc-heading" id="command-title">Quick commands</h2><span class="gc-kbd">Esc to close</span></div>
   <label class="gc-label" for="command-search">Find an action</label>
   <input id="command-search" class="gc-input gc-command__search" type="search" placeholder="Search commands" autocomplete="off" aria-describedby="command-hint">

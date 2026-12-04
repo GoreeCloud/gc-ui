@@ -6,8 +6,12 @@
   <title>Semantic feedback | GoreeCloud UI laboratory</title>
   <link rel="stylesheet" href="../src/tokens.css" />
   <link rel="stylesheet" href="../src/components.css" />
+  <style>
+    main > .gc-content-pane { border-block-start:1px solid var(--gc-outline-soft); border-inline-start:0!important; padding-inline:0; }
+    .gc-feedback-example + .gc-feedback-example { border-block-start:1px solid var(--gc-outline-soft); }
+  </style>
 </head>
-<body class="gc-app">
+<body class="gc-app gc-content-first">
   <main class="gc-container gc-stack" style="padding-block:var(--gc-space-8)">
     <header>
       <p class="gc-support">GoreeCloud UI · alpha component laboratory</p>
@@ -20,16 +24,16 @@
         </select>
       </div>
     </header>
-    <section class="gc-card gc-stack" aria-labelledby="family-heading">
+    <section class="gc-content-pane gc-stack" aria-labelledby="family-heading">
       <h2 id="family-heading" class="gc-heading">Badge families</h2>
       <div id="badge-examples" class="gc-cluster"></div>
     </section>
-    <section class="gc-card gc-stack" aria-labelledby="status-heading">
+    <section class="gc-content-pane gc-stack" aria-labelledby="status-heading">
       <h2 id="status-heading" class="gc-heading">Status and activity</h2>
       <div id="status-examples" class="gc-cluster"></div>
       <div id="progress-examples" class="gc-stack"></div>
     </section>
-    <section class="gc-card gc-stack" aria-labelledby="notification-heading">
+    <section class="gc-content-pane gc-stack" aria-labelledby="notification-heading">
       <h2 id="notification-heading" class="gc-heading">Notification privacy</h2>
       <p class="gc-support">Numeric example versus a private, redacted activity marker.</p>
       <div id="count-examples" class="gc-cluster"></div>
@@ -39,10 +43,21 @@
       </form>
       <p id="count-result" class="gc-support" role="status" aria-live="polite"></p>
     </section>
-    <section class="gc-card gc-stack" aria-labelledby="async-heading">
+    <section class="gc-content-pane gc-stack" aria-labelledby="async-heading">
       <h2 id="async-heading" class="gc-heading">Async lifecycle</h2>
-      <p class="gc-support">Skeleton for predictable content; labeled fallbacks for failed or offline data.</p>
-      <div id="async-examples" class="gc-grid gc-grid--two"></div>
+      <p class="gc-support">Bounded loading motion for predictable content; readable fallbacks for failed or offline data.</p>
+      <div id="async-examples" class="gc-stack"></div>
+      <div class="gc-feedback-example gc-stack">
+        <h3 class="gc-heading">Local task lifecycle</h3>
+        <p class="gc-support">Advance a simulated task manually. No files or network requests are involved.</p>
+        <div id="task-lifecycle" class="gc-stack" aria-live="polite" aria-atomic="true"></div>
+        <div class="gc-context-actions" role="group" aria-label="Local task actions">
+          <button type="button" class="gc-button" id="task-advance">Advance</button>
+          <button type="button" class="gc-button gc-button--quiet" id="task-pause">Pause</button>
+          <button type="button" class="gc-button gc-button--quiet" id="task-fail">Simulate failure</button>
+          <button type="button" class="gc-button gc-button--quiet" id="task-retry">Restart</button>
+        </div>
+      </div>
     </section>
   </main>
   <script type="module">
@@ -90,12 +105,46 @@
     const async = document.getElementById('async-examples');
     for (const state of ['loading','offline','error','permission-denied']) {
       const region = document.createElement('div');
-      region.className = 'gc-surface gc-stack';
-      region.style.padding = 'var(--gc-space-4)';
+      region.className = 'gc-feedback-example gc-stack';
+      region.style.paddingBlock = 'var(--gc-space-3)';
       const heading = document.createElement('strong'); heading.textContent = state;
       region.append(heading, createAsyncFeedback({ state, label:`Example ${state} state` }));
       async.append(region);
     }
+    // Explicit local actions, no elapsed-time estimate, auto-completion or network.
+    const lifecycle = document.getElementById('task-lifecycle');
+    const advance = document.getElementById('task-advance');
+    const pause = document.getElementById('task-pause');
+    const fail = document.getElementById('task-fail');
+    const restart = document.getElementById('task-retry');
+    let phase = 'working', done = 0;
+    function renderTask() {
+      lifecycle.replaceChildren(createTaskProgress({ label:'Local sample task', phase, done, total:4, confirmed:phase==='complete' }));
+      if (phase==='failed') lifecycle.append(createAsyncFeedback({state:'error',label:'Simulated failure. Restart to try again.'}));
+      else if (phase==='complete') lifecycle.append(createAsyncFeedback({state:'ready',label:'All four local steps completed.'}));
+      advance.disabled = phase!=='working';
+      pause.disabled = !['working','paused'].includes(phase);
+      pause.textContent = phase==='paused'?'Resume':'Pause';
+      fail.disabled = !['working','paused'].includes(phase);
+      // If the current control becomes unavailable, retain a usable focus target.
+      if ([advance,pause,fail].includes(document.activeElement) && document.activeElement.disabled) restart.focus();
+    }
+    advance.addEventListener('click',()=>{
+      if (phase!=='working') return;
+      if (++done===4) phase='complete';
+      renderTask();
+    });
+    pause.addEventListener('click',()=>{
+      if (!['working','paused'].includes(phase)) return;
+      phase=phase==='working'?'paused':'working';
+      renderTask();
+    });
+    fail.addEventListener('click',()=>{
+      if (!['working','paused'].includes(phase)) return;
+      phase='failed';renderTask();
+    });
+    restart.addEventListener('click',()=>{phase='working';done=0;renderTask();});
+    renderTask();
   </script>
 </body>
 </html>

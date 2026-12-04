@@ -90,7 +90,8 @@ test("task progress is indeterminate unless measured, and success requires proof
 
 test("skeleton placeholders are non-announced and terminal states are not endless skeletons", () => {
   const loading = createAsyncFeedback({ label: "Loading message list", rows: 4 }, doc);
-  assert.equal(loading.children.length, 4);
+  assert.equal(loading.children.length, 5);
+  assert.equal(loading.children[4].textContent, "Loading message list");
   assert.equal(loading.children[0].getAttribute("aria-hidden"), "true");
   assert.equal(loading.getAttribute("aria-label"), "Loading message list");
   for (const state of ASYNC_STATES.filter(x => x !== "loading")) {
@@ -111,4 +112,22 @@ test("official package exports, styling and theme-independent semantic colors", 
   assert.match(css, /\[data-gc-tone="positive"\].*--gc-positive/);
   assert.match(css, /@media \(forced-colors:active\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
+});
+
+test("unmeasured stopped tasks show text instead of indeterminate progress", () => {
+  for (const phase of ["queued", "paused", "failed"]) {
+    const region = createTaskProgress({ label: "Local operation", phase }, doc);
+    assert.ok(!region.children.some(child => child.tagName === "progress"));
+    assert.match(flatten(region), /Local operation/);
+    assert.match(flatten(region), new RegExp(phase));
+  }
+  const measured = createTaskProgress({label:"Local transfer",phase:"paused",done:3,total:10},doc);
+  assert.equal(measured.children[0].tagName,"progress");
+  assert.match(flatten(measured), /3 \/ 10/);
+});
+test("loading has a visible label and a bounded, preference-gated motion treatment",()=>{
+  const css = readFileSync(new URL("../src/components.css", import.meta.url), "utf8");
+  assert.match(css,/animation:gc-loading-pulse calc\(2 \* var\(--gc-motion-slow\)\) var\(--gc-ease\) 3/);
+  assert.match(css,/\.gc-app \.gc-skeleton \{ animation:none!important; transition:none!important/);
+  assert.ok(!css.includes("gc-shimmer"));
 });
