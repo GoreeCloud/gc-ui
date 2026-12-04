@@ -51,14 +51,14 @@
     <header class="gc-lab-toolbar gc-lens">
       <div class="gc-lab-breadcrumb"><span>UI Studio</span><span aria-hidden="true">/</span><strong id="gc-lab-current-section">Design Language</strong></div>
       <div class="gc-lab-toolbar-controls" role="group" aria-label="Display preferences">
-        <label class="gc-lab-compact-label" for="appearance">Appearance</label>
+        <div class="gc-lab-preference"><label class="gc-lab-compact-label" for="appearance">Appearance</label>
         <select class="gc-select gc-lab-select" id="appearance" aria-label="Appearance">
           <option value="auto">System</option><option value="light" selected>Light</option><option value="dark">Dark</option>
-        </select>
-        <label class="gc-lab-compact-label" for="accent">Accent</label>
+        </select></div>
+        <div class="gc-lab-preference"><label class="gc-lab-compact-label" for="accent">Accent</label>
         <select class="gc-select gc-lab-select" id="accent" aria-label="Accent color family">
           <option value="neutral" selected>Neutral</option><option value="iris">Iris</option><option value="lagoon">Lagoon</option><option value="ember">Ember</option><option value="moss">Moss</option>
-        </select>
+        </select></div>
         <fieldset class="gc-lab-toolbar-accessibility">
           <legend>Accessibility</legend>
           <div class="gc-lab-toolbar-accessibility-switches">
@@ -87,7 +87,6 @@
         <nav class="gc-lab-overview-links" aria-label="Open working examples">
           <a href="./content-first.html"><gc-icon name="folder"></gc-icon><span><strong>File workspace</strong><small>Browse, search and read sample documents</small></span><gc-icon name="chevronRight"></gc-icon></a>
           <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span><strong>Window controls</strong><small>Test the actual window and command nodes</small></span><gc-icon name="chevronRight"></gc-icon></a>
-          <a href="#components"><gc-icon name="list"></gc-icon><span><strong>Component reference</strong><small>Use live controls, tables and feedback</small></span><gc-icon name="chevronRight"></gc-icon></a>
         </nav>
       </section>
 
@@ -138,7 +137,7 @@
           <div class="gc-showcase__content">
             <span class="gc-overline">Material study / 01—03</span>
             <h3 class="gc-showcase__title">Depth where it earns its place.</h3>
-            <p class="gc-showcase__lead">A workspace is built from relationships, not effects. Canvas establishes context, Surface keeps information steady, and Lens makes nearby actions reachable without taking over the page.</p>
+            <p class="gc-showcase__lead">Canvas provides context, Surface keeps content readable, and Lens keeps nearby actions reachable.</p>
             <div class="gc-showcase__actions">
               <a class="gc-button gc-button--lg gc-button--round" href="#components"><gc-icon name="grid"></gc-icon> Component reference</a>
               <a class="gc-button gc-button--outline gc-button--lg gc-button--round" href="#foundations">Explore foundations</a>
@@ -157,9 +156,9 @@
                 <span class="gc-studio-reading-title"><strong>Reading space</strong><small>SURFACE / SOLID MATERIAL</small></span>
               </header>
               <div class="gc-studio-reading-content">
-                <span class="gc-studio-reading-eyebrow">A MATERIAL WITH A PURPOSE</span>
-                <h4>Give the work room.</h4>
-                <p>Clear type, even rhythm and a dependable surface keep essential content comfortably in view.</p>
+                
+                <h4>Readable content</h4>
+                <p>Use a solid, readable surface for essential information.</p>
                 <div class="gc-studio-reading-divider" aria-hidden="true"></div>
                 <div class="gc-studio-reading-detail">
                   <span>Reading contrast</span><strong>Semantic foreground</strong>
@@ -500,7 +499,7 @@
           <div id="icon-grid" class="gc-studio-icon-groups" aria-label="GoreeCloud icon catalogue"></div>
         </div>
       </section>
-      <footer class="gc-lab-footer"><span>GoreeCloud UI • 1.1.0 candidate</span><span>Clear by default. Consistent by nature. Fluid by design.</span></footer>
+      <footer class="gc-lab-footer"><span>GoreeCloud UI · 1.1.0 candidate</span></footer>
     </main>
   </div>
 </div>

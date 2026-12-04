@@ -918,9 +918,11 @@ try {
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:3});
-    if(width===320) assert.ok(layout.selectWidth>=250,
-      "At narrow widths, native theme select must remain readable: "+JSON.stringify(layout));
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    if(width<=390){
+      assert.ok(layout.selectWidth>=112,"Compact native theme select must stay readable: "+JSON.stringify(layout));
+      assert.ok(layout.toolbarHeight<=240,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));
+    }
     const live=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,c=document.querySelector("#contrast"),t=document.querySelector("#transparency");'+
       'c.click();t.click();const enabled={contrast:root.dataset.gcContrast,transparency:root.dataset.gcTransparency};'+
