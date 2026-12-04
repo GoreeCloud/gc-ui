@@ -50,7 +50,7 @@ test("founder-approved WCNs remain the actual interactive preview, with no fake 
   const hero=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
   assert.match(hero,/id="gc-lab-hero-title">GoreeCloud UI Studio<\/h1>/);
-  assert.match(hero,/aria-label="Open working examples"/);
+  assert.match(hero,/aria-label="Applications and design references"/);
   assert.match(hero,/href="#rounded-windows"/);
   assert.doesNotMatch(hero,/gc-lab-scene|gc-lab-preview/);
   assert.doesNotMatch(hero,/data-gc-window-command=/);

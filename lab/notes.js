@@ -49,5 +49,9 @@ for(const field of [title,body])field.addEventListener("input",()=>{const n=curr
 pin.addEventListener("click",()=>{const n=current();if(!n)return;n.pinned=!n.pinned;renderList();updateMeta();});
 $("new-note").addEventListener("click",()=>{const n={id:nextId++,title:"",body:"",category:"Personal",pinned:false};notes.push(n);search.value="";select(n.id,{focus:true});title.focus();});
 $("return-notes").addEventListener("click",()=>{document.body.dataset.noteView="library";const b=list.querySelector('[aria-pressed="true"]');(b||$("library-heading")).focus();});
-compact.addEventListener("change",()=>{if(compact.matches&&document.activeElement?.closest(".notes-editor"))document.body.dataset.noteView="editor";});
+compact.addEventListener("change",()=>{
+  if(!compact.matches)return;
+  const active=document.activeElement;
+  document.body.dataset.noteView=active?.closest(".notes-editor")?"editor":"library";
+});
 select(selected);

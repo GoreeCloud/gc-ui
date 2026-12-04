@@ -98,3 +98,16 @@
  .photo-viewer footer button { padding-inline:var(--gc-space-1); min-inline-size:0; }
  .photo-viewer footer button gc-icon { display:none; }
 }
+
+/* Actual album imagery, not abstract filler. On compact screens preserve playback reach. */
+.music-cover { margin:0; min-inline-size:0; }
+.music-cover img { display:block; inline-size:100%; aspect-ratio:1; object-fit:cover; background:#000; }
+.music-cover figcaption { margin-block-start:var(--gc-space-2); font-size:var(--gc-type-label); overflow-wrap:anywhere; }
+.photo-tile img { background:#000; }
+.photo-unavailable { display:grid; place-items:center; min-block-size:100px; padding:var(--gc-space-3); color:var(--gc-text-soft); background:var(--gc-canvas); text-align:center; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+ .photo-grid .photo-tile:last-child:nth-child(odd) { grid-column:1 / -1; }
+ .photo-grid .photo-tile:last-child:nth-child(odd) img { aspect-ratio:16/9; }
+ .music-cover { display:none; }
+}
+@media(forced-colors:active) { .photo-unavailable { border:1px solid CanvasText; } }

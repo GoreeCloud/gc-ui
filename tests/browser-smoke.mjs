@@ -381,6 +381,7 @@ try {
   for(const [width,dark] of [[320,false],[390,true],[900,true],[1440,false]]) {
     await browser.setViewport(width,844,{dark,reducedMotion:true});
     await browser.navigate(base+"/lab/notes.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-notes-"+width+".png"));
     const notes=JSON.parse(await browser.evaluate(`(()=>{
       const $=id=>document.getElementById(id),list=$("note-list"),search=$("note-search");
       $("appearance").value="${dark?"dark":"light"}";$("appearance").dispatchEvent(new Event("change"));
@@ -411,6 +412,7 @@ try {
     delete notes.titleSize;
     assert.deepEqual(notes,{original:4,editorVisible:true,filtered:true,selected:true,words:true,safe:true,pinned:true,empty:true,retained:true,noOverflow:true,cards:0});
     await browser.navigate(base+"/lab/tasks.html");
+    if(width===390||width===1440) await browser.screenshot(join(contentFirstShots,"gc-ui-tasks-"+width+".png"));
     const tasks=JSON.parse(await browser.evaluate(`(()=>{
       const $=id=>document.getElementById(id),input=$("task-title"),form=$("add-task");
       $("appearance").value="${dark?"dark":"light"}";$("appearance").dispatchEvent(new Event("change"));
@@ -480,6 +482,40 @@ try {
     assert.deepEqual(music,{loaded:true,next:true,nextLoaded:true,previous:true,previousLoaded:true,noOverflow:true});
     console.log("Chromium photos/calendar/music @ "+width+"px: media decoding, workflows and reflow passed");
   }
+  // Stress the independent applications rather than treating Studio reflow as
+  // proof of the entire reference suite. Deliberate local scroll is permitted.
+  for(const page of ["content-first","notes","tasks","photos","calendar","music"]) {
+    for(const [width,forcedColors,scale] of [[320,false,200],[390,true,200],[390,false,400]]) {
+      await browser.setViewport(width,844,{dark:true,reducedMotion:true,forcedColors});
+      await browser.navigate(base+"/lab/"+page+".html");
+      const evidence=JSON.parse(await browser.evaluate(`(()=>{
+        const root=document.documentElement;root.dir="rtl";root.style.fontSize="${scale}%";
+        const appearance=document.querySelector("#appearance");appearance.value="auto";appearance.dispatchEvent(new Event("change"));
+        if("${page}"==="notes")document.querySelector("#note-list button").click();
+        if("${page}"==="photos")document.querySelector("#photo-grid button").click();
+        const viewport=root.clientWidth;
+        return JSON.stringify({viewport,scroll:root.scrollWidth,auto:root.dataset.gcTheme==="auto",focusVisible:!!document.activeElement,overflow:[...document.querySelectorAll("main button,main input,main select,dialog[open] button")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.left< -2||r.right>viewport+2)}).map(e=>e.id||e.className)});
+      })()`));
+      assert.equal(evidence.auto,true,page+" System appearance");
+      assert.ok(evidence.scroll<=evidence.viewport+1,page+" RTL "+scale+"% reflow "+JSON.stringify(evidence));
+      assert.deepEqual(evidence.overflow,[],page+" control containment @ "+scale+"%");
+    }
+    console.log("Chromium "+page+": RTL, enlarged text, forced-colors and System appearance checks passed");
+  }
+  await browser.setViewport(390,844,{reducedMotion:true});
+  await browser.navigate(base+"/lab/photos.html");
+  const recovery=JSON.parse(await browser.evaluate(`(async()=>{
+    const $=id=>document.getElementById(id);
+    document.querySelector('[data-photo="earth"]').click();
+    $("photo-full").dispatchEvent(new Event("error"));
+    const error=$("photo-full").hidden&&!$("photo-error").hidden;
+    $("photo-next").click();
+    await $("photo-full").decode();
+    const restored=!$("photo-full").hidden&&$("photo-error").hidden;
+    $("photo-close").click();await new Promise(r=>setTimeout(r,40));
+    return JSON.stringify({error,restored,focus:document.activeElement.dataset.photo==="earth"});
+  })()`));
+  assert.deepEqual(recovery,{error:true,restored:true,focus:true});
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{

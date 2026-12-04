@@ -57,7 +57,7 @@ function enterPreview() {
   ], { duration: milliseconds, easing: style.getPropertyValue("--gc-ease").trim() || "ease" });
 }
 appearance.addEventListener("change", () => {
-  if (["light", "dark"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
+  if (["light", "dark", "auto"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
 });
 function select(row, { animate = false } = {}) {
   if (row === selected) return;

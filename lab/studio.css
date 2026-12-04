@@ -981,3 +981,12 @@
 @media (forced-colors:active) {
   .gc-app #demo-action-menu .gc-menu__item:disabled { color:GrayText; }
 }
+
+/* Phase 7: compact, grouped index; no repeated category tags or tile shells. */
+.gc-app .gc-lab-overview-links a { min-block-size:var(--gc-control-lg); padding-block:var(--gc-space-2); }
+.gc-app .gc-lab-overview-links a > span { gap:2px; }
+.gc-app .gc-lab-overview-links a small { line-height:1.35; }
+.gc-app .gc-studio-index-divider { display:flex; align-items:baseline; justify-content:space-between; gap:var(--gc-space-2); flex-wrap:wrap; margin-block-start:var(--gc-space-6); padding-block:var(--gc-space-2); }
+.gc-app .gc-studio-index-divider h2 { font-size:var(--gc-type-heading); font-weight:650; margin:0; letter-spacing:-.02em; }
+.gc-studio-index-divider > * { min-inline-size:0; max-inline-size:100%; overflow-wrap:anywhere; }
+@media(max-width:600px) { .gc-studio-index-head { margin-block-start:var(--gc-space-4); } }
