@@ -128,14 +128,53 @@ function gate(reportPath, items) {
   }
   process.stdout.write(`Evidence contract passed for ${report.product} (${items.length} reviewed criteria, ${seen.size} rendered surfaces). Human visual signoff remains independent.\n`);
 }
+
+function fidelity(reportPath, expectedSha) {
+  const report = readJson(reportPath);
+  ensure(/^[a-f0-9]{40}$/.test(expectedSha ?? "") && report.sourceSha === expectedSha, "VFS source SHA mismatch");
+  const v = report.fidelity;
+  ensure(v?.schema === "gc.visual-fidelity.v1", "VFS evidence required");
+  ensure(meaningful(v.independentReviewer, 3), "Independent visual reviewer required");
+  ensure(v.independentReviewer !== v.implementer && meaningful(v.implementer, 3), "Separate implementer and reviewer required");
+  ensure(v.approval?.status === "approved" && meaningful(v.approval.reference, 10) && meaningful(v.approval.approvedBy, 3), "Founder reference approval required");
+  ensure(v.review?.status === "pass" && meaningful(v.review.evidence, 15), "Independent visual signoff required");
+  ensure(v.accessibility?.status === "pass" && meaningful(v.accessibility.evidence, 15), "Accessibility evidence required");
+  ensure(v.device?.status === "pass" && meaningful(v.device.evidence, 15), "Target-device evidence required");
+  ensure(Array.isArray(v.comparisons) && v.comparisons.length === report.surfaces.length, "One matched comparison per reviewed surface required");
+  ensure(unique(v.comparisons.map(c => c.surfaceId)), "Duplicate matched surface");
+  const check = (items, name, minimum, percent) => {
+    ensure(Array.isArray(items) && items.length >= minimum, name + ": insufficient predeclared checks");
+    ensure(unique(items.map(c => c.id)), name + ": duplicate check IDs");
+    ensure(items.every(c => meaningful(c.id, 2) && meaningful(c.expectation, 10) && meaningful(c.observation, 10) && ["critical","major","minor"].includes(c.severity) && ["pass","fail"].includes(c.status)), name + ": invalid check or missing observation");
+    ensure(items.every(c => c.status === "pass" || c.severity === "minor"), name + ": unresolved critical/major deviation");
+    ensure(items.filter(c => c.status === "pass").length * 100 >= items.length * percent, name + ": below threshold");
+  };
+  for (const surface of report.surfaces) {
+    const c = v.comparisons.find(x => x.surfaceId === surface.id);
+    ensure(c && meaningful(c.referenceRevision, 5) && meaningful(c.checklistRevision, 5) && meaningful(c.matchedConditions, 20), "Missing matched reference/checklist/conditions for " + surface.id);
+    ensure(c.reference && c.actual, "Reference and actual image required");
+    safeEvidence(reportPath,c.reference);
+    safeEvidence(reportPath,c.actual);
+    ensure(c.reference.sha256 !== c.actual.sha256, "Reference and actual evidence must be independently captured");
+    ensure(surface.evidence.some(e => e.path === c.actual.path && e.sha256 === c.actual.sha256), "Actual comparison not bound to reviewed surface");
+    check(c.layout, "Layout/composition", 20, 95);
+    check(c.typography, "Typography/spacing", 20, 95);
+    check(c.tokens, "Approved tokens", 1, 100);
+    ensure(c.genericCardViolations === 0 && meaningful(c.cardReview, 15), "Generic card-layout violation or missing review");
+    ensure(Array.isArray(c.deviations) && c.deviations.every(d => d.severity === "minor" && meaningful(d.description, 10) && meaningful(d.disposition, 10)), "Unresolved or unreviewed material deviation");
+  }
+  process.stdout.write("VFS evidence structure passed; independent reference provenance, capture and review must still be verified.\n");
+}
+
 try {
   const items = rubric().criteria;
   const [flag, path, extra] = process.argv.slice(2);
-  ensure(!extra, "Unexpected extra argument");
+  ensure(process.argv.slice(2).length <= 3 && (!extra || flag === "--fidelity"), "Unexpected extra argument");
   if (flag === "--registry" && !path) process.stdout.write("20-point rubric is structurally valid.\n");
   else if (flag === "--init" && path) init(resolve(path), items);
   else if (flag === "--gate" && path) gate(resolve(path), items);
-  else throw new Error("Usage: node scripts/visual-review.mjs --registry | --init report.json | --gate report.json");
+  else if (flag === "--fidelity" && path && extra) { gate(resolve(path), items); fidelity(resolve(path), extra); }
+  else throw new Error("Usage: node scripts/visual-review.mjs --registry | --init report.json | --gate report.json | --fidelity report.json source-sha");
 } catch (error) {
   process.stderr.write(`Visual-review gate: ${error.message}\n`);
   process.exitCode = 1;

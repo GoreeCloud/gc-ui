@@ -94,3 +94,35 @@ test("evidence cannot point to an absolute or escaping path", () => {
     assert.match(run("--gate", f.reportPath).stderr, /relative and safe/i);
   } finally { f.dispose(); }
 });
+
+function fidelityFixture() {
+  const f=fixture();
+  const reference=Buffer.concat([tinyPng,Buffer.from("synthetic-reference-fixture")]);
+  writeFileSync(join(f.dir,"reference.png"),reference);
+  const checks=(n)=>Array.from({length:n},(_,i)=>({id:"check-"+i,expectation:"Predeclared reference requirement",observation:"Synthetic fixture observation",severity:"minor",status:"pass"}));
+  f.report.fidelity={schema:"gc.visual-fidelity.v1",implementer:"Fixture implementer",independentReviewer:"Fixture reviewer",
+    approval:{status:"approved",reference:"Synthetic test approval",approvedBy:"Fixture founder"},
+    review:{status:"pass",evidence:"Synthetic review receipt"},accessibility:{status:"pass",evidence:"Synthetic accessibility receipt"},device:{status:"pass",evidence:"Synthetic target-device receipt"},
+    comparisons:f.report.surfaces.map(s=>({surfaceId:s.id,referenceRevision:"fixture-reference",checklistRevision:"fixture-checklist",matchedConditions:"Synthetic matched viewport and theme",reference:{path:"reference.png",sha256:createHash("sha256").update(reference).digest("hex")},actual:s.evidence[0],layout:checks(20),typography:checks(20),tokens:checks(1),genericCardViolations:0,cardReview:"Synthetic content-first review",deviations:[]}))};
+  return f;
+}
+test("VFS evidence accepts exact source and 95 percent minor-only layout threshold",()=>{
+  const f=fidelityFixture();try{
+    f.report.fidelity.comparisons[0].layout[0].status="fail";
+    f.save();const r=run("--fidelity",f.reportPath,f.report.sourceSha);assert.equal(r.status,0,r.stderr);
+    assert.notEqual(run("--fidelity",f.reportPath,"b".repeat(40)).status,0);
+    f.report.fidelity.comparisons[0].layout[1].status="fail";f.save();assert.match(run("--fidelity",f.reportPath,f.report.sourceSha).stderr,/below threshold/);
+  }finally{f.dispose();}
+});
+test("VFS blocks missing references, major defects, token failure, generic cards and duplicate surface",()=>{
+  const cases=[
+    c=>{delete c.reference;},
+    c=>{c.typography[0].severity="major";c.typography[0].status="fail";},
+    c=>{c.tokens[0].status="fail";},
+    c=>{c.genericCardViolations=1;},
+    c=>{c.layout[1].id=c.layout[0].id;},
+    c=>{c.reference=c.actual;}
+  ];
+  for(const mutate of cases){const f=fidelityFixture();try{mutate(f.report.fidelity.comparisons[0]);f.save();assert.notEqual(run("--fidelity",f.reportPath,f.report.sourceSha).status,0);}finally{f.dispose();}}
+  const f=fidelityFixture();try{f.report.fidelity.comparisons.pop();f.save();assert.notEqual(run("--fidelity",f.reportPath,f.report.sourceSha).status,0);delete f.report.fidelity;f.save();assert.notEqual(run("--fidelity",f.reportPath,f.report.sourceSha).status,0);}finally{f.dispose();}
+});
