@@ -22,6 +22,10 @@ Every glyph must accurately and recognizably represent the specific action, dest
 
 The existing original catalogue remains original; this directive permits suitable third-party additions subject to provenance and review, but does not itself import assets, certify consumer compliance or change release gates.
 
+### Application-purpose iconography — December 4, 2026
+
+Iconography must match the application's real purpose or description in addition to each glyph's individual action. Select domain-specific navigation and feature symbols: financial accounts and payments for banking, photos and albums for photography, playback and recording for video, and appropriate model, assistant and generation symbols for AI. Do not make unrelated products interchangeable through generic icons. Maintain a coherent GC UI family while creating missing glyphs or integrating suitably licensed third-party glyphs when appropriate. Review both product-purpose fit and control-level meaning in actual rendered workflows.
+
 ## JavaScript API
 
 Import `ICON_NAMES`, `hasIcon`, `iconSvg` from `@goreecloud/ui/icons` or the primary module. `iconSvg(name, { size: 24, decorative: true })` accepts only predefined glyph names and a bounded size. `gc-icon` is a progressive enhancement provided by `defineCustomElements()`.
