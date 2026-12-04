@@ -95,6 +95,37 @@
 @media (prefers-reduced-motion:reduce) {
   .gc-content-first .gc-content-action { transition:none; }
 }
+/* Content typography uses the existing type scale. Keep filenames and metadata
+   fully visible at every density, and leave prose at its readable measure. */
+.gc-content-first .gc-content-heading {
+  font-size:var(--gc-type-section); line-height:1.25;
+  letter-spacing:normal; font-weight:700; overflow-wrap:anywhere;
+  margin-block:0 var(--gc-space-2);
+}
+.gc-content-first .gc-content-meta {
+  color:var(--gc-text-soft); font-size:var(--gc-type-support);
+  line-height:1.5; font-weight:400; letter-spacing:normal; overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-numeric { font-variant-numeric:tabular-nums; }
+.gc-content-first .gc-content-prose {
+  max-inline-size:var(--gc-content-readable); min-inline-size:0;
+  font-size:var(--gc-type-body); line-height:var(--gc-line-body);
+  overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-prose :is(h2,h3,h4) {
+  text-wrap:balance; letter-spacing:normal;
+}
+.gc-content-first .gc-content-prose p { text-wrap:pretty; }
+.gc-content-first .gc-content-row-label {
+  display:grid; gap:var(--gc-space-1); flex:1; min-inline-size:0;
+  font-size:var(--gc-type-body); line-height:1.35; overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-row-label > strong { font-weight:650; }
+.gc-content-first .gc-content-row-label > .gc-content-meta { color:inherit; }
+.gc-content-first .gc-content-action:not([aria-pressed="true"]) .gc-content-meta { color:var(--gc-text-soft); }
+.gc-content-first [data-gc-density="compact"] .gc-content-action {
+  min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-1);
+}
 /* Contextual actions and inspectors sit within the content hierarchy,
    without another raised container. */
 .gc-content-first .gc-context-actions {

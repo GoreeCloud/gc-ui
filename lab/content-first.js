@@ -122,3 +122,15 @@ document.querySelector("#workspace-reset").addEventListener("click", () => {
 });
 updateWorkspaceWidth();
 document.querySelector("#workspace-controls").hidden = false;
+
+// Density affects spacing only, never hides metadata or reduces body type.
+// No persistence; the native select remains keyboard and touch operable.
+const density = document.querySelector("#density");
+function applyDensity() {
+  if (["comfortable","compact"].includes(density.value)) {
+    document.querySelector("#files").dataset.gcDensity = density.value;
+  }
+}
+density.addEventListener("change", applyDensity);
+applyDensity();
+document.querySelector("#density-control").hidden = false;

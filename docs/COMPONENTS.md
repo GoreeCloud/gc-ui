@@ -285,3 +285,7 @@ Wrap a `gc-content-workspace` in `gc-adaptive-workspace` within a content-first 
 ### Integrated contextual actions and inspectors (web source candidate)
 
 Use `gc-context-actions` for visible, named groups of real actions associated with selected content, and native `details.gc-content-inspector` with a descriptive summary and semantic definition list for supplementary metadata. Both sit within the continuous content pane, without elevated cards. Keep the disclosure native and keyboard-operable; on narrow containers metadata becomes a single column. Only expose actions and metadata for the actual selection. When an action hides itself, restore focus to an appropriate remaining control before hiding it. The local file lab demonstrates show-in-list, clear selection and sample-derived details; it neither retrieves storage metadata nor executes service actions.
+
+### Content typography and list density (web source candidate)
+
+Within a content-first root, use `gc-content-heading`, `gc-content-meta`, `gc-content-numeric`, `gc-content-prose`, and `gc-content-row-label` to establish a hierarchy from the existing type, readable-measure, color and spacing tokens. These are presentation roles, not replacements for native headings, lists or paragraphs. A list may opt into `data-gc-density="compact"` to reduce row padding while retaining the canonical 44px minimum target and unchanged body/support type. Comfortable density remains the default; neither mode truncates names or hides metadata. The native density selector in the local lab has no persistence.

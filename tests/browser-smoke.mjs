@@ -288,6 +288,44 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Density changes spacing only, even with enlarged text and long RTL labels.
+  for (const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/content-first.html");
+    const density=JSON.parse(await browser.evaluate(`(()=>{
+      const list=document.querySelector("#files"),control=document.querySelector("#density");
+      const row=list.querySelector("button"),name=row.querySelector("strong"),meta=row.querySelector(".gc-content-meta");
+      const style=()=>({height:row.getBoundingClientRect().height,name:getComputedStyle(name).fontSize,meta:getComputedStyle(meta).fontSize});
+      const selected=document.querySelector("#selected-file").textContent;
+      const before=style();
+      control.focus();control.value="compact";control.dispatchEvent(new Event("change",{bubbles:true}));
+      const after=style(), focused=document.activeElement===control;
+      const preserved=document.querySelector("#selected-file").textContent===selected&&
+        list.querySelectorAll('[aria-pressed="true"]').length===1;
+      const compact=list.dataset.gcDensity==="compact";
+      const readable=getComputedStyle(document.querySelector("#document-preview")).maxInlineSize!=="none";
+      const numerals=getComputedStyle(document.querySelector("#result-count")).fontVariantNumeric.includes("tabular-nums");
+      return JSON.stringify({compact,focused,preserved,readable,numerals,
+        smaller:after.height<before.height,targets:after.height>=44,
+        sameType:before.name===after.name&&before.meta===after.meta,
+        visible:meta.getBoundingClientRect().height>0,noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+    })()`));
+    assert.deepEqual(density,{compact:true,focused:true,preserved:true,readable:true,numerals:true,
+      smaller:true,targets:true,sameType:true,visible:true,noOverflow:true});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-content-first-density-"+width+(dark?"-dark":"-light")+".png"));
+    const enlarged=JSON.parse(await browser.evaluate(`(()=>{
+      document.documentElement.dir="rtl";document.documentElement.style.fontSize="200%";
+      const row=document.querySelector("#files button"),label=row.querySelector("strong");
+      label.textContent="ملفات-محلية-طويلة-للاختبار-"+("LongFileName".repeat(8));
+      const meta=row.querySelector(".gc-content-meta"),r=row.getBoundingClientRect(),m=meta.getBoundingClientRect();
+      return JSON.stringify({noOverflow:document.documentElement.scrollWidth<=innerWidth+1,
+        target:r.height>=44,visible:m.height>0,contains:m.bottom<=r.bottom+1,
+        text:label.getBoundingClientRect().height>0});
+    })()`));
+    assert.deepEqual(enlarged,{noOverflow:true,target:true,visible:true,contains:true,text:true});
+  }
+  console.log("Chromium content typography: density, focus, metadata, enlarged RTL wrapping passed");
+
   // Contextual actions and native details always describe the actual selection.
   for (const [width,dark] of [[390,true],[1440,false]]) {
     await browser.setViewport(width,844,{dark,reducedMotion:true});
