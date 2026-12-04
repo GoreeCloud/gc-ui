@@ -94,7 +94,10 @@
         "purposeless-gradient-glow-or-glass",
         "inconsistent-typography-and-icons",
         "polish-confined-to-showcase-screen",
-        "inert-or-deceptive-controls"
+        "inert-or-deceptive-controls",
+        "generic-card-first-layouts",
+        "nested-cards-and-repetitive-card-grids",
+        "boxed-navigation-and-redundant-containers"
       ],
       "reviewScopes": [
         "shell-and-sidebar",
@@ -105,6 +108,15 @@
       ],
       "requiredEvidence": "rendered-visual-review-plus-functional-regressions",
       "adoptionStatus": "per-consumer-unverified"
+    },
+    "contentFirst": {
+      "effective": "2026-12-03",
+      "requirement": "mandatory-permanent",
+      "genericCardLayout": "prohibited",
+      "isolatedSurface": "documented-functional-purpose-only",
+      "visualCriterion": "VQ-11",
+      "waivable": false,
+      "consumerStatus": "unverified"
     }
   },
   "windowShape": {

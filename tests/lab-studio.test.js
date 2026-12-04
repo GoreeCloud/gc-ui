@@ -49,15 +49,24 @@ test("founder-approved WCNs remain the actual interactive preview, with no fake 
   for(const action of ["dismiss","dock","expand"])assert.match(win,new RegExp('data-gc-window-command="'+action+'"'));
   const hero=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
   assert.ok(hero);
-  assert.match(hero,/Your workspace,<br><span class="gc-lab-highlight">your way\.<\/span>/);
-  assert.match(hero,/role="img" aria-label="Visual sample/);
+  assert.match(hero,/id="gc-lab-hero-title">GoreeCloud UI Studio<\/h1>/);
+  assert.match(hero,/aria-label="Open working examples"/);
+  assert.match(hero,/href="#rounded-windows"/);
+  assert.doesNotMatch(hero,/gc-lab-scene|gc-lab-preview/);
   assert.doesNotMatch(hero,/data-gc-window-command=/);
-  assert.match(hero,/VISUAL STUDY \/ NO DESKTOP ACTIONS/);
+  assert.match(hero,/href="\.\/content-first\.html"/);
   assert.match(studio,/\.gc-lab-preview-node--dismiss\s*\{\s*background:var\(--gc-wcn-crimson\)/);
 });
 
-test("hero keeps every real demo and the lab-only planned availability control",()=>{
+test("contextual demonstrations keep every real demo and the lab-only planned availability control",()=>{
   for(const id of ["open-dialog","open-command","notify"])assert.match(html,new RegExp('id="'+id+'"'));
+  const overview=html.match(/<section id="overview"[\s\S]*?<\/section>/)?.[0];
+  const componentSection=html.slice(html.indexOf('<section id="components"'),html.indexOf('<section id="patterns"'));
+  assert.match(overview,/id="open-command"/);
+  assert.doesNotMatch(overview,/id="(?:open-dialog|notify)"|data-gc-feature="Mesh integrations"/);
+  assert.match(componentSection,/id="open-dialog"><gc-icon name="sparkle"><\/gc-icon> Open dialog<\/button>/);
+  assert.match(componentSection,/id="notify"/);
+  assert.match(componentSection,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-availability="planned"/);
   assert.match(html,/id="appearance"/);
@@ -119,6 +128,7 @@ test("viewport-aware studio navigation preserves native URLs and original comman
   assert.match(nav,/requestAnimationFrame\(sync\)/);
   assert.match(nav,/addEventListener\("scroll", schedule, \{ passive: true \}\)/);
   assert.match(nav,/Math\.min\(rect\.bottom, readingBottom\) - Math\.max\(rect\.top, readingTop\)/);
+  assert.match(nav,/let current = entries\[0\];\s*if \(win\.scrollY > 1\)/);
   assert.match(nav,/setAttribute\("aria-current", "page"\)/);
   assert.match(nav,/breadcrumb\.textContent = current\.label/);
   assert.doesNotMatch(nav,/history\.replaceState|history\.pushState|location\.hash\s*=/);
@@ -151,23 +161,16 @@ test("icon reference is searchable, grouped, responsive, and uses only canonical
 });
 
 
-test("workflow layouts promote real tables and navigation rather than orphaned fifth cards",()=>{
-  for(const section of ["components","patterns","forms"]) {
-    assert.match(html,new RegExp('id="'+section+'" class="gc-lab-section"'));
+test("working references use continuous reading order",()=>{
+  for(const id of ["components","patterns","forms"]) {
+    const section=html.slice(html.indexOf('<section id="'+id+'"'),html.indexOf('<section id="',html.indexOf('<section id="'+id+'"')+15));
+    assert.match(section,/class="gc-lab-reference-flow"/);
+    assert.doesNotMatch(section,/class="gc-grid gc-grid--two"/);
   }
-  assert.match(studio,/\.gc-app #components > \.gc-grid--two > article:last-child \{\s*grid-column:1 \/ -1/);
-  assert.match(studio,/\.gc-app #patterns > \.gc-grid--two > article:last-child \{\s*grid-column:1 \/ -1/);
-  assert.match(studio,/\.gc-app #patterns > \.gc-grid--two > article:last-child > \.gc-tree/);
-  assert.match(studio,/\.gc-app #forms #demo-form \{ border-block-start:3px solid var\(--gc-brand\)/);
-  assert.match(studio,/\.gc-app #forms #demo-planned-form \{/);
-  assert.match(studio,/@media \(max-width:1080px\)/);
-  assert.match(studio,/@media \(forced-colors:active\)/);
-  assert.match(html,/id="demo-sort-table"/);
-  assert.match(html,/id="demo-tree"/);
-  assert.match(html,/id="demo-form"/);
-  assert.match(html,/id="demo-planned-form"/);
+  assert.match(studio,/\.gc-app \.gc-lab-reference-flow \{ display:block;/);
+  assert.match(studio,/\.gc-lab-reference-flow > \.gc-lab-reference-region \{[^}]*inline-size:100%/);
+  for(const id of ["demo-sort-table","demo-tree","demo-form","demo-planned-form"])assert.ok(html.includes('id="'+id+'"'));
 });
-
 
 test("display preferences are a native group with an explicit accessible contrast/transparency fieldset",()=>{
   assert.match(html, /class="gc-lab-toolbar-controls" role="group" aria-label="Display preferences"/);
@@ -180,16 +183,41 @@ test("display preferences are a native group with an explicit accessible contras
   assert.doesNotMatch(read("lab/app.js"),/window\.localStorage|document\.cookie/);
 });
 
-test("foundations use an asymmetric, readable lead panel without new brand tokens",()=>{
-  assert.match(studio,/@media \(min-width:1200px\)/);
-  assert.match(studio,/\.gc-app #foundations \.gc-lab-foundations > \.gc-card:first-child \{/);
-  assert.match(studio,/grid-row:span 2/);
-  assert.match(studio,/@media \(max-width:700px\)/);
+test("foundations use ordered full-width examples without new brand tokens",()=>{
   const section=html.slice(html.indexOf('<section id="foundations"'),html.indexOf('<section id="premium"'));
-  assert.equal([...section.matchAll(/<article class="gc-card"/g)].length,3);
+  assert.match(section,/class="gc-lab-reference-flow gc-lab-foundations"/);
+  assert.doesNotMatch(section,/class="gc-grid/);
+  assert.equal([...section.matchAll(/<article class="gc-lab-reference-region"/g)].length,3);
   assert.match(section,/id="demo-custom-accent"/);
   assert.match(section,/id="demo-custom-color"/);
   assert.match(section,/class="gc-lab-color-context"/);
   assert.match(section,/Purposeful emphasis\./);
   assert.match(studio,/\.gc-lab-color-context-chip/);
+});
+
+test("Studio reference composition removes generic cards without removing actual controls",()=>{
+  assert.doesNotMatch(html,/class="gc-card(?: |")/);
+  assert.match(html,/href="\.\/content-first\.html"/);
+  assert.match(studio,/\.gc-app \.gc-lab-main \.gc-lab-reference-region \{[^}]*border-radius:0; box-shadow:none;/);
+  assert.match(studio,/@media \(max-width:600px\) and \(max-height:360px\)/);
+  assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link \{ flex-direction:row; min-block-size:var\(--gc-touch-min\)/);
+});
+
+
+test("material reference and actual window do not contain generic feature tile grids",()=>{
+ assert.doesNotMatch(html,/class="gc-feature-grid(?: |")|class="gc-studio-reading-card"/);
+ assert.match(html,/class="gc-lab-material-notes"/);
+ assert.match(studio,/\.gc-app #premium \.gc-studio-showcase \{ display:block; \}/);
+ assert.match(html,/id="demo-window" role="region"/);
+ assert.match(html,/class="gc-frost-demo"/);
+});
+
+
+test("compact preferences keep their native labels together without hiding settings",()=>{
+  for(const name of ["appearance","accent"])assert.ok(html.includes('<div class="gc-lab-preference"><label class="gc-lab-compact-label" for="'+name+'">'));
+  assert.match(studio,/\.gc-app \.gc-lab-preference \{ flex:1 1 8rem; flex-direction:column;/);
+  const links=html.match(/<nav class="gc-lab-overview-links"[\s\S]*?<\/nav>/)?.[0];
+  assert.equal((links.match(/<a href=/g)||[]).length,2);
+  assert.match(links,/href="\.\/content-first\.html"/);
+  assert.match(links,/href="#rounded-windows"/);
 });

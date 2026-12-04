@@ -45,20 +45,20 @@
       <a href="#forms"><gc-icon name="edit"></gc-icon><span class="gc-navigation-rail__label">Forms</span></a>
       <a href="#iconography"><gc-icon name="shield"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
     </nav>
-    <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>Design lab</strong><small>0.1.0 alpha · Local preview</small></div></div>
+    <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>Design lab</strong><small>1.1.0 candidate · Local preview</small></div></div>
   </aside>
   <div class="gc-lab-body">
     <header class="gc-lab-toolbar gc-lens">
       <div class="gc-lab-breadcrumb"><span>UI Studio</span><span aria-hidden="true">/</span><strong id="gc-lab-current-section">Design Language</strong></div>
       <div class="gc-lab-toolbar-controls" role="group" aria-label="Display preferences">
-        <label class="gc-lab-compact-label" for="appearance">Appearance</label>
+        <div class="gc-lab-preference"><label class="gc-lab-compact-label" for="appearance">Appearance</label>
         <select class="gc-select gc-lab-select" id="appearance" aria-label="Appearance">
           <option value="auto">System</option><option value="light" selected>Light</option><option value="dark">Dark</option>
-        </select>
-        <label class="gc-lab-compact-label" for="accent">Accent</label>
+        </select></div>
+        <div class="gc-lab-preference"><label class="gc-lab-compact-label" for="accent">Accent</label>
         <select class="gc-select gc-lab-select" id="accent" aria-label="Accent color family">
           <option value="neutral" selected>Neutral</option><option value="iris">Iris</option><option value="lagoon">Lagoon</option><option value="ember">Ember</option><option value="moss">Moss</option>
-        </select>
+        </select></div>
         <fieldset class="gc-lab-toolbar-accessibility">
           <legend>Accessibility</legend>
           <div class="gc-lab-toolbar-accessibility-switches">
@@ -71,41 +71,16 @@
     <main id="main" class="gc-container gc-lab-main gc-bottom-nav-content">
       <section id="overview" class="gc-lab-hero" aria-labelledby="gc-lab-hero-title">
         <div class="gc-lab-hero-copy">
-          <div class="gc-lab-hero-mark"><img src="../assets/identity/app-icon.svg" width="34" height="34" alt=""><span>GOREECLOUD <b>UI</b></span></div>
-          <div class="gc-cluster gc-lab-status-cluster"><span class="gc-badge gc-badge--brand">DESIGN SYSTEM / ALPHA</span><span class="gc-support">Original by design.</span></div>
-          <h1 class="gc-display" id="gc-lab-hero-title">Your workspace,<br><span class="gc-lab-highlight">your way.</span></h1>
-          <p class="gc-lab-lead">One distinct interface language for everything GoreeCloud. Calm surfaces, deliberate interactions, and thoughtful depth—designed to work together.</p>
-          <div class="gc-cluster gc-lab-primary-actions">
-            <button class="gc-button gc-button--lg gc-button--round" type="button" id="open-dialog"><gc-icon name="sparkle"></gc-icon> Explore interaction</button>
-            <button class="gc-button gc-button--outline gc-button--lg gc-button--round" type="button" id="open-command"><gc-icon name="search"></gc-icon> Quick commands <span class="gc-kbd">Ctrl K</span></button>
-          </div>
-          <div class="gc-cluster gc-lab-utility-actions">
-            <button class="gc-button gc-button--outline" type="button" id="notify"><gc-icon name="bell"></gc-icon> Preview notification</button>
-            <button class="gc-button gc-button--outline" type="button" data-gc-availability="planned" data-gc-feature="Mesh integrations"><gc-icon name="grid"></gc-icon> Mesh integrations · Coming soon</button>
-          </div>
+          
+          <div class="gc-cluster gc-lab-status-cluster"><span class="gc-badge gc-badge--brand">1.1.0 · UNPUBLISHED CANDIDATE</span></div>
+          <h1 class="gc-title" id="gc-lab-hero-title">GoreeCloud UI Studio</h1>
+          <p class="gc-lab-lead">Browse the working interface examples.</p>
+          <button class="gc-button gc-button--quiet gc-lab-command-entry" type="button" id="open-command"><gc-icon name="search"></gc-icon> Quick commands <span class="gc-kbd">Ctrl K</span></button>
         </div>
-        <div class="gc-lab-scene" aria-label="GoreeCloud layered window-system illustration">
-          <div class="gc-lab-preview">
-            <div class="gc-lab-preview-header">
-              <div class="gc-lab-preview-identity"><span class="gc-lab-preview-mini-mark">GC</span><strong>Workspace</strong></div>
-              <div class="gc-lab-preview-node-sample" role="img" aria-label="Visual sample of circular Crimson Dismiss, Amber Dock and Teal Expand nodes, not interactive">
-                <span class="gc-lab-preview-node gc-lab-preview-node--dismiss"></span><span class="gc-lab-preview-node gc-lab-preview-node--dock"></span><span class="gc-lab-preview-node gc-lab-preview-node--expand"></span>
-              </div>
-            </div>
-            <div class="gc-lab-preview-content">
-              <p class="gc-lab-preview-kicker">THE WINDOW SYSTEM / 01</p>
-              <h2>Control, in its<br>simplest form.</h2>
-              <p>A recognizable workspace, composed of carefully defined surfaces and purposeful controls.</p>
-              <div class="gc-lab-preview-materials">
-                <div><span class="gc-lab-preview-material-symbol gc-lab-preview-material-symbol--canvas"></span><b>Canvas</b><small>Context</small></div>
-                <div><span class="gc-lab-preview-material-symbol gc-lab-preview-material-symbol--surface"></span><b>Surface</b><small>Content</small></div>
-                <div><span class="gc-lab-preview-material-symbol gc-lab-preview-material-symbol--lens"></span><b>Lens</b><small>Depth</small></div>
-              </div>
-            </div>
-            <div class="gc-lab-preview-footer"><span>GOREECLOUD UI / ALPHA</span><span>DESIGN LANGUAGE · 2026</span></div>
-          </div>
-          <p class="gc-lab-preview-note">VISUAL STUDY / NO DESKTOP ACTIONS</p>
-        </div>
+        <nav class="gc-lab-overview-links" aria-label="Open working examples">
+          <a href="./content-first.html"><gc-icon name="folder"></gc-icon><span><strong>File workspace</strong><small>Browse, search and read sample documents</small></span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span><strong>Window controls</strong><small>Test the actual window and command nodes</small></span><gc-icon name="chevronRight"></gc-icon></a>
+        </nav>
       </section>
 
       <section id="identity" class="gc-lab-section gc-ui-identity-section" aria-labelledby="identity-heading">
@@ -130,8 +105,8 @@
 
       <section id="foundations" class="gc-lab-section" aria-labelledby="foundations-heading">
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">01 / THE FOUNDATIONS</p><h2 class="gc-title" id="foundations-heading">Design foundations.</h2></div><p class="gc-support gc-readable">Semantic color, typography, shape, space and material that adapt without losing identity.</p></div>
-        <div class="gc-grid gc-lab-foundations">
-          <article class="gc-card"><p class="gc-lab-card-label">SEMANTIC COLOR</p><h3 class="gc-heading">Four expressive families</h3><p class="gc-support">Neutral is the default. These four accent presets are optional; users may also choose another accessible hue.</p>
+        <div class="gc-lab-reference-flow gc-lab-foundations">
+          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SEMANTIC COLOR</p><h3 class="gc-heading">Four expressive families</h3><p class="gc-support">Neutral is the default. These four accent presets are optional; users may also choose another accessible hue.</p>
             <div class="gc-lab-color-context">
               <div class="gc-lab-color-context-head"><span>ACCENT IN CONTEXT</span><span>LIVE THEME PREVIEW</span></div>
               <div class="gc-lab-color-context-body">
@@ -141,8 +116,8 @@
               </div>
             </div>
             <div class="gc-lab-colors" aria-label="Four optional example accent families"><span title="Iris"></span><span title="Lagoon"></span><span title="Ember"></span><span title="Moss"></span></div><div class="gc-cluster"><label class="gc-check" for="demo-custom-accent"><input id="demo-custom-accent" type="checkbox"> Custom accent</label><input type="color" value="#00697A" id="demo-custom-color" aria-label="Choose custom accent" disabled class="gc-lab-color-picker"></div><div class="gc-lab-color-demo"><span class="gc-lab-brand"></span><span class="gc-lab-brand-soft"></span><span class="gc-lab-neutral"></span></div></article>
-          <article class="gc-card"><p class="gc-lab-card-label">SHAPE & SPACING</p><h3 class="gc-heading">Soft, calm geometry</h3><p class="gc-support">4-pixel foundation. 12, 18, 26 and 36-pixel radii.</p><div class="gc-lab-shapes"><span></span><span></span><span></span><span></span></div></article>
-          <article class="gc-card"><p class="gc-lab-card-label">TYPOGRAPHY</p><h3 class="gc-heading">Readable at every size</h3><p class="gc-support">Familiar system font metrics, nuanced weight, strong information hierarchy.</p><div class="gc-lab-type-sample"><b>Aa</b><div><strong>Clarity first.</strong><small>Consistent by nature.</small></div></div></article>
+          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SHAPE & SPACING</p><h3 class="gc-heading">Soft, calm geometry</h3><p class="gc-support">4-pixel foundation. 12, 18, 26 and 36-pixel radii.</p><div class="gc-lab-shapes"><span></span><span></span><span></span><span></span></div></article>
+          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">TYPOGRAPHY</p><h3 class="gc-heading">Readable at every size</h3><p class="gc-support">Familiar system font metrics, nuanced weight, strong information hierarchy.</p><div class="gc-lab-type-sample"><b>Aa</b><div><strong>Clarity first.</strong><small>Consistent by nature.</small></div></div></article>
         </div>
       </section>
 
@@ -155,7 +130,7 @@
           <div class="gc-showcase__content">
             <span class="gc-overline">Material study / 01—03</span>
             <h3 class="gc-showcase__title">Depth where it earns its place.</h3>
-            <p class="gc-showcase__lead">A workspace is built from relationships, not effects. Canvas establishes context, Surface keeps information steady, and Lens makes nearby actions reachable without taking over the page.</p>
+            <p class="gc-showcase__lead">Canvas provides context, Surface keeps content readable, and Lens keeps nearby actions reachable.</p>
             <div class="gc-showcase__actions">
               <a class="gc-button gc-button--lg gc-button--round" href="#components"><gc-icon name="grid"></gc-icon> Component reference</a>
               <a class="gc-button gc-button--outline gc-button--lg gc-button--round" href="#foundations">Explore foundations</a>
@@ -168,15 +143,15 @@
           </div>
           <div class="gc-showcase__visual gc-studio-material-stage" aria-label="Illustrative material composition with working section links">
             <p class="gc-studio-stage-label">CANVAS / CONTEXT</p>
-            <article class="gc-studio-reading-card" aria-label="Cloud Surface reading example">
+            <article class="gc-studio-reading-flow" aria-label="Cloud Surface reading example">
               <header class="gc-studio-reading-header">
                 <span class="gc-studio-reading-mark"><gc-icon name="cloud"></gc-icon></span>
                 <span class="gc-studio-reading-title"><strong>Reading space</strong><small>SURFACE / SOLID MATERIAL</small></span>
               </header>
               <div class="gc-studio-reading-content">
-                <span class="gc-studio-reading-eyebrow">A MATERIAL WITH A PURPOSE</span>
-                <h4>Give the work room.</h4>
-                <p>Clear type, even rhythm and a dependable surface keep essential content comfortably in view.</p>
+                
+                <h4>Readable content</h4>
+                <p>Use a solid, readable surface for essential information.</p>
                 <div class="gc-studio-reading-divider" aria-hidden="true"></div>
                 <div class="gc-studio-reading-detail">
                   <span>Reading contrast</span><strong>Semantic foreground</strong>
@@ -226,23 +201,11 @@
             </div>
           </div>
         </section>
-        <div class="gc-feature-grid" style="margin-block-start:var(--gc-space-4)">
-          <article class="gc-feature-tile">
-            <span class="gc-feature-tile__icon" aria-hidden="true"><gc-icon name="sparkle"></gc-icon></span>
-            <h3 class="gc-heading">Expressive hierarchy</h3>
-            <p>Clear typography, editorial rhythm, and meaningful emphasis make information feel considered.</p>
-          </article>
-          <article class="gc-feature-tile">
-            <span class="gc-feature-tile__icon" aria-hidden="true"><gc-icon name="grid"></gc-icon></span>
-            <h3 class="gc-heading">Purposeful materials</h3>
-            <p>Canvas for context, Surface for reading, and Lens only where floating depth helps.</p>
-          </article>
-          <article class="gc-feature-tile">
-            <span class="gc-feature-tile__icon" aria-hidden="true"><gc-icon name="shield"></gc-icon></span>
-            <h3 class="gc-heading">Polish with restraint</h3>
-            <p>Accessible contrast, responsive reflow, reduced-motion fallback and usable focus states.</p>
-          </article>
-        </div>
+        <dl class="gc-lab-material-notes" aria-label="Material usage guidance">
+          <div><dt>Hierarchy</dt><dd>Use type, alignment and spacing to guide attention.</dd></div>
+          <div><dt>Materials</dt><dd>Canvas for context, Surface for content, Lens for temporary controls.</dd></div>
+          <div><dt>Accessibility</dt><dd>Respect contrast, reflow, reduced motion and visible focus.</dd></div>
+        </dl>
       </section>
 
       <section id="rounded-windows" class="gc-lab-section" aria-labelledby="windows-heading">
@@ -264,11 +227,11 @@
             <h3 class="gc-title">Every edge, considered.</h3>
             <p class="gc-support gc-readable">An application window should feel intentional at every size. All four corners remain rounded—even in compact and maximized states. The right-aligned circular nodes operate <strong>only this local browser preview</strong>, not your desktop window manager.</p>
             <a class="gc-button gc-button--secondary" href="#forms">Explore forms</a>
-            <div class="gc-feature-grid" style="margin-block-start:var(--gc-space-3)">
-              <div class="gc-feature-tile"><h4 class="gc-heading">Soft geometry</h4><p>Canonical radius scale.</p></div>
-              <div class="gc-feature-tile"><h4 class="gc-heading">Clear hierarchy</h4><p>Controls with purpose.</p></div>
-              <div class="gc-feature-tile"><h4 class="gc-heading">Native respect</h4><p>OS chrome needs native adapters.</p></div>
-            </div>
+            <dl class="gc-lab-material-notes" aria-label="Window properties">
+              <div><dt>Geometry</dt><dd>Canonical radius scale</dd></div>
+              <div><dt>Controls</dt><dd>Working local window commands</dd></div>
+              <div><dt>Native support</dt><dd>OS chrome requires a native adapter</dd></div>
+            </dl>
           </div>
           <nav id="demo-window-nav" class="gc-bottom-nav gc-bottom-nav--window" aria-label="Window preview destinations">
             <a class="gc-bottom-nav__link" href="#rounded-windows" aria-current="page"><gc-icon name="home"></gc-icon><span>Workspace</span></a>
@@ -282,8 +245,8 @@
 
       <section id="components" class="gc-lab-section" aria-labelledby="components-heading">
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">02 / THE COMPONENTS</p><h2 class="gc-title" id="components-heading">Components, refined.</h2></div><p class="gc-support">Responsive, native-semantic building blocks with visibly purposeful states.</p></div>
-        <div class="gc-grid gc-grid--two">
-          <article class="gc-card gc-stack"><h3 class="gc-heading">Buttons & actions</h3><div class="gc-cluster">
+        <div class="gc-lab-reference-flow">
+          <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Buttons & actions</h3><div class="gc-cluster">
             <button class="gc-button" type="button" data-demo-toast="Primary action activated">Primary</button>
             <button id="demo-action-trigger" type="button" class="gc-button gc-button--secondary" aria-haspopup="menu" aria-controls="demo-action-menu" aria-expanded="false"><gc-icon name="more"></gc-icon> Action menu</button>
             <div id="demo-action-menu" class="gc-menu" popover="auto" role="menu" aria-label="Local demo actions">
@@ -298,8 +261,12 @@
             <button class="gc-button gc-button--quiet" type="button" data-demo-toast="Quiet action activated">Quiet</button>
             <button class="gc-button gc-button--danger" type="button" data-demo-toast="Destructive action preview; nothing was deleted">Destructive</button>
             <button class="gc-button gc-button--icon" type="button" aria-label="Show icon action notification" data-demo-toast="Icon button activated"><gc-icon name="plus"></gc-icon></button>
+          </div><div class="gc-cluster gc-lab-interaction-examples" role="group" aria-label="Interactive examples">
+            <button class="gc-button gc-button--quiet" type="button" id="open-dialog"><gc-icon name="sparkle"></gc-icon> Open dialog</button>
+            <button class="gc-button gc-button--quiet" type="button" id="notify"><gc-icon name="bell"></gc-icon> Notification</button>
+            <button class="gc-button gc-button--quiet" type="button" data-gc-availability="planned" data-gc-feature="Mesh integrations"><gc-icon name="grid"></gc-icon> Mesh integrations · Coming soon</button>
           </div><div class="gc-cluster"><span class="gc-badge gc-badge--brand">In progress</span><span class="gc-badge gc-badge--positive">Healthy</span><span class="gc-badge gc-badge--warning">Attention</span><span class="gc-badge gc-badge--negative">Error</span></div></article>
-          <article class="gc-card gc-stack"><h3 class="gc-heading">Tab navigation</h3>
+          <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Tab navigation</h3>
             <div class="gc-tabs" role="tablist" aria-label="Material layers">
               <button id="tab-canvas" role="tab" type="button" aria-controls="panel-canvas" aria-selected="true">Canvas</button>
               <button id="tab-surface" role="tab" type="button" aria-controls="panel-surface">Surface</button>
@@ -309,17 +276,17 @@
             <section class="gc-tabpanel" id="panel-surface" role="tabpanel" aria-labelledby="tab-surface" hidden><strong>Cloud Surface</strong><p class="gc-support">Solid and tonal work surfaces for reliable readability.</p></section>
             <section class="gc-tabpanel" id="panel-lens" role="tabpanel" aria-labelledby="tab-lens" hidden><strong>Cloud Lens</strong><p class="gc-support">Selective translucency for temporary, elevated interactions.</p></section>
           </article>
-          <article class="gc-card gc-stack"><h3 class="gc-heading">Status & feedback</h3>
+          <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Status & feedback</h3>
             <div class="gc-alert" data-kind="info"><gc-icon name="info"></gc-icon><span>Changes here affect only the visual demo.</span></div>
             <div class="gc-alert" data-kind="positive"><gc-icon name="check"></gc-icon><span>Theme tokens load entirely locally.</span></div>
             <div class="gc-alert" data-kind="warning"><gc-icon name="alert"></gc-icon><span>Native platform adapters have not been released.</span></div>
           </article>
-          <article class="gc-card gc-stack"><h3 class="gc-heading">Progress & loading</h3><label for="sample-progress">Illustrative progress: 72%</label>
+          <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Progress & loading</h3><label for="sample-progress">Illustrative progress: 72%</label>
             <progress class="gc-progress" id="sample-progress" value="72" max="100">72%</progress>
             <span class="gc-support">Example loading placeholder (not actual network activity)</span>
             <div class="gc-skeleton" style="inline-size:75%" aria-hidden="true"></div><div class="gc-skeleton" style="inline-size:55%" aria-hidden="true"></div>
           </article>
-          <article class="gc-card gc-stack">
+          <article class="gc-lab-reference-region gc-stack">
             <div class="gc-cluster"><h3 class="gc-heading" style="margin:0">Native sortable table</h3><span class="gc-spacer"></span><button id="demo-sort-reset" class="gc-button gc-button--quiet gc-button--sm" type="button">Reset order</button></div>
             <p class="gc-support">Illustrative, client-side data. Sorting never contacts a server.</p>
             <div class="gc-table-wrap">
@@ -345,29 +312,29 @@
 
       <section id="patterns" class="gc-lab-section" aria-labelledby="patterns-heading">
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">03 / INTERACTION PATTERNS</p><h2 class="gc-title" id="patterns-heading">Interaction patterns.</h2></div><p class="gc-support">Native disclosure, real inputs, accessible side navigation and stateful controls.</p></div>
-        <div class="gc-grid gc-grid--two">
-          <article class="gc-card gc-stack">
+        <div class="gc-lab-reference-flow">
+          <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Disclosure accordion</h3>
             <div id="demo-accordion" class="gc-accordion">
               <details open><summary>What is Cloud Canvas?</summary><div class="gc-accordion__content">A calm, opaque foundation for work and reading.</div></details>
-              <details><summary>How does Cloud Surface work?</summary><div class="gc-accordion__content">Readable layers organize cards, forms and application content.</div></details>
+              <details><summary>How does Cloud Surface work?</summary><div class="gc-accordion__content">Readable surfaces support forms, documents and application content without generic containers.</div></details>
               <details><summary>When should I use Cloud Lens?</summary><div class="gc-accordion__content">Selectively, for elevated floating controls with a solid accessibility fallback.</div></details>
             </div>
           </article>
-          <article class="gc-card gc-stack">
+          <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Range and drawer</h3>
             <div class="gc-field"><label for="demo-radius">Preview radius</label><div class="gc-cluster"><input id="demo-radius" class="gc-range" type="range" min="12" max="36" step="6" value="18" aria-describedby="demo-radius-hint" style="flex:1;min-inline-size:120px"><output id="demo-radius-value" class="gc-range-value" for="demo-radius">18px</output></div><small id="demo-radius-hint" class="gc-field__hint">A visual demonstration; theme tokens stay unchanged.</small></div>
             <div id="demo-radius-preview" class="gc-surface--tonal" style="padding:20px;border:1px solid var(--gc-outline-soft);border-radius:18px">Shape responds to the native slider.</div>
             <button type="button" id="demo-drawer-open" class="gc-button gc-button--secondary">Open side drawer</button>
           </article>
-          <article class="gc-card gc-stack">
+          <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Process steps</h3>
             <ol class="gc-steps" aria-label="Illustrative setup stages"><li data-step="1" data-complete="true">Choose style</li><li data-step="2" aria-current="step">Review preview</li><li data-step="3">Apply in app</li></ol>
             <p class="gc-support">Steps are descriptive; no application setup is running in this demo.</p>
             <h4 class="gc-heading">Design details</h4>
             <dl class="gc-details-list"><dt>Material</dt><dd>Cloud Surface</dd><dt>Corner</dt><dd>18px medium</dd><dt>Appearance</dt><dd>Responsive to preference</dd></dl>
           </article>
-          <article class="gc-card gc-stack">
+          <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Roving button selection</h3>
             <div id="demo-toggle-group" role="group" aria-label="Illustrative arrangement" class="gc-toolbar">
               <button type="button" class="gc-chip" aria-pressed="true">Grid</button>
@@ -377,7 +344,7 @@
             <p class="gc-support">Select with a click, or use arrow keys, Home and End. Real forms should use radio inputs when submitting a single choice.</p>
             <nav aria-label="Design reference location" class="gc-breadcrumbs"><ol><li><a href="#overview">Home</a></li><li><a href="#components">Components</a></li><li aria-current="page">Patterns</li></ol></nav>
           </article>
-          <article class="gc-card gc-stack">
+          <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Hierarchical navigation</h3>
             <p class="gc-support">Local folder tree. Arrow keys explore; Enter activates leaves. Nothing is opened on a device.</p>
             <ul id="demo-tree" class="gc-tree" role="tree" aria-label="Illustrative GoreeCloud folders">
@@ -466,27 +433,27 @@
       </section>
       <section id="forms" class="gc-lab-section" aria-labelledby="forms-heading">
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">03 / INPUT & PREFERENCE</p><h2 class="gc-title" id="forms-heading">Inputs &amp; preferences.</h2></div><p class="gc-support">Full labels, logical focus, native validation and understandable feedback.</p></div>
-        <div class="gc-grid gc-grid--two">
-          <form id="demo-form" class="gc-card gc-stack">
+        <div class="gc-lab-reference-flow">
+          <form id="demo-form" class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Sample local form</h3>
             <div class="gc-field"><label for="demo-name">Workspace name</label><input class="gc-input" id="demo-name" name="workspace" placeholder="My workspace" maxlength="48" required aria-describedby="demo-name-hint"><small class="gc-field__hint" id="demo-name-hint">This is a local interaction demo. Nothing is saved.</small></div>
             <div class="gc-field"><label for="demo-type">Display density</label><select class="gc-select" id="demo-type" name="density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></div>
             <label class="gc-check"><input type="checkbox" name="confirm" required><span>I understand this is a local example.</span></label>
             <button class="gc-button" type="submit">Validate sample form</button>
           </form>
-          <form id="demo-planned-form" class="gc-card gc-stack" data-gc-availability="planned" data-gc-feature="Mesh connection setup">
+          <form id="demo-planned-form" class="gc-lab-reference-region gc-stack" data-gc-availability="planned" data-gc-feature="Mesh connection setup">
             <h3 class="gc-heading">Mesh connection · Coming soon</h3>
             <p class="gc-support">Preview the intended setup control. No connection, permission or record is created.</p>
             <div class="gc-field"><label for="demo-planned-name">Connection label</label><input class="gc-input" type="text" id="demo-planned-name" name="label" placeholder="Family device" autocomplete="off"></div>
             <button class="gc-button gc-button--outline" type="submit">Preview connection setup</button>
           </form>
-          <article class="gc-card gc-stack"><h3 class="gc-heading">Settings & selection</h3>
+          <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Settings & selection</h3>
             <label class="gc-switch"><input type="checkbox" id="demo-switch" checked><span>Show motion examples</span></label>
             <label class="gc-radio"><input type="radio" name="sample-choice" checked><span>Keep my preferred layout</span></label>
             <label class="gc-radio"><input type="radio" name="sample-choice"><span>Use spacious layout</span></label>
             <div class="gc-cluster"><button class="gc-chip" type="button" aria-pressed="true" data-chip="1">Privacy</button><button class="gc-chip" type="button" aria-pressed="false" data-chip="1">Sync</button><button class="gc-chip" type="button" aria-pressed="false" data-chip="1">Security</button></div>
           </article>
-          <article class="gc-card gc-stack">
+          <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Searchable local selection</h3>
             <p class="gc-support">Choose a visual accent from local options. No suggestions are downloaded.</p>
             <div class="gc-field">
@@ -510,7 +477,7 @@
       </section>
       <section id="iconography" class="gc-lab-section" aria-labelledby="icons-heading">
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">04 / ICONOGRAPHY</p><h2 class="gc-title" id="icons-heading">One icon language.</h2></div><p class="gc-support">Original, lightweight, 24px line glyphs. Uniform stroke language; no external icon packages.</p></div>
-        <div class="gc-card gc-studio-icon-library" id="gc-studio-icon-library">
+        <div class="gc-lab-reference-region gc-studio-icon-library" id="gc-studio-icon-library">
           <div class="gc-studio-icon-controls">
             <div class="gc-studio-icon-intro"><p class="gc-lab-eyebrow">OFFICIAL ICON REFERENCE</p><p>Find original GoreeCloud icons by name or purpose. Labels and source token names stay visible.</p></div>
             <div class="gc-studio-icon-fields">
@@ -529,7 +496,7 @@
           <div id="icon-grid" class="gc-studio-icon-groups" aria-label="GoreeCloud icon catalogue"></div>
         </div>
       </section>
-      <footer class="gc-lab-footer"><span>GoreeCloud UI • 0.1.0 alpha</span><span>Clear by default. Consistent by nature. Fluid by design.</span></footer>
+      <footer class="gc-lab-footer"><span>GoreeCloud UI · 1.1.0 candidate</span></footer>
     </main>
   </div>
 </div>

@@ -9,12 +9,11 @@
 
 GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled applications, websites, dashboards and future operating-system interfaces. It synthesizes ergonomic layout, adaptive semantic color and purposeful translucent depth into an original visual system.
 
-> **1.0.0 web-foundation qualification.** The founder approved the neutral visual design at [21a9656](https://github.com/GoreeCloud/gc-ui/commit/21a96566ab05671b6d3832b16890ce181f824c90) and conditionally authorized release. The eight mandatory exact-source gates remain fail-closed without the external decision. Check [the release record](https://github.com/GoreeCloud/gc-ui/issues/85) and [GitHub Releases](https://github.com/GoreeCloud/gc-ui/releases) for actual publication status; a version number or this file alone is not a release.
+> **Published Stable 1.0.0:** [GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0), source `31513cd3fd72c760b4540cd864fd0e0d87446d95`. The narrow web foundation is Stable; this branch is the unpublished exact-version 1.1.0 stabilization candidate. No npm registry publication is implied.
 
-## Targeted release strategy — web-first Stable 1.0
+## Targeted release strategy — web-first Stable 1.1
 
-Founder-directed target: stabilize the **web foundation** as **1.0.0** first, then add independently validated features, native platform adapters and verified consumer adoption in compatible **1.1.0, 1.2.0, 1.3.0, …** releases. **This is a roadmap, not a released 1.0 package.** See [Stable release roadmap](docs/RELEASE_ROADMAP.md), [machine-readable readiness gates](registry/release-plan.v1.json), and non-mutating `npm run release:status`. `npm run release:verify` deliberately fails until every 1.0 gate has evidence. The root package export is classified as preview-compatibility; use `@goreecloud/ui/foundation` and the ten enumerated Stable paths for the supported foundation contract. Native components and consumer migrations are *not* 1.0 blockers and must never be claimed complete from the web source alone. No signature hue is mandatory; web defaults are neutral light and explicit user-selected accents and appearances remain supported.
-
+The 1.1 scope is backward-compatible content-first web compositions and the permanent VQ-11 generic-card prohibition. The [release roadmap](docs/RELEASE_ROADMAP.md), [release gates](registry/release-plan.v1.json) and [acceptance tracker](https://github.com/GoreeCloud/gc-ui/issues/193) define independent qualification. `npm run release:status` reports the current target; `npm run release:verify` fails closed until exact-version, exact-source independent review of all eight gates. The ten Stable public paths and existing root preview-compatibility remain unchanged; no preview-controller promotion, new glyph catalogue, native certification or consumer-wide migration is implied. Neutral light defaults, explicit user preferences, accessibility and the independent safety gates are preserved. Use the published v1.0.0 archive for rollback until a qualified 1.1 release exists.
 
 ## Android: Material 3 Expressive foundation
 

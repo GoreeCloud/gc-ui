@@ -30,7 +30,8 @@ test("premium visuals degrade gracefully in accessible modes",()=>{
 });
 test("signature lab, governance and browser QA remain aligned",()=>{
   const lab=load("lab/index.html"),runner=load("tests/browser-smoke.mjs");
-  for(const x of ['id="premium"','gc-showcase__title','gc-feature-tile','gc-premium-shell'])assert.ok(lab.includes(x),x);
+  for(const x of ['id="premium"','gc-showcase__title','gc-lab-material-notes','gc-premium-shell'])assert.ok(lab.includes(x),x);
+  assert.doesNotMatch(lab,/class="gc-feature-grid(?: |")/);
   assert.ok(runner.includes("gc-ui-premium-dark-mobile.png"));
   assert.ok(runner.includes("gc-ui-premium-desktop.png"));
   assert.match(load("docs/VISUAL_QUALITY.md"),/mandatory|Premium/i);

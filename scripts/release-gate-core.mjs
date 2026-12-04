@@ -1,4 +1,7 @@
-/** Pure, no-network validation for the proposed web-foundation Stable 1.0 gate. */
+/** Pure, no-network validation of the frozen 1.0 and scoped 1.1 web release gates. */
+const NEXT_STABLE_VERSION="1.1.0";
+const PUBLISHED_1_0_SHA="31513cd3fd72c760b4540cd864fd0e0d87446d95";
+const supportedTarget=v=>v==="1.0.0"||v===NEXT_STABLE_VERSION;
 export const REQUIRED_RELEASE_GATES=Object.freeze([
   "public-api-contract",
   "reproducible-package",
@@ -60,10 +63,11 @@ const exactSet=(expected,actual)=>
   new Set(actual).size===actual.length && expected.every(v=>actual.includes(v));
 
 /** Separately recorded post-commit gate decisions avoid a self-referential SHA. */
-export function validateExternalReleaseEvidence(record,pkg,sha){
+export function validateExternalReleaseEvidence(record,pkg,sha,targetVersion=pkg?.version){
+  if(!supportedTarget(targetVersion)||pkg?.version!==targetVersion)return false;
   if(!record || typeof record!=="object" || Array.isArray(record))return false;
   if(record.schemaVersion!==1 || record.packageName!==pkg?.name ||
-    record.targetVersion!=="1.0.0" || record.sourceSha!==sha ||
+    record.targetVersion!==targetVersion || record.sourceSha!==sha ||
     !shaPattern.test(record.sourceSha||"") || record.decision!=="verified" ||
     record.maintainerApproval!==true ||
     typeof record.reviewer!=="string" || record.reviewer.trim().length<5 ||
@@ -83,15 +87,24 @@ export function validateExternalReleaseEvidence(record,pkg,sha){
  * that a URL exists, a CI run actually passed, or a human tested a real device.
  * Those assertions require an independent review of the referenced evidence.
  */
-export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=false,externalEvidence=null}={}){
+export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=false,externalEvidence=null,targetVersion=pkg?.version===NEXT_STABLE_VERSION?NEXT_STABLE_VERSION:"1.0.0"}={}){
   const blockers=[];
   fail(blockers,plan?.schemaVersion===1 && plan?.authority==="GoreeCloud UI",
     "Release schema/authority mismatch");
   fail(blockers,plan?.strategy==="web-first-incremental-stable","Release strategy mismatch");
-  fail(blockers,plan?.targetStableVersion==="1.0.0","Unexpected Stable target");
+  fail(blockers,supportedTarget(targetVersion)&&plan?.targetStableVersion==="1.0.0","Unexpected Stable target");
   fail(blockers,plan?.currentPackageVersion===pkg?.version,"Package/plan version mismatch");
-  fail(blockers,pkg?.version==="1.0.0","Package is not version 1.0.0");
-  fail(blockers,plan?.status==="candidate-verified","Candidate has not been verified");
+  fail(blockers,pkg?.version===targetVersion,"Package is not version "+targetVersion);
+  const minor=targetVersion===NEXT_STABLE_VERSION;
+  const tracks=Array.isArray(plan?.followOnReleases)?plan.followOnReleases.filter(x=>x?.version===NEXT_STABLE_VERSION):[];
+  const track=minor&&tracks.length===1?tracks[0]:null;
+  if(minor){
+    fail(blockers,track?.status==="candidate-verified","1.1 candidate has not been verified");
+    fail(blockers,track?.baselineTag==="v1.0.0"&&track?.baselineSourceSha===PUBLISHED_1_0_SHA,
+      "Published 1.0 rollback baseline is missing or changed");
+    fail(blockers,track?.scopeId==="content-first-web-foundation","Unqualified 1.1 release scope");
+    fail(blockers,externalEvidence!==null,"Independent post-commit 1.1 evidence is required");
+  }else fail(blockers,plan?.status==="candidate-verified","Candidate has not been verified");
   const foundation=plan?.webFoundations;
   fail(blockers,foundation?.status==="verified","Web foundation has not been verified");
   fail(blockers,foundation?.rootEntryStatus==="preview-compatibility",
@@ -117,19 +130,22 @@ export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=fals
     "Stable/preview root symbol classification incomplete");
   fail(blockers,shaPattern.test(sourceSha||""),"Exact release candidate source SHA unavailable");
   fail(blockers,cleanTree===true,"Release candidate working tree is not verified clean");
-  const gates=plan?.gates;
+  const gates=minor?track?.gates:plan?.gates;
   const ids=Array.isArray(gates)?gates.map(g=>g?.id):[];
   fail(blockers,exactSet(REQUIRED_RELEASE_GATES,ids),
     "Mandatory release gate inventory changed");
   const usingExternal=externalEvidence!==null;
   if(usingExternal){
-    fail(blockers,validateExternalReleaseEvidence(externalEvidence,pkg,sourceSha),
+    fail(blockers,validateExternalReleaseEvidence(externalEvidence,pkg,sourceSha,targetVersion),
       "External post-commit evidence record is invalid or stale");
   }
   for(const id of REQUIRED_RELEASE_GATES){
     const gate=Array.isArray(gates)?gates.find(g=>g?.id===id):null;
     if(!gate) {blockers.push("Missing mandatory gate: "+id);continue;}
     if(gate.blocking!==true){blockers.push("Mandatory gate disabled: "+id);continue;}
+    if(minor&&(gate.status!=="open"||!Array.isArray(gate.evidence)||gate.evidence.length!==0)){
+      blockers.push("1.1 source gate must remain open pending external review: "+id);continue;
+    }
     // Evidence collected after the tested commit must live OUTSIDE its Git
     // tree. Otherwise the commit hash changes as soon as the proof is saved.
     const decision=usingExternal ? externalEvidence?.gates?.find(x=>x?.id===id) : gate;
@@ -141,5 +157,5 @@ export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=fals
       blockers.push("Invalid or stale evidence: "+id);
     }
   }
-  return {target:plan?.targetStableVersion,current:pkg?.version,ready:blockers.length===0,blockers};
+  return {target:targetVersion,current:pkg?.version,ready:blockers.length===0,blockers};
 }

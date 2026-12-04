@@ -3,7 +3,7 @@
   "authority": "GoreeCloud UI",
   "strategy": "web-first-incremental-stable",
   "status": "candidate-verified",
-  "currentPackageVersion": "1.0.0",
+  "currentPackageVersion": "1.1.0",
   "targetStableVersion": "1.0.0",
   "versioning": {
     "scheme": "Semantic Versioning",
@@ -169,8 +169,71 @@
   "followOnReleases": [
     {
       "version": "1.1.0",
-      "status": "planned",
-      "scope": "Expand and stabilize advanced web controllers, consumer setup recipes, initial independently verified web adoption pilots; never imply all consumers migrated"
+      "status": "candidate-verified",
+      "scope": "Backward-compatible web foundation: content-first shared layouts and non-waivable VQ-11 visual acceptance. Existing 1.0 Stable export and JS-symbol contracts retained; no preview-controller promotion or platform certification. Other preview branches independently qualified before any explicit inclusion.",
+      "scopeId": "content-first-web-foundation",
+      "baselineTag": "v1.0.0",
+      "baselineSourceSha": "31513cd3fd72c760b4540cd864fd0e0d87446d95",
+      "candidateBaselineSha": "67d20fd1e64bbd409640414075d0e371921e15a7",
+      "gates": [
+        {
+          "id": "public-api-contract",
+          "requirement": "Preserve the entire frozen 1.0 export and JS-symbol contracts; audit actual candidate package and compatibility with existing consumers.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "reproducible-package",
+          "requirement": "Verify exact version 1.1.0 offline tarball, file hashes, license, declarations, icons and CSS across Node 20/22/24.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "candidate-ci",
+          "requirement": "All required exact-head source, browser, cross-engine and package reproducibility jobs pass.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "real-web-acceptance",
+          "requirement": "Review actual exact-SHA light/dark and responsive workflow renders with human screenshot-backed acceptance, including the content-first sample and fallback states.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "source-security-privacy",
+          "requirement": "Audit candidate changes, source/asset provenance, licenses and absence of new unapproved network, storage or secret handling.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "quality-and-recovery",
+          "requirement": "VQ-11 must pass without waiver; verify existing window geometry, interaction, accessibility requirements, upgrade and downgrade to v1.0.0.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "repository-release-controls",
+          "requirement": "Independently verify effective protected main and required checks on final release revision.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "release-record",
+          "requirement": "Prepare exact 1.1.0 version, release notes, artifact digests and rollback to published v1.0.0; obtain explicit external maintainer acceptance before publishing.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        }
+      ],
+      "qualificationNote": "The owner accepted the revised visual direction in the December 3, 2026 project conversation, recorded in issue #193 and PR #191. Frozen UI source 0f2db7a7862cb99883550171690ed57c5bc6673a passed run 47261915797 (six jobs). Candidate status denotes scope qualification only, not Stable or publication authorization. The metadata-only successor must be requalified on its exact source, with every mandatory gate externally reviewed; protected-main and explicit maintainer release acceptance remain required."
     },
     {
       "version": "1.2.0",

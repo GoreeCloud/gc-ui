@@ -16,7 +16,19 @@ const signature=Buffer.from("89504e470d0a1a0a","hex");
 const important=Object.freeze({
   "gc-ui-light-desktop.png":[1440,900],
   "gc-ui-dark-mobile.png":[390,844],
-  "gc-ui-light-mobile-320.png":[320,760]
+  "gc-ui-light-mobile-320.png":[320,760],
+  "gc-ui-content-first-320-light-browse.png":[320,844],
+  "gc-ui-content-first-320-light-selected.png":[320,844],
+  "gc-ui-content-first-390-light-browse.png":[390,844],
+  "gc-ui-content-first-390-light-selected.png":[390,844],
+  "gc-ui-content-first-390-dark-browse.png":[390,844],
+  "gc-ui-content-first-390-dark-selected.png":[390,844],
+  "gc-ui-content-first-900-dark-browse.png":[900,844],
+  "gc-ui-content-first-900-dark-selected.png":[900,844],
+  "gc-ui-content-first-1440-light-browse.png":[1440,844],
+  "gc-ui-content-first-1440-light-selected.png":[1440,844],
+  "gc-ui-content-first-1440-dark-browse.png":[1440,844],
+  "gc-ui-content-first-1440-dark-selected.png":[1440,844]
 });
 export function pngReceipt(name,bytes) {
   if(typeof name!=="string" || !/^gc-ui-[a-z0-9-]+\.png$/.test(name))

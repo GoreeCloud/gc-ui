@@ -40,7 +40,7 @@
 .gc-lab-section-head { display:flex; align-items:end; justify-content:space-between; gap:28px; margin-block-end:26px; }
 .gc-lab-section-head>p { max-inline-size:40ch; }
 .gc-lab-eyebrow,.gc-lab-card-label { margin-block-end:10px; color:var(--gc-brand); font-size:11px; font-weight:800; letter-spacing:.16em; }
-.gc-lab-foundations>.gc-card { min-block-size:275px; }
+.gc-lab-foundations>.gc-lab-reference-region { min-block-size:0; }
 .gc-lab-colors { display:flex; gap:8px; margin-block:25px 18px; }
 .gc-lab-colors span { block-size:40px; inline-size:40px; border-radius:50%; border:3px solid var(--gc-surface); box-shadow:0 0 0 1px var(--gc-outline-soft); }
 .gc-lab-colors span:nth-child(1) { background:#5146C8; }.gc-lab-colors span:nth-child(2) { background:#00697A; }.gc-lab-colors span:nth-child(3) { background:#A43F1D; }.gc-lab-colors span:nth-child(4) { background:#326B42; }

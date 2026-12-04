@@ -118,6 +118,7 @@ function gate(reportPath, items) {
   for (const spec of items) {
     const result = report.criteria.find(c => c.id === spec.id);
     ensure(result && OUTCOMES.has(result.status), `Missing or invalid outcome for ${spec.id}`);
+    if (spec.id === "VQ-11") ensure(result.status === "pass", "VQ-11: permanent content-first rule cannot be waived or marked not-applicable");
     ensure(result.status === "pass" || result.status === "not-applicable", `${spec.id} is not accepted (${result.status})`);
     ensure(meaningful(result.notes, result.status === "not-applicable" ? 30 : 15), `${spec.id}: substantial reviewer note or exclusion rationale required`);
     if (result.status === "pass") {

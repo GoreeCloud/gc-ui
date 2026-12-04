@@ -22,6 +22,27 @@
 .gc-grid { display:grid; gap:var(--gc-space-6); grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); }
 .gc-grid--two { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .gc-layout { display:grid; grid-template-columns:minmax(0,240px) minmax(0,1fr); gap:var(--gc-space-8); }
+/* Content-first compositions. Opt in at a real workflow root; preserve semantics and existing controls.
+   Legacy gc-card remains for compatibility, not as a recommended layout primitive. */
+.gc-content-first { min-inline-size:0; background:var(--gc-canvas); color:var(--gc-text); }
+.gc-content-first .gc-content-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--gc-space-3); padding:var(--gc-space-3) var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); }
+.gc-content-first .gc-content-toolbar > * { min-inline-size:0; }
+.gc-content-first .gc-content-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:0; align-items:start; }
+.gc-content-first .gc-content-pane { min-inline-size:0; padding:var(--gc-space-4); overflow-wrap:anywhere; }
+.gc-content-first .gc-content-pane + .gc-content-pane { border-inline-start:1px solid var(--gc-outline-soft); }
+.gc-content-first .gc-content-list { list-style:none; margin:0; padding:0; }
+.gc-content-first .gc-content-list > li { min-inline-size:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding:var(--gc-space-3) var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
+.gc-content-first .gc-content-list > li > * { min-inline-size:0; }
+.gc-content-first .gc-content-list > li:last-child { border-block-end:0; }
+.gc-content-first .gc-content-table { border-radius:0; border:0; box-shadow:none; max-inline-size:100%; overflow-x:auto; }
+.gc-content-first .gc-content-media { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--gc-space-1); }
+.gc-content-first .gc-content-media > * { min-inline-size:0; }
+.gc-content-first .gc-content-media img { display:block; inline-size:100%; aspect-ratio:1; object-fit:cover; }
+@media (max-width: 48rem) {
+  .gc-content-first .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+  .gc-content-first .gc-content-pane + .gc-content-pane { border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); }
+}
+
 .gc-divider { border:0; border-block-start:1px solid var(--gc-outline-soft); margin-block:var(--gc-space-4); }
 .gc-canvas { background:var(--gc-canvas); color:var(--gc-text); }
 .gc-surface { background:var(--gc-surface); color:var(--gc-text); border:1px solid var(--gc-outline-soft); }

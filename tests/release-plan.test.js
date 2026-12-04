@@ -11,7 +11,8 @@ test("web-first release targets preserve the mandatory 1.0 scope and subsequent 
   assert.equal(plan.schemaVersion,1);
   assert.equal(plan.strategy,"web-first-incremental-stable");
   assert.equal(plan.currentPackageVersion,pkg.version);
-  assert.equal(pkg.version,"1.0.0","Only the isolated draft candidate may be versioned exactly 1.0.0");
+  assert.equal(pkg.version,"1.1.0","Exact version is an unpublished 1.1 candidate");
+  assert.equal(plan.followOnReleases[0].status,"candidate-verified","Qualified scope is not publication approval");
   assert.equal(plan.targetStableVersion,"1.0.0");
   assert.equal(plan.status,"candidate-verified","Approved foundation scope is qualified; external gates still block publication");
   assert.deepEqual(plan.followOnReleases.map(x=>x.version),["1.1.0","1.2.0","1.3.0","1.4.0","1.5.0"]);
@@ -29,7 +30,7 @@ test("every actual package export is classified while root review remains open",
   assert.deepEqual(p.requiringClassification,[]);
   assert.ok(!p.candidateStableExports.includes("./signal-board"));
 });
-test("1.0 gates require evidence and report blockers without misrepresenting Stable",()=>{
+test("Historical 1.0 and current 1.1 gates remain open without misrepresenting Stable",()=>{
   const gates=plan.gates;
   assert.ok(gates.length>=7);
   assert.equal(new Set(gates.map(g=>g.id)).size,gates.length);
@@ -38,13 +39,15 @@ test("1.0 gates require evidence and report blockers without misrepresenting Sta
     assert.equal(gate.status,"open",gate.id);
     assert.deepEqual(gate.evidence,[],gate.id);
   }
+  assert.deepEqual(plan.followOnReleases[0].gates.map(g=>g.id),gates.map(g=>g.id));
+  assert.ok(plan.followOnReleases[0].gates.every(g=>g.blocking===true&&g.status==="open"&&Array.isArray(g.evidence)&&g.evidence.length===0));
   const report=JSON.parse(execFileSync(process.execPath,["scripts/release-readiness.mjs","--status"],{cwd:root,encoding:"utf8"}));
   assert.equal(report.ready,false);
   assert.ok(report.blockers.includes("Open gate: public-api-contract"));
   assert.ok(report.blockers.includes("Open gate: release-record"));
   const strict=spawnSync(process.execPath,["scripts/release-readiness.mjs","--require-ready"],{cwd:root,encoding:"utf8"});
   assert.equal(strict.status,1);
-  assert.match(strict.stderr,/Stable 1.0.0 blocked/);
+  assert.match(strict.stderr,/Stable 1\.1\.0 blocked/);
   assert.match(strict.stderr,/Open gate: public-api-contract/);
 });
 

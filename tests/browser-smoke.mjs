@@ -235,6 +235,59 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  // Capture exact content-first evidence before the wider design-lab matrix.
+  const contentFirstShots=join(root,"qa/screenshots");
+  await mkdir(contentFirstShots,{recursive:true});
+  for (const [width,dark] of [[320,false],[390,false],[390,true],[900,true],[1440,false],[1440,true]]) {
+    await browser.setViewport(width,844,{dark});
+    await browser.navigate(base+"/lab/content-first.html");
+    await browser.evaluate(`(()=>{const appearance=document.querySelector("#appearance");
+      appearance.value="${dark?"dark":"light"}";
+      appearance.dispatchEvent(new Event("change",{bubbles:true}));})()`);
+    const prefix="gc-ui-content-first-"+width+"-"+(dark?"dark":"light")+"-";
+    const initial=JSON.parse(await browser.evaluate(`(()=>{const rows=[...document.querySelectorAll("#files > li")];return JSON.stringify({rows:rows.length,selected:document.querySelector("#selected-file").textContent,pressed:rows.filter(r=>r.querySelector("button").getAttribute("aria-pressed")==="true").length,preview:!document.querySelector("#document-preview").hidden,targets:rows.every(r=>{const b=r.querySelector("button").getBoundingClientRect();return b.height>=44&&Math.abs(b.width-r.getBoundingClientRect().width)<=1;})});})()`));
+    assert.deepEqual(initial,{rows:4,selected:"Travel notes.md",pressed:1,preview:true,targets:true});
+    const browse=await browser.screenshot(join(contentFirstShots,prefix+"browse.png"));
+    assert.equal(browse.width,width);assert.equal(browse.height,844);
+    const result=JSON.parse(await browser.evaluate(`(()=>{
+      const filter=document.querySelector("#filter");
+      const panes=[...document.querySelectorAll(".gc-content-workspace > .gc-content-pane")].map(el=>{
+        const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};
+      });
+      filter.value="recipe";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      const cleared=document.querySelector("#document-preview").hidden&&document.querySelector("#selected-file").textContent==="Select a sample file";
+      const visible=[...document.querySelectorAll("#files > li")].filter(el=>!el.hidden);
+      visible[0]?.querySelector("button").click();
+      return JSON.stringify({panes,visible:visible.length,count:document.querySelector("#result-count").textContent,
+        cleared,preview:document.querySelector("#preview-title").textContent,previewVisible:!document.querySelector("#document-preview").hidden,
+        selected:document.querySelector("#selected-file").textContent,
+        pressed:visible[0]?.querySelector("button").getAttribute("aria-pressed"),
+        mode:document.documentElement.dataset.gcTheme,scroll:document.documentElement.scrollWidth,width:innerWidth,
+        cardCount:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.equal(result.visible,1);
+    assert.equal(result.cleared,true);assert.equal(result.preview,"Recipe index");assert.equal(result.previewVisible,true);
+    assert.equal(result.count,"1 sample file");
+    assert.equal(result.selected,"Recipe index.md");
+    assert.equal(result.pressed,"true");
+    assert.equal(result.mode,dark?"dark":"light");
+    assert.equal(result.cardCount,0);
+    assert.ok(result.scroll<=result.width+1,"Content-first lab page overflow");
+    assert.ok(width<768?result.panes[1].y>result.panes[0].y:result.panes[1].x>result.panes[0].x,
+      "Content-first workspace did not adapt");
+    const selected=await browser.screenshot(join(contentFirstShots,prefix+"selected.png"));
+    assert.equal(selected.width,width);assert.equal(selected.height,844);
+    const empty=JSON.parse(await browser.evaluate(`(()=>{const filter=document.querySelector("#filter");
+      filter.value="no matching synthetic item";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      const emptyVisible=!document.querySelector("#empty-results").hidden;
+      const previewCleared=document.querySelector("#document-preview").hidden;
+      const count=document.querySelector("#result-count").textContent;
+      filter.value="";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      return JSON.stringify({emptyVisible,previewCleared,count,restored:[...document.querySelectorAll("#files > li")].filter(r=>!r.hidden).length,emptyHidden:document.querySelector("#empty-results").hidden});
+    })()`));
+    assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
+    console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
@@ -365,6 +418,8 @@ try {
         "Real 400% RTL zoom focus/reflow failed "+JSON.stringify(rtl));
     }
     if(scenario.percent===400) {
+      const dockFit=JSON.parse(await browser.evaluate(`(()=>{const n=document.querySelector("#demo-bottom-nav");const r=n.getBoundingClientRect();const link=n.querySelector("a");return JSON.stringify({height:r.height,viewport:innerHeight,layout:getComputedStyle(link).flexDirection,touch:link.getBoundingClientRect().height});})()`));
+      assert.equal(dockFit.layout,"row");assert.ok(dockFit.touch>=44&&dockFit.height<dockFit.viewport*.33,"Short-viewport dock consumes excessive space "+JSON.stringify(dockFit));
       const shot=await browser.screenshot(join(zoomShots,"gc-ui-actual-browser-zoom-"+scenario.name+".png"));
       assert.equal(shot.width,scenario.width,
         "Actual browser zoom screenshot must retain physical screenshot width");
@@ -821,21 +876,19 @@ try {
     const geometry=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement;'+
       'const box=id=>document.querySelector(id).getBoundingClientRect();'+
-      'const components=box("#components > .gc-grid--two"),table=box("#components > .gc-grid--two > article:last-child");'+
-      'const patterns=box("#patterns > .gc-grid--two"),tree=box("#patterns > .gc-grid--two > article:last-child");'+
-      'const forms=box("#forms > .gc-grid--two"),form=box("#demo-form");'+
+      'const components=box("#components > .gc-lab-reference-flow"),table=box("#components > .gc-lab-reference-flow > article:last-child");'+
+      'const patterns=box("#patterns > .gc-lab-reference-flow"),tree=box("#patterns > .gc-lab-reference-flow > article:last-child");'+
+      'const forms=box("#forms > .gc-lab-reference-flow"),form=box("#demo-form");'+
       'return JSON.stringify({viewport:root.clientWidth,scroll:root.scrollWidth,'+
       'tableRatio:table.width/components.width,treeRatio:tree.width/patterns.width,'+
-      'formRatio:form.width/forms.width,treeLayout:getComputedStyle(document.querySelector("#patterns > .gc-grid--two > article:last-child")).display,'+
+      'formRatio:form.width/forms.width,treeLayout:getComputedStyle(document.querySelector("#patterns > .gc-lab-reference-flow > article:last-child")).display,'+
       'plannedBackground:getComputedStyle(document.querySelector("#demo-planned-form")).backgroundColor});})()'));
     assert.ok(geometry.scroll<=geometry.viewport+1,
       "Workflow panel layout introduced horizontal overflow: "+width+" "+JSON.stringify(geometry));
     assert.ok(geometry.tableRatio>.94 && geometry.treeRatio>.94,
       "Sortable table or interactive tree was stranded in an orphan half-column: "+JSON.stringify(geometry));
-    if(width<=1080)assert.ok(geometry.formRatio>.94,
-      "Tablet/phone working form must have a complete row: "+JSON.stringify(geometry));
-    else assert.equal(geometry.treeLayout,"grid",
-      "Desktop tree navigation reference must use an intentional two-column panel");
+    assert.ok(geometry.formRatio>.94,"Working form must have a complete row: "+JSON.stringify(geometry));
+    assert.equal(geometry.treeLayout,"flex","Hierarchical reference uses continuous reading order");
     console.log("Chromium workflow compositions "+width+"px: full-width table/tree, planned form and no overflow passed");
   }
 
@@ -857,19 +910,21 @@ try {
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,toolbarHeight:toolbar.getBoundingClientRect().height,'+
       'selectWidth:a.width,fieldset:{width:f.width,left:f.left,right:f.right},checks,boxes});})()'));
     assert.ok(layout.scroll<=layout.width+1,"Preference group or foundation introduced horizontal overflow "+JSON.stringify(layout));
+    const flat=JSON.parse(await browser.evaluate(`(()=>{const regions=[...document.querySelectorAll(".gc-lab-reference-region")];const hero=getComputedStyle(document.querySelector(".gc-lab-hero"));return JSON.stringify({cards:document.querySelectorAll(".gc-card").length,regions:regions.length,flat:regions.every(e=>{const s=getComputedStyle(e);return s.borderRadius==="0px"&&s.boxShadow==="none";}),hero:hero.borderRadius==="0px"&&hero.boxShadow==="none"&&hero.backgroundImage==="none"});})()`));
+    assert.equal(flat.cards,0);assert.ok(flat.regions>=16&&flat.flat&&flat.hero,"Studio generic-card composition returned "+JSON.stringify(flat));
     assert.ok(layout.checks.every(x=>x.width>20&&x.right<=layout.width+1&&x.left>=-1&&x.display!=="none"),
       "Contrast/transparency switches must stay visibly labeled at "+width+"px: "+JSON.stringify(layout));
     assert.deepEqual(layout.checks.map(x=>x.label),["More contrast","Reduce transparency"]);
-    if(width===1440){
-      assert.ok(layout.boxes[0].height>layout.boxes[1].height*1.55 &&
-        layout.boxes[1].left>layout.boxes[0].left,
-        "Desktop foundations need an asymmetric primary surface, not three equal cards: "+JSON.stringify(layout));
-    }else {
-      assert.ok(layout.boxes[0].top<layout.boxes[1].top&&layout.boxes[1].top<layout.boxes[2].top,
-        "Compact foundations must follow a full-width reading order: "+JSON.stringify(layout));
+    assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
+      "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
+    const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    const contextual=JSON.parse(await browser.evaluate(`(()=>{const o=document.querySelector("#overview"),components=document.querySelector("#components");const surface=getComputedStyle(o);return JSON.stringify({command:!!o.querySelector("#open-command"),overviewDemos:o.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,componentDemos:components.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,background:surface.backgroundColor});})()`));
+    assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
+    if(width<=390){
+      assert.ok(layout.selectWidth>=112,"Compact native theme select must stay readable: "+JSON.stringify(layout));
+      assert.ok(layout.toolbarHeight<=240,"Mobile display chrome consumes too much space: "+JSON.stringify(layout));
     }
-    if(width===320) assert.ok(layout.selectWidth>=250,
-      "At narrow widths, native theme select must remain readable: "+JSON.stringify(layout));
     const live=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,c=document.querySelector("#contrast"),t=document.querySelector("#transparency");'+
       'c.click();t.click();const enabled={contrast:root.dataset.gcContrast,transparency:root.dataset.gcTransparency};'+
@@ -1197,13 +1252,14 @@ try {
     assert.ok(has("heading","The window system."),
       "Window showcase's visual heading is not in accessibility tree: "+name);
     const buttons=nodes.filter(n=>n.role==="button");
-    assert.ok(buttons.some(n=>n.name==="Explore interaction"),
+    assert.ok(buttons.some(n=>n.name==="Open dialog"),
       "Real dialog action has no accessible button name: "+name);
     const missingNames=buttons.filter(n=>!String(n.name).trim());
     assert.equal(missingNames.length,0,
       "Unlabeled buttons exposed to Chromium assistive tech: "+JSON.stringify(missingNames));
 
-    await browser.evaluate('document.querySelector("#demo-dialog").showModal()');
+    const opened=await browser.evaluate('(()=>{const trigger=document.querySelector("#open-dialog");trigger.scrollIntoView({block:"center",behavior:"instant"});trigger.focus({preventScroll:true});trigger.click();return document.querySelector("#demo-dialog").open;})()');
+    assert.equal(opened,true,"Contextual dialog trigger did not open its actual modal: "+name);
     const modal=await browser.accessibilityTree();
     const labeledDialog=modal.filter(n=>n.role==="dialog"&&n.name==="Interfaces with intention.");
     assert.equal(labeledDialog.length,1,
@@ -1213,7 +1269,8 @@ try {
       "Open modal lacks its accessible close action: "+name);
     assert.ok(modal.some(n=>n.role==="button"&&n.name==="Looks good"),
       "Open modal lacks its labeled confirmation action: "+name);
-    await browser.evaluate('document.querySelector("#demo-dialog").close()');
+    const restored=JSON.parse(await browser.evaluate('(()=>{document.querySelector("#dialog-cancel").click();return JSON.stringify({closed:!document.querySelector("#demo-dialog").open,focused:document.activeElement?.id});})()'));
+    assert.deepEqual(restored,{closed:true,focused:"open-dialog"},"Closing dialog must restore contextual trigger focus: "+name);
     console.log("Chromium AX tree "+name+": named nav, 4 links, window heading, native dialog and buttons passed");
   }
 
@@ -1465,16 +1522,17 @@ try {
     await selectLabAppearance(dark);
     const result=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.documentElement,section=document.querySelector("#premium");'+
-      'const surface=section.querySelector(".gc-showcase"),tile=section.querySelector(".gc-feature-tile");const action=section.querySelector(".gc-showcase__actions a.gc-button");const probe=document.createElement("span");probe.style.color="var(--gc-on-brand)";section.append(probe);const expectedAction=getComputedStyle(probe).color;probe.remove();'+
+      'const surface=section.querySelector(".gc-showcase"),reading=section.querySelector(".gc-studio-reading-flow");const action=section.querySelector(".gc-showcase__actions a.gc-button");const probe=document.createElement("span");probe.style.color="var(--gc-on-brand)";section.append(probe);const expectedAction=getComputedStyle(probe).color;probe.remove();'+
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
       'decorativeOverlay:getComputedStyle(surface,"::before").display,'+
       'radius:getComputedStyle(surface).borderTopLeftRadius,'+
       'anchorColor:getComputedStyle(action).color,expectedAction:expectedAction,'+
-      'tile:getComputedStyle(tile).backgroundColor});})()'));
+      'flow:getComputedStyle(surface).display,readingRadius:getComputedStyle(reading).borderRadius,readingShadow:getComputedStyle(reading).boxShadow,tiles:document.querySelectorAll("#premium .gc-feature-grid,#demo-window .gc-feature-grid").length});})()'));
     assert.ok(result.scroll<=result.width+1,"Premium lab page overflow: "+JSON.stringify(result));
     assert.equal(result.decorativeOverlay,"none","Signature material study reintroduced a decorative overlay");
     assert.equal(result.anchorColor,result.expectedAction,"Primary anchor button text is not readable on its brand fill");
-    assert.ok(parseFloat(result.radius)>=18,"Signature surface lost its premium shape");
+    assert.equal(parseFloat(result.radius),0,"Reference wrapper must not resemble a card");
+    assert.equal(result.flow,"block");assert.equal(result.readingRadius,"0px");assert.equal(result.readingShadow,"none");assert.equal(result.tiles,0,"Generic feature tiles returned");
     await browser.evaluate('document.querySelector("#premium").scrollIntoView({behavior:"instant",block:"start"})');
     await delay(150);
     const shot=await browser.screenshot(join(directory,filename));
