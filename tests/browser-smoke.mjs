@@ -235,6 +235,38 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  // Verify the content-first reference lab before the wider design-lab matrix.
+  for (const [width,dark] of [[390,true],[1440,false]]) {
+    await browser.setViewport(width,844,{dark});
+    await browser.navigate(base+"/lab/content-first.html");
+    const result=JSON.parse(await browser.evaluate(`(()=>{
+      const filter=document.querySelector("#filter");
+      const appearance=document.querySelector("#appearance");
+      appearance.value="${dark?"dark":"light"}";
+      appearance.dispatchEvent(new Event("change",{bubbles:true}));
+      const panes=[...document.querySelectorAll(".gc-content-workspace > .gc-content-pane")].map(el=>{
+        const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width};
+      });
+      filter.value="recipe";filter.dispatchEvent(new Event("input",{bubbles:true}));
+      const visible=[...document.querySelectorAll("#files > li")].filter(el=>!el.hidden);
+      visible[0]?.querySelector("button").click();
+      return JSON.stringify({panes,visible:visible.length,count:document.querySelector("#result-count").textContent,
+        selected:document.querySelector("#selected-file").textContent,
+        pressed:visible[0]?.querySelector("button").getAttribute("aria-pressed"),
+        mode:document.documentElement.dataset.gcTheme,scroll:document.documentElement.scrollWidth,width:innerWidth,
+        cardCount:document.querySelectorAll(".gc-card").length});
+    })()`));
+    assert.equal(result.visible,1);
+    assert.equal(result.count,"1 sample file");
+    assert.equal(result.selected,"Recipe index.md");
+    assert.equal(result.pressed,"true");
+    assert.equal(result.mode,dark?"dark":"light");
+    assert.equal(result.cardCount,0);
+    assert.ok(result.scroll<=result.width+1,"Content-first lab page overflow");
+    assert.ok(width<768?result.panes[1].y>result.panes[0].y:result.panes[1].x>result.panes[0].x,
+      "Content-first workspace did not adapt");
+    console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme and reflow passed");
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
