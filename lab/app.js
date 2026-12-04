@@ -1,3 +1,4 @@
+import { initStudioTypography } from "./studio-typography.js";
 import { initStudioSectionFinder, initStudioViewportNavigation } from "./studio-navigation.js";
 import { initStudioIconLibrary } from "./studio-icon-library.js";
 import { createThemeController, initCommandPalette, initActionMenu, initSortableTable, initTreeView, initCombobox, initBottomNavigation, initNavigationRail, defineCustomElements, initTabs, initAccordion, initToggleGroup, bindRangeOutput, initDrawer, openDialog, closeDialog, toast, initAvailabilityFeedback, initSignalBoard, initWindowCommandNodes, ICON_NAMES } from "../src/index.js";
@@ -65,6 +66,7 @@ for (const chip of document.querySelectorAll("[data-chip]")) {
   });
 }
 initStudioIconLibrary(document.querySelector("#gc-studio-icon-library"), ICON_NAMES);
+initStudioTypography(document.querySelector("#type-heading").closest("article"));
 
 // Pattern controllers enhance semantic native elements; clean up when a host SPA unmounts them.
 initAccordion(document.querySelector("#demo-accordion"), { single: true });

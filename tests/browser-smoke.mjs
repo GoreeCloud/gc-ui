@@ -855,6 +855,30 @@ try {
       'overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1});})()'));
     assert.deepEqual(initial,{total:42,groups:5,seen:42,withNames:true,overflow:false},
       "Icon reference lost original icons, grouping or responsive fit: "+width);
+    const optical=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.querySelector("#gc-studio-icon-library"),size=root.querySelector("#gc-studio-icon-size");
+      const results=[];
+      for(const value of ["16","20","32","24"]) {
+        size.value=value;size.dispatchEvent(new Event("change"));
+        const icons=[...root.querySelectorAll("[data-icon-name] gc-icon")];
+        results.push(icons.length===42&&icons.every(icon=>icon.getAttribute("size")===value&&icon.shadowRoot.querySelector("svg").getAttribute("width")===value&&parseFloat(getComputedStyle(icon).width)===Number(value)));
+      }
+      return JSON.stringify(results);
+    })()`));
+    assert.deepEqual(optical,[true,true,true,true],"Canonical icon optical size preview must update all original glyphs");
+    const typography=JSON.parse(await browser.evaluate(`(()=>{
+      const input=document.getElementById("gc-type-preview"),reset=document.getElementById("gc-type-reset");
+      const rows=[...document.querySelectorAll("[data-type-role]")],texts=rows.map(r=>r.querySelector("[data-type-text]"));
+      const original=texts.map(t=>t.textContent);
+      const measures=rows.every(r=>r.querySelector(".gc-type-measure").textContent===getComputedStyle(r.querySelector("[data-type-text]")).fontSize);
+      const disabled=reset.disabled;
+      input.value="<b>Sample preview</b>";input.dispatchEvent(new Event("input"));
+      const safe=texts.every(t=>t.textContent==="<b>Sample preview</b>"&&!t.children.length);
+      const enabled=!reset.disabled;
+      reset.click();
+      return JSON.stringify({roles:rows.map(r=>r.dataset.typeRole),measures,disabled,safe,enabled,restored:texts.every((t,i)=>t.textContent===original[i]),focus:document.activeElement===input});
+    })()`));
+    assert.deepEqual(typography,{roles:["display","title","section","heading","body","support","label"],measures:true,disabled:true,safe:true,enabled:true,restored:true,focus:true});
     const filtered=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
       'search=root.querySelector("#gc-studio-icon-search"),category=root.querySelector("#gc-studio-icon-category"),'+
@@ -1281,7 +1305,7 @@ try {
     }
     assert.equal(has("navigation",useRail?"Primary application destinations":"Design lab sections"),false,
       "Hidden alternate navigation should not appear in assistive-tech tree");
-    assert.ok(has("heading","The window system."),
+    assert.ok(has("heading","Window system"),
       "Window showcase's visual heading is not in accessibility tree: "+name);
     const buttons=nodes.filter(n=>n.role==="button");
     assert.ok(buttons.some(n=>n.name==="Open dialog"),

@@ -17,8 +17,9 @@ export function initStudioIconLibrary(root, iconNames) {
     search=root.querySelector("#gc-studio-icon-search"),
     category=root.querySelector("#gc-studio-icon-category"),
     count=root.querySelector("#gc-studio-icon-results"),
-    clear=root.querySelector("#gc-studio-icon-clear");
-  if (!doc || !grid || !search || !category || !count || !clear) {
+    clear=root.querySelector("#gc-studio-icon-clear"),
+    size=root.querySelector("#gc-studio-icon-size");
+  if (!doc || !grid || !search || !category || !count || !clear || !size) {
     throw new Error("Icon library requires its labeled native form controls");
   }
   const unique=new Set(iconNames);
@@ -55,6 +56,11 @@ export function initStudioIconLibrary(root, iconNames) {
     section.append(heading,tiles);grid.append(section);sections.push({section,group,counter});
   }
   let disposed=false;
+  function resize() {
+    if (disposed || !["16","20","24","32"].includes(size.value)) return;
+    root.dataset.previewSize = size.value;
+    for (const item of all) item.querySelector("gc-icon").setAttribute("size",size.value);
+  }
   function filter() {
     if(disposed)return 0;
     const term=search.value.trim().toLocaleLowerCase(),selected=category.value;
@@ -78,12 +84,16 @@ export function initStudioIconLibrary(root, iconNames) {
   search.addEventListener("input",filter);
   category.addEventListener("change",filter);
   clear.addEventListener("click",reset);
+  size.addEventListener("change",resize);
+  resize();
   filter();
   return Object.freeze({filter,dispose(){
     if(disposed)return;disposed=true;
     search.removeEventListener("input",filter);
     category.removeEventListener("change",filter);
     clear.removeEventListener("click",reset);
+    size.removeEventListener("change",resize);
+    delete root.dataset.previewSize;
     for(const entry of sections)entry.section.remove();
     count.textContent="";clear.hidden=true;
   }});

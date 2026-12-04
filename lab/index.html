@@ -35,13 +35,13 @@
       <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">Start here</p>
       <a href="#overview" aria-current="page"><gc-icon name="home"></gc-icon><span class="gc-navigation-rail__label">Overview</span></a>
       <a href="#identity"><gc-icon name="sparkle"></gc-icon><span class="gc-navigation-rail__label">Identity</span></a>
-      <a href="#foundations"><gc-icon name="settings"></gc-icon><span class="gc-navigation-rail__label">Foundations</span></a>
+      <a href="#foundations"><gc-icon name="list"></gc-icon><span class="gc-navigation-rail__label">Foundations</span></a>
       <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">Design system</p>
       <a href="#premium"><gc-icon name="eye"></gc-icon><span class="gc-navigation-rail__label">Signature surfaces</span></a>
       <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span class="gc-navigation-rail__label">Rounded windows</span></a>
       <a href="#components"><gc-icon name="settings"></gc-icon><span class="gc-navigation-rail__label">Components</span></a>
       <p class="gc-lab-nav-group gc-navigation-rail__secondary" aria-hidden="true">Reference</p>
-      <a href="#patterns"><gc-icon name="list"></gc-icon><span class="gc-navigation-rail__label">Patterns</span></a>
+      <a href="#patterns"><gc-icon name="folder"></gc-icon><span class="gc-navigation-rail__label">Patterns</span></a>
       <a href="#forms"><gc-icon name="edit"></gc-icon><span class="gc-navigation-rail__label">Forms</span></a>
       <a href="#iconography"><gc-icon name="search"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
     </nav>
@@ -82,7 +82,7 @@
           <a href="./content-first.html"><gc-icon name="folder"></gc-icon><span><strong>File workspace</strong><small>Search, sort and read sample documents</small></span><span class="gc-studio-index-kind">Workspace</span><gc-icon name="chevronRight"></gc-icon></a>
           <a href="#rounded-windows"><gc-icon name="grid"></gc-icon><span><strong>Window controls</strong><small>Dismiss, dock and expand the local window</small></span><span class="gc-studio-index-kind">Interaction</span><gc-icon name="chevronRight"></gc-icon></a>
           <a href="#components"><gc-icon name="settings"></gc-icon><span><strong>Components</strong><small>Try dialogs, menus and selection controls</small></span><span class="gc-studio-index-kind">Interaction</span><gc-icon name="chevronRight"></gc-icon></a>
-          <a href="#patterns"><gc-icon name="list"></gc-icon><span><strong>Workspace patterns</strong><small>Explore navigation trees and sortable tables</small></span><span class="gc-studio-index-kind">Reference</span><gc-icon name="chevronRight"></gc-icon></a>
+          <a href="#patterns"><gc-icon name="folder"></gc-icon><span><strong>Workspace patterns</strong><small>Explore navigation trees and sortable tables</small></span><span class="gc-studio-index-kind">Reference</span><gc-icon name="chevronRight"></gc-icon></a>
           <a href="#forms"><gc-icon name="edit"></gc-icon><span><strong>Forms</strong><small>Exercise local validation and input states</small></span><span class="gc-studio-index-kind">Interaction</span><gc-icon name="chevronRight"></gc-icon></a>
           <a href="#iconography"><gc-icon name="search"></gc-icon><span><strong>Icon library</strong><small>Find original glyphs by name or category</small></span><span class="gc-studio-index-kind">Reference</span><gc-icon name="chevronRight"></gc-icon></a>
         </nav>
@@ -113,9 +113,9 @@
       </section>
 
       <section id="foundations" class="gc-lab-section" aria-labelledby="foundations-heading">
-        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">01 / THE FOUNDATIONS</p><h2 class="gc-title" id="foundations-heading">Design foundations.</h2></div><p class="gc-support gc-readable">Semantic color, typography, shape, space and material that adapt without losing identity.</p></div>
+        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">Design reference</p><h2 class="gc-title" id="foundations-heading">Foundations</h2></div><p class="gc-support gc-readable">Semantic color, typography, shape, space and material that adapt without losing identity.</p></div>
         <div class="gc-lab-reference-flow gc-lab-foundations">
-          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SEMANTIC COLOR</p><h3 class="gc-heading">Four expressive families</h3><p class="gc-support">Neutral is the default. These four accent presets are optional; users may also choose another accessible hue.</p>
+          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SEMANTIC COLOR</p><h3 class="gc-heading">Accent families</h3><p class="gc-support">Neutral is the default. These four accent presets are optional; users may also choose another accessible hue.</p>
             <div class="gc-lab-color-context">
               <div class="gc-lab-color-context-head"><span>ACCENT IN CONTEXT</span><span>LIVE THEME PREVIEW</span></div>
               <div class="gc-lab-color-context-body">
@@ -125,14 +125,27 @@
               </div>
             </div>
             <div class="gc-lab-colors" aria-label="Four optional example accent families"><span title="Iris"></span><span title="Lagoon"></span><span title="Ember"></span><span title="Moss"></span></div><div class="gc-cluster"><label class="gc-check" for="demo-custom-accent"><input id="demo-custom-accent" type="checkbox"> Custom accent</label><input type="color" value="#00697A" id="demo-custom-color" aria-label="Choose custom accent" disabled class="gc-lab-color-picker"></div><div class="gc-lab-color-demo"><span class="gc-lab-brand"></span><span class="gc-lab-brand-soft"></span><span class="gc-lab-neutral"></span></div></article>
-          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SHAPE & SPACING</p><h3 class="gc-heading">Soft, calm geometry</h3><p class="gc-support">4-pixel foundation. 12, 18, 26 and 36-pixel radii.</p><div class="gc-lab-shapes"><span></span><span></span><span></span><span></span></div></article>
-          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">TYPOGRAPHY</p><h3 class="gc-heading">Readable at every size</h3><p class="gc-support">Familiar system font metrics, nuanced weight, strong information hierarchy.</p><div class="gc-lab-type-sample"><b>Aa</b><div><strong>Clarity first.</strong><small>Consistent by nature.</small></div></div></article>
+          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SHAPE & SPACING</p><h3 class="gc-heading">Shape and spacing</h3><p class="gc-support">4-pixel foundation. 12, 18, 26 and 36-pixel radii.</p><div class="gc-lab-shapes"><span></span><span></span><span></span><span></span></div></article>
+          <article class="gc-lab-reference-region" aria-labelledby="type-heading">
+            <h3 class="gc-heading" id="type-heading">Typography scale</h3>
+            <p class="gc-support">Seven canonical roles, rendered using the device’s system font. Compare the actual sizes at the current viewport.</p>
+            <div class="gc-type-controls"><label for="gc-type-preview">Preview text</label><input class="gc-input" type="text" id="gc-type-preview" placeholder="Try your own text" maxlength="120" autocomplete="off" spellcheck="false"><button class="gc-button gc-button--outline" id="gc-type-reset" type="button" disabled>Reset</button></div>
+            <dl class="gc-lab-type-sample gc-type-reference" aria-label="Live typography specimens">
+              <div class="gc-type-row" data-type-role="display"><dt><span>Display</span><code>--gc-type-display</code><span class="gc-type-measure"></span></dt><dd class="gc-display" data-type-text>Workspace</dd></div>
+              <div class="gc-type-row" data-type-role="title"><dt><span>Title</span><code>--gc-type-title</code><span class="gc-type-measure"></span></dt><dd class="gc-title" data-type-text>Project notes</dd></div>
+              <div class="gc-type-row" data-type-role="section"><dt><span>Section</span><code>--gc-type-section</code><span class="gc-type-measure"></span></dt><dd class="gc-section-title" data-type-text>Recent documents</dd></div>
+              <div class="gc-type-row" data-type-role="heading"><dt><span>Heading</span><code>--gc-type-heading</code><span class="gc-type-measure"></span></dt><dd class="gc-heading" data-type-text>Shared files</dd></div>
+              <div class="gc-type-row" data-type-role="body"><dt><span>Body</span><code>--gc-type-body</code><span class="gc-type-measure"></span></dt><dd class="" data-type-text>Select a document to read its contents.</dd></div>
+              <div class="gc-type-row" data-type-role="support"><dt><span>Supporting</span><code>--gc-type-support</code><span class="gc-type-measure"></span></dt><dd class="gc-support" data-type-text>Updated locally · Sample data</dd></div>
+              <div class="gc-type-row" data-type-role="label"><dt><span>Label</span><code>--gc-type-label</code><span class="gc-type-measure"></span></dt><dd class="gc-label" data-type-text>Sort by name</dd></div>
+            </dl>
+          </article>
         </div>
       </section>
 
       <section id="premium" class="gc-lab-section" aria-labelledby="premium-heading">
         <div class="gc-lab-section-head">
-          <div><p class="gc-lab-eyebrow">SIGNATURE / CORE COMPONENTS</p><h2 class="gc-title" id="premium-heading">Signature surfaces.</h2></div>
+          <div><p class="gc-lab-eyebrow">Material reference</p><h2 class="gc-title" id="premium-heading">Materials</h2></div>
           <p class="gc-support gc-readable">A reusable composition language: expressive without noise, layered without sacrificing clarity.</p>
         </div>
         <div class="gc-showcase gc-studio-showcase">
@@ -174,7 +187,7 @@
             <nav class="gc-showcase__floating gc-studio-lens-dock" aria-label="Cloud Lens example navigation">
               <span class="gc-studio-lens-label"><gc-icon name="sparkle"></gc-icon> CLOUD LENS / FLOATING ACTIONS</span>
               <div class="gc-studio-lens-actions">
-                <a href="#patterns"><gc-icon name="list"></gc-icon> Patterns</a>
+                <a href="#patterns"><gc-icon name="folder"></gc-icon> Patterns</a>
                 <a href="#forms"><gc-icon name="edit"></gc-icon> Forms</a>
               </div>
             </nav>
@@ -219,7 +232,7 @@
 
       <section id="rounded-windows" class="gc-lab-section" aria-labelledby="windows-heading">
         <div class="gc-lab-section-head">
-          <div><p class="gc-lab-eyebrow">WINDOWS / SIGNATURE SHAPE</p><h2 class="gc-title" id="windows-heading">The window system.</h2></div>
+          <div><p class="gc-lab-eyebrow">Window reference</p><h2 class="gc-title" id="windows-heading">Window system</h2></div>
           <p class="gc-support">Original window chrome, four soft corners, meaningful depth. A web reference—not native OS window control.</p>
         </div>
         <div class="gc-window gc-window--floating gc-window--app-shell" id="demo-window" role="region" aria-label="Rounded workspace window preview">
@@ -253,7 +266,7 @@
       </section>
 
       <section id="components" class="gc-lab-section" aria-labelledby="components-heading">
-        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">02 / THE COMPONENTS</p><h2 class="gc-title" id="components-heading">Components, refined.</h2></div><p class="gc-support">Responsive, native-semantic building blocks with visibly purposeful states.</p></div>
+        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">Control reference</p><h2 class="gc-title" id="components-heading">Components</h2></div><p class="gc-support">Responsive, native-semantic building blocks with visibly purposeful states.</p></div>
         <div class="gc-lab-reference-flow">
           <article class="gc-lab-reference-region gc-stack"><h3 class="gc-heading">Buttons & actions</h3><div class="gc-cluster">
             <button class="gc-button" type="button" data-demo-toast="Primary action activated">Primary</button>
@@ -320,7 +333,7 @@
 
 
       <section id="patterns" class="gc-lab-section" aria-labelledby="patterns-heading">
-        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">03 / INTERACTION PATTERNS</p><h2 class="gc-title" id="patterns-heading">Interaction patterns.</h2></div><p class="gc-support">Native disclosure, real inputs, accessible side navigation and stateful controls.</p></div>
+        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">Workflow reference</p><h2 class="gc-title" id="patterns-heading">Interaction patterns</h2></div><p class="gc-support">Native disclosure, real inputs, accessible side navigation and stateful controls.</p></div>
         <div class="gc-lab-reference-flow">
           <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Disclosure accordion</h3>
@@ -441,7 +454,7 @@
         </section>
       </section>
       <section id="forms" class="gc-lab-section" aria-labelledby="forms-heading">
-        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">03 / INPUT & PREFERENCE</p><h2 class="gc-title" id="forms-heading">Inputs &amp; preferences.</h2></div><p class="gc-support">Full labels, logical focus, native validation and understandable feedback.</p></div>
+        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">Input reference</p><h2 class="gc-title" id="forms-heading">Inputs &amp; preferences</h2></div><p class="gc-support">Full labels, logical focus, native validation and understandable feedback.</p></div>
         <div class="gc-lab-reference-flow">
           <form id="demo-form" class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Sample local form</h3>
@@ -485,10 +498,9 @@
         </div>
       </section>
       <section id="iconography" class="gc-lab-section" aria-labelledby="icons-heading">
-        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">04 / ICONOGRAPHY</p><h2 class="gc-title" id="icons-heading">One icon language.</h2></div><p class="gc-support">Original, lightweight, 24px line glyphs. Uniform stroke language; no external icon packages.</p></div>
+        <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">Glyph reference</p><h2 class="gc-title" id="icons-heading">Icon library</h2></div><p class="gc-support">Search original glyphs by name or purpose and compare their four canonical sizes.</p></div>
         <div class="gc-lab-reference-region gc-studio-icon-library" id="gc-studio-icon-library">
           <div class="gc-studio-icon-controls">
-            <div class="gc-studio-icon-intro"><p class="gc-lab-eyebrow">OFFICIAL ICON REFERENCE</p><p>Find original GoreeCloud icons by name or purpose. Labels and source token names stay visible.</p></div>
             <div class="gc-studio-icon-fields">
               <label class="gc-studio-icon-field" for="gc-studio-icon-search">Search icons
                 <input type="search" id="gc-studio-icon-search" placeholder="Find an icon" autocomplete="off" spellcheck="false">
@@ -497,6 +509,9 @@
                 <select id="gc-studio-icon-category">
                   <option value="all">All categories</option><option value="navigation">Navigation</option><option value="actions">Actions</option><option value="workspace">Workspace</option><option value="protection">People &amp; protection</option><option value="feedback">Feedback &amp; appearance</option>
                 </select>
+              </label>
+              <label class="gc-studio-icon-field gc-studio-icon-size" for="gc-studio-icon-size">Preview size
+                <select id="gc-studio-icon-size"><option value="16">16 px</option><option value="20">20 px</option><option value="24" selected>24 px</option><option value="32">32 px</option></select>
               </label>
               <button id="gc-studio-icon-clear" type="button" class="gc-button gc-button--outline" hidden>Clear filters</button>
             </div>
