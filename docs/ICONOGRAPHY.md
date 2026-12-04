@@ -10,6 +10,18 @@
 - Purely decorative icons are hidden from assistive technology. Icon-only buttons need an actual accessible name on the **button**, not just their graphic.
 - Avoid color alone for meaning. Prefer labeled status or action text where an icon would be ambiguous.
 
+## Mandatory semantic glyph matching — founder directive, December 4, 2026
+
+Every glyph must accurately and recognizably represent the specific action, destination, object, setting or state it accompanies. This requirement applies to buttons, menus, toolbars, navigation, tabs, indicators and all other glyph-bearing interfaces across GoreeCloud. The founder reports recurring inappropriate glyph choices and requires correction.
+
+- Select glyphs by actual behavior and user meaning, not availability, superficial resemblance, decoration or convenience. Unrelated and generic placeholder glyphs are prohibited.
+- When a suitable glyph is missing, create an original glyph or implement an appropriately licensed third-party glyph. Verify upstream provenance, license, attribution and compatibility; integrate offline with consistent geometry, optical weight, sizing, contrast and accessibility. Do not claim third-party glyphs are original.
+- Bank transfer is not refresh/sync; an album is not a generic file; playback is not recording; AI generation is not ordinary search. Use distinct meaningful representations for different actions.
+- Inspect each glyph alongside its actual control label, accessible name, state and behavior in rendered interfaces at relevant sizes and themes. Label icon-only controls and use visible text for ambiguous actions where practical.
+- A mismatched glyph is a design defect requiring correction before visual acceptance. Record unresolved cases rather than approving them. Preserve expressly mandated glyph-free controls, including Window Command Nodes.
+
+The existing original catalogue remains original; this directive permits suitable third-party additions subject to provenance and review, but does not itself import assets, certify consumer compliance or change release gates.
+
 ## JavaScript API
 
 Import `ICON_NAMES`, `hasIcon`, `iconSvg` from `@goreecloud/ui/icons` or the primary module. `iconSvg(name, { size: 24, decorative: true })` accepts only predefined glyph names and a bounded size. `gc-icon` is a progressive enhancement provided by `defineCustomElements()`.
