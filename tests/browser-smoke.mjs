@@ -353,6 +353,31 @@ try {
     assert.deepEqual(overlays,{initial:expected,opened:true,entry:reducedMotion?{name:"none",duration:"0s"}:{name:"gc-studio-enter",duration:"0.22s"},closed:true,reopened:true,context:true,menuEntry:reducedMotion?{name:"none",duration:"0s"}:{name:"gc-studio-enter",duration:"0.12s"},menuClosed:true,focus:true,keyboard:true,off:"reduced",disabledEntry:{name:"none",duration:"0s"},restored:expected});
     console.log("Chromium motion "+expected+": preview interruption, native overlay state, context keyboard and local preference passed");
   }
+  // The appearance modal and workspace form must perform real local actions.
+  for(const width of [390,1440]) {
+    await browser.setViewport(width,844,{reducedMotion:true});
+    await browser.navigate(base+"/lab/");
+    const actual=JSON.parse(await browser.evaluate(`(()=>{
+      const root=document.documentElement,dialog=document.getElementById("demo-dialog"),trigger=document.getElementById("open-dialog"),appearance=document.getElementById("appearance");
+      const form=document.getElementById("demo-form"),name=document.getElementById("demo-name"),confirm=form.elements.confirm,density=document.getElementById("demo-type"),result=document.getElementById("demo-form-result"),status=document.getElementById("demo-form-status");
+      trigger.click();const initialized=dialog.querySelector("input:checked")?.value===appearance.value&&getComputedStyle(dialog,"::backdrop").backdropFilter==="none";
+      dialog.querySelector('[value="dark"]').click();document.getElementById("dialog-cancel").click();
+      const cancelled=root.dataset.gcTheme==="light";
+      trigger.click();dialog.querySelector('[value="dark"]').click();document.getElementById("dialog-confirm").click();
+      const applied=root.dataset.gcTheme==="dark"&&appearance.value==="dark"&&!dialog.open;
+      form.requestSubmit();const invalid=name.getAttribute("aria-invalid")==="true"&&confirm.getAttribute("aria-invalid")==="true"&&!document.getElementById("demo-name-error").hidden&&!document.getElementById("demo-confirm-error").hidden;
+      name.value="   ";name.dispatchEvent(new Event("input",{bubbles:true}));confirm.click();form.requestSubmit();const whitespaceRejected=!name.validity.valid;
+      name.value="<b>My workspace</b>";name.dispatchEvent(new Event("input",{bubbles:true}));density.value="compact";density.dispatchEvent(new Event("input",{bubbles:true}));form.requestSubmit();
+      const compactHeight=result.querySelector("li").getBoundingClientRect().height;
+      const previewName=document.getElementById("demo-preview-name"),valid=!result.hidden&&result.dataset.density==="compact"&&previewName.textContent==="<b>My workspace</b>"&&!previewName.children.length&&!name.hasAttribute("aria-invalid")&&!confirm.hasAttribute("aria-invalid");
+      density.value="comfortable";density.dispatchEvent(new Event("input",{bubbles:true}));const staleHidden=result.hidden;form.requestSubmit();
+      const comfortable=!result.hidden&&result.dataset.density==="comfortable"&&result.querySelector("li").getBoundingClientRect().height>compactHeight&&compactHeight>=44;
+      form.reset();const reset=result.hidden&&status.textContent==="Nothing is saved or sent."&&!name.hasAttribute("aria-invalid")&&name.value==="";
+      return JSON.stringify({initialized,cancelled,applied,invalid,whitespaceRejected,valid,staleHidden,comfortable,reset});
+    })()`));
+    assert.deepEqual(actual,{initialized:true,cancelled:true,applied:true,invalid:true,whitespaceRejected:true,valid:true,staleHidden:true,comfortable:true,reset:true});
+    console.log("Chromium component craft @ "+width+"px: appearance commit/cancel, validation, literal preview, density and reset passed");
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
@@ -1355,7 +1380,7 @@ try {
     assert.ok(has("heading","Window system"),
       "Window showcase's visual heading is not in accessibility tree: "+name);
     const buttons=nodes.filter(n=>n.role==="button");
-    assert.ok(buttons.some(n=>n.name==="Open dialog"),
+    assert.ok(buttons.some(n=>n.name==="Change appearance"),
       "Real dialog action has no accessible button name: "+name);
     const missingNames=buttons.filter(n=>!String(n.name).trim());
     assert.equal(missingNames.length,0,
@@ -1364,13 +1389,13 @@ try {
     const opened=await browser.evaluate('(()=>{const trigger=document.querySelector("#open-dialog");trigger.scrollIntoView({block:"center",behavior:"instant"});trigger.focus({preventScroll:true});trigger.click();return document.querySelector("#demo-dialog").open;})()');
     assert.equal(opened,true,"Contextual dialog trigger did not open its actual modal: "+name);
     const modal=await browser.accessibilityTree();
-    const labeledDialog=modal.filter(n=>n.role==="dialog"&&n.name==="Interfaces with intention.");
+    const labeledDialog=modal.filter(n=>n.role==="dialog"&&n.name==="Change appearance");
     assert.equal(labeledDialog.length,1,
       "Native modal is not a single correctly named dialog in "+name+": "+
         JSON.stringify(modal.filter(n=>n.role==="dialog")));
-    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Close preview"),
+    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Cancel"),
       "Open modal lacks its accessible close action: "+name);
-    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Looks good"),
+    assert.ok(modal.some(n=>n.role==="button"&&n.name==="Apply appearance"),
       "Open modal lacks its labeled confirmation action: "+name);
     const restored=JSON.parse(await browser.evaluate('(()=>{document.querySelector("#dialog-cancel").click();return JSON.stringify({closed:!document.querySelector("#demo-dialog").open,focused:document.activeElement?.id});})()'));
     assert.deepEqual(restored,{closed:true,focused:"open-dialog"},"Closing dialog must restore contextual trigger focus: "+name);

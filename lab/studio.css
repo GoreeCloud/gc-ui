@@ -912,3 +912,72 @@
 @media (prefers-reduced-motion:reduce) {
   .gc-app :is(.gc-dialog,.gc-command,.gc-drawer,.gc-menu,.gc-toast) { animation:none !important; }
 }
+
+/* Phase 5: bounded, purposeful control surfaces, scoped to the reference lab. */
+.gc-app .gc-craft-controls .gc-button,
+.gc-app :is(.gc-craft-dialog,.gc-command,.gc-drawer) .gc-button,
+.gc-app #forms .gc-button { font-weight:600; box-shadow:none; }
+.gc-app .gc-craft-controls .gc-button:hover,
+.gc-app :is(.gc-craft-dialog,.gc-command,.gc-drawer) .gc-button:hover,
+.gc-app #forms .gc-button:hover { box-shadow:none; }
+.gc-app :is(.gc-craft-controls,#forms,.gc-craft-dialog) .gc-button { min-block-size:var(--gc-touch-min); max-inline-size:100%; white-space:normal; overflow-wrap:anywhere; }
+.gc-app :is(.gc-craft-controls,#forms,.gc-craft-dialog) .gc-button gc-icon { flex:none; }
+.gc-app .gc-craft-controls .gc-button--quiet:hover,.gc-app #forms .gc-button--quiet:hover { background:var(--gc-surface-tonal); filter:none; }
+.gc-craft-button-specimens { gap:var(--gc-space-2); align-items:center; }
+.gc-app .gc-craft-controls .gc-lab-interaction-examples { gap:var(--gc-space-2); }
+.gc-app .gc-craft-dialog { max-inline-size:min(480px,calc(100vw - 24px)); padding:0; max-block-size:calc(100dvh - 24px); overflow:auto; border-radius:var(--gc-radius-lg); box-shadow:var(--gc-shadow-3); }
+.gc-app :is(.gc-craft-dialog,.gc-command)::backdrop { backdrop-filter:none; }
+.gc-craft-dialog-head { display:flex; align-items:flex-start; gap:var(--gc-space-3); padding:var(--gc-space-6); }
+.gc-craft-dialog-head > div { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+.gc-craft-dialog-head h2 { margin:0 0 var(--gc-space-2); font-weight:680; }
+.gc-craft-dialog-head p { margin:0; }
+.gc-craft-dialog-head > button { flex:none; }
+.gc-craft-choice-list { border:0; margin:0; padding:0 var(--gc-space-6); min-inline-size:0; }
+.gc-craft-choice-list label { display:grid; grid-template-columns:var(--gc-icon-md) minmax(0,1fr) 20px; align-items:center; gap:var(--gc-space-3); padding:var(--gc-space-3) var(--gc-space-2); min-block-size:var(--gc-touch-min); border-block-start:1px solid var(--gc-outline-soft); cursor:pointer; }
+.gc-craft-choice-list label:last-child { border-block-end:1px solid var(--gc-outline-soft); }
+.gc-craft-choice-list label:hover { background:var(--gc-surface-tonal); }
+.gc-craft-choice-list label:has(input:checked) { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
+.gc-craft-choice-list label:has(input:focus-visible) { outline:2px solid var(--gc-focus-ring); outline-offset:-2px; }
+.gc-craft-choice-list label > span { display:grid; gap:var(--gc-space-1); overflow-wrap:anywhere; min-inline-size:0; }
+.gc-craft-choice-list strong { font-weight:600; }
+.gc-craft-choice-list small { font-size:var(--gc-type-support); color:var(--gc-text-soft); }
+.gc-craft-choice-list label:has(input:checked) small { color:inherit; }
+.gc-craft-choice-list input { inline-size:20px; block-size:20px; margin:0; accent-color:var(--gc-brand); }
+.gc-craft-dialog .gc-dialog__actions { padding:var(--gc-space-4) var(--gc-space-6); margin:0; }
+.gc-app #demo-action-menu { border-radius:var(--gc-radius-md); box-shadow:var(--gc-shadow-2); }
+.gc-app #demo-action-menu .gc-menu__item { font-size:var(--gc-type-support); font-weight:550; padding-inline:var(--gc-space-2); white-space:normal; overflow-wrap:anywhere; }
+.gc-app #demo-action-menu .gc-menu__item gc-icon { flex:none; inline-size:var(--gc-icon-md); block-size:var(--gc-icon-md); }
+.gc-app #demo-action-menu .gc-menu__item small { font-size:var(--gc-type-label); margin-inline-start:auto; }
+.gc-app #demo-action-menu [data-gc-menu-status]:empty { display:none; }
+.gc-app .gc-craft-drawer-links { display:flex; flex-direction:column; align-items:stretch; gap:0; }
+.gc-app .gc-craft-drawer-links a { display:flex; align-items:center; gap:var(--gc-space-3); padding:var(--gc-space-3) var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); border-radius:0; min-block-size:var(--gc-touch-min); text-decoration:none; color:var(--gc-text); overflow-wrap:anywhere; }
+.gc-app .gc-craft-drawer-links a gc-icon:last-child { margin-inline-start:auto; flex:none; }
+.gc-app .gc-craft-drawer-links a:hover { background:var(--gc-surface-tonal); }
+.gc-app #forms .gc-field { gap:var(--gc-space-1); }
+.gc-app #forms .gc-field label { font-weight:600; }
+.gc-app #forms :is(.gc-input,.gc-select) { border-radius:var(--gc-radius-sm); min-block-size:var(--gc-touch-min); }
+.gc-app #forms .gc-input::placeholder { color:var(--gc-text-soft); opacity:1; }
+.gc-app #forms .gc-field__error { margin:0; }
+.gc-craft-form-actions { display:flex; flex-wrap:wrap; gap:var(--gc-space-2); }
+.gc-craft-form-result { max-inline-size:44rem; border-block:1px solid var(--gc-outline-soft); }
+.gc-craft-form-result header { display:flex; align-items:center; gap:var(--gc-space-2); flex-wrap:wrap; padding:var(--gc-space-3) 0; overflow-wrap:anywhere; }
+.gc-craft-form-result header gc-icon { color:var(--gc-positive); flex:none; }
+.gc-craft-form-result header strong { min-inline-size:0; }
+.gc-craft-form-result header .gc-support { margin-inline-start:auto; }
+.gc-craft-form-result ul { list-style:none; padding:0; margin:0; }
+.gc-craft-form-result li { display:flex; align-items:center; gap:var(--gc-space-3); padding:var(--gc-space-4) var(--gc-space-2); border-block-start:1px solid var(--gc-outline-soft); min-block-size:var(--gc-touch-min); overflow-wrap:anywhere; }
+.gc-craft-form-result[data-density="compact"] li { padding-block:var(--gc-space-2); }
+@media (max-width:600px) {
+  .gc-craft-dialog-head { padding:var(--gc-space-4); }
+  .gc-craft-choice-list { padding-inline:var(--gc-space-4); }
+  .gc-craft-dialog .gc-dialog__actions { padding:var(--gc-space-4); }
+}
+@media (forced-colors:active) {
+  .gc-craft-choice-list label:has(input:checked) { outline:2px solid Highlight; outline-offset:-2px; }
+  .gc-craft-form-result,.gc-craft-choice-list label,.gc-app .gc-craft-drawer-links a { border-color:CanvasText; }
+}
+/* Unavailable actions remain legible; disabled state is also explicit in text. */
+.gc-app #demo-action-menu .gc-menu__item:disabled { color:var(--gc-text-soft); opacity:1; cursor:not-allowed; }
+@media (forced-colors:active) {
+  .gc-app #demo-action-menu .gc-menu__item:disabled { color:GrayText; }
+}

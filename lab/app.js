@@ -40,21 +40,68 @@ initTabs(document.querySelector('[role="tablist"]'));
 const dialog = document.querySelector("#demo-dialog");
 const region = document.querySelector("[data-gc-toasts]");
 initAvailabilityFeedback(document, { region });
-document.querySelector("#open-dialog").addEventListener("click", (event) => openDialog(dialog, event.currentTarget));
-document.querySelector("#dialog-cancel").addEventListener("click", () => closeDialog(dialog));
+const dialogChoices = [...dialog.querySelectorAll('input[name="dialog-appearance"]')];
+document.querySelector("#open-dialog").addEventListener("click", (event) => {
+  for (const choice of dialogChoices) choice.checked = choice.value === appearance.value;
+  openDialog(dialog, event.currentTarget);
+});
+for (const id of ["dialog-cancel","dialog-dismiss"]) document.getElementById(id).addEventListener("click", () => closeDialog(dialog));
 document.querySelector("#dialog-confirm").addEventListener("click", () => {
+  const value = dialogChoices.find(choice => choice.checked)?.value;
+  if (!["light","dark","auto"].includes(value)) return;
+  appearance.value = value;
+  updateTheme();
   closeDialog(dialog);
-  toast("You explored the native dialog demo.", { region, kind: "positive" });
+  toast("Studio appearance updated for this visit.", { region, kind: "positive" });
 });
 document.querySelector("#notify").addEventListener("click", () => toast("This is a local GoreeCloud UI notification preview.", { region, kind: "info" }));
 for (const button of document.querySelectorAll("[data-demo-toast]")) {
   button.addEventListener("click", () => toast(button.dataset.demoToast, { region }));
 }
-document.querySelector("#demo-form").addEventListener("submit", (event) => {
+const workspaceForm = document.querySelector("#demo-form");
+const workspaceName = document.querySelector("#demo-name");
+const workspaceConfirm = workspaceForm.elements.confirm;
+const workspaceResult = document.querySelector("#demo-form-result");
+const workspaceStatus = document.querySelector("#demo-form-status");
+const validationFields = [[workspaceName,document.querySelector("#demo-name-error")],[workspaceConfirm,document.querySelector("#demo-confirm-error")]];
+function clearValidation() {
+  for (const [field,error] of validationFields) {
+    field.removeAttribute("aria-invalid");error.hidden = true;
+  }
+  workspaceName.setCustomValidity("");
+}
+function validateName() {
+  workspaceName.setCustomValidity(workspaceName.value && !workspaceName.value.trim() ? "Enter a workspace name." : "");
+}
+for (const [field,error] of validationFields) {
+  field.addEventListener("invalid", () => {
+    field.setAttribute("aria-invalid","true");error.hidden = false;
+  });
+  field.addEventListener("input", () => {
+    if (field === workspaceName) validateName();
+    if (field.validity.valid) { field.removeAttribute("aria-invalid");error.hidden = true; }
+  });
+}
+workspaceForm.addEventListener("input", () => {
+  if (!workspaceResult.hidden) {
+    workspaceResult.hidden = true;
+    workspaceStatus.textContent = "Preview again to apply your changes.";
+  }
+});
+workspaceForm.addEventListener("reset", () => {
+  clearValidation();
+  workspaceResult.hidden = true;
+  workspaceStatus.textContent = "Nothing is saved or sent.";
+});
+workspaceForm.addEventListener("submit", event => {
   event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  toast("Sample input validated locally. No data was saved.", { region, kind: "positive" });
+  validateName();
+  if (!workspaceForm.reportValidity()) return;
+  clearValidation();
+  document.querySelector("#demo-preview-name").textContent = workspaceName.value.trim();
+  workspaceResult.dataset.density = document.querySelector("#demo-type").value;
+  workspaceResult.hidden = false;
+  workspaceStatus.textContent = "Local workspace preview updated. Nothing was saved.";
 });
 const motionToggle = document.querySelector("#demo-switch");
 const motionStatus = document.querySelector("#demo-motion-status");
