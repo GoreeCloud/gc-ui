@@ -35,7 +35,7 @@ Record visual/design decisions separately from technical evidence. Passing Node 
 
 1. **Signature hierarchy.** Establish display, title, section, body, supporting and label hierarchy with canonical typography and readable line lengths. Give the primary action clear priority.
 2. **Material architecture.** Cloud Canvas is quiet opaque context; Cloud Surface protects reading and interaction; Cloud Lens is reserved for floating navigation or ephemeral controls. Keep essential text on predictable, opaque surfaces.
-3. **Expressive without copying.** Derive accents, outlines and material colors from existing semantic tokens. Use original glyphs and compositions, not vendor graphics, fonts or platform clones.
+3. **Expressive without copying.** Derive accents, outlines and material colors from existing semantic tokens. Use semantically appropriate original glyphs or appropriately licensed third-party glyphs under the [mandatory iconography contract](ICONOGRAPHY.md); do not copy vendor graphics, proprietary fonts or platform clones. Reject unrelated placeholder symbols and verify glyph-to-action correspondence in the rendered interface.
 4. **Spatial rhythm and responsive reach.** Honor touch minimums and safe areas. Reflow hero, dense workspace and controls at actual narrow CSS widths; avoid page-level horizontal overflow.
 5. **Layering and states.** Polish hover, pressed, focus, selected, busy, disabled, empty and error feedback. Optical alignment, restrained highlight and shadows must communicate hierarchy.
 6. **Motion with intent.** Use short, nonblocking transitions that never gate task completion. Remove nonessential movement under reduced-motion preferences; never require ornamental perpetual animation.
