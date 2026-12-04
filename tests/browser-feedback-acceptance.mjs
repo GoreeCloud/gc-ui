@@ -50,6 +50,9 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
       const progress=selector("#progress-examples progress");
       return {
         width:root.clientWidth,scrollWidth:root.scrollWidth,viewport:innerWidth,
+        unboxed:selector(".gc-feedback-section,.gc-feedback-example").length===8 && selector(".gc-feedback-section,.gc-feedback-example").every(e=>{const c=getComputedStyle(e);return c.borderRadius==="0px"&&c.boxShadow==="none"&&(c.backgroundColor.endsWith(", 0)")||(matchMedia("(forced-colors:active)").matches&&c.backgroundColor===getComputedStyle(document.body).backgroundColor))&&c.borderLeftWidth==="0px"&&c.borderRightWidth==="0px";}),
+        layoutDiagnostics:selector(".gc-feedback-section,.gc-feedback-example").map(e=>{const c=getComputedStyle(e);return [e.className,c.borderRadius,c.boxShadow,c.backgroundColor,c.borderLeftWidth,c.borderRightWidth,getComputedStyle(document.body).backgroundColor];}),
+        legacyCards:selector("main .gc-card,main .gc-surface").length,
         forcedColors:matchMedia("(forced-colors:active)").matches,
         families:selector("#badge-examples .gc-feedback-badge").map(x=>x.dataset.gcFamily),
         statusNames:statuses.map(x=>x.textContent.trim()),
@@ -58,6 +61,7 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
         progress:progress.map(x=>({value:x.getAttribute("value"),max:x.getAttribute("max")})),
         loadingHidden:[...loading.querySelectorAll(".gc-skeleton")].every(x=>x.getAttribute("aria-hidden")==="true"),
         placeholders:loading.querySelectorAll(".gc-skeleton").length,
+        forcedPlaceholderVisible:!matchMedia("(forced-colors:active)").matches||[...loading.querySelectorAll(".gc-skeleton")].every(e=>getComputedStyle(e).borderTopWidth==="1px"),
         asyncStates:selector("#async-examples [data-gc-async-state]").map(x=>x.dataset.gcAsyncState),
         visibleText:visibleCount?.textContent,
         visibleAccessibleName:visibleCount?.getAttribute("aria-label"),
@@ -70,6 +74,8 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     assert.ok(state.scrollWidth<=state.width+1,
       "Feedback lab overflows page in "+scenario.name+": "+JSON.stringify(state));
     assert.equal(state.forcedColors,scenario.forcedColors);
+    assert.equal(state.unboxed,true,"Feedback examples must use a continuous canvas: "+scenario.name+" "+JSON.stringify(state.layoutDiagnostics));
+    assert.equal(state.legacyCards,0,"Feedback lab must not use generic cards");
     assert.deepEqual(state.families,["icon","achievement","profile","status","role","recognition","notification"]);
     assert.deepEqual(state.statusNames,["Online","Away","Offline","Synced","Degraded","Failed","Stale"]);
     assert.deepEqual(state.statusTones,["positive","warning","neutral","positive","warning","negative","warning"]);
@@ -77,6 +83,7 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     assert.deepEqual(state.progress,[{value:"3",max:"10"},{value:null,max:null}]);
     assert.equal(state.loadingHidden,true);
     assert.equal(state.placeholders,3);
+    assert.equal(state.forcedPlaceholderVisible,true,"Forced-colors loading placeholders must remain visible");
     assert.deepEqual(state.asyncStates,["loading","offline","error","permission-denied"]);
     assert.equal(state.visibleText,"12");
     assert.equal(state.visibleAccessibleName,"12 example unread mentions");
@@ -144,7 +151,7 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
     assert.equal(shot.width,scenario.width);
     for(const state of ["loading","offline","error","permission-denied"]) {
       const visible=await browser.evaluate('((state)=>{const e=document.querySelector("[data-gc-async-state="+state+"]");'+
-        'e.closest(".gc-surface").scrollIntoView({block:"center",behavior:"instant"});'+
+        'e.closest(".gc-feedback-example").scrollIntoView({block:"center",behavior:"instant"});'+
         'const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=-1&&r.bottom<=innerHeight+1;})('+JSON.stringify(state)+')');
       assert.equal(visible,true,"Async review state not visible: "+state+" "+scenario.name);
       await browser.screenshot(join(directory,"gc-ui-review-async-"+state+"-"+scenario.name+".png"));

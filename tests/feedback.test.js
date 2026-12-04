@@ -112,3 +112,12 @@ test("official package exports, styling and theme-independent semantic colors", 
   assert.match(css, /@media \(forced-colors:active\)/);
   assert.match(css, /prefers-reduced-motion:reduce/);
 });
+
+
+test("feedback lab uses content-first sections, not nested cards", () => {
+  const html=readFileSync(new URL("../lab/badges.html", import.meta.url), "utf8");
+  assert.match(html,/gc-app gc-content-first gc-feedback-lab/);
+  assert.equal((html.match(/class="gc-feedback-section"/g)||[]).length,4);
+  assert.doesNotMatch(html,/\bgc-card\b|\bgc-surface\b|gc-grid--two/);
+  assert.match(html,/gc-feedback-example/);
+});
