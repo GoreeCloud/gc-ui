@@ -72,6 +72,8 @@ Item {
     function revertDraft() { return acceptDraft(state.baseline) }
     function importText(text) { return acceptDraft(text) }
     function exportText() { return draftText }
+    signal discardCloseConfirmed()
+    function confirmDiscardClose() { closeDialog.open() }
     Component.onCompleted: loadSession()
     Rectangle {
         anchors.fill: parent
@@ -221,6 +223,15 @@ Item {
             Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
             Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
         }
+    }
+    Dialog {
+        id: closeDialog
+        objectName: "studioCloseDialog"
+        title: qsTr("Discard unsaved changes and close?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        modal: true
+        onAccepted: editor.discardCloseConfirmed()
+        Label { text: qsTr("Unsaved changes will be lost.") }
     }
     Dialog {
         id: discardDialog
