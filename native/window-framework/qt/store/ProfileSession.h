@@ -28,7 +28,7 @@ private:
     QString text = QStringLiteral("{\"version\":1}");
     QString state = QStringLiteral("not-loaded");
     QString origin;
-    QString revision;
+    QString revision, inheritedRevision;
     bool writable = false;
 };
 }
