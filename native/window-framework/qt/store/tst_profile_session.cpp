@@ -52,6 +52,52 @@ private slots:
         QVERIFY(f.open(QIODevice::ReadOnly));
         QCOMPARE(f.readAll(),QByteArray("corrupt"));
     }
+    void geometryStartupAndCapture(){
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        ProfileSession session(dir.path(),GWF_PROFILE_MODULE,"files");
+        QVERIFY(session.reload());
+        QVERIFY(session.save(R"({"version":1,"rememberSize":true,"windowWidth":1600,"windowHeight":1000,"startupState":"maximized","radius":"lg"})"));
+        QQmlEngine engine;
+        QQmlComponent component(&engine,QUrl::fromLocalFile(GWF_STORED_WINDOW));
+        QVERIFY2(component.isReady(),qPrintable(component.errorString()));
+        QFile tokens(GWF_TOKENS); QVERIFY(tokens.open(QIODevice::ReadOnly));
+        const auto design=QJsonDocument::fromJson(tokens.readAll()).toVariant();
+        QScopedPointer<QObject> window(component.createWithInitialProperties({
+            {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&session))},
+            {"designTokens",design},{"availableClientWidth",1000},{"availableClientHeight",700}
+        }));
+        QVERIFY2(window,qPrintable(component.errorString()));
+        QVariant out;
+        QVERIFY(QMetaObject::invokeMethod(window.data(),"rememberCurrentSize",Q_RETURN_ARG(QVariant,out)));
+        QVERIFY(!out.toBool());
+        QVERIFY(QMetaObject::invokeMethod(window.data(),"showWithPreferences",Q_RETURN_ARG(QVariant,out)));
+        QVERIFY(out.toBool());
+        QCOMPARE(window->property("width").toInt(),1000);
+        QCOMPARE(window->property("height").toInt(),700);
+        QCOMPARE(window->property("visibility").toInt(),2); // QWindow::Windowed
+        window->setProperty("width",900); window->setProperty("height",650);
+        QVERIFY(QMetaObject::invokeMethod(window.data(),"rememberCurrentSize",Q_RETURN_ARG(QVariant,out)));
+        QVERIFY(out.toBool());
+        QVERIFY(session.profileText().contains(R"("windowWidth":900)"));
+        QVERIFY(session.profileText().contains(R"("radius":"lg")"));
+        QVERIFY(QMetaObject::invokeMethod(window.data(),"showWithPreferences",Q_RETURN_ARG(QVariant,out)));
+        QVERIFY(!out.toBool());
+        QCOMPARE(window->property("width").toInt(),900);
+        ProfileSession next(dir.path(),GWF_PROFILE_MODULE,"files");
+        QVERIFY(next.reload());
+        QScopedPointer<QObject> fresh(component.createWithInitialProperties({
+            {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&next))},
+            {"designTokens",design},{"availableClientWidth",1200},{"availableClientHeight",800},
+            {"allowStartupMaximized",true}
+        }));
+        QVERIFY2(fresh,qPrintable(component.errorString()));
+        QVERIFY(QMetaObject::invokeMethod(fresh.data(),"showWithPreferences",Q_RETURN_ARG(QVariant,out)));
+        QVERIFY(out.toBool());
+        QCOMPARE(fresh->property("visibility").toInt(),4); // QWindow::Maximized
+        QVERIFY(QMetaObject::invokeMethod(fresh.data(),"rememberCurrentSize",Q_RETURN_ARG(QVariant,out)));
+        QVERIFY(!out.toBool());
+        QCOMPARE(next.profileText(),session.profileText());
+    }
     void nativeWindowBinding(){
         QTemporaryDir dir; QVERIFY(dir.isValid());
         ProfileSession session(dir.path(),GWF_PROFILE_MODULE,"files");
