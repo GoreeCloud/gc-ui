@@ -5,6 +5,7 @@ GcWindow {
     id: host
     required property QtObject preferenceSession
     property bool temporarySession: true
+    property bool scopeManagement: false
     readonly property bool hasUnsavedChanges: bodyItem ? bodyItem.dirty : false
     title: qsTr("GoreeCloud Window Studio — Developer Preview")
     width: 900
@@ -20,6 +21,7 @@ GcWindow {
         designTokens: host.designTokens
         preferenceSession: host.preferenceSession
         systemDark: host.darkMode
+        scopeManagement: host.scopeManagement
         onDiscardCloseConfirmed: {
             studio.revertDraft()
             Qt.callLater(function() { host.close() })
