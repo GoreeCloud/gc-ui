@@ -12,6 +12,42 @@ double contrastRatio(Color foreground, Color background) {
 }
 
 void main() {
+  for (final brightness in Brightness.values) {
+    test('rounded theme contracts for all button states and overlays $brightness', () {
+      final theme = GoreeCloudFlutterTheme.build(brightness: brightness);
+      const buttonRadius = BorderRadius.all(
+        Radius.circular(GoreeCloudFlutterTheme.radiusButton),
+      );
+      for (final style in [
+        theme.filledButtonTheme.style,
+        theme.elevatedButtonTheme.style,
+        theme.outlinedButtonTheme.style,
+        theme.textButtonTheme.style,
+      ]) {
+        expect(style, isNotNull);
+        for (final states in <Set<WidgetState>>[
+          {},
+          {WidgetState.hovered},
+          {WidgetState.focused},
+          {WidgetState.pressed},
+          {WidgetState.disabled},
+        ]) {
+          final shape = style!.shape!.resolve(states) as RoundedRectangleBorder;
+          expect(shape.borderRadius, buttonRadius);
+          expect(style.minimumSize!.resolve(states), const Size(44, 44));
+        }
+      }
+      expect(
+        (theme.popupMenuTheme.shape as RoundedRectangleBorder).borderRadius,
+        const BorderRadius.all(Radius.circular(GoreeCloudFlutterTheme.radiusSurface)),
+      );
+      expect(
+        (theme.bottomSheetTheme.shape as RoundedRectangleBorder).borderRadius,
+        const BorderRadius.all(Radius.circular(GoreeCloudFlutterTheme.radiusDialog)),
+      );
+    });
+  }
+
   for (final accent in GoreeAccent.values) {
     for (final brightness in Brightness.values) {
       test('canonical colors for $accent $brightness', () {
