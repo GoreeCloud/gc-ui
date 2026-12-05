@@ -29,6 +29,14 @@ Generate resources with `npm run export:platform`. Include the generated QML fil
 
 To exercise the source resource with an already installed, verified Qt 6.12.0 SDK, generate resources and run that SDK's `qmltestrunner -input tests/qt -platform offscreen` from the repository root. This checks QML loading and a real rectangle radius binding; it does not prove screen-reader, compositor or physical-device acceptance.
 
+### Rounded native control preview
+
+The generated Qt directory also includes `GCUIControlPalette.qml`, `GCUIRoundedButton.qml` and `GCUIRoundedField.qml`. Include that directory as a unit, instantiate one palette in the consuming QML view and pass it via each control's required `gcTheme` property. The palette defaults to lagoon/light; set its accent and dark properties from the application's explicit appearance preference. An unknown accent falls back to lagoon in the selected appearance. The source controls live under `qt/controls/`; edit those, then regenerate. Do not edit generated copies.
+
+Both controls extend Qt Quick Controls Basic, preserving native activation, text editing and button icon/label handling. The button uses the medium radius, the field the small radius; both use canonical minimum control height and disabled opacity, with visible focus borders. Consumers must supply meaningful accessible names for icon-only buttons and fields, and handle high contrast, context-menu styling, text scaling, application actions, authentication and window ownership. The current preview is not a general-purpose native SDK or application migration.
+
+Run the same QtTest command above for the geometry and synthetic keyboard/mouse interaction fixtures. Record any QML warnings as qualification failures. Offscreen tests are not evidence of a physical keyboard, screen reader, compositor or production acceptance.
+
 ## Token mapping
 
 For example: Iris light + brand is gc_iris_light_brand (Android/GTK), GcIrisLightBrand (XAML), and irisLight["brand"] (SwiftUI). All exports use source semantic roles such as canvas, surface, surface-tonal, text, brand/on-brand, outline, focus-ring, lens-fill and error/success roles. Transparent lens values use alpha but must still provide the opaque lens-solid fallback.
