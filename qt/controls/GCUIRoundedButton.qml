@@ -13,18 +13,15 @@ Basic.Button {
     topPadding: 8
     bottomPadding: 8
     opacity: enabled ? 1 : gcTheme.disabledOpacity
-    contentItem: Text {
-        text: control.text
-        font: control.font
-        color: control.hovered || control.down ? control.gcTheme.colors["on-brand-container"] : control.gcTheme.colors["on-brand"]
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        elide: Text.ElideRight
-    }
+    // Preserve Basic's native IconLabel, including icon-only and mirrored layouts.
+    palette.buttonText: gcTheme.colors[hovered || down || checked || highlighted ? "on-brand-container" : "on-brand"]
+    palette.brightText: palette.buttonText
+    palette.windowText: palette.buttonText
+    palette.highlight: gcTheme.colors["focus-ring"]
     background: Rectangle {
         radius: shapes.radiusMd
-        color: control.hovered || control.down ? control.gcTheme.colors["brand-container"] : control.gcTheme.colors["brand"]
-        border.width: control.visualFocus ? 2 : control.down ? 1 : 0
-        border.color: control.visualFocus ? control.gcTheme.colors["focus-ring"] : control.gcTheme.colors["outline"]
+        color: control.hovered || control.down || control.checked || control.highlighted ? control.gcTheme.colors["brand-container"] : control.gcTheme.colors["brand"]
+        border.width: control.activeFocus ? 2 : control.down ? 1 : 0
+        border.color: control.activeFocus ? control.gcTheme.colors["focus-ring"] : control.gcTheme.colors["outline"]
     }
 }
