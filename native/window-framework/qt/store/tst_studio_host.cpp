@@ -163,6 +163,61 @@ private slots:
     QVERIFY(session.reload());
     QVERIFY(session.profileText().contains(R"("radius":"xl")"));
  }
+ void recoveryManager(){
+    QTemporaryDir dir; QVERIFY(dir.isValid());
+    Gwf::StudioScopeSession session(dir.path(),GWF_PROFILE_MODULE);
+    QVERIFY(session.reload()); QVERIFY(session.selectScope("preview-files"));
+    QVERIFY(session.save(R"({"version":1,"radius":"sm"})"));
+    QVERIFY(session.useGlobal(true));
+    const auto name=session.recoveryName();
+    ProfileStore store(dir.path(),GWF_PROFILE_MODULE);
+    const auto listing=store.listRecovery("preview-files");
+    QCOMPARE(listing.status,QString("ok")); QCOMPARE(listing.entries.size(),1);
+    const auto retired=listing.entries.first();
+    QCOMPARE(retired.recoveryName,name);
+    QCOMPARE(store.listRecovery("preview-gallery").entries.size(),0);
+    QCOMPARE(store.restoreRecovery("preview-gallery",name,retired.revision,"missing").status,QString("invalid"));
+    QCOMPARE(store.restoreRecovery("preview-files","../outside",retired.revision,"missing").status,QString("invalid"));
+    QCOMPARE(store.restoreRecovery("preview-files",name,"stale","missing").status,QString("conflict"));
+    auto g=store.save("global",R"({"version":1,"radius":"lg"})","missing");
+    QCOMPARE(g.status,QString("ok"));
+    QVERIFY(!session.restoreRecovery(name,retired.revision,true));
+    QCOMPARE(session.status(),QString("conflict"));
+    QCOMPARE(store.read("preview-files").status,QString("missing"));
+    QVERIFY(session.reload());
+    const auto unsafeName=QString(".retired-preview-files-00000000-0000-0000-0000-000000000001.json");
+    QVERIFY(QFile::link(dir.filePath(name),dir.filePath(unsafeName)));
+    auto withUnsafe=store.listRecovery("preview-files");
+    QCOMPARE(withUnsafe.status,QString("ok")); QCOMPARE(withUnsafe.entries.size(),1); QCOMPARE(withUnsafe.rejected,1);
+    QCOMPARE(store.restoreRecovery("preview-files",unsafeName,retired.revision,g.revision).status,QString("unsafe"));
+    QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl::fromLocalFile(GWF_STUDIO_WINDOW));
+    QFile tokens(GWF_TOKENS); QVERIFY(tokens.open(QIODevice::ReadOnly));
+    QScopedPointer<QObject> root(component.createWithInitialProperties({
+        {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&session))},
+        {"designTokens",QJsonDocument::fromJson(tokens.readAll()).toVariant()},
+        {"scopeManagement",true}
+    }));
+    QVERIFY2(root,qPrintable(component.errorString()));
+    auto *editor=root->findChild<QObject*>("studioEditor"); QVERIFY(editor);
+    auto *window=qobject_cast<QQuickWindow*>(root.data()); QVERIFY(window); window->showNormal();
+    QVERIFY(invoke(editor,"reviewRecovery"));
+    auto *dialog=root->findChild<QObject*>("studioRecoveryDialog"); QVERIFY(dialog);
+    QTRY_VERIFY(dialog->property("visible").toBool());
+    QVERIFY(invoke(editor,"editField","radius","xl"));
+    QVariant out;
+    auto restore=[&](bool confirmed){
+        return QMetaObject::invokeMethod(editor,"restoreRetired",Q_RETURN_ARG(QVariant,out),Q_ARG(QVariant,QVariant(name)),Q_ARG(QVariant,QVariant(retired.revision)),Q_ARG(QVariant,QVariant(confirmed))) && out.toBool();
+    };
+    QVERIFY(!restore(true)); QVERIFY(invoke(editor,"revertDraft"));
+    QVERIFY(!restore(false)); QVERIFY(restore(true));
+    QCOMPARE(session.source(),QString("application"));
+    QVERIFY(editor->property("draftText").toString().contains(R"("radius":"sm")"));
+    QCOMPARE(store.read("global").revision,g.revision);
+    QCOMPARE(store.listRecovery("preview-files").entries.first().revision,retired.revision);
+    QCOMPARE(store.restoreRecovery("preview-files",name,retired.revision,g.revision).status,QString("conflict"));
+    QVERIFY(!restore(true));
+ }
  void realConflict(){
     QTemporaryDir dir; QVERIFY(dir.isValid());
     ProfileSession session(dir.path(),GWF_PROFILE_MODULE,"window-studio-preview");
