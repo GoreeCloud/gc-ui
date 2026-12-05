@@ -110,7 +110,7 @@ ProfileResult ProfileStore::readEffective(const QString &app){
     if(global.status!="missing"){global.source="global"; return global;}
     return {"ok","missing",QString::fromUtf8(canonical("{\"version\":1}")),"defaults"};
 }
-ProfileResult ProfileStore::save(const QString &scope,const QString &text,const QString &expectedRevision){
+ProfileResult ProfileStore::save(const QString &scope,const QString &text,const QString &expectedRevision,const QString &expectedGlobalRevision){
     const auto name=nameFor(scope);
     const auto bytes=canonical(text);
     if(name.isEmpty() || bytes.isEmpty() || expectedRevision.isEmpty()) return result("invalid");
@@ -120,6 +120,12 @@ ProfileResult ProfileStore::save(const QString &scope,const QString &text,const 
     const auto prior=readLocked(dir.value,name);
     if(prior.status!="ok" && prior.status!="missing") return prior;
     if(prior.revision!=expectedRevision) return result("conflict");
+    if(!expectedGlobalRevision.isEmpty()) {
+        if(scope=="global" || expectedRevision!="missing") return result("invalid");
+        const auto inherited=readLocked(dir.value,"global.json");
+        if(inherited.status!="ok" && inherited.status!="missing") return inherited;
+        if(inherited.revision!=expectedGlobalRevision) return result("conflict");
+    }
     const auto tmp=(".profile-"+QUuid::createUuid().toString(QUuid::WithoutBraces)).toLatin1();
     Fd file(openat(dir.value,tmp.constData(),O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC|O_NOFOLLOW,0600));
     if(file.value<0) return result("io");
