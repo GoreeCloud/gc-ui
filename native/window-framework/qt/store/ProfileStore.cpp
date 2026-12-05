@@ -10,6 +10,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <cerrno>
+#include <cstdio>
+#include <linux/fs.h>
 
 namespace Gwf {
 namespace {
@@ -142,6 +144,33 @@ ProfileResult ProfileStore::save(const QString &scope,const QString &text,const 
     const auto after=readLocked(dir.value,name);
     if(after.status!="ok" || after.revision!=revision(bytes)) return result("uncertain");
     return after;
+}
+ProfileResult ProfileStore::retireOverride(const QString &app,const QString &expectedRevision){
+    const auto name=nameFor(app);
+    if(app=="global" || name.isEmpty() || expectedRevision.isEmpty() || expectedRevision=="missing" || !parser.isCallable()) return result("invalid");
+    Fd dir(open(QFile::encodeName(root).constData(),O_RDONLY|O_DIRECTORY|O_CLOEXEC|O_NOFOLLOW));
+    const auto locked=lockDirectory(dir.value);
+    if(locked!="ok") return result(locked);
+    const auto prior=readLocked(dir.value,name);
+    if(prior.status=="missing") return result("conflict");
+    if(prior.status!="ok") return prior;
+    if(prior.revision!=expectedRevision) return result("conflict");
+    auto inherited=readLocked(dir.value,"global.json");
+    if(inherited.status=="missing") inherited={"ok","missing",QString::fromUtf8(canonical("{\"version\":1}")),"defaults"};
+    else if(inherited.status=="ok") inherited.source="global";
+    else return inherited;
+    // Atomic no-replace retirement; preserve the exact original bytes and mode.
+    // Unsupported filesystem/kernel operation fails closed, not unlink fallback.
+    const auto backup=".retired-"+app+"-"+QUuid::createUuid().toString(QUuid::WithoutBraces)+".json";
+    const auto target=name.toLatin1(), recovery=backup.toLatin1();
+    if(renameat2(dir.value,target.constData(),dir.value,recovery.constData(),RENAME_NOREPLACE)!=0)
+        return result("io");
+    if(fsync(dir.value)!=0) return {"uncertain",{},{},{},backup};
+    const auto moved=readLocked(dir.value,backup);
+    if(moved.status!="ok" || moved.revision!=prior.revision || readLocked(dir.value,name).status!="missing")
+        return {"uncertain",{},{},{},backup};
+    inherited.recoveryName=backup;
+    return inherited;
 }
 ProfileResult ProfileStore::reset(const QString &scope,const QString &expectedRevision){
     return save(scope,"{\"version\":1}",expectedRevision);
