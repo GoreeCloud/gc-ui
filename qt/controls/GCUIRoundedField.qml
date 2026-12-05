@@ -16,6 +16,7 @@ Basic.TextField {
     selectedTextColor: gcTheme.colors["on-brand-container"]
     opacity: enabled ? 1 : gcTheme.disabledOpacity
     background: Rectangle {
+        implicitWidth: 200
         radius: shapes.radiusSm
         color: control.gcTheme.colors["surface"]
         border.width: control.activeFocus ? 2 : 1
