@@ -9,6 +9,7 @@ struct ProfileResult {
     QString revision;
     QString text;
     QString source;
+    QString recoveryName;
 };
 // Host supplies a trusted, existing, owner-only directory on a local Linux filesystem.
 // One instance per owning Qt thread. No QML/network exposure or path from profile JSON.
@@ -18,6 +19,7 @@ public:
     ProfileResult read(const QString &scope);
     ProfileResult readEffective(const QString &app);
     ProfileResult save(const QString &scope, const QString &text, const QString &expectedRevision, const QString &expectedGlobalRevision = {});
+    ProfileResult retireOverride(const QString &app, const QString &expectedRevision);
     ProfileResult reset(const QString &scope, const QString &expectedRevision);
 private:
     QString root;
