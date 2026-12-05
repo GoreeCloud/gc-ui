@@ -10,7 +10,7 @@ ProfileResult StudioScopeSession::load(const QString &scope){
     return r;
 }
 void StudioScopeSession::adopt(const QString &scope,const ProfileResult &r){
-    active=scope; text=r.text; origin=r.source; state="ok";
+    active=scope; text=r.text; origin=r.source; state="ok"; recovery=r.recoveryName;
     const bool own=scope=="global" || r.source=="application";
     revision=own?r.revision:QStringLiteral("missing");
     inheritedRevision=own?QString():r.revision;
@@ -39,6 +39,13 @@ bool StudioScopeSession::save(const QString &candidate){
     }
     // All failures require reload, including ambiguous invalid on-disk data.
     state=r.status; writable=false;
+    emit changed(); return false;
+}
+bool StudioScopeSession::useGlobal(bool confirmed){
+    if(!confirmed || !writable || active=="global" || origin!="application") return false;
+    auto r=store.retireOverride(active,revision);
+    if(r.status=="ok"){adopt(active,r); return true;}
+    state=r.status; writable=false; recovery=r.recoveryName;
     emit changed(); return false;
 }
 }
