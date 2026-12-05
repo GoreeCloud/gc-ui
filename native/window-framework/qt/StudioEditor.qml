@@ -79,6 +79,19 @@ Item {
         transfer.clear()
         return loadSession()
     }
+    readonly property bool canUseGlobal: scopeManagement && preferenceSession.ready && preferenceSession.scope !== "global" && preferenceSession.source === "application"
+    function useGlobal(confirmed) {
+        if (confirmed !== true || !canUseGlobal || dirty)
+            return false
+        if (!preferenceSession.useGlobal(true)) {
+            state.feedback = qsTr("Unable to restore inheritance. Reload before retrying.")
+            return false
+        }
+        transfer.clear()
+        if (!loadSession()) return false
+        state.feedback = qsTr("Global inheritance restored. Private recovery file: ") + preferenceSession.recoveryName
+        return true
+    }
     function resetDraft() { return acceptDraft(JSON.stringify(Profile.DEFAULT_PROFILE)) }
     function revertDraft() { return acceptDraft(state.baseline) }
     function importText(text) { return acceptDraft(text) }
@@ -255,10 +268,28 @@ Item {
         Flow {
             Layout.fillWidth: true
             spacing: 8
+            Button {
+                visible: editor.scopeManagement
+                text: qsTr("Use global settings")
+                enabled: editor.canUseGlobal && !editor.dirty
+                onClicked: inheritDialog.open()
+            }
             Button { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
             Button { text: qsTr("Revert draft"); enabled: editor.dirty; onClicked: editor.revertDraft() }
             Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
             Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
+        }
+    }
+    Dialog {
+        id: inheritDialog
+        title: qsTr("Use global settings?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        modal: true
+        onAccepted: editor.useGlobal(true)
+        Label {
+            width: 280
+            wrapMode: Text.WordWrap
+            text: qsTr("Retire this saved application override into a private recovery file. The application will inherit global settings or framework defaults. This does not change the global profile.")
         }
     }
     Dialog {
