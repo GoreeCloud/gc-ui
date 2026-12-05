@@ -1,4 +1,5 @@
 #include "ProfileSession.h"
+#include "StudioScopeSession.h"
 #include <QtTest>
 #include <QTemporaryDir>
 #include <QQmlEngine>
@@ -57,6 +58,52 @@ private slots:
     QVERIFY(QMetaObject::invokeMethod(dialog,"accept"));
     QTRY_VERIFY(!window->isVisible());
     QCOMPARE(store.read("window-studio-preview").text,restarted.profileText());
+ }
+ void scopedProfiles(){
+    QTemporaryDir dir; QVERIFY(dir.isValid());
+    Gwf::StudioScopeSession session(dir.path(),GWF_PROFILE_MODULE);
+    QVERIFY(session.reload()); QVERIFY(session.selectScope("global"));
+    QVERIFY(session.save(R"({"version":1,"radius":"lg"})"));
+    QVERIFY(session.selectScope("preview-files"));
+    QCOMPARE(session.source(),QString("global"));
+    ProfileStore store(dir.path(),GWF_PROFILE_MODULE);
+    auto g=store.read("global");
+    QCOMPARE(store.save("global",R"({"version":1,"radius":"md"})",g.revision).status,QString("ok"));
+    QVERIFY(!session.save(R"({"version":1,"radius":"sm"})"));
+    QCOMPARE(session.status(),QString("conflict"));
+    QCOMPARE(store.read("preview-files").status,QString("missing"));
+    QVERIFY(session.reload());
+    QVERIFY(session.save(R"({"version":1,"radius":"sm"})"));
+    QVERIFY(session.selectScope("preview-gallery"));
+    QCOMPARE(session.source(),QString("global"));
+    QVERIFY(session.profileText().contains(R"("radius":"md")"));
+    QVERIFY(!session.selectScope("../outside"));
+    QCOMPARE(session.scope(),QString("preview-gallery"));
+    QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl::fromLocalFile(GWF_STUDIO_WINDOW));
+    QFile tokens(GWF_TOKENS); QVERIFY(tokens.open(QIODevice::ReadOnly));
+    QScopedPointer<QObject> root(component.createWithInitialProperties({
+        {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&session))},
+        {"designTokens",QJsonDocument::fromJson(tokens.readAll()).toVariant()},
+        {"scopeManagement",true}
+    }));
+    QVERIFY2(root,qPrintable(component.errorString()));
+    auto *editor=root->findChild<QObject*>("studioEditor"); QVERIFY(editor);
+    QVERIFY(invoke(editor,"editField","radius","xl"));
+    QVERIFY(!invoke(editor,"switchScope","preview-files",false));
+    QCOMPARE(session.scope(),QString("preview-gallery"));
+    QVERIFY(editor->property("dirty").toBool());
+    QVERIFY(invoke(editor,"switchScope","preview-files",true));
+    QCOMPARE(session.scope(),QString("preview-files"));
+    QVERIFY(editor->property("draftText").toString().contains(R"("radius":"sm")"));
+    QVERIFY(!editor->property("dirty").toBool());
+    QCOMPARE(store.read("preview-gallery").status,QString("missing"));
+    QVERIFY(invoke(editor,"switchScope","global",false));
+    QVERIFY(editor->property("draftText").toString().contains(R"("radius":"md")"));
+    QVERIFY(invoke(editor,"editField","radius","xl"));
+    QVERIFY(invoke(editor,"saveDraft"));
+    QVERIFY(store.read("global").text.contains(R"("radius":"xl")"));
+    QVERIFY(store.read("preview-files").text.contains(R"("radius":"sm")"));
  }
  void realConflict(){
     QTemporaryDir dir; QVERIFY(dir.isValid());
