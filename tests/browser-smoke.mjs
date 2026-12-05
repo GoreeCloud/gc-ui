@@ -255,6 +255,12 @@ try {
         const radius=row.name.endsWith("drawer")?"36px":"12px";
         assert.deepEqual(row.radii,Array(4).fill(radius),width+"px "+dir+" "+row.name);
         if(row.name.endsWith("-tab")) assert.equal(row.indicatorWidth,"3px");
+        if(row.name.endsWith("drawer")) {
+          const b=row.bounds;
+          assert.equal(b.boxSizing,"border-box");
+          assert.ok(b.left>=-1 && b.top>=-1 && b.right<=b.viewportWidth+1 &&
+            b.bottom<=b.viewportHeight+1,width+"px "+dir+" "+row.name+" escaped viewport "+JSON.stringify(b));
+        }
       }
     }
     console.log("Chromium rounded geometry @ "+width+"px: 18 checks passed");
