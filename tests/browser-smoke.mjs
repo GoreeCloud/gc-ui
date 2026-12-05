@@ -239,7 +239,13 @@ try {
   for (const [width,dark] of [[320,false],[390,true],[1440,false],[1440,true]]) {
     await browser.setViewport(width,844,{dark});
     await browser.navigate(base+"/tests/rounded-geometry.html");
-    const rows=JSON.parse(await browser.evaluate("JSON.stringify(window.gcRoundedGeometryReport())"));
+    const appearance=dark?"dark":"light";
+    const result=JSON.parse(await browser.evaluate(
+      '((appearance)=>{document.documentElement.dataset.gcTheme=appearance;'+
+      'return JSON.stringify({width:innerWidth,theme:getComputedStyle(document.documentElement).colorScheme,rows:window.gcRoundedGeometryReport()});})('+JSON.stringify(appearance)+')'));
+    assert.equal(result.width,width);
+    assert.equal(result.theme,appearance);
+    const rows=result.rows;
     assert.equal(rows.length,18);
     for(const dir of ["ltr","rtl"]) {
       const expected=["selected-tab","unselected-tab","disabled-tab","standalone-search","combined-search","button","input","scoped-drawer","standalone-drawer"];
