@@ -48,4 +48,17 @@ bool StudioScopeSession::useGlobal(bool confirmed){
     state=r.status; writable=false; recovery=r.recoveryName;
     emit changed(); return false;
 }
+QVariantMap StudioScopeSession::recoveryEntries(){
+    if(active=="global") return {{"status","invalid"},{"entries",QVariantList{}},{"rejected",0}};
+    const auto list=store.listRecovery(active);
+    QVariantList entries;
+    for(const auto &r:list.entries) entries.append(QVariantMap{{"name",r.recoveryName},{"revision",r.revision},{"text",r.text}});
+    return {{"status",list.status},{"entries",entries},{"rejected",list.rejected}};
+}
+bool StudioScopeSession::restoreRecovery(const QString &name,const QString &expectedRevision,bool confirmed){
+    if(!confirmed || !writable || active=="global" || origin=="application") return false;
+    auto r=store.restoreRecovery(active,name,expectedRevision,inheritedRevision);
+    if(r.status=="ok"){adopt(active,r);return true;}
+    state=r.status;writable=false;emit changed();return false;
+}
 }
