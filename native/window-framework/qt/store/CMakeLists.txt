@@ -13,3 +13,15 @@ add_executable(tst_profile_store tst_profile_store.cpp)
 target_link_libraries(tst_profile_store PRIVATE gwf_profile_store Qt6::Test)
 target_compile_definitions(tst_profile_store PRIVATE GWF_PROFILE_MODULE="${CMAKE_CURRENT_SOURCE_DIR}/../../profile.mjs")
 add_test(NAME profile_store COMMAND tst_profile_store)
+
+add_library(gwf_profile_session STATIC ProfileSession.cpp ProfileSession.h)
+target_link_libraries(gwf_profile_session PUBLIC gwf_profile_store)
+find_package(Qt6 6.12.0 EXACT REQUIRED COMPONENTS Quick)
+add_executable(tst_profile_session tst_profile_session.cpp)
+target_link_libraries(tst_profile_session PRIVATE gwf_profile_session Qt6::Test Qt6::Quick)
+target_compile_definitions(tst_profile_session PRIVATE
+  GWF_PROFILE_MODULE="${CMAKE_CURRENT_SOURCE_DIR}/../../profile.mjs"
+  GWF_STORED_WINDOW="${CMAKE_CURRENT_SOURCE_DIR}/../StoredWindow.qml"
+  GWF_TOKENS="${CMAKE_CURRENT_SOURCE_DIR}/../../../../tokens/gc.tokens.json")
+add_test(NAME profile_session COMMAND tst_profile_session)
+set_tests_properties(profile_session PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
