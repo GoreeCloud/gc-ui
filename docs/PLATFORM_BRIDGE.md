@@ -63,6 +63,12 @@ The generated Qt directory includes `GCUIRoundedToolBar.qml`, `GCUIRoundedToolBu
 
 The isolated Qt 6.12.0 tests exercise all ten palette variants, canonical radii, native icon preservation, synthetic mouse and keyboard action activation, disabled-action rejection, and native tab selection. Toolbar overflow, compact/RTL layouts, physical accessibility, high contrast, compositor integration, floating bottom navigation and installed consumer acceptance remain separate gates. These are app-owned controls, not native window management or a full desktop SDK.
 
+### Floating destination navigation preview
+
+Use `GCUIFloatingNavigation.qml` and `GCUIFloatingDestination.qml` with the same consumer-selected `gcTheme` palette. Supply the host's safeLeft, safeRight and safeBottom insets only for the chosen navigation context; a window-owned dock must not duplicate device-level gesture insets. Reserve the component's `reservedBottom` in the application's scrollable content layout. The bar uses a canonical large radius, opaque lens-solid fallback and native TabBar selection. Intrinsic destination widths avoid forced compression of labels and targets; at compact widths the native horizontal list can scroll. The bar is hidden when fewer than two destinations exist.
+
+Do not mount competing primary navigation surfaces, infer a universal product accent, or treat tab selection as authorization. Consumers own actual route permissions and navigation, explicit product palette assignment, accessible names, real destination icons, layout and applicable desktop rail integration. The local Qt 6.12.0 fixture verifies 420-unit and 220-unit host widths, asymmetric supplied clearances, content reservation, compact scroll position, minimum target sizes, ten palette variants and synthetic mouse/keyboard selection including disabled destinations. Physical safe-area delivery, RTL, very narrow windows, long translated labels, actual visual fidelity, accessibility, and installed-consumer acceptance remain separate. No native blur or OS window management is claimed.
+
 ## Token mapping
 
 For example: Iris light + brand is gc_iris_light_brand (Android/GTK), GcIrisLightBrand (XAML), and irisLight["brand"] (SwiftUI). All exports use source semantic roles such as canvas, surface, surface-tonal, text, brand/on-brand, outline, focus-ring, lens-fill and error/success roles. Transparent lens values use alpha but must still provide the opaque lens-solid fallback.
