@@ -57,6 +57,12 @@ Isolated QtTest covers all ten palettes, 36-unit dialog and 18-unit standard but
 
 The isolated 320 × 300 fixture verifies long-message overflow, bounded geometry, minimum standard button height, Cancel rejection and native keyboard focus restoration after Escape. It does not establish arbitrary viewport, oversized title, multiple-action, text scaling, translation, physical accessibility or production acceptance.
 
+### Native toolbar and flat tab navigation preview
+
+The generated Qt directory includes `GCUIRoundedToolBar.qml`, `GCUIRoundedToolButton.qml`, `GCUIFlatTabBar.qml` and `GCUIRoundedTabButton.qml`. Supply the shared palette to the toolbar and its controls. The toolbar uses the existing large radius and retains native safe-area padding. Tool buttons and tab buttons use the small radius, a 44-unit minimum intrinsic size, semantic state colors and visible focus borders. The tab strip itself remains a continuous unboxed surface. Use native Action and TabBar selection mechanisms, and supply accessible names for icon-only actions; consumers own navigation and authorization.
+
+The isolated Qt 6.12.0 tests exercise all ten palette variants, canonical radii, native icon preservation, synthetic mouse and keyboard action activation, disabled-action rejection, and native tab selection. Toolbar overflow, compact/RTL layouts, physical accessibility, high contrast, compositor integration, floating bottom navigation and installed consumer acceptance remain separate gates. These are app-owned controls, not native window management or a full desktop SDK.
+
 ## Token mapping
 
 For example: Iris light + brand is gc_iris_light_brand (Android/GTK), GcIrisLightBrand (XAML), and irisLight["brand"] (SwiftUI). All exports use source semantic roles such as canvas, surface, surface-tonal, text, brand/on-brand, outline, focus-ring, lens-fill and error/success roles. Transparent lens values use alpha but must still provide the opaque lens-solid fallback.
