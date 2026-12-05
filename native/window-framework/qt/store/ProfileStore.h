@@ -17,7 +17,7 @@ public:
     ProfileStore(QString privateRoot, const QString &reviewedModule);
     ProfileResult read(const QString &scope);
     ProfileResult readEffective(const QString &app);
-    ProfileResult save(const QString &scope, const QString &text, const QString &expectedRevision);
+    ProfileResult save(const QString &scope, const QString &text, const QString &expectedRevision, const QString &expectedGlobalRevision = {});
     ProfileResult reset(const QString &scope, const QString &expectedRevision);
 private:
     QString root;
