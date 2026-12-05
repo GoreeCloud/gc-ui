@@ -9,6 +9,7 @@ bool ProfileSession::accept(const ProfileResult &r,bool loading){
         text=r.text;
         origin=loading ? r.source : QStringLiteral("application");
         revision=(origin=="application") ? r.revision : QStringLiteral("missing");
+        inheritedRevision=(origin=="application") ? QString() : r.revision;
         writable=true;
     } else if(r.status!="invalid" || loading){
         // Invalid save text is harmless; other failures require explicit reload.
@@ -25,11 +26,11 @@ bool ProfileSession::reload(){
 }
 bool ProfileSession::save(const QString &candidate){
     if(!writable) return false;
-    return accept(store.save(app,candidate,revision),false);
+    return accept(store.save(app,candidate,revision,inheritedRevision),false);
 }
 bool ProfileSession::reset(){
     if(!writable) return false;
     // Explicit factory defaults for this app only, not removal/inheritance.
-    return accept(store.reset(app,revision),false);
+    return save(QStringLiteral("{\"version\":1}"));
 }
 }
