@@ -45,10 +45,10 @@ class GoreeCloudPalette {
 /// This is an expressive-equivalent baseline, NOT full Jetpack Compose
 /// Material 3 Expressive component/motion/shape-morph parity.
 abstract final class GoreeCloudFlutterTheme {
-  static const double radiusChip = 12;
-  static const double radiusButton = 18;
-  static const double radiusSurface = 26;
-  static const double radiusDialog = 36;
+  static const double radiusChip = generatedGoreeRadiusSM;
+  static const double radiusButton = generatedGoreeRadiusMD;
+  static const double radiusSurface = generatedGoreeRadiusLG;
+  static const double radiusDialog = generatedGoreeRadiusXL;
 
   static ThemeData build({
     required Brightness brightness,
@@ -103,6 +103,28 @@ abstract final class GoreeCloudFlutterTheme {
         style: ElevatedButton.styleFrom(
           shape: buttonShape,
           minimumSize: const Size(44, 44),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: const Size(44, 44),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: const Size(44, 44),
+        ),
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(radiusSurface)),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(radiusDialog)),
         ),
       ),
       inputDecorationTheme: const InputDecorationTheme(

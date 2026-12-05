@@ -1,5 +1,10 @@
 // GENERATED from tokens/gc.tokens.json by scripts/generate-flutter-tokens.mjs.
 // DO NOT EDIT. Canonical roles retain their original values.
+const double generatedGoreeRadiusSM = 12;
+const double generatedGoreeRadiusMD = 18;
+const double generatedGoreeRadiusLG = 26;
+const double generatedGoreeRadiusXL = 36;
+
 const Map<String, Map<String, int>> generatedGoreePalettes = {
   'iris/light': {
     'canvas': 0xFFF7F7F7,

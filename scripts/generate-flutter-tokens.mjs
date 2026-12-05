@@ -14,7 +14,14 @@ function argb(v){
  return [Math.round(Number(m[4])*255),...m.slice(1,4).map(Number)].map(n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
 }
 function render(t){
- const out=["// GENERATED from tokens/gc.tokens.json by scripts/generate-flutter-tokens.mjs.","// DO NOT EDIT. Canonical roles retain their original values.","const Map<String, Map<String, int>> generatedGoreePalettes = {"];
+ const out=["// GENERATED from tokens/gc.tokens.json by scripts/generate-flutter-tokens.mjs.","// DO NOT EDIT. Canonical roles retain their original values."];
+ for(const role of ["sm","md","lg","xl"]){
+  const match=/^([1-9][0-9]*)px$/.exec(t.foundations?.radius?.[role]??"");
+  if(!match||!Number.isSafeInteger(Number(match[1]))||Number(match[1])>2147483647)
+   throw Error("Invalid positive integral canonical radius "+role);
+  out.push("const double generatedGoreeRadius"+role.toUpperCase()+" = "+match[1]+";");
+ }
+ out.push("","const Map<String, Map<String, int>> generatedGoreePalettes = {");
  for(const a of ["iris","lagoon","ember","moss","neutral"])for(const m of ["light","dark"]){
   out.push("  '"+a+"/"+m+"': {");
   for(const [role,color] of Object.entries({...t.semantic[m],...t.accents[a][m]}))out.push("    '"+role+"': 0x"+argb(color)+",");
