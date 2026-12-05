@@ -11,6 +11,7 @@ class StudioScopeSession final : public QObject {
     Q_PROPERTY(QString profileText READ profileText NOTIFY changed)
     Q_PROPERTY(QString source READ source NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
+    Q_PROPERTY(QString recoveryName READ recoveryName NOTIFY changed)
     Q_PROPERTY(bool ready READ ready NOTIFY changed)
 public:
     StudioScopeSession(QString root, QString module, QObject *parent=nullptr);
@@ -19,17 +20,19 @@ public:
     QString profileText() const { return text; }
     QString source() const { return origin; }
     QString status() const { return state; }
+    QString recoveryName() const { return recovery; }
     bool ready() const { return writable; }
     Q_INVOKABLE bool selectScope(const QString &scope);
     Q_INVOKABLE bool reload();
     Q_INVOKABLE bool save(const QString &candidate);
+    Q_INVOKABLE bool useGlobal(bool confirmed);
 signals:
     void changed();
 private:
     ProfileStore store;
     QString active="window-studio-preview";
     QString text=QStringLiteral("{\"version\":1}");
-    QString origin, state="not-loaded", revision, inheritedRevision;
+    QString origin, state="not-loaded", revision, inheritedRevision, recovery;
     bool writable=false;
     ProfileResult load(const QString &scope);
     void adopt(const QString &scope,const ProfileResult &r);
