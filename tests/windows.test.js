@@ -16,7 +16,7 @@ test("all window shells and dialog surfaces have four rounded corners",()=>{
 test("standalone floating drawer has all four rounded corners without app ancestor",()=>{
  const css=load("src/components.css");
  const floating=css.slice(css.indexOf("/* The floating side drawer is inset"));
- assert.match(floating,/\.gc-drawer\s*\{[^}]*border-radius:var\(--gc-radius-xl\)/);
+ assert.match(floating,/^\.gc-drawer\s*\{[^}]*border-radius:var\(--gc-radius-xl\)/m);
 });
 test("window policy is explicit without falsely claiming OS implementation",()=>{
  const reg=JSON.parse(load("registry/design-authority.v1.json"));
