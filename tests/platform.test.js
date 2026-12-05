@@ -63,6 +63,6 @@ test("Qt Quick exports native controls and canonical semantic palette", () => {
   }
   assert.ok(qml.includes("readonly property int controlMinimum: "+parseInt(manifest.foundations.size.touch,10)));
   assert.ok(qml.includes("readonly property real disabledOpacity: "+Number(manifest.foundations.opacity.disabled)));
-  for(const name of ["GCUIRoundedButton","GCUIRoundedField","GCUIRoundedMenuItem","GCUIRoundedMenu","GCUIRoundedSelector","GCUIRoundedDialog","GCUIConfirmationDialog"])
+  for(const name of ["GCUIRoundedButton","GCUIRoundedField","GCUIRoundedMenuItem","GCUIRoundedMenu","GCUIRoundedSelector","GCUIRoundedDialog","GCUIConfirmationDialog","GCUIRoundedToolButton","GCUIRoundedToolBar","GCUIRoundedTabButton","GCUIFlatTabBar"])
     assert.equal(load("platform/generated/qt/"+name+".qml"),load("qt/controls/"+name+".qml"));
 });
