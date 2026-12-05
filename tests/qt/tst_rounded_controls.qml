@@ -43,6 +43,8 @@ Item {
                     compare(field.background.radius, 12)
                     verify(action.height >= theme.controlMinimum)
                     verify(field.height >= theme.controlMinimum)
+                    verify(field.implicitWidth >= theme.controlMinimum)
+                    compare(action.contentItem.text, action.text)
                     compare(field.color, Qt.color(theme.colors["text"]))
                     compare(field.background.color, Qt.color(theme.colors["surface"]))
                 }
@@ -58,7 +60,8 @@ Item {
         function test_nativeButtonInput() {
             mouseClick(action)
             compare(clicks.count, 1)
-            action.forceActiveFocus(Qt.TabFocusReason)
+            field.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Backtab)
             verify(action.activeFocus)
             compare(action.background.border.width, 2)
             keyClick(Qt.Key_Space)
