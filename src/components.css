@@ -762,6 +762,7 @@
 .gc-drawer {
   inset-block:var(--gc-space-3); inset-inline-end:var(--gc-space-3);
   border-radius:var(--gc-radius-xl);
+  box-sizing:border-box;
   block-size:calc(100dvh - 2 * var(--gc-space-3));
   max-block-size:calc(100dvh - 2 * var(--gc-space-3));
   inline-size:min(440px,calc(100vw - 2 * var(--gc-space-3)));
