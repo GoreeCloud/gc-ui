@@ -40,3 +40,8 @@ test("system accessibility preferences cannot be overridden and startup stays no
   assert.equal(r.effects,"solid");
   assert.equal(r.startup,"normal");
 });
+
+test("duplicate names including escaped aliases fail closed", () => {
+  for (const bad of ['{"version":1,"version":1}', '{"version":1,"radius":"sm","radius":"lg"}', '{"version":1,"\\u0072adius":"sm","radius":"lg"}', '{"version":1,"radius":{"x":1},"radius":"sm"}']) assert.throws(() => parseWindowProfile(bad));
+  assert.equal(parseWindowProfile('{"version":1,"\\u0072adius":"sm"}').radius,"sm");
+});
