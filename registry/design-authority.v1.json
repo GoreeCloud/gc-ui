@@ -162,7 +162,13 @@
     "themeScopeStatus": "web-alpha-consumer-adoption-not-audited",
     "defaultAccent": "neutral",
     "defaultAppearance": "light",
-    "defaultFoundation": "grayscale"
+    "defaultFoundation": "grayscale",
+    "defaultScope": "unconfigured-library-fallback-only",
+    "productDefault": "mandatory-distinct-chromatic-identity",
+    "productColorRegistry": "registry/product-color-identities.v1.json",
+    "productPaletteGate": "scripts/product-color-audit.mjs",
+    "productVisualAcceptance": "per-product-rendered-light-dark-evidence-required",
+    "productPolicyEffective": "2026-12-05"
   },
   "navigationRail": {
     "requirement": "tablet-desktop-web-collapsible-icon-only",
