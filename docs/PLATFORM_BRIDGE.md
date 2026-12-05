@@ -51,6 +51,12 @@ The QtTest fixture covers all ten palette variants, canonical radii, control hei
 
 Isolated QtTest covers all ten palettes, 36-unit dialog and 18-unit standard button radii, minimum button height, fixture viewport containment, Accept/Cancel, Escape and modal input isolation. Small/large viewport stress, long translated content, focus restoration, physical accessibility and compositor acceptance remain separate requirements.
 
+### Responsive confirmation preview
+
+`GCUIConfirmationDialog.qml` specializes the rounded dialog for plain-text confirmation messages. Set the shared `gcTheme`, `title`, `message`, and an explicit parent representing the available application area. The preferred width is 420 logical pixels; width and height are bounded by the parent's available dimensions and dialog margins. The message scrolls independently of the standard action footer. The generic rounded dialog remains available for consumer-owned layouts. Handle accepted/rejected signals explicitly; neither the control nor its message authorizes any sensitive operation.
+
+The isolated 320 × 300 fixture verifies long-message overflow, bounded geometry, minimum standard button height, Cancel rejection and native keyboard focus restoration after Escape. It does not establish arbitrary viewport, oversized title, multiple-action, text scaling, translation, physical accessibility or production acceptance.
+
 ## Token mapping
 
 For example: Iris light + brand is gc_iris_light_brand (Android/GTK), GcIrisLightBrand (XAML), and irisLight["brand"] (SwiftUI). All exports use source semantic roles such as canvas, surface, surface-tonal, text, brand/on-brand, outline, focus-ring, lens-fill and error/success roles. Transparent lens values use alpha but must still provide the opaque lens-solid fallback.
