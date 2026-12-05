@@ -14,7 +14,7 @@ target_link_libraries(tst_profile_store PRIVATE gwf_profile_store Qt6::Test)
 target_compile_definitions(tst_profile_store PRIVATE GWF_PROFILE_MODULE="${CMAKE_CURRENT_SOURCE_DIR}/../../profile.mjs")
 add_test(NAME profile_store COMMAND tst_profile_store)
 
-add_library(gwf_profile_session STATIC ProfileSession.cpp ProfileSession.h)
+add_library(gwf_profile_session STATIC ProfileSession.cpp ProfileSession.h StudioScopeSession.cpp StudioScopeSession.h)
 target_link_libraries(gwf_profile_session PUBLIC gwf_profile_store)
 find_package(Qt6 6.12.0 EXACT REQUIRED COMPONENTS Quick)
 add_executable(tst_profile_session tst_profile_session.cpp)
