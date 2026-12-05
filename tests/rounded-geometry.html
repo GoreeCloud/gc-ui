@@ -36,7 +36,13 @@ window.gcRoundedGeometryReport = () => {
         rows.push({dir, name: el.dataset.probe,
           radii: [css.borderTopLeftRadius, css.borderTopRightRadius,
             css.borderBottomRightRadius, css.borderBottomLeftRadius],
-          indicatorWidth: css.borderBottomWidth});
+          indicatorWidth: css.borderBottomWidth,
+          bounds: el.classList.contains("gc-drawer") ? (() => {
+            const r = el.getBoundingClientRect();
+            return {left:r.left, top:r.top, right:r.right, bottom:r.bottom,
+              viewportWidth:document.documentElement.clientWidth,
+              viewportHeight:innerHeight, boxSizing:css.boxSizing};
+          })() : null});
       }
     }
   } finally {
