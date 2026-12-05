@@ -37,6 +37,14 @@ Both controls extend Qt Quick Controls Basic, preserving native activation, text
 
 Run the same QtTest command above for the geometry and synthetic keyboard/mouse interaction fixtures. Record any QML warnings as qualification failures. Offscreen tests are not evidence of a physical keyboard, screen reader, compositor or production acceptance.
 
+### Selector and application popup menu preview
+
+The same generated Qt directory now provides `GCUIRoundedSelector.qml`, `GCUIRoundedMenu.qml` and `GCUIRoundedMenuItem.qml`. Supply the shared `gcTheme` palette, an accessible name and a consumer-owned model to the selector. Its preview scope is **non-editable selection only**; use the native rounded field for text entry. The selector preserves the native ComboBox activation and keyboard behavior with a rounded app-owned popup and scrollable option list. It does not claim editable combo-box or complex model qualification.
+
+The menu uses Qt Quick's native Menu and Action lifecycle with an app-owned item popup, not a system-native menu. Declare actions with the application's ordinary authorization checks; for manually constructed menu items use the rounded item type and pass the same palette. Disabled actions must remain inert. Menu shell and selector popup use the large radius; the selector and menu-item shapes use the small radius. Native system menus and context menus are not restyled by this preview. Consumer layout, OS high contrast, physical accessibility, submenu behavior and long-list stress testing remain separate gates.
+
+The QtTest fixture covers all ten palette variants, canonical radii, control height, synthetic keyboard selection and Escape dismissal, mouse action activation and disabled-action rejection. This is isolated offscreen runtime evidence, not installed desktop or compositor acceptance.
+
 ## Token mapping
 
 For example: Iris light + brand is gc_iris_light_brand (Android/GTK), GcIrisLightBrand (XAML), and irisLight["brand"] (SwiftUI). All exports use source semantic roles such as canvas, surface, surface-tonal, text, brand/on-brand, outline, focus-ring, lens-fill and error/success roles. Transparent lens values use alpha but must still provide the opaque lens-solid fallback.
