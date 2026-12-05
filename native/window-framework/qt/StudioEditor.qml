@@ -92,6 +92,27 @@ Item {
         state.feedback = qsTr("Global inheritance restored. Private recovery file: ") + preferenceSession.recoveryName
         return true
     }
+    readonly property bool canRestoreRecovery: scopeManagement && preferenceSession.ready && preferenceSession.scope !== "global" && preferenceSession.source !== "application" && !dirty
+    function reviewRecovery() {
+        if (!scopeManagement || preferenceSession.scope === "global") return false
+        recoveryDialog.scope = preferenceSession.scope
+        recoveryDialog.catalog = preferenceSession.recoveryEntries()
+        recoveryChoice.currentIndex = -1
+        recoveryDialog.open()
+        return true
+    }
+    function restoreRetired(name, expectedRevision, confirmed) {
+        if (confirmed !== true || !canRestoreRecovery || recoveryDialog.scope !== preferenceSession.scope)
+            return false
+        if (!preferenceSession.restoreRecovery(name,expectedRevision,true)) {
+            state.feedback = qsTr("Recovery failed. Reload before retrying.")
+            return false
+        }
+        transfer.clear()
+        if (!loadSession()) return false
+        state.feedback = qsTr("Profile restored. Recovery copy retained.")
+        return true
+    }
     function resetDraft() { return acceptDraft(JSON.stringify(Profile.DEFAULT_PROFILE)) }
     function revertDraft() { return acceptDraft(state.baseline) }
     function importText(text) { return acceptDraft(text) }
@@ -274,10 +295,83 @@ Item {
                 enabled: editor.canUseGlobal && !editor.dirty
                 onClicked: inheritDialog.open()
             }
+            Button {
+                visible: editor.scopeManagement
+                text: qsTr("Recovery manager")
+                enabled: editor.scopeManagement && preferenceSession.scope !== "global"
+                onClicked: editor.reviewRecovery()
+            }
             Button { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
             Button { text: qsTr("Revert draft"); enabled: editor.dirty; onClicked: editor.revertDraft() }
             Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
             Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
+        }
+    }
+    Dialog {
+        id: recoveryDialog
+        objectName: "studioRecoveryDialog"
+        property string scope: ""
+        property var catalog: ({status:"not-loaded",entries:[],rejected:0})
+        title: qsTr("Profile recovery · ") + scope
+        width: Math.min(editor.width - 24, 560)
+        modal: true
+        standardButtons: Dialog.Close
+        ColumnLayout {
+            width: recoveryDialog.availableWidth
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Validated recovery copies for this scope. Restore creates a new override only when none exists. The recovery copy is retained.")
+            }
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: recoveryDialog.catalog.status + " · " + recoveryDialog.catalog.entries.length + qsTr(" available · ") + recoveryDialog.catalog.rejected + qsTr(" rejected")
+            }
+            ComboBox {
+                id: recoveryChoice
+                objectName: "studioRecoveryChoice"
+                Layout.fillWidth: true
+                Accessible.name: qsTr("Recovery copy")
+                model: recoveryDialog.catalog.entries
+                textRole: "name"
+                currentIndex: -1
+            }
+            TextArea {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 150
+                readOnly: true
+                wrapMode: TextEdit.Wrap
+                Accessible.name: qsTr("Validated recovery profile")
+                text: recoveryChoice.currentIndex >= 0 && recoveryChoice.currentIndex < recoveryDialog.catalog.entries.length ? recoveryDialog.catalog.entries[recoveryChoice.currentIndex].text : ""
+            }
+            Button {
+                text: qsTr("Restore selected profile…")
+                enabled: editor.canRestoreRecovery && recoveryChoice.currentIndex >= 0 && recoveryChoice.currentIndex < recoveryDialog.catalog.entries.length
+                onClicked: {
+                    const r = recoveryDialog.catalog.entries[recoveryChoice.currentIndex]
+                    restoreDialog.name = r.name
+                    restoreDialog.revision = r.revision
+                    restoreDialog.open()
+                }
+            }
+        }
+    }
+    Dialog {
+        id: restoreDialog
+        property string name: ""
+        property string revision: ""
+        title: qsTr("Restore selected profile?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        modal: true
+        onAccepted: {
+            if (editor.restoreRetired(name,revision,true))
+                recoveryDialog.close()
+        }
+        Label {
+            width: 280
+            wrapMode: Text.WordWrap
+            text: qsTr("Create an independent application override from the reviewed recovery copy? Global settings and the recovery copy will remain unchanged.")
         }
     }
     Dialog {
