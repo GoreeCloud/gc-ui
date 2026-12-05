@@ -48,3 +48,21 @@ test("shared Compose Kotlin stack and boundaries are explicit", () => {
   assert.match(docs,/Qt Quick/);
   assert.match(read(android+"GoreeCloudExpressiveTheme.kt"),/MotionScheme\.expressive\(\)/);
 });
+
+test("native rounded geometry consumes canonical generated radius roles", () => {
+  const manifest=JSON.parse(read("tokens/gc.tokens.json"));
+  for(const source of [read(android+"GeneratedGoreePalettes.kt"),read(common+"GeneratedGoreePalettes.kt")]) {
+    for(const role of ["sm","md","lg","xl"]) {
+      const value=manifest.foundations.radius[role];
+      assert.match(value,/^[1-9][0-9]*px$/);
+      assert.ok(source.includes("const val radius"+role.toUpperCase()+": Int = "+parseInt(value,10)+"\n"),"generated radius drift: "+role);
+    }
+  }
+  for(const source of [read(android+"GoreeCloudExpressiveTheme.kt"),read(common+"GoreeCloudUi.kt")]) {
+    for(const [shape,role] of [["extraSmall","SM"],["small","SM"],["medium","MD"],["large","LG"],["extraLarge","XL"]])
+      assert.ok(source.includes(shape+" = RoundedCornerShape(GeneratedGoreePalettes.radius"+role+".dp)"),"missing canonical shape: "+shape);
+    assert.doesNotMatch(source,/RoundedCornerShape\(\d+\.dp\)/);
+  }
+  for(const source of [read(android+"GoreeFloatingNavigationBar.kt"),read(common+"GoreeCloudUi.kt")])
+    assert.match(source,/\.clip\(RoundedCornerShape\(GeneratedGoreePalettes\.radiusLG\.dp\)\)/);
+});
