@@ -105,6 +105,64 @@ private slots:
     QVERIFY(store.read("global").text.contains(R"("radius":"xl")"));
     QVERIFY(store.read("preview-files").text.contains(R"("radius":"sm")"));
  }
+ void inheritAndRecover(){
+    QTemporaryDir dir; QVERIFY(dir.isValid());
+    Gwf::StudioScopeSession session(dir.path(),GWF_PROFILE_MODULE);
+    QVERIFY(session.reload());
+    QVERIFY(session.selectScope("global"));
+    QVERIFY(session.save(R"({"version":1,"radius":"lg"})"));
+    QVERIFY(!session.useGlobal(true));
+    QVERIFY(session.selectScope("preview-files"));
+    QVERIFY(session.save(R"({"version":1,"radius":"sm"})"));
+    ProfileStore store(dir.path(),GWF_PROFILE_MODULE);
+    const auto global=store.read("global");
+    const auto initial=store.read("preview-files");
+    QVERIFY(!session.useGlobal(false));
+    QCOMPARE(store.read("preview-files").revision,initial.revision);
+    // A stale session may not retire another writer's override.
+    auto latest=store.save("preview-files",R"({"version":1,"radius":"md"})",initial.revision);
+    QCOMPARE(latest.status,QString("ok"));
+    QVERIFY(!session.useGlobal(true));
+    QCOMPARE(session.status(),QString("conflict"));
+    QCOMPARE(store.read("preview-files").revision,latest.revision);
+    QVERIFY(session.reload());
+    // A corrupt global must not cause loss of a valid app override.
+    QFile gf(dir.filePath("global.json")); QVERIFY(gf.open(QIODevice::WriteOnly|QIODevice::Truncate));
+    QCOMPARE(gf.write("broken"),qint64(6)); gf.close();
+    QVERIFY(!session.useGlobal(true));
+    QCOMPARE(store.read("preview-files").revision,latest.revision);
+    QVERIFY(gf.open(QIODevice::WriteOnly|QIODevice::Truncate)); QCOMPARE(gf.write(global.text.toUtf8()),qint64(global.text.toUtf8().size())); gf.close();
+    QVERIFY(session.reload());
+    QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl::fromLocalFile(GWF_STUDIO_WINDOW));
+    QFile tokens(GWF_TOKENS); QVERIFY(tokens.open(QIODevice::ReadOnly));
+    QScopedPointer<QObject> root(component.createWithInitialProperties({
+        {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&session))},
+        {"designTokens",QJsonDocument::fromJson(tokens.readAll()).toVariant()},
+        {"scopeManagement",true}
+    }));
+    QVERIFY2(root,qPrintable(component.errorString()));
+    auto *editor=root->findChild<QObject*>("studioEditor"); QVERIFY(editor);
+    QVERIFY(invoke(editor,"editField","radius","xl"));
+    QVERIFY(!invoke(editor,"useGlobal",true));
+    QVERIFY(invoke(editor,"revertDraft"));
+    QVERIFY(!invoke(editor,"useGlobal",false));
+    QVERIFY(invoke(editor,"useGlobal",true));
+    QCOMPARE(session.source(),QString("global"));
+    QCOMPARE(store.read("preview-files").status,QString("missing"));
+    QCOMPARE(store.read("global").revision,global.revision);
+    QVERIFY(editor->property("draftText").toString().contains(R"("radius":"lg")"));
+    QVERIFY(!editor->property("dirty").toBool());
+    QVERIFY(session.recoveryName().startsWith(".retired-preview-files-"));
+    QFile backup(dir.filePath(session.recoveryName())); QVERIFY(backup.open(QIODevice::ReadOnly));
+    QCOMPARE(backup.readAll(),latest.text.toUtf8());
+    QCOMPARE(backup.permissions() & (QFileDevice::ReadGroup|QFileDevice::WriteGroup|QFileDevice::ReadOther|QFileDevice::WriteOther),QFileDevice::Permissions{});
+    QVERIFY(!session.useGlobal(true));
+    auto next=store.save("global",R"({"version":1,"radius":"xl"})",global.revision);
+    QCOMPARE(next.status,QString("ok"));
+    QVERIFY(session.reload());
+    QVERIFY(session.profileText().contains(R"("radius":"xl")"));
+ }
  void realConflict(){
     QTemporaryDir dir; QVERIFY(dir.isValid());
     ProfileSession session(dir.path(),GWF_PROFILE_MODULE,"window-studio-preview");
