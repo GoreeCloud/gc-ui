@@ -1,0 +1,233 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import "../profile.mjs" as Profile
+
+Item {
+    id: editor
+    required property var designTokens
+    required property QtObject preferenceSession
+    property bool systemDark: false
+    readonly property var draft: state.draft
+    readonly property bool dirty: JSON.stringify(state.draft) !== state.baseline
+    readonly property string feedback: state.feedback
+    readonly property string draftText: JSON.stringify(state.draft)
+    readonly property string scheme: state.draft.appearance === "system" ? (systemDark ? "dark" : "light") : state.draft.appearance
+    readonly property var colors: designTokens.semantic[scheme]
+    readonly property var nodes: designTokens.windowCommandNodes.colors[scheme]
+    readonly property bool compactPreview: draft.style === "compact" || draft.density === "compact"
+    readonly property bool styleFallback: draft.style !== "standard" && draft.style !== "compact"
+    implicitWidth: 860
+    implicitHeight: 720
+    QtObject {
+        id: state
+        property var draft: Profile.DEFAULT_PROFILE
+        property string baseline: JSON.stringify(Profile.DEFAULT_PROFILE)
+        property string feedback: ""
+    }
+    function acceptDraft(text) {
+        try {
+            state.draft = Profile.parseWindowProfile(text)
+            state.feedback = ""
+            return true
+        } catch (error) {
+            state.feedback = qsTr("Invalid profile. Your draft is unchanged.")
+            return false
+        }
+    }
+    function editField(key, value) {
+        if (key === "version" || !Object.prototype.hasOwnProperty.call(Profile.DEFAULT_PROFILE,key))
+            return false
+        const next = Object.assign({}, draft)
+        next[key] = value
+        return acceptDraft(JSON.stringify(next))
+    }
+    function loadSession() {
+        if (!preferenceSession.ready || !acceptDraft(preferenceSession.profileText)) {
+            state.feedback = qsTr("Saved preferences unavailable. Reload before saving.")
+            return false
+        }
+        state.baseline = draftText
+        return true
+    }
+    function saveDraft() {
+        if (!preferenceSession.ready || !dirty)
+            return false
+        if (!preferenceSession.save(draftText)) {
+            state.feedback = qsTr("Save failed. Draft retained; check session status.")
+            return false
+        }
+        return loadSession()
+    }
+    function reloadSaved(discardConfirmed) {
+        if (dirty && discardConfirmed !== true)
+            return false
+        if (!preferenceSession.reload()) {
+            state.feedback = qsTr("Reload failed. Draft retained.")
+            return false
+        }
+        return loadSession()
+    }
+    function resetDraft() { return acceptDraft(JSON.stringify(Profile.DEFAULT_PROFILE)) }
+    function revertDraft() { return acceptDraft(state.baseline) }
+    function importText(text) { return acceptDraft(text) }
+    function exportText() { return draftText }
+    Component.onCompleted: loadSession()
+    Rectangle {
+        anchors.fill: parent
+        color: editor.colors.canvas
+        radius: parseInt(designTokens.foundations.radius.xl)
+    }
+    ColumnLayout {
+        anchors.fill: parent
+        anchors.margins: 16
+        spacing: 12
+        Label {
+            text: qsTr("Window Studio")
+            font.pixelSize: 24
+            font.bold: true
+            color: editor.colors.text
+        }
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: qsTr("Local profile editor · preview only until you save")
+            color: editor.colors["text-soft"]
+        }
+        ScrollView {
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            contentWidth: availableWidth
+            clip: true
+            ColumnLayout {
+                width: parent.width
+                spacing: 12
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: editor.compactPreview ? 144 : 184
+                    radius: parseInt(editor.designTokens.foundations.radius[editor.draft.radius])
+                    color: editor.colors.surface
+                    border.color: editor.colors["outline-soft"]
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: editor.compactPreview ? 4 : 10
+                        RowLayout {
+                            Layout.fillWidth: true
+                            layoutDirection: Qt.LeftToRight
+                            Label { text: qsTr("Sample window"); color: editor.colors.text; Layout.fillWidth: true }
+                            Repeater {
+                                model: [editor.nodes.crimson, editor.nodes.amber, editor.nodes.teal]
+                                Rectangle {
+                                    required property var modelData
+                                    Layout.preferredWidth: parseInt(editor.designTokens.windowCommandNodes.faceDiameter)
+                                    Layout.preferredHeight: width
+                                    radius: width / 2
+                                    color: modelData
+                                    // Noninteractive preview, not a fake system button.
+                                }
+                            }
+                        }
+                        Rectangle {
+                            visible: editor.draft.toolbar
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: 26
+                            radius: parseInt(editor.designTokens.foundations.radius.sm)
+                            color: editor.colors["surface-tonal"]
+                            Label { anchors.centerIn: parent; text: qsTr("Toolbar"); color: editor.colors.text }
+                        }
+                        Label {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                            text: qsTr("Application content · simulated preview")
+                            color: editor.colors["text-soft"]
+                            wrapMode: Text.WordWrap
+                        }
+                        Label { visible: editor.draft.statusBar; text: qsTr("Status bar"); color: editor.colors["text-soft"] }
+                    }
+                }
+                Label {
+                    visible: editor.styleFallback
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: editor.colors.warning
+                    text: qsTr("This style currently previews the standard layout.")
+                }
+                Label { text: qsTr("Appearance"); color: editor.colors.text }
+                ComboBox {
+                    objectName: "studioAppearance"
+                    Layout.fillWidth: true
+                    Accessible.name: qsTr("Appearance")
+                    model: ["system","light","dark"]
+                    currentIndex: model.indexOf(editor.draft.appearance)
+                    onActivated: editor.editField("appearance",currentText)
+                }
+                Label { text: qsTr("Layout"); color: editor.colors.text }
+                ComboBox {
+                    Layout.fillWidth: true
+                    Accessible.name: qsTr("Layout")
+                    model: ["standard","compact","unified","floating","immersive","studio"]
+                    currentIndex: model.indexOf(editor.draft.style)
+                    onActivated: editor.editField("style",currentText)
+                }
+                Label { text: qsTr("Corner radius"); color: editor.colors.text }
+                ComboBox {
+                    Layout.fillWidth: true
+                    Accessible.name: qsTr("Corner radius")
+                    model: ["sm","md","lg","xl"]
+                    currentIndex: model.indexOf(editor.draft.radius)
+                    onActivated: editor.editField("radius",currentText)
+                }
+                CheckBox { text: qsTr("Compact density"); checked: editor.draft.density === "compact"; onClicked: editor.editField("density",checked?"compact":"comfortable") }
+                CheckBox { text: qsTr("Show toolbar"); checked: editor.draft.toolbar; onClicked: editor.editField("toolbar",checked) }
+                CheckBox { text: qsTr("Show status bar"); checked: editor.draft.statusBar; onClicked: editor.editField("statusBar",checked) }
+                CheckBox { text: qsTr("Remember size"); checked: editor.draft.rememberSize; onClicked: editor.editField("rememberSize",checked) }
+                Label { text: qsTr("Width (logical pixels)"); color: editor.colors.text }
+                SpinBox { Layout.fillWidth: true; Accessible.name: qsTr("Window width"); from: 360; to: 8192; value: editor.draft.windowWidth; editable: true; onValueModified: editor.editField("windowWidth",value) }
+                Label { text: qsTr("Height (logical pixels)"); color: editor.colors.text }
+                SpinBox { Layout.fillWidth: true; Accessible.name: qsTr("Window height"); from: 240; to: 8192; value: editor.draft.windowHeight; editable: true; onValueModified: editor.editField("windowHeight",value) }
+                CheckBox { text: qsTr("Request maximized startup (host permission required)"); checked: editor.draft.startupState === "maximized"; onClicked: editor.editField("startupState",checked?"maximized":"normal") }
+                CheckBox { text: qsTr("Reduce motion"); checked: editor.draft.motion === "reduced"; onClicked: editor.editField("motion",checked?"reduced":"system") }
+                Label { text: qsTr("Import or export profile JSON"); color: editor.colors.text }
+                TextArea {
+                    id: transfer
+                    objectName: "studioTransfer"
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 100
+                    Accessible.name: qsTr("Profile JSON")
+                    wrapMode: TextEdit.Wrap
+                    placeholderText: qsTr("Paste profile JSON here")
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    Button { text: qsTr("Import draft"); onClicked: editor.importText(transfer.text) }
+                    Button { text: qsTr("Export draft"); onClicked: transfer.text = editor.exportText() }
+                }
+            }
+        }
+        Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: editor.colors["text-soft"]
+            text: (editor.dirty ? qsTr("Unsaved changes") : qsTr("No unsaved changes")) + " · " + preferenceSession.status + (editor.feedback ? " · " + editor.feedback : "")
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Button { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
+            Button { text: qsTr("Revert draft"); enabled: editor.dirty; onClicked: editor.revertDraft() }
+            Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
+            Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
+        }
+    }
+    Dialog {
+        id: discardDialog
+        title: qsTr("Discard unsaved changes?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        modal: true
+        onAccepted: editor.reloadSaved(true)
+        Label { text: qsTr("Reload the saved profile and replace your draft?") }
+    }
+}
