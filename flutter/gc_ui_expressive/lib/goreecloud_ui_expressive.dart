@@ -45,10 +45,10 @@ class GoreeCloudPalette {
 /// This is an expressive-equivalent baseline, NOT full Jetpack Compose
 /// Material 3 Expressive component/motion/shape-morph parity.
 abstract final class GoreeCloudFlutterTheme {
-  static const double radiusChip = 12;
-  static const double radiusButton = 18;
-  static const double radiusSurface = 26;
-  static const double radiusDialog = 36;
+  static const double radiusChip = generatedGoreeRadiusSM;
+  static const double radiusButton = generatedGoreeRadiusMD;
+  static const double radiusSurface = generatedGoreeRadiusLG;
+  static const double radiusDialog = generatedGoreeRadiusXL;
 
   static ThemeData build({
     required Brightness brightness,
