@@ -235,6 +235,24 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  // Check discrete rounded controls, not flat content containers, in real CSS.
+  for (const [width,dark] of [[320,false],[390,true],[1440,false],[1440,true]]) {
+    await browser.setViewport(width,844,{dark});
+    await browser.navigate(base+"/tests/rounded-geometry.html");
+    const rows=JSON.parse(await browser.evaluate("JSON.stringify(window.gcRoundedGeometryReport())"));
+    assert.equal(rows.length,18);
+    for(const dir of ["ltr","rtl"]) {
+      const expected=["selected-tab","unselected-tab","disabled-tab","standalone-search","combined-search","button","input","scoped-drawer","standalone-drawer"];
+      const group=rows.filter(row=>row.dir===dir);
+      assert.deepEqual(group.map(row=>row.name),expected);
+      for(const row of group) {
+        const radius=row.name.endsWith("drawer")?"36px":"12px";
+        assert.deepEqual(row.radii,Array(4).fill(radius),width+"px "+dir+" "+row.name);
+        if(row.name.endsWith("-tab")) assert.equal(row.indicatorWidth,"3px");
+      }
+    }
+    console.log("Chromium rounded geometry @ "+width+"px: 18 checks passed");
+  }
   // Capture exact content-first evidence before the wider design-lab matrix.
   const contentFirstShots=join(root,"qa/screenshots");
   await mkdir(contentFirstShots,{recursive:true});
