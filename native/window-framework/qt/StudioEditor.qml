@@ -8,6 +8,7 @@ Item {
     required property var designTokens
     required property QtObject preferenceSession
     property bool systemDark: false
+    property bool scopeManagement: false
     readonly property var draft: state.draft
     readonly property bool dirty: JSON.stringify(state.draft) !== state.baseline
     readonly property string feedback: state.feedback
@@ -68,6 +69,16 @@ Item {
         }
         return loadSession()
     }
+    function switchScope(target, discardConfirmed) {
+        if (!scopeManagement || (dirty && discardConfirmed !== true))
+            return false
+        if (!preferenceSession.selectScope(target)) {
+            state.feedback = qsTr("Scope unavailable. Current draft retained.")
+            return false
+        }
+        transfer.clear()
+        return loadSession()
+    }
     function resetDraft() { return acceptDraft(JSON.stringify(Profile.DEFAULT_PROFILE)) }
     function revertDraft() { return acceptDraft(state.baseline) }
     function importText(text) { return acceptDraft(text) }
@@ -95,6 +106,32 @@ Item {
             wrapMode: Text.WordWrap
             text: qsTr("Local profile editor · preview only until you save")
             color: editor.colors["text-soft"]
+        }
+        Flow {
+            visible: editor.scopeManagement
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: editor.scopeManagement ? preferenceSession.scopes : []
+                Button {
+                    required property string modelData
+                    text: modelData === "global" ? qsTr("Global preview") : modelData
+                    enabled: modelData !== preferenceSession.scope
+                    onClicked: {
+                        if (editor.dirty) {
+                            scopeDialog.targetScope = modelData
+                            scopeDialog.open()
+                        } else editor.switchScope(modelData,false)
+                    }
+                }
+            }
+        }
+        Label {
+            visible: editor.scopeManagement
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            color: editor.colors["text-soft"]
+            text: editor.scopeManagement ? qsTr("Editing: ") + preferenceSession.scope + qsTr(" · Source: ") + preferenceSession.source + qsTr(" · Preview only") : ""
         }
         ScrollView {
             Layout.fillWidth: true
@@ -223,6 +260,15 @@ Item {
             Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
             Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
         }
+    }
+    Dialog {
+        id: scopeDialog
+        property string targetScope: ""
+        title: qsTr("Discard draft and switch profile?")
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        modal: true
+        onAccepted: editor.switchScope(targetScope,true)
+        Label { text: qsTr("The current unsaved draft will be replaced.") }
     }
     Dialog {
         id: closeDialog
