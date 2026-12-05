@@ -75,7 +75,7 @@ GC UI is GoreeCloud's sole visual and experience authority. Using this package d
 
 Design influences are broad usability principles and material aesthetics, not copied Samsung, Google or Apple code, brand assets, proprietary fonts or glyphs. This repository includes original implementation source and no third-party runtime dependencies.
 
-**License:** MIT; copyright 2026 GoreeCloud.
+**License:** [MIT](LICENSE); copyright 2026 GoreeCloud.
 
 ## Browser token integrity
 
