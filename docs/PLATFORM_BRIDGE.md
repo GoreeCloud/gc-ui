@@ -21,6 +21,13 @@ The generator uses built-in Node APIs only; it requires no network, telemetry, c
 | platform/generated/swift/GCUIColors.swift | SwiftUI Color dictionaries for each palette | Requires Xcode/device compilation before adoption |
 | platform/generated/windows/GCUIColors.xaml | XAML Color resources keyed by accent, mode and semantic role | Consuming Windows app resolves brushes and high-contrast behavior |
 | platform/generated/gtk/gc-colors.css | GTK @define-color roles for each accent/mode | Linux UI integrates and switches its preferred palette explicitly |
+| platform/generated/qt/GCUIShapeTokens.qml | Read-only Qt Quick logical-pixel radius roles (sm/md/lg/xl) | Source-level geometry resource, not a native window or component SDK |
+
+## Qt Quick shape integration (development preview)
+
+Generate resources with `npm run export:platform`. Include the generated QML file in the consumer's approved Qt Quick 6.12.0 application resources, import its directory, and instantiate `GCUIShapeTokens`. Bind discrete app-owned shapes to its read-only `radiusSm`, `radiusMd`, `radiusLg`, and `radiusXl` properties; keep continuous content surfaces unboxed. Values are logical pixels, not physical device pixels. Preserve native window decorations and system-managed window behavior. No new dependency or native release is implied.
+
+To exercise the source resource with an already installed, verified Qt 6.12.0 SDK, generate resources and run that SDK's `qmltestrunner -input tests/qt -platform offscreen` from the repository root. This checks QML loading and a real rectangle radius binding; it does not prove screen-reader, compositor or physical-device acceptance.
 
 ## Token mapping
 

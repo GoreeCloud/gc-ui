@@ -100,7 +100,17 @@ const dimensions = ['<?xml version="1.0" encoding="utf-8"?>','<!-- '+heading+' -
   ...Object.entries(src.foundations.radius).filter(([name])=>name!=="full").map(([name,val])=>'  <dimen name="gc_radius_'+name+'">'+val.replace("px","dp")+'</dimen>'),
   '</resources>',''].join("\n");
 
+// Qt Quick logical-pixel geometry; consumers retain native window ownership.
+const qtShapes = ["// "+heading,"import QtQml","","QtObject {"];
+for (const role of ["sm","md","lg","xl"]) {
+  const match=/^([1-9][0-9]*)px$/.exec(src.foundations.radius[role]??"");
+  if (!match || !Number.isSafeInteger(Number(match[1])) || Number(match[1])>2147483647)
+    throw new Error("Invalid positive integral canonical radius "+role);
+  qtShapes.push("    readonly property int radius"+pretty(role)+": "+match[1]);
+}
+qtShapes.push("}","");
 const outputs={
+  "qt/GCUIShapeTokens.qml":qtShapes.join("\n"),
   "GCUI.palettes.json":JSON.stringify({schemaVersion:1,name:"GoreeCloud UI",status:"alpha-platform-bridge",palettes:matrix,spacing:src.foundations.space,radius:src.foundations.radius,motion:src.foundations.motion},null,2)+"\n",
   "android/gc-colors.xml":android,
   "android/gc-dimensions.xml":dimensions,

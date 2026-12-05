@@ -32,3 +32,15 @@ test("generator uses controlled paths and has no network or telemetry", () => {
   assert.doesNotMatch(source,/sendBeacon/);
   assert.match(source,/throw new TypeError/);
 });
+
+test("Qt Quick shape resource matches canonical logical-pixel radii", () => {
+  const manifest=JSON.parse(load("tokens/gc.tokens.json"));
+  const qml=load("platform/generated/qt/GCUIShapeTokens.qml");
+  assert.match(qml,/^import QtQml$/m);
+  for (const role of ["sm","md","lg","xl"]) {
+    const radius=manifest.foundations.radius[role];
+    assert.match(radius,/^[1-9][0-9]*px$/);
+    const property="radius"+role[0].toUpperCase()+role.slice(1);
+    assert.ok(qml.includes("    readonly property int "+property+": "+parseInt(radius,10)+"\n"));
+  }
+});
