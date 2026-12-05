@@ -37,6 +37,30 @@ private slots:
         ProfileSession forbidden(dir.path(),GWF_PROFILE_MODULE,"global");
         QVERIFY(!forbidden.reload()); QVERIFY(!forbidden.reset());
     }
+    void inheritedRevisionConflict(){
+        QTemporaryDir dir; QVERIFY(dir.isValid());
+        ProfileStore store(dir.path(),GWF_PROFILE_MODULE);
+        ProfileSession app(dir.path(),GWF_PROFILE_MODULE,"files");
+        QVERIFY(app.reload());
+        auto global=store.save("global",R"({"version":1,"radius":"lg"})","missing");
+        QCOMPARE(global.status,QString("ok"));
+        QVERIFY(!app.save(R"({"version":1,"radius":"sm"})"));
+        QCOMPARE(app.status(),QString("conflict"));
+        QCOMPARE(store.read("files").status,QString("missing"));
+        QVERIFY(app.reload());
+        auto changed=store.save("global",R"({"version":1,"radius":"md"})",global.revision);
+        QCOMPARE(changed.status,QString("ok"));
+        QVERIFY(!app.reset());
+        QCOMPARE(app.status(),QString("conflict"));
+        QCOMPARE(store.read("files").status,QString("missing"));
+        QVERIFY(app.reload());
+        QVERIFY(app.save(R"({"version":1,"radius":"sm"})"));
+        QCOMPARE(app.source(),QString("application"));
+        auto again=store.save("global",R"({"version":1,"radius":"lg"})",changed.revision);
+        QCOMPARE(again.status,QString("ok"));
+        QVERIFY(app.reset()); // Own override no longer depends on global.
+        QCOMPARE(store.read("global").revision,again.revision);
+    }
     void loadFailurePreservesState(){
         QTemporaryDir dir; QVERIFY(dir.isValid());
         ProfileSession s(dir.path(),GWF_PROFILE_MODULE,"files");
