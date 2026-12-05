@@ -2,6 +2,7 @@
 #include "ProfileStore.h"
 #include <QObject>
 #include <QStringList>
+#include <QVariantMap>
 namespace Gwf {
 // Developer-preview authority only. No installed application discovery or live root selection.
 class StudioScopeSession final : public QObject {
@@ -26,6 +27,8 @@ public:
     Q_INVOKABLE bool reload();
     Q_INVOKABLE bool save(const QString &candidate);
     Q_INVOKABLE bool useGlobal(bool confirmed);
+    Q_INVOKABLE QVariantMap recoveryEntries();
+    Q_INVOKABLE bool restoreRecovery(const QString &name,const QString &expectedRevision,bool confirmed);
 signals:
     void changed();
 private:
