@@ -109,7 +109,20 @@ for (const role of ["sm","md","lg","xl"]) {
   qtShapes.push("    readonly property int radius"+pretty(role)+": "+match[1]);
 }
 qtShapes.push("}","");
+const qtPalette = [
+  "// "+heading, "import QtQml", "", "QtObject {",
+  '    property string accent: "lagoon"',
+  "    property bool dark: false",
+  '    readonly property int controlMinimum: '+Number.parseInt(src.foundations.size.touch,10),
+  '    readonly property real disabledOpacity: '+Number(src.foundations.opacity.disabled),
+  "    readonly property var palettes: ("+JSON.stringify(Object.fromEntries(Object.entries(matrix).map(([name,colors])=>[name,Object.fromEntries(Object.entries(colors).map(([role,value])=>[role,argb(value)]))])))+")",
+  '    readonly property var colors: palettes[accent+"/"+(dark?"dark":"light")] || palettes["lagoon/"+(dark?"dark":"light")]',
+  "}", ""
+].join("\n");
 const outputs={
+  "qt/GCUIControlPalette.qml":qtPalette,
+  "qt/GCUIRoundedButton.qml":readFileSync(join(root,"qt/controls/GCUIRoundedButton.qml"),"utf8"),
+  "qt/GCUIRoundedField.qml":readFileSync(join(root,"qt/controls/GCUIRoundedField.qml"),"utf8"),
   "qt/GCUIShapeTokens.qml":qtShapes.join("\n"),
   "GCUI.palettes.json":JSON.stringify({schemaVersion:1,name:"GoreeCloud UI",status:"alpha-platform-bridge",palettes:matrix,spacing:src.foundations.space,radius:src.foundations.radius,motion:src.foundations.motion},null,2)+"\n",
   "android/gc-colors.xml":android,
