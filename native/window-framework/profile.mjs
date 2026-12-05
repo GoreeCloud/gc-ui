@@ -2,14 +2,15 @@
 const defaults = Object.freeze({
   version: 1, style: "standard", appearance: "system", radius: "xl",
   density: "comfortable", toolbar: true, statusBar: true,
-  effects: "system", motion: "system"
+  effects: "system", motion: "system",
+  rememberSize: false, windowWidth: 800, windowHeight: 540, startupState: "normal"
 });
 const allowed = Object.freeze({
   style: ["standard", "unified", "compact", "floating", "immersive", "studio"],
   appearance: ["system", "light", "dark"],
   radius: ["sm", "md", "lg", "xl"],
   density: ["compact", "comfortable"],
-  effects: ["system", "solid"], motion: ["system", "reduced"]
+  effects: ["system", "solid"], motion: ["system", "reduced"], startupState: ["normal", "maximized"]
 });
 const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 export const DEFAULT_PROFILE = defaults;
@@ -34,8 +35,11 @@ export function parseWindowProfile(text) {
   for (const [key, value] of Object.entries(data)) {
     if (!own(defaults, key)) throw new TypeError("Unknown profile field");
     if (key === "version") continue;
-    if (key === "toolbar" || key === "statusBar") {
+    if (key === "toolbar" || key === "statusBar" || key === "rememberSize") {
       if (typeof value !== "boolean") throw new TypeError("Invalid visibility");
+    } else if (key === "windowWidth" || key === "windowHeight") {
+      const min = key === "windowWidth" ? 360 : 240;
+      if (!Number.isInteger(value) || value < min || value > 8192) throw new TypeError("Invalid window size");
     } else if (!own(allowed, key) || !allowed[key].includes(value)) {
       throw new TypeError("Invalid profile value");
     }
@@ -58,4 +62,18 @@ export function resolveWindowChrome(profileText, capabilities = {}) {
     effects: capabilities.reducedTransparency === true ? "solid" : profile.effects,
     startup: "normal"
   });
+}
+
+// Trusted host bounds are usable client-area dimensions in logical pixels.
+// No monitor identifiers, physical DPI, screen coordinates or window positions are persisted.
+export function resolveWindowStartup(text, host = {}) {
+  const p = parseWindowProfile(text);
+  const valid = (n) => Number.isInteger(n) && n >= 1 && n <= 32768;
+  const bounded = valid(host.availableWidth) && valid(host.availableHeight);
+  const minWidth = bounded ? Math.min(360, host.availableWidth) : 360;
+  const minHeight = bounded ? Math.min(240, host.availableHeight) : 240;
+  const width = Math.max(minWidth, Math.min(bounded ? host.availableWidth : 800, p.rememberSize && bounded ? p.windowWidth : 800));
+  const height = Math.max(minHeight, Math.min(bounded ? host.availableHeight : 540, p.rememberSize && bounded ? p.windowHeight : 540));
+  const maximized = bounded && p.startupState === "maximized" && host.allowStartupMaximized === true;
+  return Object.freeze({ width, height, minWidth, minHeight, state: maximized ? "maximized" : "normal", bounded, restored: p.rememberSize && bounded });
 }
