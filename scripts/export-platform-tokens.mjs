@@ -137,6 +137,8 @@ const outputs={
   "qt/GCUIRoundedToolBar.qml":readFileSync(join(root,"qt/controls/GCUIRoundedToolBar.qml"),"utf8"),
   "qt/GCUIRoundedTabButton.qml":readFileSync(join(root,"qt/controls/GCUIRoundedTabButton.qml"),"utf8"),
   "qt/GCUIFlatTabBar.qml":readFileSync(join(root,"qt/controls/GCUIFlatTabBar.qml"),"utf8"),
+  "qt/GCUIFloatingDestination.qml":readFileSync(join(root,"qt/controls/GCUIFloatingDestination.qml"),"utf8"),
+  "qt/GCUIFloatingNavigation.qml":readFileSync(join(root,"qt/controls/GCUIFloatingNavigation.qml"),"utf8"),
   "qt/GCUIRoundedSelector.qml":readFileSync(join(root,"qt/controls/GCUIRoundedSelector.qml"),"utf8"),
   "qt/GCUIShapeTokens.qml":qtShapes.join("\n"),
   "GCUI.palettes.json":JSON.stringify({schemaVersion:1,name:"GoreeCloud UI",status:"alpha-platform-bridge",palettes:matrix,spacing:src.foundations.space,radius:src.foundations.radius,motion:src.foundations.motion},null,2)+"\n",
