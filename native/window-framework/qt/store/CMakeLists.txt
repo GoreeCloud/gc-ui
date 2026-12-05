@@ -25,3 +25,18 @@ target_compile_definitions(tst_profile_session PRIVATE
   GWF_TOKENS="${CMAKE_CURRENT_SOURCE_DIR}/../../../../tokens/gc.tokens.json")
 add_test(NAME profile_session COMMAND tst_profile_session)
 set_tests_properties(profile_session PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
+
+# Build-tree only developer preview; no install rule or production profile authority.
+add_executable(gwf_window_studio_preview studio_main.cpp)
+target_link_libraries(gwf_window_studio_preview PRIVATE gwf_profile_session Qt6::Quick)
+add_executable(tst_studio_host tst_studio_host.cpp)
+target_link_libraries(tst_studio_host PRIVATE gwf_profile_session Qt6::Test Qt6::Quick)
+foreach(target gwf_window_studio_preview tst_studio_host)
+  target_compile_definitions(${target} PRIVATE
+    GWF_PROFILE_MODULE="${CMAKE_CURRENT_SOURCE_DIR}/../../profile.mjs"
+    GWF_STUDIO_WINDOW="${CMAKE_CURRENT_SOURCE_DIR}/../StudioWindow.qml"
+    GWF_TOKENS="${CMAKE_CURRENT_SOURCE_DIR}/../../../../tokens/gc.tokens.json")
+endforeach()
+add_test(NAME studio_host COMMAND tst_studio_host)
+add_test(NAME studio_smoke COMMAND gwf_window_studio_preview --smoke-test)
+set_tests_properties(studio_host studio_smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 30)
