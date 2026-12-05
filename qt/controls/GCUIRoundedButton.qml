@@ -14,10 +14,11 @@ Basic.Button {
     bottomPadding: 8
     opacity: enabled ? 1 : gcTheme.disabledOpacity
     // Preserve Basic's native IconLabel, including icon-only and mirrored layouts.
-    palette.buttonText: gcTheme.colors[hovered || down || checked || highlighted ? "on-brand-container" : "on-brand"]
-    palette.brightText: palette.buttonText
-    palette.windowText: palette.buttonText
-    palette.highlight: gcTheme.colors["focus-ring"]
+    readonly property color gcForeground: gcTheme.colors[hovered || down || checked || highlighted ? "on-brand-container" : "on-brand"]
+    palette.buttonText: gcForeground
+    palette.brightText: gcForeground
+    palette.windowText: gcForeground
+    palette.highlight: gcForeground
     background: Rectangle {
         radius: shapes.radiusMd
         color: control.hovered || control.down || control.checked || control.highlighted ? control.gcTheme.colors["brand-container"] : control.gcTheme.colors["brand"]
