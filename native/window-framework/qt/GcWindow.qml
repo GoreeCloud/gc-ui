@@ -1,0 +1,151 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+Window {
+    id: shell
+    // Host-owned startup qualification; never grant from imported profile data.
+    // Change custom chrome / contrast mode only before showing the window.
+    property bool hostCustomChromeQualified: false
+    property bool highContrast: false
+    property bool darkMode: false
+    property string radiusRole: "xl"
+    property bool compact: false
+    property bool statusBarVisible: true
+    property string statusText: ""
+    property Component bodyComponent
+    required property var designTokens
+    readonly property bool customChrome: hostCustomChromeQualified && !highContrast
+    readonly property var colors: designTokens.semantic[darkMode ? "dark" : "light"]
+    readonly property var nodeColors: designTokens.windowCommandNodes.colors[darkMode ? "dark" : "light"]
+    readonly property int frameRadius: parseInt(designTokens.foundations.radius[
+        ["sm", "md", "lg", "xl"].indexOf(radiusRole) >= 0 ? radiusRole : "xl"])
+    readonly property int nodeFace: parseInt(designTokens.windowCommandNodes.faceDiameter)
+    readonly property int nodeTarget: parseInt(designTokens.windowCommandNodes.hitTarget)
+    width: 800
+    height: 540
+    minimumWidth: 360
+    minimumHeight: 240
+    visible: false
+    flags: customChrome ? Qt.Window | Qt.FramelessWindowHint : Qt.Window
+    color: customChrome ? "transparent" : colors.canvas
+
+    Rectangle {
+        anchors.fill: parent
+        color: shell.colors.surface
+        radius: shell.frameRadius
+        border.color: shell.colors["outline-soft"]
+        border.width: 1
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: shell.compact ? 12 : 16
+            spacing: shell.compact ? 8 : 12
+            Item {
+                objectName: "gwfTitleBar"
+                Layout.fillWidth: true
+                Layout.preferredHeight: shell.nodeTarget
+                visible: shell.customChrome
+                // Do not mirror the official right-hand command group.
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                RowLayout {
+                    anchors.fill: parent
+                    layoutDirection: Qt.LeftToRight
+                    spacing: 8
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width
+                            elide: Text.ElideRight
+                            text: shell.title
+                            color: shell.colors.text
+                            font.pixelSize: 16
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton
+                            onPressed: shell.startSystemMove()
+                        }
+                    }
+                    CommandNode {
+                        objectName: "gwfDismiss"
+                        actionName: qsTr("Close window")
+                        faceColor: shell.nodeColors.crimson
+                        focusColor: shell.colors["focus-ring"]
+                        faceSize: shell.nodeFace
+                        targetSize: shell.nodeTarget
+                        onClicked: shell.close()
+                    }
+                    CommandNode {
+                        objectName: "gwfDock"
+                        actionName: qsTr("Minimize window")
+                        faceColor: shell.nodeColors.amber
+                        focusColor: shell.colors["focus-ring"]
+                        faceSize: shell.nodeFace
+                        targetSize: shell.nodeTarget
+                        onClicked: shell.showMinimized()
+                    }
+                    CommandNode {
+                        objectName: "gwfExpand"
+                        actionName: shell.visibility === Window.Maximized ? qsTr("Restore window") : qsTr("Maximize window")
+                        faceColor: shell.nodeColors.teal
+                        focusColor: shell.colors["focus-ring"]
+                        faceSize: shell.nodeFace
+                        targetSize: shell.nodeTarget
+                        onClicked: {
+                            if (shell.visibility === Window.Maximized)
+                                shell.showNormal()
+                            else
+                                shell.showMaximized()
+                        }
+                    }
+                }
+            }
+            Loader {
+                objectName: "gwfContent"
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                sourceComponent: shell.bodyComponent
+            }
+            Text {
+                objectName: "gwfStatus"
+                visible: shell.statusBarVisible && shell.statusText.length > 0
+                Layout.fillWidth: true
+                text: shell.statusText
+                color: shell.colors["text-soft"]
+                elide: Text.ElideRight
+            }
+        }
+    }
+
+    // Eight edge/corner zones delegate resizing to the compositor.
+    // No absolute positioning or manual geometry manipulation.
+    Repeater {
+        model: [
+            { e: Qt.LeftEdge | Qt.TopEdge, x: 0, y: 0, w: 1, h: 1, c: Qt.SizeFDiagCursor },
+            { e: Qt.RightEdge | Qt.TopEdge, x: 2, y: 0, w: 1, h: 1, c: Qt.SizeBDiagCursor },
+            { e: Qt.LeftEdge | Qt.BottomEdge, x: 0, y: 2, w: 1, h: 1, c: Qt.SizeBDiagCursor },
+            { e: Qt.RightEdge | Qt.BottomEdge, x: 2, y: 2, w: 1, h: 1, c: Qt.SizeFDiagCursor },
+            { e: Qt.TopEdge, x: 1, y: 0, w: 0, h: 1, c: Qt.SizeVerCursor },
+            { e: Qt.BottomEdge, x: 1, y: 2, w: 0, h: 1, c: Qt.SizeVerCursor },
+            { e: Qt.LeftEdge, x: 0, y: 1, w: 1, h: 0, c: Qt.SizeHorCursor },
+            { e: Qt.RightEdge, x: 2, y: 1, w: 1, h: 0, c: Qt.SizeHorCursor }
+        ]
+        delegate: MouseArea {
+            required property var modelData
+            readonly property int grip: 8
+            x: modelData.x === 0 ? 0 : modelData.x === 1 ? grip : shell.width - grip
+            y: modelData.y === 0 ? 0 : modelData.y === 1 ? grip : shell.height - grip
+            width: modelData.w ? grip : shell.width - 2 * grip
+            height: modelData.h ? grip : shell.height - 2 * grip
+            visible: shell.customChrome && shell.visibility === Window.Windowed
+            enabled: visible
+            cursorShape: modelData.c
+            acceptedButtons: Qt.LeftButton
+            onPressed: shell.startSystemResize(modelData.e)
+        }
+    }
+}
