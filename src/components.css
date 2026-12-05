@@ -761,6 +761,7 @@
 .gc-app .gc-dialog,.gc-app .gc-command,.gc-app .gc-drawer { border-radius:var(--gc-radius-xl); }
 .gc-drawer {
   inset-block:var(--gc-space-3); inset-inline-end:var(--gc-space-3);
+  border-radius:var(--gc-radius-xl);
   block-size:calc(100dvh - 2 * var(--gc-space-3));
   max-block-size:calc(100dvh - 2 * var(--gc-space-3));
   inline-size:min(440px,calc(100vw - 2 * var(--gc-space-3)));
