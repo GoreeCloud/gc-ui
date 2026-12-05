@@ -13,6 +13,8 @@ Window {
     property bool compact: false
     property bool statusBarVisible: true
     property string statusText: ""
+    property bool toolbarVisible: true
+    property Component toolbarComponent
     property Component bodyComponent
     required property var designTokens
     readonly property bool customChrome: hostCustomChromeQualified && !highContrast
@@ -103,6 +105,12 @@ Window {
                         }
                     }
                 }
+            }
+            Loader {
+                objectName: "gwfToolbar"
+                Layout.fillWidth: true
+                visible: shell.toolbarVisible && shell.toolbarComponent !== null
+                sourceComponent: shell.toolbarComponent
             }
             Loader {
                 objectName: "gwfContent"
