@@ -10,6 +10,7 @@ Item {
         id: action
         x: 16; y: 16
         text: "Continue"
+        icon.name: "document-open"
         gcTheme: theme
     }
     GC.GCUIRoundedField {
@@ -45,6 +46,9 @@ Item {
                     verify(field.height >= theme.controlMinimum)
                     verify(field.implicitWidth >= theme.controlMinimum)
                     compare(action.contentItem.text, action.text)
+                    compare(action.contentItem.icon.name, action.icon.name)
+                    compare(action.contentItem.color, action.gcForeground)
+                    compare(action.background.color, Qt.color(theme.colors[action.hovered || action.down || action.checked || action.highlighted ? "brand-container" : "brand"]))
                     compare(field.color, Qt.color(theme.colors["text"]))
                     compare(field.background.color, Qt.color(theme.colors["surface"]))
                 }
