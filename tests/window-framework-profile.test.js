@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_PROFILE, parseWindowProfile, resolveWindowChrome } from "../native/window-framework/profile.mjs";
+import { DEFAULT_PROFILE, parseWindowProfile, resolveWindowChrome, resolveWindowStartup } from "../native/window-framework/profile.mjs";
 test("defaults are immutable and match the versioned profile", () => {
   assert.deepEqual(parseWindowProfile('{"version":1}'), DEFAULT_PROFILE);
   assert.ok(Object.isFrozen(DEFAULT_PROFILE));
@@ -44,4 +44,17 @@ test("system accessibility preferences cannot be overridden and startup stays no
 test("duplicate names including escaped aliases fail closed", () => {
   for (const bad of ['{"version":1,"version":1}', '{"version":1,"radius":"sm","radius":"lg"}', '{"version":1,"\\u0072adius":"sm","radius":"lg"}', '{"version":1,"radius":{"x":1},"radius":"sm"}']) assert.throws(() => parseWindowProfile(bad));
   assert.equal(parseWindowProfile('{"version":1,"\\u0072adius":"sm"}').radius,"sm");
+});
+
+test("geometry is opt-in, bounded in logical pixels and never restores coordinates", () => {
+  const p=JSON.stringify({version:1,rememberSize:true,windowWidth:1600,windowHeight:1000,startupState:"maximized"});
+  assert.deepEqual(resolveWindowStartup(p,{availableWidth:1024,availableHeight:768}),{width:1024,height:768,minWidth:360,minHeight:240,state:"normal",bounded:true,restored:true});
+  assert.equal(resolveWindowStartup(p,{availableWidth:1024,availableHeight:768,allowStartupMaximized:true}).state,"maximized");
+  assert.equal(resolveWindowStartup(p,{availableWidth:1024,availableHeight:768,allowStartupMaximized:"true"}).state,"normal");
+  assert.equal(resolveWindowStartup(p,{availableWidth:NaN,availableHeight:768,allowStartupMaximized:true}).width,800);
+  assert.equal(resolveWindowStartup(p,{availableWidth:NaN,availableHeight:768,allowStartupMaximized:true}).state,"normal");
+  assert.deepEqual(resolveWindowStartup(p,{availableWidth:300,availableHeight:200}),{width:300,height:200,minWidth:300,minHeight:200,state:"normal",bounded:true,restored:true});
+  assert.equal(resolveWindowStartup('{"version":1,"windowWidth":1600}',{availableWidth:2000,availableHeight:1200}).width,800);
+  for (const bad of [{windowWidth:359},{windowHeight:8193},{windowHeight:540.5},{windowWidth:"800"},{rememberSize:1},{startupState:"fullscreen"},{x:0},{screenId:"monitor"}])
+    assert.throws(()=>parseWindowProfile(JSON.stringify(Object.assign({version:1},bad))));
 });
