@@ -1,0 +1,37 @@
+#pragma once
+#include "ProfileStore.h"
+#include <QObject>
+#include <QStringList>
+namespace Gwf {
+// Developer-preview authority only. No installed application discovery or live root selection.
+class StudioScopeSession final : public QObject {
+    Q_OBJECT
+    Q_PROPERTY(QStringList scopes READ scopes CONSTANT)
+    Q_PROPERTY(QString scope READ scope NOTIFY changed)
+    Q_PROPERTY(QString profileText READ profileText NOTIFY changed)
+    Q_PROPERTY(QString source READ source NOTIFY changed)
+    Q_PROPERTY(QString status READ status NOTIFY changed)
+    Q_PROPERTY(bool ready READ ready NOTIFY changed)
+public:
+    StudioScopeSession(QString root, QString module, QObject *parent=nullptr);
+    QStringList scopes() const { return {"global","preview-files","preview-gallery","window-studio-preview"}; }
+    QString scope() const { return active; }
+    QString profileText() const { return text; }
+    QString source() const { return origin; }
+    QString status() const { return state; }
+    bool ready() const { return writable; }
+    Q_INVOKABLE bool selectScope(const QString &scope);
+    Q_INVOKABLE bool reload();
+    Q_INVOKABLE bool save(const QString &candidate);
+signals:
+    void changed();
+private:
+    ProfileStore store;
+    QString active="window-studio-preview";
+    QString text=QStringLiteral("{\"version\":1}");
+    QString origin, state="not-loaded", revision, inheritedRevision;
+    bool writable=false;
+    ProfileResult load(const QString &scope);
+    void adopt(const QString &scope,const ProfileResult &r);
+};
+}
