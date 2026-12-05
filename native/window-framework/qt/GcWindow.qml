@@ -16,6 +16,7 @@ Window {
     property bool toolbarVisible: true
     property Component toolbarComponent
     property Component bodyComponent
+    readonly property Item bodyItem: contentLoader.item
     required property var designTokens
     readonly property bool customChrome: hostCustomChromeQualified && !highContrast
     readonly property var colors: designTokens.semantic[darkMode ? "dark" : "light"]
@@ -113,6 +114,7 @@ Window {
                 sourceComponent: shell.toolbarComponent
             }
             Loader {
+                id: contentLoader
                 objectName: "gwfContent"
                 Layout.fillWidth: true
                 Layout.fillHeight: true
