@@ -45,6 +45,12 @@ The menu uses Qt Quick's native Menu and Action lifecycle with an app-owned item
 
 The QtTest fixture covers all ten palette variants, canonical radii, control height, synthetic keyboard selection and Escape dismissal, mouse action activation and disabled-action rejection. This is isolated offscreen runtime evidence, not installed desktop or compositor acceptance.
 
+### Modal dialog preview
+
+`GCUIRoundedDialog.qml` is an app-owned Qt Quick Controls Basic modal using the canonical extra-large radius, semantic surface, outline and scrim. Supply the shared `gcTheme`, a meaningful title, content, and native standard button roles. The standard button box uses the shared rounded button delegate. Explicit acceptance and rejection signals retain Qt's native lifecycle; Escape rejects and outside clicks do not activate the background or implicitly accept. Consumers remain responsible for action authorization, explicit confirmation of sensitive actions, and responsive sizing of content. This is not system-window chrome or an OS-native dialog replacement.
+
+Isolated QtTest covers all ten palettes, 36-unit dialog and 18-unit standard button radii, minimum button height, fixture viewport containment, Accept/Cancel, Escape and modal input isolation. Small/large viewport stress, long translated content, focus restoration, physical accessibility and compositor acceptance remain separate requirements.
+
 ## Token mapping
 
 For example: Iris light + brand is gc_iris_light_brand (Android/GTK), GcIrisLightBrand (XAML), and irisLight["brand"] (SwiftUI). All exports use source semantic roles such as canvas, surface, surface-tonal, text, brand/on-brand, outline, focus-ring, lens-fill and error/success roles. Transparent lens values use alpha but must still provide the opaque lens-solid fallback.
