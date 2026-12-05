@@ -19,7 +19,18 @@ export function parseWindowProfile(text) {
   if (data === null || Array.isArray(data) || typeof data !== "object" || data.version !== 1) {
     throw new TypeError("Unsupported window profile");
   }
-  const profile = { ...defaults };
+  // Inspect every JSON string token, including escaped property names.
+  // JSON.parse alone silently accepts duplicate names.
+  const tokens = text.match(/"(?:[^"\\]|\\[\s\S])*"|[^\s]/g) || [];
+  const seen = new Set();
+  for (let i = 0; i + 1 < tokens.length; i++) {
+    if (tokens[i][0] === '"' && tokens[i+1] === ":") {
+      const key = JSON.parse(tokens[i]);
+      if (seen.has(key)) throw new TypeError("Duplicate profile field");
+      seen.add(key);
+    }
+  }
+  const profile = Object.assign({}, defaults);
   for (const [key, value] of Object.entries(data)) {
     if (!own(defaults, key)) throw new TypeError("Unknown profile field");
     if (key === "version") continue;
