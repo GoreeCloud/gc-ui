@@ -1,4 +1,4 @@
-#include "ProfileSession.h"
+#include "StudioScopeSession.h"
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QCommandLineParser>
@@ -12,6 +12,7 @@
 #include <memory>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <cerrno>
 
 int main(int argc,char **argv) {
     QGuiApplication app(argc,argv);
@@ -32,12 +33,20 @@ int main(int argc,char **argv) {
             !S_ISDIR(st.st_mode) || st.st_uid!=geteuid() || (st.st_mode&07777)!=0700) {
             qCritical("Unsafe preview root"); return 2;
         }
+        // Never use the supplied parent directly for global/application profiles.
+        root=QDir(root).filePath("window-studio-multiscope-preview-v1");
+        const auto child=QFile::encodeName(root);
+        if ((mkdir(child.constData(),0700)!=0 && errno!=EEXIST) ||
+            lstat(child.constData(),&st)!=0 || !S_ISDIR(st.st_mode) ||
+            st.st_uid!=geteuid() || (st.st_mode&07777)!=0700) {
+            qCritical("Unsafe preview namespace"); return 2;
+        }
     } else {
         temporary=std::make_unique<QTemporaryDir>();
         if(!temporary->isValid()) return 2;
         root=temporary->path();
     }
-    Gwf::ProfileSession session(root,GWF_PROFILE_MODULE,"window-studio-preview");
+    Gwf::StudioScopeSession session(root,GWF_PROFILE_MODULE);
     if(!session.reload()) { qCritical("Preview profile unavailable"); return 3; }
     QFile tokens(GWF_TOKENS);
     if(!tokens.open(QIODevice::ReadOnly) || tokens.size()>1048576) return 4;
@@ -47,7 +56,8 @@ int main(int argc,char **argv) {
     engine.setInitialProperties({
         {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&session))},
         {"designTokens",design.toVariant()},
-        {"temporarySession",bool(temporary)}
+        {"temporarySession",bool(temporary)},
+        {"scopeManagement",true}
     });
     engine.load(QUrl::fromLocalFile(GWF_STUDIO_WINDOW));
     if(engine.rootObjects().size()!=1) return 5;
