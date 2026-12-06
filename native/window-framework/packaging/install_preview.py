@@ -228,6 +228,75 @@ def activate(prefix,archive,signature,trust,ref,digest,expected_current,signer_f
             sync_dir(p)
         return release
 
+def verified_active(p,archive,signature,trust,ref,digest,expected_current,signer_fingerprint):
+    release="release-"+ref+"-"+digest
+    if not RELEASE.fullmatch(release) or current(p)!=expected_current or expected_current!=release:
+        raise ValueError("active release does not match reviewed package")
+    qt_lib=Path.home()/"Qt/6.12.0/gcc_64/lib"
+    if not (qt_lib/"libQt6Core.so.6").is_file(): raise ValueError("external SDK unavailable")
+    files=verify(p,archive,signature,trust,ref,digest,qt_lib,signer_fingerprint)
+    dest=p/release
+    check_retained(dest,files)
+    return dest
+
+def verify_active(prefix,archive,signature,trust,ref,digest,expected_current,signer_fingerprint):
+    with locked(prefix) as p:
+        verified_active(p,archive,signature,trust,ref,digest,expected_current,signer_fingerprint)
+        return expected_current
+
+def launch(prefix,archive,signature,trust,ref,digest,expected_current,signer_fingerprint,smoke=False,persistent=False):
+    if smoke and persistent: raise ValueError("smoke must use temporary preferences")
+    with locked(prefix) as p:
+        dest=verified_active(p,archive,signature,trust,ref,digest,expected_current,signer_fingerprint)
+        args=[str(dest/BINARY)]
+        if smoke:
+            args.append("--smoke-test")
+        elif persistent:
+            # Never accept an arbitrary preference path; preserve this separate
+            # preview directory across package pointer changes and deactivation.
+            parent=p/"preview-preferences"
+            if not os.path.lexists(parent):
+                parent.mkdir(mode=0o700)
+                sync_dir(p)
+            private_dir(parent)
+            args.extend(["--profile-root",str(parent)])
+        # Do not propagate arbitrary loader, Qt plugin or QML import overrides.
+        session_vars=("LANG","LANGUAGE","LC_ALL","LC_CTYPE","DISPLAY","WAYLAND_DISPLAY",
+                      "XAUTHORITY","DBUS_SESSION_BUS_ADDRESS","XDG_RUNTIME_DIR",
+                      "XDG_SESSION_TYPE","XDG_CURRENT_DESKTOP","XDG_SESSION_DESKTOP")
+        env={k:os.environ[k] for k in session_vars if k in os.environ}
+        env.update(HOME=str(Path.home()),PATH="/usr/bin:/bin")
+        if smoke: env.update(QT_QPA_PLATFORM="offscreen",QT_QUICK_BACKEND="software")
+        # Launch the verified versioned path, not the mutable current symlink.
+        # Cooperative activation retains old versions; release the lock after spawn.
+        child=subprocess.Popen(args,cwd=dest,env=env)
+    try:
+        return child.wait(timeout=20 if smoke else None)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+        raise
+
+def desktop_entry(prefix,archive,signature,trust,ref,digest,expected_current,signer_fingerprint,persistent=False):
+    # This returns text only, never writes to an application menu or launches code.
+    verify_active(prefix,archive,signature,trust,ref,digest,expected_current,signer_fingerprint)
+    script=Path(__file__).resolve(strict=True)
+    private_dir(script.parent)
+    read_private(script,256*1024)
+    args=["/usr/bin/python3","-I","-B",str(script),"launch","--prefix",str(prefix),
+          "--archive",str(archive),"--signature",str(signature),"--trust",str(trust),
+          "--source-ref",ref,"--archive-sha256",digest,"--expected-current",expected_current,
+          "--signer-fingerprint",signer_fingerprint]
+    if persistent: args.append("--persistent-preview")
+    # Deliberately support only uncomplicated local paths. No shell, substitutions,
+    # field codes, quoting ambiguity, newlines or user-controlled desktop fields.
+    if not all(re.fullmatch(r"[A-Za-z0-9_./:+-]+",arg) for arg in args):
+        raise ValueError("unsupported desktop argument characters")
+    return ("\n".join(["[Desktop Entry]","Type=Application","Version=1.0",
+            "Name=GoreeCloud Window Studio (Preview)",
+            "Comment=Verified owner-local window profile editor preview",
+            "Exec="+" ".join(args),"Terminal=false","Categories=Settings;",""]))
+
 def status(prefix):
     with locked(prefix) as p: return current(p)
 
@@ -242,16 +311,23 @@ def main():
     if os.geteuid()==0: raise ValueError("not a system installer")
     parser=argparse.ArgumentParser(description=__doc__)
     subs=parser.add_subparsers(dest="action",required=True)
-    for name in ("init","status","activate","deactivate"):
+    for name in ("init","status","activate","deactivate","verify-active","launch","desktop-entry"):
         s=subs.add_parser(name);s.add_argument("--prefix",required=True)
-        if name in ("activate","deactivate"): s.add_argument("--expected-current",required=True)
-        if name=="activate":
+        if name in ("activate","deactivate","verify-active","launch","desktop-entry"): s.add_argument("--expected-current",required=True)
+        if name in ("activate","verify-active","launch","desktop-entry"):
             for arg in ("archive","signature","trust","source-ref","archive-sha256","signer-fingerprint"): s.add_argument("--"+arg,required=True)
+        if name in ("launch","desktop-entry"): s.add_argument("--persistent-preview",action="store_true")
+        if name=="launch": s.add_argument("--smoke-test",action="store_true")
     a=parser.parse_args()
     if a.action=="init": initialize(a.prefix)
     elif a.action=="status": print(status(a.prefix))
     elif a.action=="deactivate": deactivate(a.prefix,a.expected_current)
-    else: print(activate(a.prefix,a.archive,a.signature,a.trust,a.source_ref,a.archive_sha256,a.expected_current,a.signer_fingerprint))
+    else:
+        args=(a.prefix,a.archive,a.signature,a.trust,a.source_ref,a.archive_sha256,a.expected_current,a.signer_fingerprint)
+        if a.action=="activate": print(activate(*args))
+        elif a.action=="verify-active": print(verify_active(*args))
+        elif a.action=="desktop-entry": print(desktop_entry(*args,persistent=a.persistent_preview),end="")
+        elif a.action=="launch": raise SystemExit(launch(*args,smoke=a.smoke_test,persistent=a.persistent_preview))
 
 if __name__=="__main__":
     try: main()
