@@ -8,6 +8,7 @@
 #include <QTimer>
 #include <QQuickWindow>
 #include <QDir>
+#include <QStandardPaths>
 #include <QDebug>
 #include <memory>
 #include <sys/stat.h>
@@ -47,6 +48,7 @@ int main(int argc,char **argv) {
         root=temporary->path();
     }
     Gwf::StudioScopeSession session(root,GWF_PROFILE_MODULE);
+    if(!cli.isSet(smoke)) session.inspectLaunchers(QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation));
     if(!session.reload()) { qCritical("Preview profile unavailable"); return 3; }
     QFile tokens(GWF_TOKENS);
     if(!tokens.open(QIODevice::ReadOnly) || tokens.size()>1048576) return 4;
