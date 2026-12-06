@@ -22,6 +22,18 @@ Item {
     readonly property int controlSize: parseInt(designTokens.foundations.size.control)
     readonly property int controlRadius: parseInt(designTokens.foundations.radius.sm)
     readonly property int sectionRadius: parseInt(designTokens.foundations.radius.md)
+    readonly property bool shortWorkspace: height < 480
+    readonly property bool previewExpanded: !shortWorkspace || state.compactPreviewOpen
+    function scopeLabel(id) {
+        switch (id) {
+        case "global": return qsTr("Global defaults")
+        case "preview-files": return qsTr("Files — preview")
+        case "preview-gallery": return qsTr("Gallery — preview")
+        case "window-studio-preview": return qsTr("Window Studio — preview")
+        default: return id
+        }
+    }
+    readonly property bool splitWorkspace: width >= parseInt(designTokens.foundations.breakpoint.medium)
     readonly property int space: parseInt(designTokens.foundations.space["2"])
     readonly property var nodes: designTokens.windowCommandNodes.colors[scheme]
     readonly property bool compactPreview: draft.style === "compact" || draft.density === "compact"
@@ -33,6 +45,7 @@ Item {
         property var draft: Profile.DEFAULT_PROFILE
         property string baseline: JSON.stringify(Profile.DEFAULT_PROFILE)
         property string feedback: ""
+        property bool compactPreviewOpen: false
     }
     function acceptDraft(text) {
         try {
@@ -136,6 +149,7 @@ Item {
     // Basic controls retain Qt's keyboard, pointer, focus and accessibility semantics.
     // Background customization is explicit and uses only canonical neutral tokens.
     component StudioButton: Basic.Button {
+        font.pixelSize: 14
         id: button
         property bool primary: false
         implicitHeight: Math.max(editor.controlSize, implicitContentHeight + topPadding + bottomPadding)
@@ -154,6 +168,7 @@ Item {
         }
     }
     component StudioCombo: Basic.ComboBox {
+        font.pixelSize: 14
         id: combo
         implicitHeight: editor.controlSize
         palette.buttonText: editor.uiColors.text
@@ -169,6 +184,7 @@ Item {
         }
     }
     component StudioCheck: Basic.CheckBox {
+        font.pixelSize: 14
         id: check
         implicitHeight: Math.max(editor.controlSize, implicitContentHeight + topPadding + bottomPadding)
         Layout.fillWidth: true
@@ -200,6 +216,7 @@ Item {
         }
     }
     component StudioSpin: Basic.SpinBox {
+        font.pixelSize: 14
         id: spin
         implicitHeight: editor.controlSize
         palette.text: editor.uiColors.text
@@ -231,6 +248,7 @@ Item {
         }
     }
     component StudioTextArea: Basic.TextArea {
+        font.pixelSize: 14
         id: field
         padding: editor.space + 4
         color: editor.uiColors.text
@@ -288,9 +306,17 @@ Item {
                 Label {
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
+                    visible: !editor.shortWorkspace
                     text: qsTr("Local developer preview")
                     color: editor.uiColors["text-soft"]
                 }
+            }
+            StudioButton {
+                objectName: "studioPreviewToggle"
+                visible: editor.shortWorkspace
+                text: editor.previewExpanded ? qsTr("Hide preview") : qsTr("Preview")
+                Accessible.name: editor.previewExpanded ? qsTr("Hide window preview") : qsTr("Show window preview")
+                onClicked: state.compactPreviewOpen = !state.compactPreviewOpen
             }
             Label {
                 text: editor.dirty ? qsTr("Unsaved") : qsTr("Saved")
@@ -298,23 +324,25 @@ Item {
                 font.bold: true
             }
         }
-        Flow {
+        StudioCombo {
+            id: scopeChoice
+            objectName: "studioScopeChoice"
             visible: editor.scopeManagement
             Layout.fillWidth: true
-            spacing: 8
-            Repeater {
-                model: editor.scopeManagement ? preferenceSession.scopes : []
-                StudioButton {
-                    required property string modelData
-                    text: modelData === "global" ? qsTr("Global preview") : modelData
-                    enabled: modelData !== preferenceSession.scope
-                    onClicked: {
-                        if (editor.dirty) {
-                            scopeDialog.targetScope = modelData
-                            scopeDialog.open()
-                        } else editor.switchScope(modelData,false)
-                    }
-                }
+            Accessible.name: qsTr("Profile scope")
+            model: editor.scopeManagement ? preferenceSession.scopes : []
+            displayText: editor.scopeManagement ? editor.scopeLabel(preferenceSession.scope) : ""
+            currentIndex: editor.scopeManagement ? model.indexOf(preferenceSession.scope) : -1
+            // Restore selection immediately while the active scope stays unchanged.
+            onActivated: function(index) {
+                const target = model[index]
+                currentIndex = Qt.binding(function() { return editor.scopeManagement ? scopeChoice.model.indexOf(preferenceSession.scope) : -1 })
+                if (target === preferenceSession.scope)
+                    return
+                if (editor.dirty) {
+                    scopeDialog.targetScope = target
+                    scopeDialog.open()
+                } else editor.switchScope(target,false)
             }
         }
         Label {
@@ -322,7 +350,7 @@ Item {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
             color: editor.uiColors["text-soft"]
-            text: editor.scopeManagement ? qsTr("Editing: ") + preferenceSession.scope + qsTr(" · Source: ") + preferenceSession.source + qsTr(" · Preview only") : ""
+            text: editor.scopeManagement ? qsTr("Source: ") + preferenceSession.source + qsTr(" · Preview only") : ""
         }
         ScrollView {
             objectName: "studioSettingsScroll"
@@ -330,10 +358,21 @@ Item {
             Layout.fillHeight: true
             contentWidth: availableWidth
             clip: true
-            ColumnLayout {
+            GridLayout {
+                objectName: "studioWorkspace"
                 width: parent.width
-                spacing: 12
+                columns: editor.splitWorkspace ? 2 : 1
+                columnSpacing: 24
+                rowSpacing: 16
+                ColumnLayout {
+                    objectName: "studioPreviewPane"
+                    visible: editor.previewExpanded
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: editor.splitWorkspace ? 340 : -1
+                    Layout.alignment: Qt.AlignTop
+                    SectionHeading { visible: editor.previewExpanded; text: qsTr("Window preview") }
                 Rectangle {
+                    visible: editor.previewExpanded
                     Layout.fillWidth: true
                     objectName: "studioSample"
                     Layout.preferredHeight: editor.compactPreview ? 160 : 208
@@ -383,12 +422,26 @@ Item {
                     }
                 }
                 Label {
-                    visible: editor.styleFallback
+                    visible: editor.previewExpanded && editor.styleFallback
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
                     color: editor.uiColors.warning
                     text: qsTr("This style currently previews the standard layout.")
                 }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    visible: editor.previewExpanded
+                    text: qsTr("Preview only · no changes until saved")
+                    color: editor.uiColors["text-soft"]
+                }
+                }
+                ColumnLayout {
+                    objectName: "studioSettingsPane"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: editor.splitWorkspace ? 420 : -1
+                    Layout.alignment: Qt.AlignTop
+                    spacing: 12
                 SectionHeading { text: qsTr("Appearance & layout") }
                 Label { text: qsTr("Appearance"); color: editor.uiColors.text }
                 StudioCombo {
@@ -466,7 +519,7 @@ Item {
                     }
                     StudioButton { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
                 }
-
+                }
             }
         }
         Label {
@@ -621,6 +674,7 @@ Item {
     }
     StudioDialog {
         id: scopeDialog
+        objectName: "studioScopeDialog"
         property string targetScope: ""
         title: qsTr("Discard draft and switch profile?")
         standardButtons: Dialog.Ok | Dialog.Cancel
