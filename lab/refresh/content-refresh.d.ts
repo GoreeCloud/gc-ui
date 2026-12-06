@@ -1,4 +1,4 @@
-/** Experimental source contract; not yet a public package export. */
+/** Experimental source contract; lab-only; excluded from package. */
 export type RefreshOutcome<T> = { state: "updated"; value: T } |
   { state: "unchanged" | "offline" | "permission-denied" | "error" };
 export type RefreshResult = RefreshOutcome<unknown>["state"] | "timed-out" | "cancelled";
@@ -24,4 +24,5 @@ export declare function initContentRefresh<T>(options: RefreshOptions<T> & {
   status: HTMLElement;
   touch?: boolean;
   threshold?: number;
+  labels?: Partial<Record<RefreshState | "pulling" | "ready", string>>;
 }): RefreshController;

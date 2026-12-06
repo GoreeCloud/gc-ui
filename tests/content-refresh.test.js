@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createRefreshController, initContentRefresh } from "../src/content-refresh.js";
+import { createRefreshController, initContentRefresh } from "../lab/refresh/content-refresh.js";
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 const tick = () => Promise.resolve();
 test("single-flight, explicit success, one current commit", async () => {
@@ -86,4 +86,28 @@ test("touch disabled by default contract, duplicate binding and disposal", async
   assert.throws(()=>initContentRefresh(f.opts),/already bound/);
   f.c.dispose(); f.button.dispatchEvent(new Event("click")); await tick(); assert.equal(f.calls(),0);
   const again=initContentRefresh(f.opts); await again.refresh(); assert.equal(f.calls(),1); again.dispose();
+});
+
+test("abort observer may retry without stale status overwrite", async () => {
+  const pending = deferred(), values = [], states = []; let next, calls = 0;
+  const c = createRefreshController({ load: ({ signal }) => {
+    if (++calls === 1) { signal.addEventListener("abort", () => { next = c.refresh(); }); return pending.promise; }
+    return { state: "updated", value: 2 };
+  }, commit: v => values.push(v), onState: s => states.push(s) });
+  const first = c.refresh(); await tick(); c.cancel();
+  assert.equal(await first, "cancelled"); assert.equal(await next, "updated");
+  assert.deepEqual(states, ["refreshing", "cancelled", "refreshing", "updated"]);
+  pending.resolve({ state: "updated", value: 1 }); await tick(); assert.deepEqual(values, [2]);
+});
+test("updated needs own value; async commit contract violation fails closed", async () => {
+  const c = createRefreshController({ load: () => ({ state: "updated" }), commit: () => assert.fail() });
+  assert.equal(await c.refresh(), "error");
+  const bad = createRefreshController({ load: () => ({ state: "updated", value: 1 }), commit: async () => { throw Error("private"); } });
+  assert.equal(await bad.refresh(), "error"); bad.dispose(); assert.equal(bad.state, "cancelled");
+});
+test("localized status messages and invalid keys", async () => {
+  const f = fixture(false); f.c.dispose();
+  assert.throws(() => initContentRefresh({...f.opts, labels: { typo: "x" }}), TypeError);
+  const c = initContentRefresh({...f.opts, labels: { unchanged: "Aktuell" }});
+  await c.refresh(); assert.equal(f.status.textContent, "Aktuell"); c.dispose();
 });

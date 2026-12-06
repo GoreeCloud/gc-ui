@@ -30,8 +30,8 @@ export function createRefreshController({ load, commit, onState = () => {}, time
       if (active !== operation) return;
       clearTimeout(timer);
       active = null;
+      if (!disposed) publish(next);
       if (shouldAbort) abort.abort();
-      if (!disposed && !active) publish(next);
       settle(next);
     };
     operation.finish = finish;
@@ -43,10 +43,14 @@ export function createRefreshController({ load, commit, onState = () => {}, time
       try {
         const result = await load({ signal: abort.signal });
         if (active !== operation || abort.signal.aborted) return;
-        if (!result || !outcomes.has(result.state)) throw new TypeError("Explicit refresh outcome required");
+        if (!result || !outcomes.has(result.state) || (result.state === "updated" && !Object.hasOwn(result, "value"))) throw new TypeError("Explicit refresh outcome required");
         if (result.state === "updated") {
           // Must be synchronous: only this controller may authorize application of current data.
-          commit(result.value);
+          const applied = commit(result.value);
+          if (applied && typeof applied.then === "function") {
+            Promise.resolve(applied).catch(() => {});
+            throw new TypeError("commit must be synchronous");
+          }
         }
         finish(result.state);
       } catch {
@@ -56,7 +60,7 @@ export function createRefreshController({ load, commit, onState = () => {}, time
     return promise;
   }
   function cancel() { active?.finish("cancelled", true); }
-  function dispose() { disposed = true; cancel(); }
+  function dispose() { if (disposed) return; disposed = true; cancel(); state = "cancelled"; }
   return { refresh, cancel, dispose, get state() { return state; }, get busy() { return !!active; } };
 }
 
@@ -72,7 +76,7 @@ function blockedTarget(event, region) {
 }
 
 /** An opt-in internal scroll region; never intercepts document/body or native scrolling. */
-export function initContentRefresh({ region, button, status, load, commit, timeoutMs, threshold = 72, touch = false } = {}) {
+export function initContentRefresh({ region, button, status, load, commit, timeoutMs, threshold = 72, touch = false, labels = {} } = {}) {
   const doc = region?.ownerDocument;
   if (!doc || region === doc.body || region === doc.documentElement ||
       button?.tagName !== "BUTTON" || button.type !== "button" ||
@@ -84,10 +88,15 @@ export function initContentRefresh({ region, button, status, load, commit, timeo
   }
   if (!Number.isFinite(threshold) || threshold < 32 || threshold > 160) throw new RangeError("Invalid gesture threshold");
   if (activeBindings.has(region) || activeBindings.has(button) || activeBindings.has(status)) throw new Error("Refresh already bound");
+  const localized = { ...messages };
+  for (const [key, value] of Object.entries(labels)) {
+    if (!Object.hasOwn(messages, key) || typeof value !== "string" || (key !== "idle" && !value.trim())) throw new TypeError("Invalid refresh label");
+    localized[key] = value;
+  }
   let gesture = null, disposed = false;
   const render = state => {
     status.dataset.gcRefreshState = state;
-    if (status.textContent !== messages[state]) status.textContent = messages[state];
+    if (status.textContent !== localized[state]) status.textContent = localized[state];
   };
   const controller = createRefreshController({ load, commit, timeoutMs, onState: render });
   const reset = () => { gesture = null; render(controller.state); };
