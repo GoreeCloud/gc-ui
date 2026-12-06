@@ -113,6 +113,11 @@ Item {
         state.feedback = qsTr("Profile restored. Recovery copy retained.")
         return true
     }
+    function reviewApplications() {
+        if (!scopeManagement) return false
+        registryDialog.open()
+        return true
+    }
     function resetDraft() { return acceptDraft(JSON.stringify(Profile.DEFAULT_PROFILE)) }
     function revertDraft() { return acceptDraft(state.baseline) }
     function importText(text) { return acceptDraft(text) }
@@ -301,10 +306,71 @@ Item {
                 enabled: editor.scopeManagement && preferenceSession.scope !== "global"
                 onClicked: editor.reviewRecovery()
             }
+            Button {
+                visible: editor.scopeManagement
+                text: qsTr("Application catalog")
+                onClicked: editor.reviewApplications()
+            }
             Button { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
             Button { text: qsTr("Revert draft"); enabled: editor.dirty; onClicked: editor.revertDraft() }
             Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
             Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
+        }
+    }
+    Dialog {
+        id: registryDialog
+        objectName: "studioRegistryDialog"
+        title: qsTr("Application catalog · preview")
+        width: Math.min(editor.width - 24, 600)
+        height: Math.min(editor.height - 24, 480)
+        standardButtons: Dialog.Close
+        modal: true
+        ColumnLayout {
+            anchors.fill: parent
+            Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr("Local launcher observations only. No launcher proves installation integrity, framework adoption or permission to edit live profiles.")
+            }
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                contentWidth: availableWidth
+                clip: true
+                ColumnLayout {
+                    width: parent.width
+                    Repeater {
+                        model: editor.scopeManagement ? preferenceSession.applicationCatalog : []
+                        Rectangle {
+                            required property var modelData
+                            Layout.fillWidth: true
+                            implicitHeight: detail.implicitHeight + 20
+                            radius: parseInt(editor.designTokens.foundations.radius.sm)
+                            color: editor.colors.surface
+                            border.color: editor.colors["outline-soft"]
+                            ColumnLayout {
+                                id: detail
+                                anchors.fill: parent
+                                anchors.margins: 10
+                                Label { text: modelData.name; color: editor.colors.text; font.bold: true }
+                                Label {
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    color: editor.colors["text-soft"]
+                                    text: modelData.observation + qsTr(" · Production not qualified") + (modelData.previewScope ? qsTr(" · Preview editable") : "")
+                                }
+                                Label {
+                                    visible: modelData.launcherId !== ""
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WrapAnywhere
+                                    color: editor.colors["text-soft"]
+                                    text: modelData.launcherId
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     Dialog {
