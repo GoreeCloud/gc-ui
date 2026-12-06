@@ -7,6 +7,37 @@ Window {
     // Host-owned startup qualification; never grant from imported profile data.
     // Change custom chrome / contrast mode only before showing the window.
     property bool hostCustomChromeQualified: false
+    // A trusted native host binds its per-window C++ adapter before showing.
+    property var hostGeometryAdapter: null
+    readonly property string geometryFeedback: geometryState.message
+    signal geometryRequestRefused(string operation)
+    QtObject {
+        id: geometryState
+        property string message: ""
+    }
+    function requestSystemGeometry(operation, edges) {
+        if (!customChrome || visibility !== Window.Windowed)
+            return false
+        if (operation !== "move" && operation !== "resize")
+            return false
+        if (operation === "resize" && [Qt.LeftEdge, Qt.RightEdge, Qt.TopEdge, Qt.BottomEdge,
+            Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.TopEdge,
+            Qt.LeftEdge | Qt.BottomEdge, Qt.RightEdge | Qt.BottomEdge].indexOf(edges) < 0)
+            return false
+        let accepted = false
+        try {
+            accepted = (operation === "move" ? hostGeometryAdapter.beginMove()
+                        : hostGeometryAdapter.beginResize(edges)) === true
+        } catch (error) {
+            accepted = false
+        }
+        // True means the platform accepted the request, not that geometry changed.
+        geometryState.message = accepted ? "" :
+            qsTr("Window manager did not accept the request. Retry, or reopen with native decorations.")
+        if (!accepted)
+            geometryRequestRefused(operation)
+        return accepted
+    }
     property bool highContrast: false
     property bool darkMode: false
     property string radiusRole: "xl"
@@ -18,7 +49,7 @@ Window {
     property Component bodyComponent
     readonly property Item bodyItem: contentLoader.item
     required property var designTokens
-    readonly property bool customChrome: hostCustomChromeQualified && !highContrast
+    readonly property bool customChrome: hostCustomChromeQualified && !highContrast && hostGeometryAdapter !== null && hostGeometryAdapter.ready === true
     readonly property var colors: designTokens.semantic[darkMode ? "dark" : "light"]
     readonly property var nodeColors: designTokens.windowCommandNodes.colors[darkMode ? "dark" : "light"]
     readonly property int frameRadius: parseInt(designTokens.foundations.radius[
@@ -70,7 +101,9 @@ Window {
                         MouseArea {
                             anchors.fill: parent
                             acceptedButtons: Qt.LeftButton
-                            onPressed: shell.startSystemMove()
+                            objectName: "gwfMoveArea"
+                            enabled: shell.visibility === Window.Windowed
+                            onPressed: shell.requestSystemGeometry("move", 0)
                         }
                     }
                     RowLayout {
@@ -116,6 +149,15 @@ Window {
                         }
                     }
                 }
+            }
+            Text {
+                objectName: "gwfGeometryFeedback"
+                visible: shell.customChrome && shell.geometryFeedback.length > 0
+                Layout.fillWidth: true
+                text: shell.geometryFeedback
+                color: shell.colors.text
+                wrapMode: Text.WordWrap
+                Accessible.name: text
             }
             Loader {
                 objectName: "gwfToolbar"
@@ -165,7 +207,8 @@ Window {
             enabled: visible
             cursorShape: modelData.c
             acceptedButtons: Qt.LeftButton
-            onPressed: shell.startSystemResize(modelData.e)
+            objectName: "gwfResizeArea" + modelData.e
+            onPressed: shell.requestSystemGeometry("resize", modelData.e)
         }
     }
 }
