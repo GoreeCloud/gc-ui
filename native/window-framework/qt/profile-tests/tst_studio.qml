@@ -181,6 +181,20 @@ Item {
             compare(e.preferenceSession.writes,1)
             verify(!e.dirty)
         }
+        function test_unifiedSample() {
+            const e=createTemporaryObject(fixture,parent,{width:1080,height:700})
+            verify(e !== null)
+            const header=findChild(e,"studioSampleHeader")
+            verify(header)
+            verify(e.editField("style","unified"))
+            verify(!e.styleFallback)
+            compare(header.color,Qt.color(Tokens.tokens.semantic.light["surface-tonal"]))
+            verify(e.editField("appearance","dark"))
+            compare(header.color,Qt.color(Tokens.tokens.semantic.dark["surface-tonal"]))
+            verify(e.editField("style","floating"))
+            verify(e.styleFallback)
+            compare(header.color,Qt.color("transparent"))
+        }
         function test_sampleCommandGeometry() {
             const e=createTemporaryObject(fixture,parent,{width:1080,height:700})
             verify(e !== null)
