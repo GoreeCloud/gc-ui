@@ -111,8 +111,8 @@ test("domain glyphs preserve canonical geometry and accessibility defaults",()=>
   }
 });
 
-test("expanded glyph family has at least 265 distinct safe geometries",()=>{
-  assert.ok(ICON_NAMES.length===302);
+test("expanded glyph family has 327 distinct safe geometries",()=>{
+  assert.ok(ICON_NAMES.length===327);
   const bodies=ICON_NAMES.map(name=>iconSvg(name).replace(/^<svg[^>]*>|<\/svg>$/g,""));
   assert.equal(new Set(bodies).size,bodies.length);
   for(const body of bodies){
@@ -133,4 +133,20 @@ test("filled variants retain their corresponding outline names and intentional n
     assert.match(svg,/fill="currentColor" stroke="none" fill-rule="evenodd"/);
     assert.notEqual(svg,iconSvg(name.slice(0,-6)));
   }
+});
+
+test("compact variants are explicit, paired and opt-in",()=>{
+  const compact=ICON_NAMES.filter(n=>n.endsWith("Compact"));
+  assert.equal(compact.length,12);
+  for(const name of compact){
+    const base=name.slice(0,-7);
+    assert.ok(ICON_NAMES.includes(base),name);
+    assert.notEqual(iconSvg(name,{size:16}),iconSvg(base,{size:16}));
+  }
+});
+
+test("loading motion is opt-in, name-scoped and has a reduced-motion override",()=>{
+  const css=readFileSync(new URL("../src/components.css",import.meta.url),"utf8");
+  assert.match(css,/gc-icon\[name="loading"\]\[data-gc-glyph-motion="busy"\]:not\(\[hidden\]\)/);
+  assert.match(css,/@media \(prefers-reduced-motion:reduce\) \{\s*\.gc-app gc-icon\[name="loading"\]\[data-gc-glyph-motion="busy"\] \{\s*animation:none/);
 });

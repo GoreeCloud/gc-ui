@@ -15,6 +15,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
+import { ICON_NAMES } from "../src/icons.js";
+import { STUDIO_ICON_GROUPS, matchesStudioIcon } from "../lab/studio-icon-library.js";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -847,7 +849,7 @@ try {
   }
 
 
-  // The icon gallery must be a genuine searchable/grouped reference, not 302
+  // The icon gallery must be a genuine searchable/grouped reference, not a fixed count of
   // indistinguishable dummy cards or unverified new icon assets.
   for(const [width,dark] of [[1440,false],[390,true]]) {
     await browser.setViewport(width,844,{dark});
@@ -859,7 +861,7 @@ try {
       'return JSON.stringify({total:items.length,groups:sections.length,seen:new Set(items.map(x=>x.dataset.iconName)).size,'+
       'withNames:items.every(x=>x.querySelector("code")?.textContent===x.dataset.iconName),'+
       'overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1});})()'));
-    assert.deepEqual(initial,{total:302,groups:11,seen:302,withNames:true,overflow:false},
+    assert.deepEqual(initial,{total:ICON_NAMES.length,groups:STUDIO_ICON_GROUPS.length,seen:ICON_NAMES.length,withNames:true,overflow:false},
       "Icon reference lost original icons, grouping or responsive fit: "+width);
     const filtered=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector("#gc-studio-icon-library"),'+
@@ -873,9 +875,9 @@ try {
       'clear.click();const restored=shown().length,reset=search.value===""&&category.value==="all";'+
       'category.value="protection";category.dispatchEvent(new Event("change",{bubbles:true}));'+
       'const protection=shown();return JSON.stringify({matches,filteredStatus,empty,restored,reset,protection});})()'));
-    assert.deepEqual(filtered,{matches:["chevronDown","chevronRight","chevronUp","chevronLeft"],
-      filteredStatus:"4 of 302 original icons shown",empty:true,restored:302,reset:true,
-      protection:["user","users","lock","shield","eye","eyeOff","unlock","key","fingerprint","shieldAlert","shieldOff","userPlus","userCheck","login","logout","shieldLock","shieldScan","keyRound","passkey","userMinus","userCircle","cloudLock","userFilled","shieldFilled","lockFilled","folderLock","eyeCheck"]},
+    assert.deepEqual(filtered,{matches:STUDIO_ICON_GROUPS.flatMap(g=>g.names).filter(n=>matchesStudioIcon(n,"chevron")),
+      filteredStatus:STUDIO_ICON_GROUPS.flatMap(g=>g.names).filter(n=>matchesStudioIcon(n,"chevron")).length+" of "+ICON_NAMES.length+" original icons shown",empty:true,restored:ICON_NAMES.length,reset:true,
+      protection:STUDIO_ICON_GROUPS.find(g=>g.id==="protection").names},
       "Icon category and search control returned the wrong canonical names");
     await browser.evaluate('document.getElementById("iconography").scrollIntoView({block:"start",behavior:"instant"})');
     await delay(90);
@@ -890,7 +892,21 @@ try {
       width===1440?"gc-ui-icon-reference-desktop.png":"gc-ui-icon-reference-dark-mobile.png"));
     assert.equal(shot.width,width);
   }
-  console.log("Chromium icon reference: 302 original tokens, groups, search, empty/reset, dark mobile and screenshots passed");
+  console.log("Chromium icon reference: "+ICON_NAMES.length+" original tokens, groups, search, empty/reset, dark mobile and screenshots passed");
+
+  // Motion is only explicit for an actual loading indicator and respects OS preference.
+  for (const reducedMotion of [false,true]) {
+    await browser.setViewport(390,844,{reducedMotion});
+    await browser.navigate(base+"/lab/");
+    const state=JSON.parse(await browser.evaluate(
+      '(()=>{const root=document.querySelector(".gc-app");const a=document.createElement("gc-icon");'+
+      'a.setAttribute("name","loading");a.setAttribute("data-gc-glyph-motion","busy");root.append(a);'+
+      'const busy=getComputedStyle(a).animationName;a.removeAttribute("data-gc-glyph-motion");'+
+      'const idle=getComputedStyle(a).animationName;a.setAttribute("data-gc-glyph-motion","busy");'+
+      'a.setAttribute("name","home");const other=getComputedStyle(a).animationName;a.remove();'+
+      'return JSON.stringify({busy,idle,other});})()'));
+    assert.deepEqual(state,{busy:reducedMotion?"none":"gc-glyph-busy-spin",idle:"none",other:"none"});
+  }
 
   // Verify real responsive workflow composition, not only source-level CSS.
   for(const width of [1440,900,390]) {

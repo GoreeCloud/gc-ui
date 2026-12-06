@@ -114,7 +114,7 @@ def export(root, out):
         for key,element in ((a,vector(symbol)),(s,standalone(symbol))):
             if key in files:raise ValueError("Filename collision")
             files[key]=encode(element)
-        items.append({"name":name,"variant":"filled" if name.endswith("Filled") else "outline",
+        items.append({"name":name,"variant":"filled" if name.endswith("Filled") else "compact" if name.endswith("Compact") else "outline",
                       "android":a,"svg":s})
     # No partially generated output on validation error; no overwrites of existing files.
     out.mkdir(mode=0o700,parents=False,exist_ok=False)

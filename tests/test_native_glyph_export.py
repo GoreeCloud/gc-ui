@@ -19,9 +19,10 @@ class NativeGlyphExport(unittest.TestCase):
             a=m.export(ROOT,p/"a")
             b=m.export(ROOT,p/"b")
             self.assertEqual(a,b)
-            self.assertEqual(a["count"],302)
+            self.assertEqual(a["count"],327)
             self.assertEqual(sum(x["variant"]=="filled" for x in a["icons"]),30)
-            self.assertEqual(len(a["sha256"]),604)
+            self.assertEqual(sum(x["variant"]=="compact" for x in a["icons"]),12)
+            self.assertEqual(len(a["sha256"]),654)
             for name,digest in a["sha256"].items():
                 data=(p/"a"/name).read_bytes()
                 self.assertEqual(hashlib.sha256(data).hexdigest(),digest)

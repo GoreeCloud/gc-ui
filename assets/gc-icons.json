@@ -4,7 +4,7 @@
   "style": "original-uniform-24px-line-glyphs",
   "viewBox": "0 0 24 24",
   "strokeWidth": 1.8,
-  "count": 302,
+  "count": 327,
   "defaultAccessibility": "decorative; label icon-only controls",
   "icons": [
     {
@@ -1214,6 +1214,106 @@
     {
       "name": "recordVideo",
       "symbolId": "gc-icon-recordVideo"
+    },
+    {
+      "name": "fileArchiveCompact",
+      "symbolId": "gc-icon-fileArchiveCompact"
+    },
+    {
+      "name": "calendarWeekCompact",
+      "symbolId": "gc-icon-calendarWeekCompact"
+    },
+    {
+      "name": "qrCodeCompact",
+      "symbolId": "gc-icon-qrCodeCompact"
+    },
+    {
+      "name": "fileVideo",
+      "symbolId": "gc-icon-fileVideo"
+    },
+    {
+      "name": "fileScan",
+      "symbolId": "gc-icon-fileScan"
+    },
+    {
+      "name": "folderMove",
+      "symbolId": "gc-icon-folderMove"
+    },
+    {
+      "name": "filePdf",
+      "symbolId": "gc-icon-filePdf"
+    },
+    {
+      "name": "fingerprintCompact",
+      "symbolId": "gc-icon-fingerprintCompact"
+    },
+    {
+      "name": "shieldLockCompact",
+      "symbolId": "gc-icon-shieldLockCompact"
+    },
+    {
+      "name": "session",
+      "symbolId": "gc-icon-session"
+    },
+    {
+      "name": "shieldKey",
+      "symbolId": "gc-icon-shieldKey"
+    },
+    {
+      "name": "banknoteCompact",
+      "symbolId": "gc-icon-banknoteCompact"
+    },
+    {
+      "name": "transactionHistory",
+      "symbolId": "gc-icon-transactionHistory"
+    },
+    {
+      "name": "paymentRequest",
+      "symbolId": "gc-icon-paymentRequest"
+    },
+    {
+      "name": "albumSharedCompact",
+      "symbolId": "gc-icon-albumSharedCompact"
+    },
+    {
+      "name": "albumLockCompact",
+      "symbolId": "gc-icon-albumLockCompact"
+    },
+    {
+      "name": "recordVideoCompact",
+      "symbolId": "gc-icon-recordVideoCompact"
+    },
+    {
+      "name": "pictureInPicture",
+      "symbolId": "gc-icon-pictureInPicture"
+    },
+    {
+      "name": "videoTimeline",
+      "symbolId": "gc-icon-videoTimeline"
+    },
+    {
+      "name": "photoBurst",
+      "symbolId": "gc-icon-photoBurst"
+    },
+    {
+      "name": "aiAssistantCompact",
+      "symbolId": "gc-icon-aiAssistantCompact"
+    },
+    {
+      "name": "aiModelCompact",
+      "symbolId": "gc-icon-aiModelCompact"
+    },
+    {
+      "name": "aiGenerateCompact",
+      "symbolId": "gc-icon-aiGenerateCompact"
+    },
+    {
+      "name": "aiHistory",
+      "symbolId": "gc-icon-aiHistory"
+    },
+    {
+      "name": "aiStop",
+      "symbolId": "gc-icon-aiStop"
     }
   ]
 }
