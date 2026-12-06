@@ -4,6 +4,7 @@ import gzip
 import os
 from pathlib import Path
 import subprocess
+import stat
 import tempfile
 import install_preview as installer
 
@@ -16,6 +17,7 @@ def main():
     os.umask(0o077)
     p=argparse.ArgumentParser()
     p.add_argument("archive",type=Path);p.add_argument("source_ref");p.add_argument("sha256")
+    p.add_argument("--wayland-smoke",action="store_true",help="Explicitly test transient startup on the authorized active Wayland session")
     a=p.parse_args()
     original=a.archive.read_bytes()
     assert installer.sha(original)==a.sha256
@@ -50,6 +52,15 @@ def main():
             exe=prefix/"current"/installer.BINARY
             subprocess.run([str(exe),"--smoke-test"],env=env,check=True,timeout=20)
         smoke()
+        if a.wayland_smoke:
+            runtime=Path("/run/user")/str(os.geteuid())
+            socket=runtime/"wayland-0"
+            for path in (runtime,socket):
+                assert path.lstat().st_uid==os.geteuid() and not path.is_symlink()
+            assert stat.S_ISSOCK(socket.lstat().st_mode)
+            actual={**env,"QT_QPA_PLATFORM":"wayland","WAYLAND_DISPLAY":"wayland-0","XDG_RUNTIME_DIR":str(runtime)}
+            result=subprocess.run([str(prefix/"current"/installer.BINARY),"--smoke-test"],env=actual,check=True,capture_output=True,text=True,timeout=20)
+            print("PASS actual Wayland compositor startup and exit",result.stderr.strip())
         denied(lambda:activate(second,"none"))
         two=activate(second,one);assert one!=two and installer.status(prefix)==two
         smoke()
