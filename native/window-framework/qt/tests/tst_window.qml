@@ -20,6 +20,9 @@ Item {
     Component {
         id: windowComponent
         Gwf.GcWindow {
+            property bool rtlFixture: false
+            LayoutMirroring.enabled: rtlFixture
+            LayoutMirroring.childrenInherit: true
             title: "Synthetic window fixture"
             designTokens: fixtureTokens
             statusText: "Fixture ready"
@@ -62,6 +65,47 @@ Item {
             compare(close.faceColor, Qt.color("#ee8899"))
             w.statusBarVisible = false
             verify(!findChild(w, "gwfStatus").visible)
+            w.close()
+        }
+        function test_commandGeometry_data() {
+            return [{tag:"ltr-normal",rtl:false,compact:false,width:800},
+                    {tag:"rtl-normal",rtl:true,compact:false,width:800},
+                    {tag:"rtl-compact-minimum",rtl:true,compact:true,width:360}]
+        }
+        function test_commandGeometry(data) {
+            const w = createTemporaryObject(windowComponent,null,{
+                hostCustomChromeQualified:true,rtlFixture:data.rtl,compact:data.compact,width:data.width
+            })
+            verify(w !== null)
+            w.show()
+            tryCompare(w,"visibility",Window.Windowed)
+            const title = findChild(w,"gwfTitleBar")
+            const group = findChild(w,"gwfCommandGroup")
+            const dismiss = findChild(w,"gwfDismiss")
+            const dock = findChild(w,"gwfDock")
+            const expand = findChild(w,"gwfExpand")
+            verify(title && group && dismiss && dock && expand)
+            tryVerify(function(){return title.width > 0 && group.width === 132 && group.mapToItem(title,0,0).x + group.width === title.width})
+            compare(dismiss.width,44)
+            compare(dock.width,44)
+            compare(expand.width,44)
+            compare(dismiss.height,44)
+            compare(dock.height,44)
+            compare(expand.height,44)
+            compare(dismiss.x,0)
+            compare(dock.x,44)
+            compare(expand.x,88)
+            compare(group.mapToItem(title,0,0).x + group.width,title.width)
+            compare(dismiss.mapToItem(w.contentItem,0,0).x,w.width-(data.compact?12:16)-132)
+            compare(expand.mapToItem(w.contentItem,0,0).x + expand.width,w.width-(data.compact?12:16))
+            compare(dismiss.faceSize,18)
+            compare(dock.faceSize,18)
+            compare(expand.faceSize,18)
+            compare(dismiss.text,"")
+            compare(dock.text,"")
+            compare(expand.text,"")
+            w.width=640
+            tryVerify(function(){return expand.mapToItem(w.contentItem,0,0).x + expand.width === w.width-(data.compact?12:16)})
             w.close()
         }
         function test_closeVetoAndActions() {
