@@ -42,6 +42,13 @@ Window {
     property bool darkMode: false
     property string radiusRole: "xl"
     property bool compact: false
+    property bool unifiedChrome: false
+    readonly property bool unifiedSurface: unifiedChrome && !highContrast
+    readonly property bool inlineToolbar: unifiedSurface && customChrome && toolbarVisible &&
+        toolbarComponent !== null && toolbarLoader.item !== null &&
+        toolbarLoader.item.implicitWidth > 0 && toolbarLoader.item.implicitHeight <= nodeTarget &&
+        width >= parseInt(designTokens.foundations.breakpoint.medium) &&
+        toolbarLoader.item.implicitWidth + 3 * nodeTarget + 200 + 16 <= header.width
     property bool statusBarVisible: true
     property string statusText: ""
     property bool toolbarVisible: true
@@ -75,78 +82,111 @@ Window {
             anchors.fill: parent
             anchors.margins: shell.compact ? 12 : 16
             spacing: shell.compact ? 8 : 12
-            Item {
-                objectName: "gwfTitleBar"
+            Rectangle {
+                id: header
+                objectName: "gwfHeaderSurface"
+                visible: shell.customChrome || (shell.toolbarVisible && shell.toolbarComponent !== null)
                 Layout.fillWidth: true
-                Layout.preferredHeight: shell.nodeTarget
-                visible: shell.customChrome
-                // Do not mirror the official right-hand command group.
-                LayoutMirroring.enabled: false
-                LayoutMirroring.childrenInherit: true
-                RowLayout {
+                readonly property int inset: shell.unifiedSurface ? 4 : 0
+                Layout.preferredHeight: headerStack.implicitHeight + 2 * inset
+                color: shell.unifiedSurface ? (shell.colors["surface-tonal"] || shell.colors.surface) : "transparent"
+                radius: shell.unifiedSurface ? parseInt(shell.designTokens.foundations.radius.sm) : 0
+                ColumnLayout {
+                    id: headerStack
                     anchors.fill: parent
-                    layoutDirection: Qt.LeftToRight
-                    spacing: 8
+                    anchors.topMargin: header.inset
+                    anchors.bottomMargin: header.inset
+                    spacing: shell.unifiedSurface ? 4 : (shell.compact ? 8 : 12)
                     Item {
+                        objectName: "gwfTitleBar"
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        Text {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width
-                            elide: Text.ElideRight
-                            text: shell.title
-                            color: shell.colors.text
-                            font.pixelSize: 16
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton
-                            objectName: "gwfMoveArea"
-                            enabled: shell.visibility === Window.Windowed
-                            onPressed: shell.requestSystemGeometry("move", 0)
-                        }
-                    }
-                    RowLayout {
-                        objectName: "gwfCommandGroup"
-                        spacing: 0
-                        layoutDirection: Qt.LeftToRight
+                        Layout.preferredHeight: shell.nodeTarget
+                        visible: shell.customChrome
+                        // Do not mirror the official right-hand command group.
                         LayoutMirroring.enabled: false
                         LayoutMirroring.childrenInherit: true
-                        Layout.preferredWidth: shell.nodeTarget * 3
-                        Layout.minimumWidth: shell.nodeTarget * 3
-                        Layout.maximumWidth: shell.nodeTarget * 3
-                        CommandNode {
-                            objectName: "gwfDismiss"
-                            actionName: qsTr("Close window")
-                            faceColor: shell.nodeColors.crimson
-                            focusColor: shell.colors["focus-ring"]
-                            faceSize: shell.nodeFace
-                            targetSize: shell.nodeTarget
-                            onClicked: shell.close()
-                        }
-                        CommandNode {
-                            objectName: "gwfDock"
-                            actionName: qsTr("Minimize window")
-                            faceColor: shell.nodeColors.amber
-                            focusColor: shell.colors["focus-ring"]
-                            faceSize: shell.nodeFace
-                            targetSize: shell.nodeTarget
-                            onClicked: shell.showMinimized()
-                        }
-                        CommandNode {
-                            objectName: "gwfExpand"
-                            actionName: shell.visibility === Window.Maximized ? qsTr("Restore window") : qsTr("Maximize window")
-                            faceColor: shell.nodeColors.teal
-                            focusColor: shell.colors["focus-ring"]
-                            faceSize: shell.nodeFace
-                            targetSize: shell.nodeTarget
-                            onClicked: {
-                                if (shell.visibility === Window.Maximized)
-                                    shell.showNormal()
-                                else
-                                    shell.showMaximized()
+                        RowLayout {
+                            anchors.fill: parent
+                            layoutDirection: Qt.LeftToRight
+                            spacing: 8
+                            Item {
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width
+                                    elide: Text.ElideRight
+                                    text: shell.title
+                                    color: shell.colors.text
+                                    font.pixelSize: 16
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.LeftButton
+                                    objectName: "gwfMoveArea"
+                                    enabled: shell.visibility === Window.Windowed
+                                    onPressed: shell.requestSystemGeometry("move", 0)
+                                }
+                            }
+                            RowLayout {
+                                id: inlineSlot
+                                visible: shell.inlineToolbar
+                                spacing: 0
+                                Layout.preferredWidth: shell.inlineToolbar ? toolbarLoader.item.implicitWidth : 0
+                            }
+                            RowLayout {
+                                objectName: "gwfCommandGroup"
+                                spacing: 0
+                                layoutDirection: Qt.LeftToRight
+                                LayoutMirroring.enabled: false
+                                LayoutMirroring.childrenInherit: true
+                                Layout.preferredWidth: shell.nodeTarget * 3
+                                Layout.minimumWidth: shell.nodeTarget * 3
+                                Layout.maximumWidth: shell.nodeTarget * 3
+                                CommandNode {
+                                    objectName: "gwfDismiss"
+                                    actionName: qsTr("Close window")
+                                    faceColor: shell.nodeColors.crimson
+                                    focusColor: shell.colors["focus-ring"]
+                                    faceSize: shell.nodeFace
+                                    targetSize: shell.nodeTarget
+                                    onClicked: shell.close()
+                                }
+                                CommandNode {
+                                    objectName: "gwfDock"
+                                    actionName: qsTr("Minimize window")
+                                    faceColor: shell.nodeColors.amber
+                                    focusColor: shell.colors["focus-ring"]
+                                    faceSize: shell.nodeFace
+                                    targetSize: shell.nodeTarget
+                                    onClicked: shell.showMinimized()
+                                }
+                                CommandNode {
+                                    objectName: "gwfExpand"
+                                    actionName: shell.visibility === Window.Maximized ? qsTr("Restore window") : qsTr("Maximize window")
+                                    faceColor: shell.nodeColors.teal
+                                    focusColor: shell.colors["focus-ring"]
+                                    faceSize: shell.nodeFace
+                                    targetSize: shell.nodeTarget
+                                    onClicked: {
+                                        if (shell.visibility === Window.Maximized)
+                                            shell.showNormal()
+                                        else
+                                            shell.showMaximized()
+                                    }
+                                }
                             }
                         }
+                    }
+                    Loader {
+                        id: toolbarLoader
+                        objectName: "gwfToolbar"
+                        parent: shell.inlineToolbar ? inlineSlot : headerStack
+                        Layout.preferredWidth: shell.inlineToolbar ? item.implicitWidth : -1
+                        Layout.preferredHeight: shell.inlineToolbar ? shell.nodeTarget : -1
+                        Layout.fillWidth: !shell.inlineToolbar
+                        visible: shell.toolbarVisible && shell.toolbarComponent !== null
+                        sourceComponent: shell.toolbarComponent
                     }
                 }
             }
@@ -158,12 +198,6 @@ Window {
                 color: shell.colors.text
                 wrapMode: Text.WordWrap
                 Accessible.name: text
-            }
-            Loader {
-                objectName: "gwfToolbar"
-                Layout.fillWidth: true
-                visible: shell.toolbarVisible && shell.toolbarComponent !== null
-                sourceComponent: shell.toolbarComponent
             }
             Loader {
                 id: contentLoader
