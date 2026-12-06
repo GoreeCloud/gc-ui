@@ -12,10 +12,11 @@ GcWindow {
     readonly property string effectiveMotion: hostCapabilities.reducedMotion === true ? "reduced" : profile.motion
     // No compositor effects are implemented in this prototype.
     readonly property string effectiveEffects: "solid"
-    readonly property string effectiveStyle: profile.style === "compact" ? "compact" : "standard"
+    readonly property string effectiveStyle: ["standard", "compact", "unified"].indexOf(profile.style) >= 0 ? profile.style : "standard"
     readonly property bool styleFallback: profile.style !== effectiveStyle
     readonly property var hostDecision: Profile.resolveWindowChrome('{"version":1}', hostCapabilities)
     hostCustomChromeQualified: hostDecision.decoration === "goreecloud"
+    unifiedChrome: effectiveStyle === "unified"
     radiusRole: profile.radius
     darkMode: profile.appearance === "system" ? systemDark : profile.appearance === "dark"
     compact: profile.density === "compact" || effectiveStyle === "compact"
