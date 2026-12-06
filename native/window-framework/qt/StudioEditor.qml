@@ -424,15 +424,30 @@ Item {
                             LayoutMirroring.enabled: false
                             LayoutMirroring.childrenInherit: true
                             Label { text: qsTr("Sample window"); color: editor.colors.text; Layout.fillWidth: true }
-                            Repeater {
-                                model: [editor.nodes.crimson, editor.nodes.amber, editor.nodes.teal]
-                                Rectangle {
-                                    required property var modelData
-                                    Layout.preferredWidth: parseInt(editor.designTokens.windowCommandNodes.faceDiameter)
-                                    Layout.preferredHeight: width
-                                    radius: width / 2
-                                    color: modelData
-                                    // Noninteractive preview, not a fake system button.
+                            RowLayout {
+                                objectName: "studioSampleCommandGroup"
+                                spacing: 0
+                                layoutDirection: Qt.LeftToRight
+                                LayoutMirroring.enabled: false
+                                LayoutMirroring.childrenInherit: true
+                                Repeater {
+                                    model: [editor.nodes.crimson, editor.nodes.amber, editor.nodes.teal]
+                                    Item {
+                                        required property var modelData
+                                        objectName: "studioSampleCommandTarget" + index
+                                        required property int index
+                                        Layout.preferredWidth: parseInt(editor.designTokens.windowCommandNodes.hitTarget)
+                                        Layout.preferredHeight: Layout.preferredWidth
+                                        Rectangle {
+                                            objectName: "studioSampleCommandFace" + parent.index
+                                            anchors.centerIn: parent
+                                            width: parseInt(editor.designTokens.windowCommandNodes.faceDiameter)
+                                            height: width
+                                            radius: width / 2
+                                            color: parent.modelData
+                                        }
+                                        // Geometry-only sample: never expose fake OS actions.
+                                    }
                                 }
                             }
                         }
