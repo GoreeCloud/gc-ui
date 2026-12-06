@@ -181,6 +181,30 @@ Item {
             compare(e.preferenceSession.writes,1)
             verify(!e.dirty)
         }
+        function test_sampleCommandGeometry() {
+            const e=createTemporaryObject(fixture,parent,{width:1080,height:700})
+            verify(e !== null)
+            const group=findChild(e,"studioSampleCommandGroup")
+            const sample=findChild(e,"studioSample")
+            verify(group && sample)
+            tryVerify(function(){return sample.width > 0 && group.width === 132 && group.mapToItem(sample,0,0).x + group.width === sample.width-12})
+            for(let i=0;i<3;i++){
+                const target=findChild(e,"studioSampleCommandTarget"+i)
+                const face=findChild(e,"studioSampleCommandFace"+i)
+                verify(target && face)
+                compare(target.width,44)
+                compare(target.height,44)
+                compare(target.x,44*i)
+                compare(face.width,18)
+                compare(face.height,18)
+                compare(face.radius,9)
+                compare(face.x,13)
+                compare(face.y,13)
+            }
+            compare(group.mapToItem(sample,0,0).x + group.width,sample.width-12)
+            e.width=448
+            tryVerify(function(){return group.mapToItem(sample,0,0).x + group.width === sample.width-12})
+        }
         function test_draftIsolation() {
             const e = createTemporaryObject(fixture, parent)
             verify(e !== null)
