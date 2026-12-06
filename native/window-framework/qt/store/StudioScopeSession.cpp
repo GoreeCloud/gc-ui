@@ -2,6 +2,10 @@
 namespace Gwf {
 StudioScopeSession::StudioScopeSession(QString root,QString module,QObject *parent)
     :QObject(parent),store(std::move(root),module){}
+void StudioScopeSession::inspectLaunchers(const QStringList &directories){
+    catalog=ApplicationRegistry::discover(directories);
+    emit changed();
+}
 ProfileResult StudioScopeSession::load(const QString &scope){
     if(scope!="global") return store.readEffective(scope);
     auto r=store.read("global");
