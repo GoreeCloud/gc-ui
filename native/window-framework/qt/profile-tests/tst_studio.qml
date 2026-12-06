@@ -128,6 +128,59 @@ Item {
             tryVerify(function(){return settings.y >= preview.y+preview.height})
             compare(e.preferenceSession.scope,"preview-files")
         }
+        function test_keyboardAndContrast() {
+            const e=createTemporaryObject(fixture,parent,{width:448,height:388,scopeManagement:true})
+            verify(e !== null)
+            const scroll=findChild(e,"studioSettingsScroll")
+            const contrast=findChild(e,"studioContrast")
+            const appearance=findChild(e,"studioAppearance")
+            const transfer=findChild(e,"studioTransfer")
+            const toolbar=findChild(e,"studioToolbarCheck")
+            const save=findChild(e,"studioSave")
+            verify(scroll && contrast && appearance && transfer && toolbar && save)
+            const before=e.draftText
+            contrast.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            verify(e.increasedContrast)
+            compare(e.draftText,before)
+            verify(!e.dirty)
+            compare(appearance.background.border.color,Qt.color(Tokens.tokens.semantic.light.text))
+            compare(appearance.background.border.width,2)
+            e.hostHighContrast=true
+            verify(!contrast.enabled)
+            verify(e.increasedContrast)
+            e.systemDark=true
+            compare(appearance.background.border.color,Qt.color(Tokens.tokens.semantic.dark.text))
+            e.hostHighContrast=false
+            contrast.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            verify(!e.increasedContrast)
+            // Traverse a real Tab transition in the settings and reveal its target.
+            contrast.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Tab)
+            tryVerify(function(){return appearance.activeFocus})
+            compare(appearance.background.border.width,3)
+            transfer.forceActiveFocus(Qt.TabFocusReason)
+            tryVerify(function(){
+                const pos=transfer.mapToItem(scroll.contentItem,0,0)
+                return pos.y >= -1 && pos.y <= scroll.contentItem.height
+            })
+            appearance.forceActiveFocus(Qt.BacktabFocusReason)
+            tryVerify(function(){
+                const pos=appearance.mapToItem(scroll.contentItem,0,0)
+                return pos.y >= -1 && pos.y+appearance.height <= scroll.contentItem.height+1
+            })
+            toolbar.forceActiveFocus(Qt.TabFocusReason)
+            keyClick(Qt.Key_Space)
+            verify(e.dirty)
+            compare(e.preferenceSession.writes,0)
+            save.forceActiveFocus(Qt.TabFocusReason)
+            compare(save.background.border.width,3)
+            compare(save.background.border.color,Qt.color(Tokens.tokens.accents.neutral.dark["on-brand"]))
+            keyClick(Qt.Key_Space)
+            compare(e.preferenceSession.writes,1)
+            verify(!e.dirty)
+        }
         function test_draftIsolation() {
             const e = createTemporaryObject(fixture, parent)
             verify(e !== null)
