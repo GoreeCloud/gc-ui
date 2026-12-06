@@ -7,6 +7,11 @@ Item {
     Component {
         id: shell
         Gwf.ProfiledWindow {
+            hostGeometryAdapter: QtObject {
+                property bool ready: true
+                function beginMove() { return false }
+                function beginResize(edges) { return false }
+            }
             designTokens: Tokens.tokens
             title: "Profile fixture"
             toolbarComponent: Rectangle { implicitHeight: 44 }
