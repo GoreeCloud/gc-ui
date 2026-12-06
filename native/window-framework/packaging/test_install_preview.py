@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import stat
 import tempfile
+from unittest.mock import patch, Mock
 import install_preview as installer
 
 def denied(fn):
@@ -66,9 +67,56 @@ def main():
         one=activate(first,"none")
         assert installer.status(prefix)==one
         env={"HOME":str(Path.home()),"PATH":"/usr/bin:/bin","LANG":"C.UTF-8","QT_QPA_PLATFORM":"offscreen","QT_QUICK_BACKEND":"software"}
+        def launch_args(arc,release,pin=fingerprint):
+            return (prefix,arc,Path(str(arc)+".sig"),trust,a.source_ref,installer.sha(arc.read_bytes()),release,pin)
         def smoke():
-            exe=prefix/"current"/installer.BINARY
-            subprocess.run([str(exe),"--smoke-test"],env=env,check=True,timeout=20)
+            active=installer.status(prefix)
+            arc=first if active==one else second
+            assert installer.verify_active(*launch_args(arc,active))==active
+            assert installer.launch(*launch_args(arc,active),smoke=True)==0
+        # Actual signed active package launches via the new guard.
+        args=launch_args(first,one)
+        entry=installer.desktop_entry(*args,persistent=True)
+        desktop=root/"com.goreecloud.WindowStudioPreview.desktop"
+        desktop.write_text(entry)
+        subprocess.run(["/usr/bin/desktop-file-validate",str(desktop)],check=True,capture_output=True)
+        assert "Exec=/usr/bin/python3 -I -B " in entry and " --persistent-preview\n" in entry
+        assert "%" not in entry and "Terminal=false" in entry
+        # Execute the exact generated desktop entry command in smoke mode.
+        command=next(line[5:] for line in entry.splitlines() if line.startswith("Exec=")).split()
+        assert command.pop()=="--persistent-preview"
+        subprocess.run(command+["--smoke-test"],check=True,timeout=25)
+        assert not (prefix/"preview-preferences").exists()
+        denied(lambda:installer.launch(*args,smoke=True,persistent=True))
+        denied(lambda:installer.launch(*launch_args(first,one,"SHA256:"+"A"*43),smoke=True))
+        assert installer.verify_active(*args)==one
+        # Real signature/retained-file verification, simulated interactive process
+        # only; inspect exactly the command and sanitized environment at spawn.
+        real_popen=subprocess.Popen
+        calls=[]
+        def record_spawn(command,*pos,**kw):
+            if command[0]==str(prefix/one/installer.BINARY):
+                calls.append((command,kw))
+                child=Mock()
+                child.wait.return_value=0
+                return child
+            return real_popen(command,*pos,**kw)
+        with patch.object(installer.subprocess,"Popen",side_effect=record_spawn):
+            with patch.dict(os.environ,{"QT_PLUGIN_PATH":"/untrusted-fixture","QML_IMPORT_PATH":"/untrusted-fixture"}):
+                assert installer.launch(*args,persistent=True)==0
+            prefs=prefix/"preview-preferences"
+            assert installer.private_dir(prefs)==prefs
+            assert len(calls)==1
+            command,options=calls[0]
+            assert command==[str(prefix/one/installer.BINARY),"--profile-root",str(prefs)]
+            assert options["cwd"]==prefix/one
+            assert "QT_PLUGIN_PATH" not in options["env"] and "QML_IMPORT_PATH" not in options["env"]
+            prefs.rmdir()
+            prefs.symlink_to(root/"trust")
+            denied(lambda:installer.launch(*args,persistent=True))
+            assert len(calls)==1
+            prefs.unlink()
+        print("PASS persistent preview routing and environment filtering (interactive spawn simulated)")
         smoke()
         if a.wayland_smoke:
             runtime=Path("/run/user")/str(os.geteuid())
@@ -81,10 +129,20 @@ def main():
             print("PASS actual Wayland compositor startup and exit",result.stderr.strip())
         denied(lambda:activate(second,"none"))
         two=activate(second,one);assert one!=two and installer.status(prefix)==two
+        denied(lambda:installer.launch(*launch_args(first,one),smoke=True))
+        denied(lambda:installer.desktop_entry(*launch_args(first,one)))
+        smoke()
+        # A retained active file mutation blocks launch, not merely reactivation.
+        changed=prefix/two/installer.MANIFEST
+        intact=changed.read_bytes()
+        changed.write_bytes(intact+b" ")
+        denied(lambda:installer.launch(*launch_args(second,two),smoke=True))
+        changed.write_bytes(intact)
         smoke()
         assert activate(first,two)==one;smoke()
         # Independent trust withdrawal denies reactivation, even with retained bytes.
         trust.write_text("")
+        denied(lambda:installer.launch(*launch_args(first,one),smoke=True))
         denied(lambda:activate(second,one))
         trust.write_text(canonical)
         modified=prefix/two/installer.MANIFEST
@@ -93,8 +151,9 @@ def main():
         denied(lambda:installer.deactivate(prefix,two))
         assert installer.status(prefix)==one
         installer.deactivate(prefix,one)
+        denied(lambda:installer.launch(*launch_args(first,one),smoke=True))
         assert installer.status(prefix)=="none" and (prefix/one).is_dir() and (prefix/two).is_dir()
-        print("PASS independently pinned signer, alternate valid signer and ambiguous trust denial, signed fixture activation, stale/digest/signature denial, same-payload pointer upgrade/rollback, trust withdrawal, retained tampering, smoke, deactivation")
+        print("PASS checked launch, desktop entry validation, stale/revoked/tampered/deactivated launch denial, independently pinned signer, alternate valid signer and ambiguous trust denial, signed fixture activation, stale/digest/signature denial, same-payload pointer upgrade/rollback, trust withdrawal, retained tampering, smoke, deactivation")
     assert not root.exists()
     assert installer.sha(a.archive.read_bytes())==a.sha256
     print("PASS disposable trust, keys and installation cleaned; original archive unchanged")
