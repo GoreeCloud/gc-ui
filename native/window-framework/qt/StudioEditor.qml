@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls.Basic as Basic
 import QtQuick.Layouts
 import "../profile.mjs" as Profile
 
@@ -15,6 +16,13 @@ Item {
     readonly property string draftText: JSON.stringify(state.draft)
     readonly property string scheme: state.draft.appearance === "system" ? (systemDark ? "dark" : "light") : state.draft.appearance
     readonly property var colors: designTokens.semantic[scheme]
+    // Studio controls follow the host theme; draft appearance affects only the sample.
+    readonly property var uiColors: designTokens.semantic[systemDark ? "dark" : "light"]
+    readonly property var uiAccent: designTokens.accents.neutral[systemDark ? "dark" : "light"]
+    readonly property int controlSize: parseInt(designTokens.foundations.size.control)
+    readonly property int controlRadius: parseInt(designTokens.foundations.radius.sm)
+    readonly property int sectionRadius: parseInt(designTokens.foundations.radius.md)
+    readonly property int space: parseInt(designTokens.foundations.space["2"])
     readonly property var nodes: designTokens.windowCommandNodes.colors[scheme]
     readonly property bool compactPreview: draft.style === "compact" || draft.density === "compact"
     readonly property bool styleFallback: draft.style !== "standard" && draft.style !== "compact"
@@ -125,26 +133,170 @@ Item {
     signal discardCloseConfirmed()
     function confirmDiscardClose() { closeDialog.open() }
     Component.onCompleted: loadSession()
+    // Basic controls retain Qt's keyboard, pointer, focus and accessibility semantics.
+    // Background customization is explicit and uses only canonical neutral tokens.
+    component StudioButton: Basic.Button {
+        id: button
+        property bool primary: false
+        implicitHeight: Math.max(editor.controlSize, implicitContentHeight + topPadding + bottomPadding)
+        leftPadding: 16
+        rightPadding: 16
+        palette.buttonText: primary ? editor.uiAccent["on-brand"] : editor.uiColors.text
+        palette.text: primary ? editor.uiAccent["on-brand"] : editor.uiColors.text
+        background: Rectangle {
+            implicitWidth: 88
+            implicitHeight: editor.controlSize
+            radius: editor.controlRadius
+            color: button.primary ? editor.uiAccent.brand : button.down ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
+            border.width: button.visualFocus ? 2 : 1
+            border.color: button.visualFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+            opacity: button.enabled ? 1 : 0.48
+        }
+    }
+    component StudioCombo: Basic.ComboBox {
+        id: combo
+        implicitHeight: editor.controlSize
+        palette.buttonText: editor.uiColors.text
+        palette.text: editor.uiColors.text
+        palette.base: editor.uiColors.surface
+        palette.highlight: editor.uiAccent.brand
+        palette.highlightedText: editor.uiAccent["on-brand"]
+        background: Rectangle {
+            radius: editor.controlRadius
+            color: combo.down ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
+            border.width: combo.visualFocus ? 2 : 1
+            border.color: combo.visualFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+        }
+    }
+    component StudioCheck: Basic.CheckBox {
+        id: check
+        implicitHeight: Math.max(editor.controlSize, implicitContentHeight + topPadding + bottomPadding)
+        Layout.fillWidth: true
+        palette.text: editor.uiColors.text
+        indicator: Rectangle {
+            x: check.leftPadding
+            y: (check.height - height) / 2
+            width: 24
+            height: 24
+            radius: editor.controlRadius
+            color: check.checked ? editor.uiAccent.brand : editor.uiColors.surface
+            border.width: check.visualFocus ? 2 : 1
+            border.color: check.visualFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+            Text {
+                anchors.centerIn: parent
+                text: check.checked ? "✓" : ""
+                color: editor.uiAccent["on-brand"]
+                font.pixelSize: 16
+                font.bold: true
+            }
+        }
+        contentItem: Text {
+            text: check.text
+            color: editor.uiColors.text
+            font: check.font
+            leftPadding: check.indicator.width + editor.space
+            verticalAlignment: Text.AlignVCenter
+            wrapMode: Text.WordWrap
+        }
+    }
+    component StudioSpin: Basic.SpinBox {
+        id: spin
+        implicitHeight: editor.controlSize
+        palette.text: editor.uiColors.text
+        palette.buttonText: editor.uiColors.text
+        palette.base: editor.uiColors.surface
+        background: Rectangle {
+            radius: editor.controlRadius
+            color: editor.uiColors.surface
+            border.width: spin.activeFocus ? 2 : 1
+            border.color: spin.activeFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+        }
+        up.indicator: Rectangle {
+            x: spin.mirrored ? 0 : spin.width - width
+            width: editor.controlSize
+            height: spin.height
+            radius: editor.controlRadius
+            color: spin.up.pressed ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
+            border.color: editor.uiColors["outline-soft"]
+            Text { anchors.centerIn: parent; text: "+"; color: editor.uiColors.text; font.pixelSize: 20 }
+        }
+        down.indicator: Rectangle {
+            x: spin.mirrored ? spin.width - width : 0
+            width: editor.controlSize
+            height: spin.height
+            radius: editor.controlRadius
+            color: spin.down.pressed ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
+            border.color: editor.uiColors["outline-soft"]
+            Text { anchors.centerIn: parent; text: "−"; color: editor.uiColors.text; font.pixelSize: 20 }
+        }
+    }
+    component StudioTextArea: Basic.TextArea {
+        id: field
+        padding: editor.space + 4
+        color: editor.uiColors.text
+        placeholderTextColor: editor.uiColors["text-soft"]
+        selectionColor: editor.uiAccent.brand
+        selectedTextColor: editor.uiAccent["on-brand"]
+        background: Rectangle {
+            radius: editor.controlRadius
+            color: editor.uiColors.surface
+            border.width: field.activeFocus ? 2 : 1
+            border.color: field.activeFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+        }
+    }
+    component SectionHeading: Label {
+        Layout.fillWidth: true
+        font.pixelSize: 18
+        font.bold: true
+        color: editor.uiColors.text
+        topPadding: editor.space
+    }
+    component StudioDialog: Basic.Dialog {
+        palette.window: editor.uiColors.surface
+        palette.windowText: editor.uiColors.text
+        palette.text: editor.uiColors.text
+        palette.buttonText: editor.uiColors.text
+        palette.button: editor.uiColors["surface-tonal"]
+        palette.base: editor.uiColors.surface
+        background: Rectangle {
+            radius: editor.sectionRadius
+            color: editor.uiColors.surface
+            border.color: editor.uiColors.outline
+        }
+    }
     Rectangle {
         anchors.fill: parent
-        color: editor.colors.canvas
+        color: editor.uiColors.canvas
         radius: parseInt(designTokens.foundations.radius.xl)
     }
     ColumnLayout {
         anchors.fill: parent
         anchors.margins: 16
         spacing: 12
-        Label {
-            text: qsTr("Window Studio")
-            font.pixelSize: 24
-            font.bold: true
-            color: editor.colors.text
-        }
-        Label {
+        RowLayout {
             Layout.fillWidth: true
-            wrapMode: Text.WordWrap
-            text: qsTr("Local profile editor · preview only until you save")
-            color: editor.colors["text-soft"]
+            spacing: editor.space
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 2
+                Label {
+                    text: qsTr("Window Studio")
+                    font.pixelSize: 24
+                    font.bold: true
+                    color: editor.uiColors.text
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Local developer preview")
+                    color: editor.uiColors["text-soft"]
+                }
+            }
+            Label {
+                text: editor.dirty ? qsTr("Unsaved") : qsTr("Saved")
+                color: editor.dirty ? editor.uiColors.warning : editor.uiColors.positive
+                font.bold: true
+            }
         }
         Flow {
             visible: editor.scopeManagement
@@ -152,7 +304,7 @@ Item {
             spacing: 8
             Repeater {
                 model: editor.scopeManagement ? preferenceSession.scopes : []
-                Button {
+                StudioButton {
                     required property string modelData
                     text: modelData === "global" ? qsTr("Global preview") : modelData
                     enabled: modelData !== preferenceSession.scope
@@ -169,10 +321,11 @@ Item {
             visible: editor.scopeManagement
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            color: editor.colors["text-soft"]
+            color: editor.uiColors["text-soft"]
             text: editor.scopeManagement ? qsTr("Editing: ") + preferenceSession.scope + qsTr(" · Source: ") + preferenceSession.source + qsTr(" · Preview only") : ""
         }
         ScrollView {
+            objectName: "studioSettingsScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
             contentWidth: availableWidth
@@ -182,7 +335,8 @@ Item {
                 spacing: 12
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: editor.compactPreview ? 144 : 184
+                    objectName: "studioSample"
+                    Layout.preferredHeight: editor.compactPreview ? 160 : 208
                     radius: parseInt(editor.designTokens.foundations.radius[editor.draft.radius])
                     color: editor.colors.surface
                     border.color: editor.colors["outline-soft"]
@@ -193,6 +347,8 @@ Item {
                         RowLayout {
                             Layout.fillWidth: true
                             layoutDirection: Qt.LeftToRight
+                            LayoutMirroring.enabled: false
+                            LayoutMirroring.childrenInherit: true
                             Label { text: qsTr("Sample window"); color: editor.colors.text; Layout.fillWidth: true }
                             Repeater {
                                 model: [editor.nodes.crimson, editor.nodes.amber, editor.nodes.teal]
@@ -230,11 +386,12 @@ Item {
                     visible: editor.styleFallback
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
-                    color: editor.colors.warning
+                    color: editor.uiColors.warning
                     text: qsTr("This style currently previews the standard layout.")
                 }
-                Label { text: qsTr("Appearance"); color: editor.colors.text }
-                ComboBox {
+                SectionHeading { text: qsTr("Appearance & layout") }
+                Label { text: qsTr("Appearance"); color: editor.uiColors.text }
+                StudioCombo {
                     objectName: "studioAppearance"
                     Layout.fillWidth: true
                     Accessible.name: qsTr("Appearance")
@@ -242,34 +399,36 @@ Item {
                     currentIndex: model.indexOf(editor.draft.appearance)
                     onActivated: editor.editField("appearance",currentText)
                 }
-                Label { text: qsTr("Layout"); color: editor.colors.text }
-                ComboBox {
+                Label { text: qsTr("Layout"); color: editor.uiColors.text }
+                StudioCombo {
                     Layout.fillWidth: true
                     Accessible.name: qsTr("Layout")
                     model: ["standard","compact","unified","floating","immersive","studio"]
                     currentIndex: model.indexOf(editor.draft.style)
                     onActivated: editor.editField("style",currentText)
                 }
-                Label { text: qsTr("Corner radius"); color: editor.colors.text }
-                ComboBox {
+                Label { text: qsTr("Corner radius"); color: editor.uiColors.text }
+                StudioCombo {
                     Layout.fillWidth: true
                     Accessible.name: qsTr("Corner radius")
                     model: ["sm","md","lg","xl"]
                     currentIndex: model.indexOf(editor.draft.radius)
                     onActivated: editor.editField("radius",currentText)
                 }
-                CheckBox { text: qsTr("Compact density"); checked: editor.draft.density === "compact"; onClicked: editor.editField("density",checked?"compact":"comfortable") }
-                CheckBox { text: qsTr("Show toolbar"); checked: editor.draft.toolbar; onClicked: editor.editField("toolbar",checked) }
-                CheckBox { text: qsTr("Show status bar"); checked: editor.draft.statusBar; onClicked: editor.editField("statusBar",checked) }
-                CheckBox { text: qsTr("Remember size"); checked: editor.draft.rememberSize; onClicked: editor.editField("rememberSize",checked) }
-                Label { text: qsTr("Width (logical pixels)"); color: editor.colors.text }
-                SpinBox { Layout.fillWidth: true; Accessible.name: qsTr("Window width"); from: 360; to: 8192; value: editor.draft.windowWidth; editable: true; onValueModified: editor.editField("windowWidth",value) }
-                Label { text: qsTr("Height (logical pixels)"); color: editor.colors.text }
-                SpinBox { Layout.fillWidth: true; Accessible.name: qsTr("Window height"); from: 240; to: 8192; value: editor.draft.windowHeight; editable: true; onValueModified: editor.editField("windowHeight",value) }
-                CheckBox { text: qsTr("Request maximized startup (host permission required)"); checked: editor.draft.startupState === "maximized"; onClicked: editor.editField("startupState",checked?"maximized":"normal") }
-                CheckBox { text: qsTr("Reduce motion"); checked: editor.draft.motion === "reduced"; onClicked: editor.editField("motion",checked?"reduced":"system") }
-                Label { text: qsTr("Import or export profile JSON"); color: editor.colors.text }
-                TextArea {
+                StudioCheck { text: qsTr("Compact density"); checked: editor.draft.density === "compact"; onClicked: editor.editField("density",checked?"compact":"comfortable") }
+                StudioCheck { text: qsTr("Show toolbar"); checked: editor.draft.toolbar; onClicked: editor.editField("toolbar",checked) }
+                StudioCheck { text: qsTr("Show status bar"); checked: editor.draft.statusBar; onClicked: editor.editField("statusBar",checked) }
+                SectionHeading { text: qsTr("Startup & behavior") }
+                StudioCheck { text: qsTr("Remember size"); checked: editor.draft.rememberSize; onClicked: editor.editField("rememberSize",checked) }
+                Label { text: qsTr("Width (logical pixels)"); color: editor.uiColors.text }
+                StudioSpin { Layout.fillWidth: true; Accessible.name: qsTr("Window width"); from: 360; to: 8192; value: editor.draft.windowWidth; editable: true; onValueModified: editor.editField("windowWidth",value) }
+                Label { text: qsTr("Height (logical pixels)"); color: editor.uiColors.text }
+                StudioSpin { Layout.fillWidth: true; Accessible.name: qsTr("Window height"); from: 240; to: 8192; value: editor.draft.windowHeight; editable: true; onValueModified: editor.editField("windowHeight",value) }
+                StudioCheck { text: qsTr("Request maximized startup (host permission required)"); checked: editor.draft.startupState === "maximized"; onClicked: editor.editField("startupState",checked?"maximized":"normal") }
+                StudioCheck { text: qsTr("Reduce motion"); checked: editor.draft.motion === "reduced"; onClicked: editor.editField("motion",checked?"reduced":"system") }
+                SectionHeading { text: qsTr("Profile transfer") }
+                Label { text: qsTr("Import or export profile JSON"); color: editor.uiColors.text }
+                StudioTextArea {
                     id: transfer
                     objectName: "studioTransfer"
                     Layout.fillWidth: true
@@ -278,46 +437,54 @@ Item {
                     wrapMode: TextEdit.Wrap
                     placeholderText: qsTr("Paste profile JSON here")
                 }
-                RowLayout {
+                Flow {
                     Layout.fillWidth: true
-                    Button { text: qsTr("Import draft"); onClicked: editor.importText(transfer.text) }
-                    Button { text: qsTr("Export draft"); onClicked: transfer.text = editor.exportText() }
+                    spacing: editor.space
+                    StudioButton { text: qsTr("Import draft"); onClicked: editor.importText(transfer.text) }
+                    StudioButton { text: qsTr("Export draft"); onClicked: transfer.text = editor.exportText() }
                 }
+                SectionHeading { text: qsTr("Manage profiles") }
+                Flow {
+                    Layout.fillWidth: true
+                    spacing: editor.space
+                    StudioButton {
+                        visible: editor.scopeManagement
+                        text: qsTr("Use global settings")
+                        enabled: editor.canUseGlobal && !editor.dirty
+                        onClicked: inheritDialog.open()
+                    }
+                    StudioButton {
+                        visible: editor.scopeManagement
+                        text: qsTr("Recovery manager")
+                        enabled: editor.scopeManagement && preferenceSession.scope !== "global"
+                        onClicked: editor.reviewRecovery()
+                    }
+                    StudioButton {
+                        visible: editor.scopeManagement
+                        text: qsTr("Application catalog")
+                        onClicked: editor.reviewApplications()
+                    }
+                    StudioButton { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
+                }
+
             }
         }
         Label {
             Layout.fillWidth: true
             wrapMode: Text.WordWrap
-            color: editor.colors["text-soft"]
+            color: editor.uiColors["text-soft"]
             text: (editor.dirty ? qsTr("Unsaved changes") : qsTr("No unsaved changes")) + " · " + preferenceSession.status + (editor.feedback ? " · " + editor.feedback : "")
         }
         Flow {
+            objectName: "studioActionBar"
             Layout.fillWidth: true
-            spacing: 8
-            Button {
-                visible: editor.scopeManagement
-                text: qsTr("Use global settings")
-                enabled: editor.canUseGlobal && !editor.dirty
-                onClicked: inheritDialog.open()
-            }
-            Button {
-                visible: editor.scopeManagement
-                text: qsTr("Recovery manager")
-                enabled: editor.scopeManagement && preferenceSession.scope !== "global"
-                onClicked: editor.reviewRecovery()
-            }
-            Button {
-                visible: editor.scopeManagement
-                text: qsTr("Application catalog")
-                onClicked: editor.reviewApplications()
-            }
-            Button { text: qsTr("Factory defaults"); onClicked: editor.resetDraft() }
-            Button { text: qsTr("Revert draft"); enabled: editor.dirty; onClicked: editor.revertDraft() }
-            Button { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
-            Button { objectName: "studioSave"; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
+            spacing: editor.space
+            StudioButton { text: qsTr("Revert draft"); enabled: editor.dirty; onClicked: editor.revertDraft() }
+            StudioButton { text: qsTr("Reload"); onClicked: { if (editor.dirty) discardDialog.open(); else editor.reloadSaved(false) } }
+            StudioButton { objectName: "studioSave"; primary: true; text: qsTr("Save profile"); enabled: editor.dirty && preferenceSession.ready; onClicked: editor.saveDraft() }
         }
     }
-    Dialog {
+    StudioDialog {
         id: registryDialog
         objectName: "studioRegistryDialog"
         title: qsTr("Application catalog · preview")
@@ -346,24 +513,24 @@ Item {
                             Layout.fillWidth: true
                             implicitHeight: detail.implicitHeight + 20
                             radius: parseInt(editor.designTokens.foundations.radius.sm)
-                            color: editor.colors.surface
-                            border.color: editor.colors["outline-soft"]
+                            color: editor.uiColors.surface
+                            border.color: editor.uiColors["outline-soft"]
                             ColumnLayout {
                                 id: detail
                                 anchors.fill: parent
                                 anchors.margins: 10
-                                Label { text: modelData.name; color: editor.colors.text; font.bold: true }
+                                Label { text: modelData.name; color: editor.uiColors.text; font.bold: true }
                                 Label {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
-                                    color: editor.colors["text-soft"]
+                                    color: editor.uiColors["text-soft"]
                                     text: modelData.observation + qsTr(" · Production not qualified") + (modelData.previewScope ? qsTr(" · Preview editable") : "")
                                 }
                                 Label {
                                     visible: modelData.launcherId !== ""
                                     Layout.fillWidth: true
                                     wrapMode: Text.WrapAnywhere
-                                    color: editor.colors["text-soft"]
+                                    color: editor.uiColors["text-soft"]
                                     text: modelData.launcherId
                                 }
                             }
@@ -373,7 +540,7 @@ Item {
             }
         }
     }
-    Dialog {
+    StudioDialog {
         id: recoveryDialog
         objectName: "studioRecoveryDialog"
         property string scope: ""
@@ -394,7 +561,7 @@ Item {
                 wrapMode: Text.WordWrap
                 text: recoveryDialog.catalog.status + " · " + recoveryDialog.catalog.entries.length + qsTr(" available · ") + recoveryDialog.catalog.rejected + qsTr(" rejected")
             }
-            ComboBox {
+            StudioCombo {
                 id: recoveryChoice
                 objectName: "studioRecoveryChoice"
                 Layout.fillWidth: true
@@ -403,7 +570,7 @@ Item {
                 textRole: "name"
                 currentIndex: -1
             }
-            TextArea {
+            StudioTextArea {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 150
                 readOnly: true
@@ -411,7 +578,7 @@ Item {
                 Accessible.name: qsTr("Validated recovery profile")
                 text: recoveryChoice.currentIndex >= 0 && recoveryChoice.currentIndex < recoveryDialog.catalog.entries.length ? recoveryDialog.catalog.entries[recoveryChoice.currentIndex].text : ""
             }
-            Button {
+            StudioButton {
                 text: qsTr("Restore selected profile…")
                 enabled: editor.canRestoreRecovery && recoveryChoice.currentIndex >= 0 && recoveryChoice.currentIndex < recoveryDialog.catalog.entries.length
                 onClicked: {
@@ -423,7 +590,7 @@ Item {
             }
         }
     }
-    Dialog {
+    StudioDialog {
         id: restoreDialog
         property string name: ""
         property string revision: ""
@@ -440,7 +607,7 @@ Item {
             text: qsTr("Create an independent application override from the reviewed recovery copy? Global settings and the recovery copy will remain unchanged.")
         }
     }
-    Dialog {
+    StudioDialog {
         id: inheritDialog
         title: qsTr("Use global settings?")
         standardButtons: Dialog.Ok | Dialog.Cancel
@@ -452,7 +619,7 @@ Item {
             text: qsTr("Retire this saved application override into a private recovery file. The application will inherit global settings or framework defaults. This does not change the global profile.")
         }
     }
-    Dialog {
+    StudioDialog {
         id: scopeDialog
         property string targetScope: ""
         title: qsTr("Discard draft and switch profile?")
@@ -461,7 +628,7 @@ Item {
         onAccepted: editor.switchScope(targetScope,true)
         Label { text: qsTr("The current unsaved draft will be replaced.") }
     }
-    Dialog {
+    StudioDialog {
         id: closeDialog
         objectName: "studioCloseDialog"
         title: qsTr("Discard unsaved changes and close?")
@@ -470,7 +637,7 @@ Item {
         onAccepted: editor.discardCloseConfirmed()
         Label { text: qsTr("Unsaved changes will be lost.") }
     }
-    Dialog {
+    StudioDialog {
         id: discardDialog
         title: qsTr("Discard unsaved changes?")
         standardButtons: Dialog.Ok | Dialog.Cancel
