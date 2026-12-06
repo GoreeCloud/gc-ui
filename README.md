@@ -87,7 +87,7 @@ Run `npm run contrast:check` to test 82 intended solid foreground/background pai
 
 ## Original icon registry and sprite
 
-GoreeCloud UI includes an original 42-glyph family. The canonical path shapes remain in `src/icons.js`; `npm run icons:generate` builds an offline SVG symbol sprite at `assets/gc-icons.svg` and a registry at `assets/gc-icons.json`. CI and npm packaging run `npm run icons:check` to reject stale glyph exports. Give each icon-only control an accessible label; the icon itself is decorative unless explicitly named. Native applications must implement and verify their own appropriate vector adapters.
+GoreeCloud UI includes a consolidated 327-name original glyph preview (285 base, 30 filled and 12 compact designs, including banking, photo, video, settings, album and AI glyphs). The expanded catalogue is an unreleased follow-on feature, outside the existing Stable 1.1 qualification scope. The canonical path shapes remain in `src/icons.js`; `npm run icons:generate` builds an offline SVG symbol sprite at `assets/gc-icons.svg` and a registry at `assets/gc-icons.json`. CI and npm packaging run `npm run icons:check` to reject stale glyph exports. Give each icon-only control an accessible label; the icon itself is decorative unless explicitly named. Native applications must implement and verify their own appropriate vector adapters.
 
 ## Browser interaction and screenshot QA
 

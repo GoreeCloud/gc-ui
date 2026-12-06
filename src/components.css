@@ -1365,3 +1365,18 @@
   .gc-count-badge--dot { background:CanvasText; }
   .gc-task-feedback__phase,.gc-async-feedback__message { color:CanvasText !important; }
 }
+
+/* Explicit busy-only glyph motion. Never animate a static or selected icon. */
+.gc-app gc-icon[name="loading"][data-gc-glyph-motion="busy"]:not([hidden]) {
+  display:inline-flex;
+  transform-origin:center;
+  animation:none;
+}
+@keyframes gc-glyph-busy-spin {
+  to { transform:rotate(360deg); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .gc-app gc-icon[name="loading"][data-gc-glyph-motion="busy"]:not([hidden]) {
+    animation:gc-glyph-busy-spin 900ms linear infinite;
+  }
+}

@@ -64,7 +64,7 @@ test("contextual demonstrations keep every real demo and the lab-only planned av
   const componentSection=html.slice(html.indexOf('<section id="components"'),html.indexOf('<section id="patterns"'));
   assert.match(overview,/id="open-command"/);
   assert.doesNotMatch(overview,/id="(?:open-dialog|notify)"|data-gc-feature="Mesh integrations"/);
-  assert.match(componentSection,/id="open-dialog"><gc-icon name="sparkle"><\/gc-icon> Open dialog<\/button>/);
+  assert.match(componentSection,/id="open-dialog"><gc-icon name="dialog"><\/gc-icon> Open dialog<\/button>/);
   assert.match(componentSection,/id="notify"/);
   assert.match(componentSection,/data-gc-feature="Mesh integrations"/);
   assert.match(html,/data-gc-feature="Mesh integrations"/);
@@ -148,7 +148,7 @@ test("icon reference is searchable, grouped, responsive, and uses only canonical
   assert.match(html,/id="gc-studio-icon-category"/);
   assert.match(html,/id="gc-studio-icon-results" role="status" aria-live="polite"/);
   assert.match(html,/id="gc-studio-icon-clear"/);
-  for(const category of ["navigation","actions","workspace","protection","feedback"]){
+  for(const category of ["navigation","actions","workspace","protection","feedback","banking","photos","videos","settings","albums","ai"]){
     assert.match(source,new RegExp('id:"'+category+'"'));
     assert.match(html,new RegExp('value="'+category+'"'));
   }
@@ -222,4 +222,31 @@ test("compact preferences keep their native labels together without hiding setti
   assert.equal((links.match(/<a href=/g)||[]).length,2);
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
+});
+
+// Founder semantic audit: match actual destination or action rather than decorative symbols.
+test("Studio destination and action glyphs match their actual purpose",()=>{
+  const source=read("lab/index.html");
+  for(const [target,name] of Object.entries({identity:"brandIdentity",foundations:"layers",premium:"palette","rounded-windows":"window",iconography:"iconLibrary",forms:"clipboard"})){
+    assert.ok(source.includes('href="#'+target+'"><gc-icon name="'+name+'"'),target);
+  }
+  assert.match(source,/id="open-dialog"><gc-icon name="dialog"/);
+  assert.match(source,/aria-label="Show icon action notification"[^>]*><gc-icon name="bell"/);
+  assert.match(source,/data-gc-feature="Mesh integrations"><gc-icon name="network"/);
+  assert.match(source,/data-gc-local-action="system"><gc-icon name="monitor"/);
+});
+
+// Domain filters must match the real purpose of glyphs, not their original insertion order.
+test("Studio glyph categories keep device, media and protection purposes distinct",()=>{
+  const source=read("lab/studio-icon-library.js");
+  const groups=Object.fromEntries([...source.matchAll(/id:"([^"]+)"[^\n]*names:\[([^\]]+)\]/g)].map(m=>[m[1],JSON.parse("["+m[2]+"]")]));
+  for(const [group,names] of Object.entries({settings:["settings","monitor","network","wifiOff","battery","volumeLow"],videos:["play","playFilled","recordVideo","micOff","rewind"],photos:["image","imageFilled","photo","camera"],protection:["shield","lock","folderLock","eyeCheck"],workspace:["backup","cloudDownload","cloudCheck"]})){
+    for(const name of names) assert.ok(groups[group].includes(name),group+":"+name);
+  }
+});
+
+test("semantic icon lookup distinguishes actual actions and supports multiword intent", async()=>{
+  const {matchesStudioIcon}=await import("../lab/studio-icon-library.js");
+  for(const [name,query] of [["banknote","cash currency"],["transfer","bank payment"],["recordVideo","video recording"],["captions","subtitles"],["albumLock","private album"],["aiSummarize","summary key points"],["volumeOff","mute audio"],["settings","configuration"],["photo","  Photograph  "],["albumLockCompact","private album compact"],["recordVideoCompact","video recording compact"],["banknoteCompact","cash currency compact"],["aiStop","cancel response"],["pictureInPicture","floating video"]])assert.ok(matchesStudioIcon(name,query),name+":"+query);
+  for(const [name,query] of [["play","recording"],["refresh","bank payment"],["search","ai generation"],["folder","private album"],["aiPrompt","summary"],["aiStop","playback"],["qrCodeCompact","private album"],["recordVideoCompact","playback"]])assert.ok(!matchesStudioIcon(name,query),name+":"+query);
 });
