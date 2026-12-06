@@ -9,6 +9,11 @@ Item {
     required property var designTokens
     required property QtObject preferenceSession
     property bool systemDark: false
+    // Trusted host preference is a floor; the local preview toggle cannot lower it.
+    property bool hostHighContrast: false
+    readonly property bool increasedContrast: hostHighContrast || state.localContrast
+    readonly property color controlOutline: increasedContrast ? uiColors.text : uiColors.outline
+    readonly property color focusOutline: increasedContrast ? uiColors.text : uiColors["focus-ring"]
     property bool scopeManagement: false
     readonly property var draft: state.draft
     readonly property bool dirty: JSON.stringify(state.draft) !== state.baseline
@@ -46,6 +51,7 @@ Item {
         property string baseline: JSON.stringify(Profile.DEFAULT_PROFILE)
         property string feedback: ""
         property bool compactPreviewOpen: false
+        property bool localContrast: false
     }
     function acceptDraft(text) {
         try {
@@ -145,31 +151,55 @@ Item {
     function exportText() { return draftText }
     signal discardCloseConfirmed()
     function confirmDiscardClose() { closeDialog.open() }
+    function revealFocusedControl(control) {
+        // Only scroll controls within the editor settings area, never dialog or footer controls.
+        const viewport = settingsScroll.contentItem
+        if (!viewport || !viewport.contentItem || viewport.height <= 0)
+            return
+        let parentItem = control
+        while (parentItem && parentItem !== viewport.contentItem)
+            parentItem = parentItem.parent
+        if (!parentItem)
+            return
+        const point = control.mapToItem(viewport.contentItem, 0, 0)
+        const top = point.y - space
+        const bottom = point.y + control.height + space
+        let target = viewport.contentY
+        if (top < target || control.height + 2 * space > viewport.height)
+            target = top
+        else if (bottom > target + viewport.height)
+            target = bottom - viewport.height
+        const lower = viewport.originY
+        const upper = lower + Math.max(0, viewport.contentHeight - viewport.height)
+        viewport.contentY = Math.min(upper, Math.max(lower, target))
+    }
     Component.onCompleted: loadSession()
     // Basic controls retain Qt's keyboard, pointer, focus and accessibility semantics.
     // Background customization is explicit and uses only canonical neutral tokens.
     component StudioButton: Basic.Button {
         font.pixelSize: 14
         id: button
+        onActiveFocusChanged: if (activeFocus) editor.revealFocusedControl(button)
         property bool primary: false
         implicitHeight: Math.max(editor.controlSize, implicitContentHeight + topPadding + bottomPadding)
         leftPadding: 16
         rightPadding: 16
-        palette.buttonText: primary ? editor.uiAccent["on-brand"] : editor.uiColors.text
-        palette.text: primary ? editor.uiAccent["on-brand"] : editor.uiColors.text
+        palette.buttonText: !enabled ? editor.uiColors["text-soft"] : primary ? editor.uiAccent["on-brand"] : editor.uiColors.text
+        palette.text: !enabled ? editor.uiColors["text-soft"] : primary ? editor.uiAccent["on-brand"] : editor.uiColors.text
         background: Rectangle {
             implicitWidth: 88
             implicitHeight: editor.controlSize
             radius: editor.controlRadius
-            color: button.primary ? editor.uiAccent.brand : button.down ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
-            border.width: button.visualFocus ? 2 : 1
-            border.color: button.visualFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
-            opacity: button.enabled ? 1 : 0.48
+            color: button.primary && button.enabled ? editor.uiAccent.brand : !button.enabled || button.down ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
+            border.width: button.visualFocus ? 3 : editor.increasedContrast ? 2 : 1
+            border.color: button.visualFocus ? (button.primary && button.enabled ? editor.uiAccent["on-brand"] : editor.focusOutline) : editor.controlOutline
+            opacity: button.enabled || editor.increasedContrast ? 1 : 0.48
         }
     }
     component StudioCombo: Basic.ComboBox {
         font.pixelSize: 14
         id: combo
+        onActiveFocusChanged: if (activeFocus) editor.revealFocusedControl(combo)
         implicitHeight: editor.controlSize
         palette.buttonText: editor.uiColors.text
         palette.text: editor.uiColors.text
@@ -179,13 +209,14 @@ Item {
         background: Rectangle {
             radius: editor.controlRadius
             color: combo.down ? editor.uiColors["surface-tonal"] : editor.uiColors.surface
-            border.width: combo.visualFocus ? 2 : 1
-            border.color: combo.visualFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+            border.width: combo.visualFocus ? 3 : editor.increasedContrast ? 2 : 1
+            border.color: combo.visualFocus ? editor.focusOutline : editor.controlOutline
         }
     }
     component StudioCheck: Basic.CheckBox {
         font.pixelSize: 14
         id: check
+        onActiveFocusChanged: if (activeFocus) editor.revealFocusedControl(check)
         implicitHeight: Math.max(editor.controlSize, implicitContentHeight + topPadding + bottomPadding)
         Layout.fillWidth: true
         palette.text: editor.uiColors.text
@@ -196,8 +227,8 @@ Item {
             height: 24
             radius: editor.controlRadius
             color: check.checked ? editor.uiAccent.brand : editor.uiColors.surface
-            border.width: check.visualFocus ? 2 : 1
-            border.color: check.visualFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+            border.width: check.visualFocus ? 3 : editor.increasedContrast ? 2 : 1
+            border.color: check.visualFocus ? (check.checked ? editor.uiAccent["on-brand"] : editor.focusOutline) : editor.controlOutline
             Text {
                 anchors.centerIn: parent
                 text: check.checked ? "✓" : ""
@@ -218,6 +249,7 @@ Item {
     component StudioSpin: Basic.SpinBox {
         font.pixelSize: 14
         id: spin
+        onActiveFocusChanged: if (activeFocus) editor.revealFocusedControl(spin)
         implicitHeight: editor.controlSize
         palette.text: editor.uiColors.text
         palette.buttonText: editor.uiColors.text
@@ -225,8 +257,8 @@ Item {
         background: Rectangle {
             radius: editor.controlRadius
             color: editor.uiColors.surface
-            border.width: spin.activeFocus ? 2 : 1
-            border.color: spin.activeFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+            border.width: spin.activeFocus ? 3 : editor.increasedContrast ? 2 : 1
+            border.color: spin.activeFocus ? editor.focusOutline : editor.controlOutline
         }
         up.indicator: Rectangle {
             x: spin.mirrored ? 0 : spin.width - width
@@ -250,6 +282,7 @@ Item {
     component StudioTextArea: Basic.TextArea {
         font.pixelSize: 14
         id: field
+        onActiveFocusChanged: if (activeFocus) editor.revealFocusedControl(field)
         padding: editor.space + 4
         color: editor.uiColors.text
         placeholderTextColor: editor.uiColors["text-soft"]
@@ -258,8 +291,8 @@ Item {
         background: Rectangle {
             radius: editor.controlRadius
             color: editor.uiColors.surface
-            border.width: field.activeFocus ? 2 : 1
-            border.color: field.activeFocus ? editor.uiColors["focus-ring"] : editor.uiColors.outline
+            border.width: field.activeFocus ? 3 : editor.increasedContrast ? 2 : 1
+            border.color: field.activeFocus ? editor.focusOutline : editor.controlOutline
         }
     }
     component SectionHeading: Label {
@@ -279,7 +312,8 @@ Item {
         background: Rectangle {
             radius: editor.sectionRadius
             color: editor.uiColors.surface
-            border.color: editor.uiColors.outline
+            border.width: editor.increasedContrast ? 2 : 1
+            border.color: editor.controlOutline
         }
     }
     Rectangle {
@@ -353,6 +387,7 @@ Item {
             text: editor.scopeManagement ? qsTr("Source: ") + preferenceSession.source + qsTr(" · Preview only") : ""
         }
         ScrollView {
+            id: settingsScroll
             objectName: "studioSettingsScroll"
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -443,6 +478,14 @@ Item {
                     Layout.alignment: Qt.AlignTop
                     spacing: 12
                 SectionHeading { text: qsTr("Appearance & layout") }
+                StudioCheck {
+                    objectName: "studioContrast"
+                    text: editor.hostHighContrast ? qsTr("Stronger contrast (host preference)") : qsTr("Stronger editor contrast")
+                    checked: editor.increasedContrast
+                    enabled: !editor.hostHighContrast
+                    onClicked: state.localContrast = checked
+                    Accessible.description: qsTr("Changes editor controls only. Not saved in the application profile.")
+                }
                 Label { text: qsTr("Appearance"); color: editor.uiColors.text }
                 StudioCombo {
                     objectName: "studioAppearance"
@@ -469,7 +512,7 @@ Item {
                     onActivated: editor.editField("radius",currentText)
                 }
                 StudioCheck { text: qsTr("Compact density"); checked: editor.draft.density === "compact"; onClicked: editor.editField("density",checked?"compact":"comfortable") }
-                StudioCheck { text: qsTr("Show toolbar"); checked: editor.draft.toolbar; onClicked: editor.editField("toolbar",checked) }
+                StudioCheck { objectName: "studioToolbarCheck"; text: qsTr("Show toolbar"); checked: editor.draft.toolbar; onClicked: editor.editField("toolbar",checked) }
                 StudioCheck { text: qsTr("Show status bar"); checked: editor.draft.statusBar; onClicked: editor.editField("statusBar",checked) }
                 SectionHeading { text: qsTr("Startup & behavior") }
                 StudioCheck { text: qsTr("Remember size"); checked: editor.draft.rememberSize; onClicked: editor.editField("rememberSize",checked) }
