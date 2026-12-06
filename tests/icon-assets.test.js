@@ -145,8 +145,9 @@ test("compact variants are explicit, paired and opt-in",()=>{
   }
 });
 
-test("loading motion is opt-in, name-scoped and has a reduced-motion override",()=>{
+test("loading motion defaults to static and requires an explicit no-preference media match",()=>{
   const css=readFileSync(new URL("../src/components.css",import.meta.url),"utf8");
-  assert.match(css,/gc-icon\[name="loading"\]\[data-gc-glyph-motion="busy"\]:not\(\[hidden\]\)/);
-  assert.match(css,/@media \(prefers-reduced-motion:reduce\) \{\s*\.gc-app gc-icon\[name="loading"\]\[data-gc-glyph-motion="busy"\] \{\s*animation:none/);
+  const selector='.gc-app gc-icon[name="loading"][data-gc-glyph-motion="busy"]:not([hidden])';
+  assert.ok(css.includes(selector+' {\n  display:inline-flex;\n  transform-origin:center;\n  animation:none;'));
+  assert.ok(css.includes('@media (prefers-reduced-motion:no-preference) {\n  '+selector+' {\n    animation:gc-glyph-busy-spin'));
 });

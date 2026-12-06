@@ -1370,13 +1370,13 @@
 .gc-app gc-icon[name="loading"][data-gc-glyph-motion="busy"]:not([hidden]) {
   display:inline-flex;
   transform-origin:center;
-  animation:gc-glyph-busy-spin 900ms linear infinite;
+  animation:none;
 }
 @keyframes gc-glyph-busy-spin {
   to { transform:rotate(360deg); }
 }
-@media (prefers-reduced-motion:reduce) {
-  .gc-app gc-icon[name="loading"][data-gc-glyph-motion="busy"] {
-    animation:none;
+@media (prefers-reduced-motion:no-preference) {
+  .gc-app gc-icon[name="loading"][data-gc-glyph-motion="busy"]:not([hidden]) {
+    animation:gc-glyph-busy-spin 900ms linear infinite;
   }
 }

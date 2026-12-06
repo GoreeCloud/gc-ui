@@ -32,12 +32,18 @@ const PURPOSE_KEYWORDS = Object.freeze({
   aiSummarize: "summary condense extract key points", aiGenerate: "create generation",
   aiChat: "assistant conversation", aiImage: "generated picture", aiModel: "model neural network",
   shield: "security privacy protection", lock: "private secure locked",
-  trash: "delete remove bin", restore: "recover undo deletion", search: "find lookup"
+  trash: "delete remove bin", restore: "recover undo deletion", search: "find lookup",
+  transactionHistory: "payment ledger account activity", paymentRequest: "invoice request money",
+  filePdf: "pdf document", fileVideo: "video document", fileScan: "scan document digitize",
+  pictureInPicture: "floating video pip", photoBurst: "burst sequence photos",
+  session: "login session account activity", shieldKey: "security key access",
+  aiHistory: "generation history", aiStop: "stop generation cancel response"
 });
 const normalizedSearch = value => value.normalize("NFKC").toLocaleLowerCase().trim();
 export function matchesStudioIcon(name, query) {
   const words=normalizedSearch(query).split(/\s+/).filter(Boolean);
-  const haystack=normalizedSearch([name,humanize(name),PURPOSE_KEYWORDS[name]||""].join(" "));
+  const base=name.replace(/(?:Compact|Filled)$/,"");
+  const haystack=normalizedSearch([name,humanize(name),PURPOSE_KEYWORDS[name]||PURPOSE_KEYWORDS[base]||""].join(" "));
   return words.every(word=>haystack.includes(word));
 }
 

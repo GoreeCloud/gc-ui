@@ -247,6 +247,6 @@ test("Studio glyph categories keep device, media and protection purposes distinc
 
 test("semantic icon lookup distinguishes actual actions and supports multiword intent", async()=>{
   const {matchesStudioIcon}=await import("../lab/studio-icon-library.js");
-  for(const [name,query] of [["banknote","cash currency"],["transfer","bank payment"],["recordVideo","video recording"],["captions","subtitles"],["albumLock","private album"],["aiSummarize","summary key points"],["volumeOff","mute audio"],["settings","configuration"],["photo","  Photograph  "]])assert.ok(matchesStudioIcon(name,query),name+":"+query);
-  for(const [name,query] of [["play","recording"],["refresh","bank payment"],["search","ai generation"],["folder","private album"],["aiPrompt","summary"]])assert.ok(!matchesStudioIcon(name,query),name+":"+query);
+  for(const [name,query] of [["banknote","cash currency"],["transfer","bank payment"],["recordVideo","video recording"],["captions","subtitles"],["albumLock","private album"],["aiSummarize","summary key points"],["volumeOff","mute audio"],["settings","configuration"],["photo","  Photograph  "],["albumLockCompact","private album compact"],["recordVideoCompact","video recording compact"],["banknoteCompact","cash currency compact"],["aiStop","cancel response"],["pictureInPicture","floating video"]])assert.ok(matchesStudioIcon(name,query),name+":"+query);
+  for(const [name,query] of [["play","recording"],["refresh","bank payment"],["search","ai generation"],["folder","private album"],["aiPrompt","summary"],["aiStop","playback"],["qrCodeCompact","private album"],["recordVideoCompact","playback"]])assert.ok(!matchesStudioIcon(name,query),name+":"+query);
 });

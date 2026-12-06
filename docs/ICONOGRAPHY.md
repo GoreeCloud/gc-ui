@@ -93,4 +93,17 @@ Run `python3 scripts/audit-compact-glyphs.py --output ../compact-qa --native ../
 
 ### Meaningful motion
 
-For an actual active loading state, use `<gc-icon name="loading" data-gc-glyph-motion="busy"></gc-icon>` inside an already labelled status/control in a `.gc-app` using the component CSS. The application owns the busy state, exposes appropriate text and `aria-busy` on its affected region, and removes the attribute when work finishes or fails. Animation is never automatic on other names or selected controls. Reduced-motion preference disables it completely; the static icon and status text remain. Do not use the spinner to simulate completed work or as the only feedback.
+For an actual active loading state, use `<gc-icon name="loading" data-gc-glyph-motion="busy"></gc-icon>` inside an already labelled status/control in a `.gc-app` using the component CSS. The application owns the busy state, exposes appropriate text and `aria-busy` on its affected region, and removes the attribute when work finishes or fails. Animation is never automatic on other names or selected controls. Motion defaults to static and runs only inside an explicit prefers-reduced-motion: no-preference media query; hidden, idle and unrelated glyphs do not animate. Reduced-motion preference disables it completely; the static icon and status text remain. Do not use the spinner to simulate completed work or as the only feedback.
+
+### Native Qt SVG qualification (development preview)
+
+The offline Qt 6 fixture loads only reviewed generated standalone SVGs with manifest SHA-256 checks, rejects invalid/animated SVGs and incorrect view boxes, and renders at 16, 24, 32 and 96px. It does not install a consumer or open a production window. Use an already qualified Qt installation:
+
+    cmake -S scripts/qt-glyph-audit -B ../qt-glyph-build -DCMAKE_PREFIX_PATH=/path/to/Qt/6.x/gcc_64
+    cmake --build ../qt-glyph-build
+    QT_QPA_PLATFORM=offscreen ../qt-glyph-build/gc-qt-glyph-audit ../native-glyphs ../qt-glyph-renders
+    python3 scripts/compare-qt-glyph-raster.py --qt ../qt-glyph-renders --output ../qt-compare
+
+The fixture output directories must be new. On Qt 6.12.0, 327 glyphs rendered successfully at all four sizes (1,308 cases). All 1,308 soft alpha-overlap comparisons passed their per-size thresholds; minimum overlap was 0.8878. Pairwise contact sheets were inspected at 24px. This is renderer-level evidence, not Qt Quick application integration, accessibility or physical-device acceptance. Continue to verify tint, DPI, semantic labels and actual application contexts.
+
+Compact and filled variants inherit the base glyph's intent search terms. New domain terms include payment requests, transaction ledgers, document scans, picture-in-picture, burst photos, AI generation history and cancellation. Search does not silently substitute unrelated meanings.

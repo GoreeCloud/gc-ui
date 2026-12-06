@@ -901,11 +901,11 @@ try {
     const state=JSON.parse(await browser.evaluate(
       '(()=>{const root=document.querySelector(".gc-app");const a=document.createElement("gc-icon");'+
       'a.setAttribute("name","loading");a.setAttribute("data-gc-glyph-motion","busy");root.append(a);'+
-      'const busy=getComputedStyle(a).animationName;a.removeAttribute("data-gc-glyph-motion");'+
+      'const busy=getComputedStyle(a).animationName;a.hidden=true;const hidden=getComputedStyle(a).animationName;a.hidden=false;a.removeAttribute("data-gc-glyph-motion");'+
       'const idle=getComputedStyle(a).animationName;a.setAttribute("data-gc-glyph-motion","busy");'+
       'a.setAttribute("name","home");const other=getComputedStyle(a).animationName;a.remove();'+
-      'return JSON.stringify({busy,idle,other});})()'));
-    assert.deepEqual(state,{busy:reducedMotion?"none":"gc-glyph-busy-spin",idle:"none",other:"none"});
+      'return JSON.stringify({busy,hidden,idle,other});})()'));
+    assert.deepEqual(state,{busy:reducedMotion?"none":"gc-glyph-busy-spin",hidden:"none",idle:"none",other:"none"});
   }
 
   // Verify real responsive workflow composition, not only source-level CSS.
