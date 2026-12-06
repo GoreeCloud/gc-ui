@@ -66,3 +66,15 @@ if(GWF_BUILD_OWNER_LOCAL_PACKAGE)
   install(FILES ../../../../tokens/gc.tokens.json DESTINATION "${GWF_SHARE}/tokens" COMPONENT WindowStudioPreview)
   install(FILES ../../../../LICENSE DESTINATION "${GWF_SHARE}" COMPONENT WindowStudioPreview)
 endif()
+
+# Native result-returning move/resize bridge; trusted host binds before show.
+add_library(gwf_system_geometry STATIC SystemGeometryAdapter.h)
+set_target_properties(gwf_system_geometry PROPERTIES LINKER_LANGUAGE CXX)
+target_link_libraries(gwf_system_geometry PUBLIC Qt6::Quick)
+add_executable(tst_system_geometry tst_system_geometry.cpp)
+target_link_libraries(tst_system_geometry PRIVATE gwf_system_geometry Qt6::Test)
+target_compile_definitions(tst_system_geometry PRIVATE
+  GWF_WINDOW="${CMAKE_CURRENT_SOURCE_DIR}/../GcWindow.qml"
+  GWF_TOKENS="${CMAKE_CURRENT_SOURCE_DIR}/../../../../tokens/gc.tokens.json")
+add_test(NAME system_geometry COMMAND tst_system_geometry)
+set_tests_properties(system_geometry PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 30)
