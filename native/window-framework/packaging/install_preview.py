@@ -4,6 +4,9 @@ No system changes, runtime launch, trust provisioning or production authorizatio
 Trusted owner-controlled ancestors and cooperating same-UID processes required.
 """
 import argparse
+import base64
+import binascii
+import hmac
 from contextlib import contextmanager
 import fcntl
 import gzip
@@ -135,7 +138,25 @@ def parse_package(data,ref,qt_lib):
     if m["files"]!=expected: raise ValueError("manifest payload mismatch")
     return files
 
-def verify(p,archive,signature,trust,ref,digest,qt_lib):
+def validate_signer(keys,expected_fingerprint):
+    """One independently pinned Ed25519 key; no options, wildcards or aliases."""
+    if not isinstance(expected_fingerprint,str) or not re.fullmatch(r"SHA256:[A-Za-z0-9+/]{43}",expected_fingerprint):
+        raise ValueError("independently approved signer fingerprint required")
+    if len(keys)>4096 or keys.count(b"\n")!=1 or not keys.endswith(b"\n"):
+        raise ValueError("exactly one signer entry required")
+    # Only the canonical principal, algorithm and public-key blob are accepted.
+    match=re.fullmatch(rb"window-studio-preview ssh-ed25519 ([A-Za-z0-9+/]{68})\n",keys)
+    if not match: raise ValueError("invalid Studio signer entry")
+    try: blob=base64.b64decode(match[1],validate=True)
+    except binascii.Error: raise ValueError("invalid public key encoding") from None
+    if len(blob)!=51 or blob[:19]!=b"\x00\x00\x00\x0bssh-ed25519\x00\x00\x00\x20" or base64.b64encode(blob)!=match[1]:
+        raise ValueError("invalid Ed25519 public key")
+    actual="SHA256:"+base64.b64encode(hashlib.sha256(blob).digest()).decode("ascii").rstrip("=")
+    if not hmac.compare_digest(actual,expected_fingerprint):
+        raise ValueError("signer fingerprint mismatch")
+    return actual
+
+def verify(p,archive,signature,trust,ref,digest,qt_lib,signer_fingerprint):
     if not re.fullmatch(r"[0-9a-f]{40}",ref) or not re.fullmatch(r"[0-9a-f]{64}",digest):
         raise ValueError("exact reviewed source and archive digest required")
     paths=[Path(x) for x in (archive,signature,trust)]
@@ -148,7 +169,8 @@ def verify(p,archive,signature,trust,ref,digest,qt_lib):
     data=read_private(paths[0],LIMIT)
     if sha(data)!=digest: raise ValueError("archive digest mismatch")
     sig=read_private(paths[1],16384)
-    keys=read_private(paths[2],65536)
+    keys=read_private(paths[2],4096)
+    validate_signer(keys,signer_fingerprint)
     # Verify exact buffered archive, with copies of independent trust and signature.
     with tempfile.TemporaryDirectory(prefix=".verify-",dir=p) as t:
         t=Path(t)
@@ -177,12 +199,12 @@ def check_retained(dest,files):
         if read_private(dest/name,LIMIT,0o700 if name==BINARY else 0o600)!=blob:
             raise ValueError("retained bytes changed")
 
-def activate(prefix,archive,signature,trust,ref,digest,expected_current):
+def activate(prefix,archive,signature,trust,ref,digest,expected_current,signer_fingerprint):
     with locked(prefix) as p:
         if current(p)!=expected_current: raise ValueError("stale current pointer")
         qt_lib=Path.home()/"Qt/6.12.0/gcc_64/lib"
         if not (qt_lib/"libQt6Core.so.6").is_file(): raise ValueError("external SDK unavailable")
-        files=verify(p,archive,signature,trust,ref,digest,qt_lib)
+        files=verify(p,archive,signature,trust,ref,digest,qt_lib,signer_fingerprint)
         release="release-"+ref+"-"+digest
         dest=p/release
         if os.path.lexists(dest):
@@ -224,12 +246,12 @@ def main():
         s=subs.add_parser(name);s.add_argument("--prefix",required=True)
         if name in ("activate","deactivate"): s.add_argument("--expected-current",required=True)
         if name=="activate":
-            for arg in ("archive","signature","trust","source-ref","archive-sha256"): s.add_argument("--"+arg,required=True)
+            for arg in ("archive","signature","trust","source-ref","archive-sha256","signer-fingerprint"): s.add_argument("--"+arg,required=True)
     a=parser.parse_args()
     if a.action=="init": initialize(a.prefix)
     elif a.action=="status": print(status(a.prefix))
     elif a.action=="deactivate": deactivate(a.prefix,a.expected_current)
-    else: print(activate(a.prefix,a.archive,a.signature,a.trust,a.source_ref,a.archive_sha256,a.expected_current))
+    else: print(activate(a.prefix,a.archive,a.signature,a.trust,a.source_ref,a.archive_sha256,a.expected_current,a.signer_fingerprint))
 
 if __name__=="__main__":
     try: main()
