@@ -73,36 +73,46 @@ Window {
                             onPressed: shell.startSystemMove()
                         }
                     }
-                    CommandNode {
-                        objectName: "gwfDismiss"
-                        actionName: qsTr("Close window")
-                        faceColor: shell.nodeColors.crimson
-                        focusColor: shell.colors["focus-ring"]
-                        faceSize: shell.nodeFace
-                        targetSize: shell.nodeTarget
-                        onClicked: shell.close()
-                    }
-                    CommandNode {
-                        objectName: "gwfDock"
-                        actionName: qsTr("Minimize window")
-                        faceColor: shell.nodeColors.amber
-                        focusColor: shell.colors["focus-ring"]
-                        faceSize: shell.nodeFace
-                        targetSize: shell.nodeTarget
-                        onClicked: shell.showMinimized()
-                    }
-                    CommandNode {
-                        objectName: "gwfExpand"
-                        actionName: shell.visibility === Window.Maximized ? qsTr("Restore window") : qsTr("Maximize window")
-                        faceColor: shell.nodeColors.teal
-                        focusColor: shell.colors["focus-ring"]
-                        faceSize: shell.nodeFace
-                        targetSize: shell.nodeTarget
-                        onClicked: {
-                            if (shell.visibility === Window.Maximized)
-                                shell.showNormal()
-                            else
-                                shell.showMaximized()
+                    RowLayout {
+                        objectName: "gwfCommandGroup"
+                        spacing: 0
+                        layoutDirection: Qt.LeftToRight
+                        LayoutMirroring.enabled: false
+                        LayoutMirroring.childrenInherit: true
+                        Layout.preferredWidth: shell.nodeTarget * 3
+                        Layout.minimumWidth: shell.nodeTarget * 3
+                        Layout.maximumWidth: shell.nodeTarget * 3
+                        CommandNode {
+                            objectName: "gwfDismiss"
+                            actionName: qsTr("Close window")
+                            faceColor: shell.nodeColors.crimson
+                            focusColor: shell.colors["focus-ring"]
+                            faceSize: shell.nodeFace
+                            targetSize: shell.nodeTarget
+                            onClicked: shell.close()
+                        }
+                        CommandNode {
+                            objectName: "gwfDock"
+                            actionName: qsTr("Minimize window")
+                            faceColor: shell.nodeColors.amber
+                            focusColor: shell.colors["focus-ring"]
+                            faceSize: shell.nodeFace
+                            targetSize: shell.nodeTarget
+                            onClicked: shell.showMinimized()
+                        }
+                        CommandNode {
+                            objectName: "gwfExpand"
+                            actionName: shell.visibility === Window.Maximized ? qsTr("Restore window") : qsTr("Maximize window")
+                            faceColor: shell.nodeColors.teal
+                            focusColor: shell.colors["focus-ring"]
+                            faceSize: shell.nodeFace
+                            targetSize: shell.nodeTarget
+                            onClicked: {
+                                if (shell.visibility === Window.Maximized)
+                                    shell.showNormal()
+                                else
+                                    shell.showMaximized()
+                            }
                         }
                     }
                 }
