@@ -42,7 +42,7 @@ Item {
     readonly property int space: parseInt(designTokens.foundations.space["2"])
     readonly property var nodes: designTokens.windowCommandNodes.colors[scheme]
     readonly property bool compactPreview: draft.style === "compact" || draft.density === "compact"
-    readonly property bool styleFallback: draft.style !== "standard" && draft.style !== "compact"
+    readonly property bool styleFallback: ["standard", "compact", "unified"].indexOf(draft.style) < 0
     implicitWidth: 860
     implicitHeight: 720
     QtObject {
@@ -418,46 +418,58 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 12
                         spacing: editor.compactPreview ? 4 : 10
-                        RowLayout {
+                        Rectangle {
+                            objectName: "studioSampleHeader"
                             Layout.fillWidth: true
-                            layoutDirection: Qt.LeftToRight
-                            LayoutMirroring.enabled: false
-                            LayoutMirroring.childrenInherit: true
-                            Label { text: qsTr("Sample window"); color: editor.colors.text; Layout.fillWidth: true }
-                            RowLayout {
-                                objectName: "studioSampleCommandGroup"
-                                spacing: 0
-                                layoutDirection: Qt.LeftToRight
-                                LayoutMirroring.enabled: false
-                                LayoutMirroring.childrenInherit: true
-                                Repeater {
-                                    model: [editor.nodes.crimson, editor.nodes.amber, editor.nodes.teal]
-                                    Item {
-                                        required property var modelData
-                                        objectName: "studioSampleCommandTarget" + index
-                                        required property int index
-                                        Layout.preferredWidth: parseInt(editor.designTokens.windowCommandNodes.hitTarget)
-                                        Layout.preferredHeight: Layout.preferredWidth
-                                        Rectangle {
-                                            objectName: "studioSampleCommandFace" + parent.index
-                                            anchors.centerIn: parent
-                                            width: parseInt(editor.designTokens.windowCommandNodes.faceDiameter)
-                                            height: width
-                                            radius: width / 2
-                                            color: parent.modelData
+                            Layout.preferredHeight: sampleHeaderLayout.implicitHeight
+                            color: editor.draft.style === "unified" ? editor.colors["surface-tonal"] : "transparent"
+                            radius: editor.draft.style === "unified" ? editor.controlRadius : 0
+                            ColumnLayout {
+                                id: sampleHeaderLayout
+                                anchors.fill: parent
+                                spacing: editor.draft.style === "unified" ? 4 : (editor.compactPreview ? 4 : 10)
+                                RowLayout {
+                                    Layout.fillWidth: true
+                                    layoutDirection: Qt.LeftToRight
+                                    LayoutMirroring.enabled: false
+                                    LayoutMirroring.childrenInherit: true
+                                    Label { text: qsTr("Sample window"); color: editor.colors.text; Layout.fillWidth: true }
+                                    RowLayout {
+                                        objectName: "studioSampleCommandGroup"
+                                        spacing: 0
+                                        layoutDirection: Qt.LeftToRight
+                                        LayoutMirroring.enabled: false
+                                        LayoutMirroring.childrenInherit: true
+                                        Repeater {
+                                            model: [editor.nodes.crimson, editor.nodes.amber, editor.nodes.teal]
+                                            Item {
+                                                required property var modelData
+                                                objectName: "studioSampleCommandTarget" + index
+                                                required property int index
+                                                Layout.preferredWidth: parseInt(editor.designTokens.windowCommandNodes.hitTarget)
+                                                Layout.preferredHeight: Layout.preferredWidth
+                                                Rectangle {
+                                                    objectName: "studioSampleCommandFace" + parent.index
+                                                    anchors.centerIn: parent
+                                                    width: parseInt(editor.designTokens.windowCommandNodes.faceDiameter)
+                                                    height: width
+                                                    radius: width / 2
+                                                    color: parent.modelData
+                                                }
+                                                // Geometry-only sample: never expose fake OS actions.
+                                            }
                                         }
-                                        // Geometry-only sample: never expose fake OS actions.
                                     }
                                 }
+                                Rectangle {
+                                    visible: editor.draft.toolbar
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 26
+                                    radius: parseInt(editor.designTokens.foundations.radius.sm)
+                                    color: editor.draft.style === "unified" ? "transparent" : editor.colors["surface-tonal"]
+                                    Label { anchors.centerIn: parent; text: qsTr("Toolbar"); color: editor.colors.text }
+                                }
                             }
-                        }
-                        Rectangle {
-                            visible: editor.draft.toolbar
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 26
-                            radius: parseInt(editor.designTokens.foundations.radius.sm)
-                            color: editor.colors["surface-tonal"]
-                            Label { anchors.centerIn: parent; text: qsTr("Toolbar"); color: editor.colors.text }
                         }
                         Label {
                             Layout.fillWidth: true
