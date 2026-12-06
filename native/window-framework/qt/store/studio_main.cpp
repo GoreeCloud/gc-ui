@@ -18,9 +18,22 @@
 int main(int argc,char **argv) {
     QGuiApplication app(argc,argv);
     app.setApplicationName("GoreeCloud Window Studio Preview");
+    app.setApplicationVersion("0.1.0-dev.1");
+#ifdef GWF_INSTALLED_PREVIEW
+    // Resolve application assets relative to this executable, not the build tree or cwd.
+    const QDir data(QDir(app.applicationDirPath()).absoluteFilePath("../share/gwf-window-studio"));
+    const QString profileModule=data.absoluteFilePath("native/window-framework/profile.mjs");
+    const QString studioWindow=data.absoluteFilePath("native/window-framework/qt/StudioWindow.qml");
+    const QString tokenFile=data.absoluteFilePath("tokens/gc.tokens.json");
+#else
+    const QString profileModule=QStringLiteral(GWF_PROFILE_MODULE);
+    const QString studioWindow=QStringLiteral(GWF_STUDIO_WINDOW);
+    const QString tokenFile=QStringLiteral(GWF_TOKENS);
+#endif
     QCommandLineParser cli;
     cli.setApplicationDescription("Experimental dedicated local preview; no production profiles.");
     cli.addHelpOption();
+    cli.addVersionOption();
     QCommandLineOption rootOption("profile-root","Existing trusted owner-only preview directory, not an application profile directory.","directory");
     QCommandLineOption smoke("smoke-test","Start the temporary preview and exit after startup verification.");
     cli.addOption(rootOption); cli.addOption(smoke); cli.process(app);
@@ -47,10 +60,10 @@ int main(int argc,char **argv) {
         if(!temporary->isValid()) return 2;
         root=temporary->path();
     }
-    Gwf::StudioScopeSession session(root,GWF_PROFILE_MODULE);
+    Gwf::StudioScopeSession session(root,profileModule);
     if(!cli.isSet(smoke)) session.inspectLaunchers(QStandardPaths::standardLocations(QStandardPaths::ApplicationsLocation));
     if(!session.reload()) { qCritical("Preview profile unavailable"); return 3; }
-    QFile tokens(GWF_TOKENS);
+    QFile tokens(tokenFile);
     if(!tokens.open(QIODevice::ReadOnly) || tokens.size()>1048576) return 4;
     auto design=QJsonDocument::fromJson(tokens.readAll());
     if(!design.isObject()) return 4;
@@ -61,7 +74,7 @@ int main(int argc,char **argv) {
         {"temporarySession",bool(temporary)},
         {"scopeManagement",true}
     });
-    engine.load(QUrl::fromLocalFile(GWF_STUDIO_WINDOW));
+    engine.load(QUrl::fromLocalFile(studioWindow));
     if(engine.rootObjects().size()!=1) return 5;
     auto *window=qobject_cast<QQuickWindow*>(engine.rootObjects().first());
     if(!window || !window->findChild<QObject*>("studioEditor")) return 5;
