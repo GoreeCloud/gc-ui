@@ -78,3 +78,13 @@ target_compile_definitions(tst_system_geometry PRIVATE
   GWF_TOKENS="${CMAKE_CURRENT_SOURCE_DIR}/../../../../tokens/gc.tokens.json")
 add_test(NAME system_geometry COMMAND tst_system_geometry)
 set_tests_properties(system_geometry PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 30)
+
+# Isolated profile-backed consumer reference, never an installed product.
+add_executable(tst_consumer_window tst_consumer_window.cpp)
+target_link_libraries(tst_consumer_window PRIVATE gwf_system_geometry gwf_profile_session Qt6::Test)
+target_compile_definitions(tst_consumer_window PRIVATE
+  GWF_CONSUMER="${CMAKE_CURRENT_SOURCE_DIR}/ConsumerFixture.qml"
+  GWF_PROFILE_MODULE="${CMAKE_CURRENT_SOURCE_DIR}/../../profile.mjs"
+  GWF_TOKENS="${CMAKE_CURRENT_SOURCE_DIR}/../../../../tokens/gc.tokens.json")
+add_test(NAME consumer_window COMMAND tst_consumer_window)
+set_tests_properties(consumer_window PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 40)
