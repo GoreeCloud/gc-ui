@@ -1,5 +1,6 @@
 #include "ProfileSession.h"
 #include "StudioScopeSession.h"
+#include <QDir>
 #include <QtTest>
 #include <QTemporaryDir>
 #include <QQmlEngine>
@@ -217,6 +218,62 @@ private slots:
     QCOMPARE(store.listRecovery("preview-files").entries.first().revision,retired.revision);
     QCOMPARE(store.restoreRecovery("preview-files",name,retired.revision,g.revision).status,QString("conflict"));
     QVERIFY(!restore(true));
+ }
+ void applicationRegistry(){
+    QTemporaryDir dir, launchers, second; QVERIFY(dir.isValid() && launchers.isValid() && second.isValid());
+    auto make=[&](const QString &path){
+        QFile file(path);
+        if(!file.open(QIODevice::WriteOnly)) return false;
+        // Deliberately untrusted, not parsed or launched.
+        return file.write("Exec=not-a-real-command\\n")>0;
+    };
+    QVERIFY(make(launchers.filePath("com.goreecloud.files.desktop")));
+    QVERIFY(make(second.filePath("com.goreecloud.files.desktop")));
+    QVERIFY(make(launchers.filePath("com.goreecloud.Index.desktop")));
+    QVERIFY(make(launchers.filePath("unregistered.desktop")));
+    QVERIFY(QFile::link(launchers.filePath("unregistered.desktop"),launchers.filePath("goreecloud-uninstaller.desktop")));
+    QVERIFY(QDir(launchers.path()).mkdir("com.goreecloud.Terminal.desktop"));
+    Gwf::StudioScopeSession session(dir.path(),GWF_PROFILE_MODULE);
+    QVERIFY(session.reload());
+    session.inspectLaunchers({launchers.path(),second.path(),launchers.path()});
+    const auto rows=session.applicationCatalog();
+    QCOMPARE(rows.size(),9);
+    QMap<QString,QVariantMap> byId;
+    for(const auto &row:rows){
+        const auto m=row.toMap();
+        QVERIFY(!m.value("productionQualified").toBool());
+        byId.insert(m.value("id").toString(),m);
+    }
+    QCOMPARE(byId.value("files").value("observation").toString(),QString("multiple-launchers"));
+    QCOMPARE(byId.value("index").value("observation").toString(),QString("launcher-present"));
+    QCOMPARE(byId.value("uninstaller").value("observation").toString(),QString("unsafe-launcher"));
+    QCOMPARE(byId.value("terminal").value("observation").toString(),QString("unsafe-launcher"));
+    QCOMPARE(byId.value("gallery").value("observation").toString(),QString("preview-only"));
+    QCOMPARE(byId.value("ai").value("observation").toString(),QString("not-observed"));
+    QVERIFY(!byId.contains("unregistered"));
+    QVERIFY(!session.selectScope("index"));
+    QVERIFY(!session.selectScope("files"));
+    QVERIFY(!session.selectScope("com.goreecloud.files.desktop"));
+    QVERIFY(session.selectScope("preview-files"));
+    QVERIFY(session.save(R"({"version":1,"radius":"lg"})"));
+    ProfileStore store(dir.path(),GWF_PROFILE_MODULE);
+    QCOMPARE(store.read("files").status,QString("missing"));
+    QCOMPARE(store.read("index").status,QString("missing"));
+    QQmlEngine engine;
+    QQmlComponent component(&engine,QUrl::fromLocalFile(GWF_STUDIO_WINDOW));
+    QFile tokens(GWF_TOKENS); QVERIFY(tokens.open(QIODevice::ReadOnly));
+    QScopedPointer<QObject> root(component.createWithInitialProperties({
+        {"preferenceSession",QVariant::fromValue(static_cast<QObject*>(&session))},
+        {"designTokens",QJsonDocument::fromJson(tokens.readAll()).toVariant()},
+        {"scopeManagement",true}
+    }));
+    QVERIFY2(root,qPrintable(component.errorString()));
+    auto *editor=root->findChild<QObject*>("studioEditor"); QVERIFY(editor);
+    auto *window=qobject_cast<QQuickWindow*>(root.data()); QVERIFY(window); window->showNormal();
+    QVERIFY(invoke(editor,"reviewApplications"));
+    auto *dialog=root->findChild<QObject*>("studioRegistryDialog"); QVERIFY(dialog);
+    QTRY_VERIFY(dialog->property("visible").toBool());
+    QCOMPARE(session.scope(),QString("preview-files"));
  }
  void realConflict(){
     QTemporaryDir dir; QVERIFY(dir.isValid());
