@@ -23,6 +23,18 @@ Item {
             property bool rtlFixture: false
             LayoutMirroring.enabled: rtlFixture
             LayoutMirroring.childrenInherit: true
+            property alias testAdapter: fixtureAdapter
+            QtObject {
+                id: fixtureAdapter
+                property bool ready: true
+                property bool accepted: false
+                property int moves: 0
+                property int resizes: 0
+                property int lastEdges: 0
+                function beginMove() { moves++; return accepted }
+                function beginResize(edges) { resizes++; lastEdges=edges; return accepted }
+            }
+            hostGeometryAdapter: fixtureAdapter
             title: "Synthetic window fixture"
             designTokens: fixtureTokens
             statusText: "Fixture ready"
@@ -131,6 +143,46 @@ Item {
             veto = false
             close.clicked()
             tryCompare(w, "visible", false)
+        }
+        function test_geometryRequestBoundary() {
+            const noAdapter=createTemporaryObject(windowComponent,null,{hostCustomChromeQualified:true,hostGeometryAdapter:null})
+            verify(noAdapter !== null)
+            verify(!noAdapter.customChrome)
+            verify(!noAdapter.requestSystemGeometry("move",0))
+            const w=createTemporaryObject(windowComponent,null,{hostCustomChromeQualified:true,statusBarVisible:false})
+            verify(w !== null)
+            verify(!w.requestSystemGeometry("move",0))
+            compare(w.testAdapter.moves,0)
+            w.show()
+            tryCompare(w,"visibility",Window.Windowed)
+            const initial=[w.x,w.y,w.width,w.height]
+            let refused=[]
+            w.geometryRequestRefused.connect(function(operation){refused.push(operation)})
+            verify(!w.requestSystemGeometry("invalid",0))
+            verify(!w.requestSystemGeometry("resize",Qt.LeftEdge | Qt.RightEdge))
+            compare(w.testAdapter.resizes,0)
+            verify(!w.requestSystemGeometry("move",0))
+            compare(w.testAdapter.moves,1)
+            compare(refused,["move"])
+            verify(w.geometryFeedback.length>0)
+            verify(findChild(w,"gwfGeometryFeedback").visible)
+            compare([w.x,w.y,w.width,w.height],initial)
+            verify(!w.requestSystemGeometry("resize",Qt.RightEdge | Qt.BottomEdge))
+            compare(w.testAdapter.lastEdges,Qt.RightEdge | Qt.BottomEdge)
+            compare(refused,["move","resize"])
+            w.testAdapter.accepted=true
+            verify(w.requestSystemGeometry("move",0))
+            compare(w.geometryFeedback,"")
+            verify(!findChild(w,"gwfGeometryFeedback").visible)
+            verify(w.requestSystemGeometry("resize",Qt.LeftEdge))
+            compare([w.x,w.y,w.width,w.height],initial)
+            w.showMaximized()
+            tryCompare(w,"visibility",Window.Maximized)
+            const calls=w.testAdapter.moves+w.testAdapter.resizes
+            verify(!w.requestSystemGeometry("move",0))
+            verify(!w.requestSystemGeometry("resize",Qt.LeftEdge))
+            compare(w.testAdapter.moves+w.testAdapter.resizes,calls)
+            w.close()
         }
         function test_contrastFallback() {
             const w = createTemporaryObject(windowComponent, null, {hostCustomChromeQualified:true, highContrast:true})
