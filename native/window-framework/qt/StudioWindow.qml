@@ -21,6 +21,7 @@ GcWindow {
         designTokens: host.designTokens
         preferenceSession: host.preferenceSession
         systemDark: host.darkMode
+        hostHighContrast: host.highContrast
         scopeManagement: host.scopeManagement
         onDiscardCloseConfirmed: {
             studio.revertDraft()
