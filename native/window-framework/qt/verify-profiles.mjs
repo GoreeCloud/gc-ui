@@ -17,6 +17,7 @@ try {
     "native/window-framework/qt/CommandNode.qml",
     "native/window-framework/qt/ProfiledWindow.qml",
     "native/window-framework/qt/StudioEditor.qml",
+    "native/window-framework/qt/WorkspacePanes.qml",
     "native/window-framework/qt/tests/tst_window.qml"
   ];
   for (const file of sources) {
@@ -26,6 +27,7 @@ try {
   const tests = join(temp,"native/window-framework/qt/tests");
   copyFileSync(join(root,"native/window-framework/qt/profile-tests/tst_profiled.qml"),join(tests,"tst_profiled.qml"));
   copyFileSync(join(root,"native/window-framework/qt/profile-tests/tst_studio.qml"),join(tests,"tst_studio.qml"));
+  copyFileSync(join(root,"native/window-framework/qt/profile-tests/tst_workspace.qml"),join(tests,"tst_workspace.qml"));
   const tokens = JSON.parse(readFileSync(join(root,"tokens/gc.tokens.json"),"utf8"));
   writeFileSync(join(tests,"CanonicalFixture.js"),".pragma library\nvar tokens = "+JSON.stringify(tokens)+"\n");
   const run = spawnSync(runner,["-input",tests,"-o","-,txt"],{
