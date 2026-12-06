@@ -12,6 +12,15 @@ Item {
             height: 740
             designTokens: Tokens.tokens
             preferenceSession: QtObject {
+                property string scope: "global"
+                property var scopes: ["global","preview-files","preview-gallery","window-studio-preview"]
+                property string source: "defaults"
+                function selectScope(target) {
+                    if (scopes.indexOf(target) < 0) return false
+                    scope = target
+                    profileText = '{"version":1}'
+                    return true
+                }
                 property string profileText: '{"version":1,"radius":"lg"}'
                 property string status: "ok"
                 property bool ready: true
@@ -72,6 +81,52 @@ Item {
             verify(pos.x >= 0 && pos.x + save.width <= e.width)
             verify(pos.y >= 0 && pos.y + save.height <= e.height)
             verify(scroll.contentHeight > scroll.height)
+        }
+        function test_responsiveScopes() {
+            const e = createTemporaryObject(fixture,parent,{width:448,height:388,scopeManagement:true})
+            verify(e !== null)
+            const scroll=findChild(e,"studioSettingsScroll")
+            const save=findChild(e,"studioSave")
+            const scope=findChild(e,"studioScopeChoice")
+            const preview=findChild(e,"studioPreviewPane")
+            const settings=findChild(e,"studioSettingsPane")
+            verify(scroll && save && scope && preview && settings)
+            verify(!e.splitWorkspace)
+            tryVerify(function(){return scroll.height > 30 && !preview.visible})
+            const pos=save.mapToItem(e,0,0)
+            verify(pos.x >= 0 && pos.x+save.width <= e.width && pos.y+save.height <= e.height)
+            compare(scope.currentText,"global")
+            compare(scope.displayText,"Global defaults")
+            verify(!e.previewExpanded)
+            const toggle=findChild(e,"studioPreviewToggle")
+            verify(toggle && toggle.visible)
+            toggle.clicked()
+            verify(e.previewExpanded)
+            tryVerify(function(){return preview.visible && settings.y >= preview.y + preview.height})
+            toggle.clicked()
+            verify(!e.previewExpanded)
+            verify(e.editField("radius","sm"))
+            scope.activated(1)
+            const dialog=findChild(e,"studioScopeDialog")
+            tryVerify(function(){return dialog.visible})
+            compare(scope.currentText,"global")
+            dialog.reject()
+            compare(e.preferenceSession.scope,"global")
+            verify(e.dirty)
+            scope.activated(1)
+            dialog.accept()
+            compare(e.preferenceSession.scope,"preview-files")
+            compare(scope.currentText,"preview-files")
+            compare(scope.displayText,"Files — preview")
+            verify(!e.dirty)
+            e.width=1080
+            e.height=700
+            verify(e.splitWorkspace)
+            verify(e.previewExpanded)
+            tryVerify(function(){return settings.x >= preview.x+preview.width && settings.y === preview.y})
+            e.width=448
+            tryVerify(function(){return settings.y >= preview.y+preview.height})
+            compare(e.preferenceSession.scope,"preview-files")
         }
         function test_draftIsolation() {
             const e = createTemporaryObject(fixture, parent)
