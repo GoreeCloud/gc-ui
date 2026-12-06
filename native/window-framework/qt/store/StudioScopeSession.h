@@ -1,13 +1,15 @@
 #pragma once
 #include "ProfileStore.h"
+#include "ApplicationRegistry.h"
 #include <QObject>
 #include <QStringList>
 #include <QVariantMap>
 namespace Gwf {
-// Developer-preview authority only. No installed application discovery or live root selection.
+// Developer-preview authority only. Read-only launcher observations grant no live scope.
 class StudioScopeSession final : public QObject {
     Q_OBJECT
     Q_PROPERTY(QStringList scopes READ scopes CONSTANT)
+    Q_PROPERTY(QVariantList applicationCatalog READ applicationCatalog NOTIFY changed)
     Q_PROPERTY(QString scope READ scope NOTIFY changed)
     Q_PROPERTY(QString profileText READ profileText NOTIFY changed)
     Q_PROPERTY(QString source READ source NOTIFY changed)
@@ -16,7 +18,10 @@ class StudioScopeSession final : public QObject {
     Q_PROPERTY(bool ready READ ready NOTIFY changed)
 public:
     StudioScopeSession(QString root, QString module, QObject *parent=nullptr);
-    QStringList scopes() const { return {"global","preview-files","preview-gallery","window-studio-preview"}; }
+    QStringList scopes() const { return ApplicationRegistry::previewScopes(); }
+    QVariantList applicationCatalog() const { return catalog; }
+    // Trusted host only; never exposed as a QML invokable.
+    void inspectLaunchers(const QStringList &directories);
     QString scope() const { return active; }
     QString profileText() const { return text; }
     QString source() const { return origin; }
@@ -33,6 +38,7 @@ signals:
     void changed();
 private:
     ProfileStore store;
+    QVariantList catalog=ApplicationRegistry::discover({});
     QString active="window-studio-preview";
     QString text=QStringLiteral("{\"version\":1}");
     QString origin, state="not-loaded", revision, inheritedRevision, recovery;
