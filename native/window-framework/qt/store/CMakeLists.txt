@@ -40,3 +40,29 @@ endforeach()
 add_test(NAME studio_host COMMAND tst_studio_host)
 add_test(NAME studio_smoke COMMAND gwf_window_studio_preview --smoke-test)
 set_tests_properties(studio_host studio_smoke PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software" TIMEOUT 30)
+
+# Opt-in owner-local preview only: exact external Qt dependency, no SDK redistribution.
+option(GWF_BUILD_OWNER_LOCAL_PACKAGE "Build an owner-local Studio preview archive payload" OFF)
+if(GWF_BUILD_OWNER_LOCAL_PACKAGE)
+  if(NOT CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|amd64)$")
+    message(FATAL_ERROR "Owner-local preview intended for Linux x86-64 only")
+  endif()
+  get_filename_component(GWF_QT_LIB "${Qt6_DIR}/../.." REALPATH)
+  if(NOT IS_ABSOLUTE "${GWF_QT_LIB}" OR NOT EXISTS "${GWF_QT_LIB}/libQt6Core.so.6")
+    message(FATAL_ERROR "Exact external Qt library directory unavailable")
+  endif()
+  add_executable(gwf_studio_package studio_main.cpp)
+  target_link_libraries(gwf_studio_package PRIVATE gwf_profile_session Qt6::Quick)
+  target_compile_definitions(gwf_studio_package PRIVATE GWF_INSTALLED_PREVIEW=1)
+  set_target_properties(gwf_studio_package PROPERTIES
+    OUTPUT_NAME gwf-window-studio-preview
+    INSTALL_RPATH "${GWF_QT_LIB}"
+    INSTALL_RPATH_USE_LINK_PATH FALSE)
+  set(GWF_SHARE "share/gwf-window-studio")
+  install(TARGETS gwf_studio_package RUNTIME DESTINATION bin COMPONENT WindowStudioPreview)
+  install(FILES ../StudioWindow.qml ../StudioEditor.qml ../GcWindow.qml ../CommandNode.qml
+    DESTINATION "${GWF_SHARE}/native/window-framework/qt" COMPONENT WindowStudioPreview)
+  install(FILES ../../profile.mjs DESTINATION "${GWF_SHARE}/native/window-framework" COMPONENT WindowStudioPreview)
+  install(FILES ../../../../tokens/gc.tokens.json DESTINATION "${GWF_SHARE}/tokens" COMPONENT WindowStudioPreview)
+  install(FILES ../../../../LICENSE DESTINATION "${GWF_SHARE}" COMPONENT WindowStudioPreview)
+endif()
