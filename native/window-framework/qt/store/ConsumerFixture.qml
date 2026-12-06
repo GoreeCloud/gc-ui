@@ -19,7 +19,21 @@ Gwf.StoredWindow {
         text: qsTr("Synthetic workspace • no files are accessed")
         color: fixture.colors.text
     }
-    bodyComponent: ColumnLayout {
+    bodyComponent: Gwf.WorkspacePanes {
+        designTokens: fixture.designTokens
+        darkMode: fixture.darkMode
+        highContrast: fixture.highContrast
+        navigationComponent: ColumnLayout {
+            Label { text: qsTr("Workspace"); color: fixture.colors.text; font.bold: true }
+            Label { text: qsTr("Example folder"); color: fixture.colors["text-soft"] }
+            Item { Layout.fillHeight: true }
+        }
+        inspectorComponent: ColumnLayout {
+            Label { text: qsTr("Details"); color: fixture.colors.text; font.bold: true }
+            Label { text: qsTr("Synthetic document"); color: fixture.colors["text-soft"] }
+            Item { Layout.fillHeight: true }
+        }
+        contentComponent: ColumnLayout {
         spacing: 12
         Label {
             text: qsTr("Profile-backed consumer")
@@ -48,5 +62,6 @@ Gwf.StoredWindow {
             onClicked: fixture.rememberCurrentSize()
         }
     }
+        }
     statusText: qsTr("Isolated qualification")
 }
