@@ -30,6 +30,49 @@ Item {
     TestCase {
         name: "WindowStudio"
         when: windowShown
+        function test_roundedControlsAndThemeIsolation() {
+            const e = createTemporaryObject(fixture,parent)
+            verify(e !== null)
+            const save = findChild(e,"studioSave")
+            const appearance = findChild(e,"studioAppearance")
+            const transfer = findChild(e,"studioTransfer")
+            const sample = findChild(e,"studioSample")
+            verify(save && appearance && transfer && sample)
+            compare(save.background.radius,12)
+            compare(appearance.background.radius,12)
+            compare(transfer.background.radius,12)
+            verify(save.height >= 44)
+            verify(appearance.height >= 44)
+            compare(sample.radius,26)
+            const original=save.background.color
+            verify(e.editField("appearance","dark"))
+            compare(e.scheme,"dark")
+            compare(save.background.color,original)
+            compare(sample.color,Qt.color(Tokens.tokens.semantic.dark.surface))
+            verify(e.editField("radius","sm"))
+            compare(sample.radius,12)
+            e.systemDark=true
+            compare(save.background.color,Qt.color(Tokens.tokens.accents.neutral.dark.brand))
+            // Keyboard activation still uses the actual Button semantics.
+            save.forceActiveFocus()
+            verify(save.activeFocus)
+            keyClick(Qt.Key_Space)
+            compare(e.preferenceSession.writes,1)
+            verify(!e.dirty)
+        }
+        function test_compactEditorGeometry() {
+            const e = createTemporaryObject(fixture,parent,{width:448,height:388})
+            verify(e !== null)
+            const scroll=findChild(e,"studioSettingsScroll")
+            const bar=findChild(e,"studioActionBar")
+            const save=findChild(e,"studioSave")
+            verify(scroll && bar && save)
+            tryVerify(function(){ return scroll.height > 0 && bar.height >= 44 })
+            const pos=save.mapToItem(e,0,0)
+            verify(pos.x >= 0 && pos.x + save.width <= e.width)
+            verify(pos.y >= 0 && pos.y + save.height <= e.height)
+            verify(scroll.contentHeight > scroll.height)
+        }
         function test_draftIsolation() {
             const e = createTemporaryObject(fixture, parent)
             verify(e !== null)
