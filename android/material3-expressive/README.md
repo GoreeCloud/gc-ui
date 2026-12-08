@@ -64,3 +64,7 @@ compiled both actual source modules into one debug APK in
 [CI run 44705429234](https://github.com/GoreeCloud/gc-ui/actions/runs/44705429234).
 A production consumer must still verify its own dependency graph, runtime,
 device behavior and accessibility. No consumer adoption is claimed.
+
+## Functional glyph resources (preview)
+
+Use the [Keyline native vector exporter](../../docs/ICONOGRAPHY.md#native-vector-resource-export) to select vector XML resources for a consumer's drawable directory. Tint through the existing Material 3 Expressive theme, preserve upstream licensing, and label controls accurately. The converter and Android resource compile/link fixture do not certify consumer or device acceptance.

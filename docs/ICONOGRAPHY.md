@@ -82,3 +82,27 @@ From a verified repository checkout with Node 20 or newer, generate a minimal lo
 Use any comma-separated pack names or explicit registered glyph names, optionally both. Omit the variant to use rounded stroke. The output directory must not exist. The command writes only a deterministic SVG symbol subset (`keyline.svg`), the upstream MIT notice (`keyline-license.txt`), and a provenance and semantic-role manifest (`keyline-pack.json`). An error exits nonzero; inspect any newly created partial output before retrying with a fresh directory. No dependencies, network calls, or overwrite operations occur. Use the actual emitted sprite path with the same `keyline-<name>` symbol IDs.
 
 A reference export of all six packs contains 58 unique glyphs and measures 30,397 bytes versus 1,345,953 bytes for the complete rounded-stroke sprite (97.7% smaller, raw bytes, excludes notice and manifest). This is not a network latency benchmark. Only selected assets should be served by a consuming application. Preserve the license, keep app-brand assets separate, and inspect actual controls in context before acceptance. This utility is repository build tooling, not a new public runtime API or native adapter.
+
+## Native vector resource export
+
+The repository build-time converter emits Android VectorDrawable XML from the same admitted Keyline paths and semantic packs. It preserves the 24-unit viewport, inherited fill/stroke presentation, path order, alpha, cap, join and even-odd fill. Current-color paint becomes opaque black plus the original path alpha, intended for tinting with the consumer's approved semantic color. No app icons are generated or replaced.
+
+From the verified checkout:
+
+    node scripts/export-keyline-native.mjs --pack finance,photos --variant rounded-stroke --out ./new-native-glyphs
+
+The new directory contains `drawable/*.xml`, `keyline-license.txt`, and `keyline-native-pack.json` with exact names and per-resource SHA-256 hashes. The manifest also retains provenance of the intermediate SVG subset (its sprite hash/byte count describes that intermediate, not an output file). All eight variants are supported separately. Variant-qualified resource names prevent collisions when multiple styles are selected. Unknown inputs and pre-existing output directories fail closed; inspect partial output before retrying with a fresh path.
+
+For Android Jetpack Compose, copy only selected XMLs into the consumer's `src/main/res/drawable/`, retain the notice in its distributed licenses, and use its own generated resource identifiers:
+
+    Icon(
+        painter = painterResource(R.drawable.gc_keyline_rounded_stroke_credit_card),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurface
+    )
+
+An icon-only actionable control must expose a meaningful accessible name through its containing control. Use the approved Material 3 Expressive host; do not create a second theme.
+
+For Compose Multiplatform consumers with resource support configured, the same XML format is intended for `src/commonMain/composeResources/drawable/`; use the consumer's generated `Res.drawable` identifiers and `org.jetbrains.compose.resources.painterResource`. See [Compose resources](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-resources-usage.html) and [Android VectorDrawable](https://developer.android.com/reference/android/graphics/drawable/VectorDrawable). No new Compose dependency is added to GC UI, and the generated assets are not yet bundled in the shared module. Native Compose runtime, iOS rendering, physical devices, theme/alpha fidelity, and application-context acceptance require separate qualification.
+
+Verification: `node --test tests/keyline-native.test.js` converts all 19,432 drawings and checks deterministic resource names and hashes. With SDK build-tools 36.0.0 and platform android-36 installed, run `node scripts/verify-keyline-native.mjs` to compile and link 464 resources (58 unique glyphs across eight variants) into a disposable resource-only fixture. No app installation, signing, publication or deployment occurs. This verifies XML admission and Android resource linkage, not native rendering or a Compose build. The dedicated native resource workflow repeats the checks.

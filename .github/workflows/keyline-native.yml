@@ -1,0 +1,38 @@
+name: GC UI Keyline native resources
+on:
+  pull_request:
+    paths:
+      - "assets/keyline-*"
+      - "registry/keyline-semantic-packs.json"
+      - "scripts/*keyline*.mjs"
+      - "tests/keyline-native.test.js"
+      - ".github/workflows/keyline-native.yml"
+  push:
+    branches: [main]
+    paths:
+      - "assets/keyline-*"
+      - "registry/keyline-semantic-packs.json"
+      - "scripts/*keyline*.mjs"
+      - "tests/keyline-native.test.js"
+      - ".github/workflows/keyline-native.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native-resource-qualification:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Verify complete native conversion
+        run: node --test tests/keyline-native.test.js
+      - name: Install pinned Android resource compiler and platform
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platforms;android-36"'
+      - name: Compile and link resource-only fixture
+        run: node scripts/verify-keyline-native.mjs
