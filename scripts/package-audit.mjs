@@ -68,7 +68,17 @@ export function auditPackedBrandBoundary(filePaths){
 export function auditPackedRuntimeBoundary(filePaths){
   if(!(filePaths instanceof Set)) throw new TypeError("Expected packed Set");
   const root=new Set(["package.json","LICENSE","README.md",
-    "tokens/gc.tokens.json","assets/gc-icons.json","assets/gc-icons.svg"]);
+    "tokens/gc.tokens.json","assets/gc-icons.json","assets/gc-icons.svg",
+    "assets/keyline-rounded-stroke.svg",
+    "assets/keyline-rounded-two-tone.svg",
+    "assets/keyline-rounded-duotone.svg",
+    "assets/keyline-rounded-fill.svg",
+    "assets/keyline-sharp-stroke.svg",
+    "assets/keyline-sharp-two-tone.svg",
+    "assets/keyline-sharp-duotone.svg",
+    "assets/keyline-sharp-fill.svg",
+    "assets/keyline-registry.json",
+    "assets/keyline-license.txt"]);
   const allowed=path=>root.has(path) ||
     /^src\/[a-z0-9-]+(?:\.d)?\.(?:js|ts|css)$/.test(path);
   for(const path of filePaths){

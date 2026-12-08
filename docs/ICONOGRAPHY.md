@@ -1,6 +1,6 @@
 # GoreeCloud UI — Original glyph and iconography contract
 
-**Status:** Original line icon family, alpha. No vendor assets, proprietary icon fonts or remote icon services.
+**Status:** Original line icon family plus separately attributed, offline Keyline functional glyphs. No proprietary icon fonts or remote icon services.
 
 ## Core rules
 
@@ -47,3 +47,26 @@ The SVG reference uses a same-origin relative path provided by the integrating a
 ## Verification
 
 `npm run icons:check` compares generated glyph assets byte-for-byte with the programmatic source. `tests/icon-assets.test.js` checks symbol count, names, path safety and package exports. This does not establish optical alignment in every display density or real assistive-technology acceptance.
+
+## Keyline Icons — governed functional glyph provider
+
+Founder requested the Keyline integration on December 8, 2026. The original API and 42 original glyphs remain unchanged. Keyline is a complementary functional glyph provider, not a replacement for approved application identity artwork or a new design authority.
+
+- Source: [Keyline Icons](https://github.com/keyline-icons/keyline-icons), via `@iconify-json/keyline-icons@1.2.27`. The pinned archive SHA-512 is recorded in `assets/keyline-registry.json`. The upstream MIT copyright and license ship as `assets/keyline-license.txt`.
+- The 2,429 published families include 19,432 drawings: stroke, two-tone, duotone and fill, each with rounded or sharp corners. Upstream-hidden entries and aliases are not exposed. The original 1.8px paths are not modified; Keyline stroke drawings retain their upstream 2px optical weight.
+- Default to rounded stroke; use two-tone, duotone or fill deliberately for meaningful emphasis, not decoration. Sharp variants are opt-in where a product surface warrants them. Preserve each application's approved color identity through currentColor.
+- Select exact semantic names for banking, photos, albums, media, AI, settings and other domain-specific controls; audit actual labels, state, behavior, size, light/dark appearance and optical fit. Never substitute a generic unrelated icon or introduce a card layout.
+- Use the registry to locate a family, then resolve one explicit package sprite export: `@goreecloud/ui/keyline-rounded-stroke`, `keyline-rounded-two-tone`, `keyline-rounded-duotone`, `keyline-rounded-fill`, or the four corresponding `keyline-sharp-*` subpaths. Do not load all eight into an application at runtime. For small applications, extract only reviewed symbols through the local build pipeline.
+- Example: serve the resolved rounded-stroke sprite at your same-origin path and reference its stable symbol ID.
+
+    <button type="button" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="/assets/keyline-rounded-stroke.svg#keyline-bell"></use>
+      </svg>
+    </button>
+
+The registry is exported as `@goreecloud/ui/keyline-registry` and the notice as `@goreecloud/ui/keyline-license`. Keep the notice with redistributed substantial copies. No runtime React dependency, CDN, network lookup, executable upstream code or change to `gc-icon` is required.
+
+Offline validation runs via `npm run icons:check`: name uniqueness, full eight-variant coverage, SHA-256, safe path/group-only SVG markup and notice integrity. To regenerate, obtain the exact upstream npm archive without running scripts, verify its SHA-512 against the manifest, extract it, and run `node scripts/keyline-assets.mjs --write /path/to/package/icons.json`. Review changes to the pinned source and license before adopting another release. Automated geometry checks do not certify visual quality, native rendering or consumer migration.
+
+The local Studio [Glyph Atlas](../lab/keyline.html) supports name search, paged browsing, all eight variants, five preview sizes, light/dark comparison and copyable same-origin SVG references. Serve the checkout over local HTTP; no external service is contacted. The atlas is a development reference, not a packaged application or native SDK.
