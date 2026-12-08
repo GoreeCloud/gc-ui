@@ -24,10 +24,17 @@ export async function verifySupportDraftBrowser({ browser, base }) {
       const preview = root.querySelector("dl");
       const hidden = el => getComputedStyle(el).display==="none";
       const ready = hidden(preview.parentElement) && hidden(button("Confirm discard"));
+      const topics = [...root.querySelectorAll("details")];
+      const helpReady = topics.length===4 && topics.every(topic=>topic.firstElementChild?.tagName==="SUMMARY") &&
+        !root.querySelector("a") && root.textContent.includes("No external destination is configured here.");
       button("Review report").click();
       const invalid = document.activeElement===fields[0] && fields[0].getAttribute("aria-invalid")==="true";
       const input = (i,v) => {fields[i].value=v;fields[i].dispatchEvent(new Event("input",{bubbles:true}));};
       input(0,"Synthetic bug"); input(1,"<img src=x onerror=alert(1)>"); input(2,"Step one\\nStep two");
+      button("Review report").click();
+      topics[0].querySelector("summary").click();
+      const helpPreservesDraft = topics[0].open && fields[0].value==="Synthetic bug";
+      // Restore focus after native disclosure activation to test review focus independently.
       button("Review report").click();
       const shown = !hidden(preview.parentElement) && document.activeElement.textContent==="Local report preview";
       const literal = preview.textContent.includes("<img src=x onerror=alert(1)>") && !preview.querySelector("img") && preview.textContent.includes("Step one\\nStep two");
@@ -52,10 +59,10 @@ export async function verifySupportDraftBrowser({ browser, base }) {
       const next = createSupportDraftView(document);
       document.querySelector("main").append(next.element);
       globalThis.gcSupportFixture = next;
-      return JSON.stringify({ready,invalid,shown,literal,noOverflow,revoked,retained,kept,cleared,labels,noSubmit,noWrites,noNavigation,disposed,viewport:innerWidth,forced:matchMedia("(forced-colors:active)").matches});
+      return JSON.stringify({ready,helpReady,helpPreservesDraft,invalid,shown,literal,noOverflow,revoked,retained,kept,cleared,labels,noSubmit,noWrites,noNavigation,disposed,viewport:innerWidth,forced:matchMedia("(forced-colors:active)").matches});
     })()`));
     assert.deepEqual(result,{
-      ready:true,invalid:true,shown:true,literal:true,noOverflow:true,revoked:true,retained:true,kept:true,cleared:true,
+      ready:true,helpReady:true,helpPreservesDraft:true,invalid:true,shown:true,literal:true,noOverflow:true,revoked:true,retained:true,kept:true,cleared:true,
       labels:[1,1,1,1,1],noSubmit:true,noWrites:true,noNavigation:true,disposed:true,
       viewport:scenario.width,forced:scenario.forcedColors
     }, "Support browser contract: "+JSON.stringify(scenario));
