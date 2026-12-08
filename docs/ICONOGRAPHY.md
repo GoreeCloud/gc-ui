@@ -70,3 +70,15 @@ The registry is exported as `@goreecloud/ui/keyline-registry` and the notice as 
 Offline validation runs via `npm run icons:check`: name uniqueness, full eight-variant coverage, SHA-256, safe path/group-only SVG markup and notice integrity. To regenerate, obtain the exact upstream npm archive without running scripts, verify its SHA-512 against the manifest, extract it, and run `node scripts/keyline-assets.mjs --write /path/to/package/icons.json`. Review changes to the pinned source and license before adopting another release. Automated geometry checks do not certify visual quality, native rendering or consumer migration.
 
 The local Studio [Glyph Atlas](../lab/keyline.html) supports name search, paged browsing, all eight variants, five preview sizes, light/dark comparison and copyable same-origin SVG references. Serve the checkout over local HTTP; no external service is contacted. The atlas is a development reference, not a packaged application or native SDK.
+
+## Semantic packs and selective distribution
+
+The build-time semantic inventory in `registry/keyline-semantic-packs.json` defines 60 action and object roles across finance, photos, video, AI, settings/security and workspace. These are reviewed reference mappings, not blanket approval of a consumer's actual controls. For example, transfer-between-accounts uses opposing arrows, not refresh; photo albums use a gallery symbol, not a document. Show a visible label for ambiguous operations, particularly money transfer and recording. Use a distinct active recording state with a label, not color alone. A Wi-Fi glyph is for wireless connectivity, not general connection health.
+
+From a verified repository checkout with Node 20 or newer, generate a minimal local distribution:
+
+    node scripts/export-keyline-pack.mjs --pack finance,photos --names search,settings --variant rounded-stroke --out ./new-glyph-assets
+
+Use any comma-separated pack names or explicit registered glyph names, optionally both. Omit the variant to use rounded stroke. The output directory must not exist. The command writes only a deterministic SVG symbol subset (`keyline.svg`), the upstream MIT notice (`keyline-license.txt`), and a provenance and semantic-role manifest (`keyline-pack.json`). An error exits nonzero; inspect any newly created partial output before retrying with a fresh directory. No dependencies, network calls, or overwrite operations occur. Use the actual emitted sprite path with the same `keyline-<name>` symbol IDs.
+
+A reference export of all six packs contains 58 unique glyphs and measures 30,397 bytes versus 1,345,953 bytes for the complete rounded-stroke sprite (97.7% smaller, raw bytes, excludes notice and manifest). This is not a network latency benchmark. Only selected assets should be served by a consuming application. Preserve the license, keep app-brand assets separate, and inspect actual controls in context before acceptance. This utility is repository build tooling, not a new public runtime API or native adapter.
