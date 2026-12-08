@@ -63,7 +63,7 @@ test("npm file allowlist contains only verified web runtime resources",()=>{
    "assets/keyline-sharp-duotone.svg",
    "assets/keyline-sharp-fill.svg",
    "assets/keyline-registry.json",
-   "assets/keyline-LICENSE.txt"];
+   "assets/keyline-license.txt"];
  assert.deepEqual(pkg.files,expected);
  const allowed=new Set(["package.json","LICENSE","README.md",
    "tokens/gc.tokens.json","assets/gc-icons.json","assets/gc-icons.svg",

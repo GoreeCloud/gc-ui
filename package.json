@@ -84,7 +84,7 @@
     "./keyline-sharp-duotone": "./assets/keyline-sharp-duotone.svg",
     "./keyline-sharp-fill": "./assets/keyline-sharp-fill.svg",
     "./keyline-registry": "./assets/keyline-registry.json",
-    "./keyline-license": "./assets/keyline-LICENSE.txt"
+    "./keyline-license": "./assets/keyline-license.txt"
   },
   "files": [
     "src/",
@@ -102,7 +102,7 @@
     "assets/keyline-sharp-duotone.svg",
     "assets/keyline-sharp-fill.svg",
     "assets/keyline-registry.json",
-    "assets/keyline-LICENSE.txt"
+    "assets/keyline-license.txt"
   ],
   "scripts": {
     "pretest": "npm run export:platform",

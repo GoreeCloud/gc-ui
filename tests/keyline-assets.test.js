@@ -11,8 +11,8 @@ test("Keyline sprites are complete, deterministic, attributed and separately exp
     assert.equal(pkg.exports["./keyline-"+variant],"./assets/"+asset.file);
     assert.ok(pkg.files.includes("assets/"+asset.file));
   }
-  assert.ok(pkg.files.includes("assets/keyline-LICENSE.txt"));
-  assert.equal(pkg.exports["./keyline-license"],"./assets/keyline-LICENSE.txt");
+  assert.ok(pkg.files.includes("assets/keyline-license.txt"));
+  assert.equal(pkg.exports["./keyline-license"],"./assets/keyline-license.txt");
   assert.equal(pkg.exports["./keyline-registry"],"./assets/keyline-registry.json");
   for(const n of ["banknote","credit-card","image","video","brain","bell","search","settings","corner-sharp"])assert.ok(registry.names.includes(n),n);
 });

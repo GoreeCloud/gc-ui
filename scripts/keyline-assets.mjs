@@ -47,11 +47,11 @@ export function validateBody(body) {
   }
   assert.ok(depth===0 && paths>0,"Empty or unbalanced glyph");
 }
-const header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Keyline Icons, MIT; see keyline-LICENSE.txt. Generated, do not edit. -->\n<svg xmlns="http://www.w3.org/2000/svg">\n';
+const header = '<?xml version="1.0" encoding="UTF-8"?>\n<!-- Keyline Icons, MIT; see keyline-license.txt. Generated, do not edit. -->\n<svg xmlns="http://www.w3.org/2000/svg">\n';
 const footer = "</svg>\n";
 const symbol = (name,body) => '<symbol id="keyline-'+name+'" viewBox="0 0 24 24">'+body+'</symbol>\n';
 const licenseCheck = () => {
-  const license=read("keyline-LICENSE.txt");
+  const license=read("keyline-license.txt");
   assert.match(license,/MIT License/); assert.match(license,/Copyright \(c\) 2026 Keyline Icons/);
   return sha(license);
 };

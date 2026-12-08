@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Keyline Icons, MIT; see keyline-LICENSE.txt. Generated, do not edit. -->
+<!-- Keyline Icons, MIT; see keyline-license.txt. Generated, do not edit. -->
 <svg xmlns="http://www.w3.org/2000/svg">
 <symbol id="keyline-a-arrow-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 18.0007L3.7857 13.0007L6.0583 6.6676C6.3743 5.7827 7.6257 5.7827 7.9417 6.6676L10.2143 13.0007L12 18.0007M10.2143 13.0007H3.7857M19 8.0007V18.0007M16 15.0007L19 18.0007L22 15.0007"/></symbol>
 <symbol id="keyline-a-arrow-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2 18.0007L3.7857 13.0007L6.0583 6.6676C6.3743 5.7827 7.6257 5.7827 7.9417 6.6676L10.2143 13.0007L12 18.0007M10.2143 13.0007H3.7857M19 18.0007V8.0007M16 11.0007L19 8.0007L22 11.0007"/></symbol>

@@ -52,7 +52,7 @@ The SVG reference uses a same-origin relative path provided by the integrating a
 
 Founder requested the Keyline integration on December 8, 2026. The original API and 42 original glyphs remain unchanged. Keyline is a complementary functional glyph provider, not a replacement for approved application identity artwork or a new design authority.
 
-- Source: [Keyline Icons](https://github.com/keyline-icons/keyline-icons), via `@iconify-json/keyline-icons@1.2.27`. The pinned archive SHA-512 is recorded in `assets/keyline-registry.json`. The upstream MIT copyright and license ship as `assets/keyline-LICENSE.txt`.
+- Source: [Keyline Icons](https://github.com/keyline-icons/keyline-icons), via `@iconify-json/keyline-icons@1.2.27`. The pinned archive SHA-512 is recorded in `assets/keyline-registry.json`. The upstream MIT copyright and license ship as `assets/keyline-license.txt`.
 - The 2,429 published families include 19,432 drawings: stroke, two-tone, duotone and fill, each with rounded or sharp corners. Upstream-hidden entries and aliases are not exposed. The original 1.8px paths are not modified; Keyline stroke drawings retain their upstream 2px optical weight.
 - Default to rounded stroke; use two-tone, duotone or fill deliberately for meaningful emphasis, not decoration. Sharp variants are opt-in where a product surface warrants them. Preserve each application's approved color identity through currentColor.
 - Select exact semantic names for banking, photos, albums, media, AI, settings and other domain-specific controls; audit actual labels, state, behavior, size, light/dark appearance and optical fit. Never substitute a generic unrelated icon or introduce a card layout.

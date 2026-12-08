@@ -78,7 +78,7 @@ export function auditPackedRuntimeBoundary(filePaths){
     "assets/keyline-sharp-duotone.svg",
     "assets/keyline-sharp-fill.svg",
     "assets/keyline-registry.json",
-    "assets/keyline-LICENSE.txt"]);
+    "assets/keyline-license.txt"]);
   const allowed=path=>root.has(path) ||
     /^src\/[a-z0-9-]+(?:\.d)?\.(?:js|ts|css)$/.test(path);
   for(const path of filePaths){
