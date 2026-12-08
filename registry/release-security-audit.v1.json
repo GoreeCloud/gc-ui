@@ -13,7 +13,8 @@
     "firstPartyIconSprite": true,
     "postBaselineAdditions": [
       "src/window-command-nodes.js",
-      "src/feedback.js"
+      "src/feedback.js",
+      "src/support-draft.js"
     ],
     "postBaselineReview": "not-covered-by-2026-11-13-security-baseline"
   },
@@ -45,7 +46,8 @@
     "Branch main is unprotected (GitHub branches/main protected=false, required checks off); admin-only protection endpoint returns 403",
     "No released npm package, verified consumer migration, deployed production UI, or native SDK exists",
     "Circular WCN source was added after this audit's immutable sourceSha; baseline inventory remains historically accurate and full source/security review remains OPEN",
-    "Semantic badge/indicator feedback web module was added after the November 13 source audit; no historical baseline or release security gate is retroactively certified."
+    "Semantic badge/indicator feedback web module was added after the November 13 source audit; no historical baseline or release security gate is retroactively certified.",
+    "The experimental local support draft review module is a post-baseline addition. It is not covered by the November 13 security baseline; exact candidate security, privacy and release acceptance remain open."
   ],
   "candidateGate": "open",
   "signedOrPublished": false
