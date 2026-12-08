@@ -113,3 +113,17 @@ test("dispose clears fields and preview, detaches listeners, removes element and
   assert.equal(report.children.length, 0);
   assert.ok(nodes().every(n => [...n.listeners.values()].every(set => set.size === 0)));
 });
+
+test("hidden preview and confirmation suppress author CSS display defaults", () => {
+  const { enter, review, byText } = setup();
+  assert.equal(review.style.display, "none");
+  assert.equal(byText("Confirm discard").style.display, "none");
+  enter(0, "Example"); enter(1, "Description");
+  byText("Review report").fire("click");
+  assert.equal(review.style.display, "");
+  byText("Discard draft").fire("click");
+  assert.equal(review.style.display, "none");
+  assert.equal(byText("Confirm discard").style.display, "");
+  byText("Keep draft").fire("click");
+  assert.equal(byText("Confirm discard").style.display, "none");
+});
