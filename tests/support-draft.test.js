@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSupportDraft } from "../src/support-draft.js";
+import { createSupportDraft, validateSupportReportEnvelope } from "../src/support-draft.js";
 
 const ready = () => {
   const model = createSupportDraft();
@@ -35,7 +35,7 @@ test("an edit invalidates an earlier review even if data matches", () => {
 test("review handoff is exact, one-use and does not clear draft", () => {
   const model = ready();
   const preview = model.preview();
-  assert.strictEqual(model.takeReviewedReport(preview), preview.fields);
+  assert.strictEqual(model.takeReviewedReport(preview), preview);
   assert.throws(() => model.takeReviewedReport(preview), /current review/);
   assert.deepEqual(model.read(), preview.fields);
 });
@@ -95,4 +95,64 @@ test("no implicit fetch, storage, clipboard or diagnostic access", () => {
   } finally {
     names.forEach((name, i) => originals[i] ? Object.defineProperty(globalThis,name,originals[i]) : delete globalThis[name]);
   }
+});
+
+test("version 1 envelope binds all report fields and explicitly chosen context", () => {
+  const model = ready();
+  model.updateContext({ recurrence:"Once", connection:"Offline", outcome:"" });
+  const envelope = model.preview();
+  assert.deepEqual(Object.keys(envelope), ["schemaVersion","kind","destination","fields","context"]);
+  assert.equal(envelope.schemaVersion,1);
+  assert.equal(envelope.kind,"bug-report");
+  assert.equal(envelope.destination,null);
+  assert.deepEqual(envelope.fields,model.read());
+  assert.deepEqual(envelope.context,{connection:"Offline",recurrence:"Once"});
+  assert.ok(Object.isFrozen(envelope.context));
+  assert.throws(()=>{envelope.context.connection="Online";},TypeError);
+  assert.strictEqual(model.takeReviewedReport(envelope),envelope);
+});
+test("editing or replacing optional context invalidates the whole reviewed envelope", () => {
+  const model=ready();
+  model.updateContext({outcome:"Failed"});
+  const a=model.preview();
+  model.updateContext({outcome:"Failed"});
+  assert.throws(()=>model.takeReviewedReport(a),/current review/);
+  const b=model.preview();
+  assert.throws(()=>model.updateContext({outcome:"arbitrary"}),TypeError);
+  assert.ok(model.isCurrentPreview(b));
+  model.updateContext({});
+  assert.equal(model.isCurrentPreview(b),false);
+  assert.deepEqual(model.preview().context,{});
+  model.updateContext({connection:"Offline"}); model.clear();
+  assert.deepEqual(model.readContext(),{});
+});
+test("serialized envelope validation copies canonical data but grants no review identity", () => {
+  const model=ready();
+  model.updateContext({recurrence:"Every time",connection:"Online"});
+  const original=model.preview();
+  const parsed=JSON.parse(JSON.stringify(original));
+  const validated=validateSupportReportEnvelope(parsed);
+  assert.deepEqual(validated,original);
+  assert.equal(JSON.stringify(validated),JSON.stringify(original));
+  assert.notStrictEqual(validated,original);
+  assert.ok(Object.isFrozen(validated.fields)&&Object.isFrozen(validated.context));
+  assert.throws(()=>model.takeReviewedReport(validated),/current review/);
+  parsed.fields.description="Changed";
+  assert.equal(validated.fields.description,"Synthetic reproduction");
+});
+test("envelope rejects unknown versions, routing, extra properties and incomplete fields", () => {
+  const envelope=ready().preview();
+  for(const invalid of [
+    {...envelope,schemaVersion:2}, {...envelope,kind:"security-report"},
+    {...envelope,destination:"public"}, {...envelope,receipt:"forged"},
+    {...envelope,context:{connection:""}}, {...envelope,context:{logs:"x"}},
+    {...envelope,fields:{summary:"Bug",description:"Example"}},
+    {...envelope,fields:{...envelope.fields,summary:" "}},
+    {...envelope,fields:{...envelope.fields,attachment:"x"}},
+    {...envelope,[Symbol()]:"x"}, null, []
+  ]) assert.throws(()=>validateSupportReportEnvelope(invalid),TypeError);
+  let called=false;
+  const accessor={...envelope,get fields(){called=true;return envelope.fields;}};
+  assert.throws(()=>validateSupportReportEnvelope(accessor),TypeError);
+  assert.equal(called,false);
 });
