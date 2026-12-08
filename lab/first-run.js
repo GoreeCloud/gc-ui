@@ -22,7 +22,7 @@ function render(focus = false) {
     $("workspace").dataset.density = state.density;
     $("tip").hidden = !["filter","clear"].includes(state.tip);
     $("tip-text").textContent = state.tip === "filter" ? "Try typing garden in Search sample files. The list will filter as you type." : state.tip === "clear" ? "Use Clear to restore the whole sample list." : "";
-    $("filter").value = state.query;
+    if ($("filter").value !== state.query) $("filter").value = state.query;
     const rows = sampleFiles.filter(name => name.toLowerCase().includes(state.query.trim().toLowerCase()));
     $("results").replaceChildren(...rows.map(name => { const li = document.createElement("li"); li.textContent = name; return li; }));
     $("count").textContent = rows.length + " of " + sampleFiles.length + " sample files" + (state.tip === "done" ? " · Search practice complete" : "");
@@ -34,10 +34,12 @@ function act(action, value) {
   state = transition(state, action, value);
   if (action === "next" && before === state && !state.completed && state.step === 1) {
     $("validation").textContent = "Choose a workspace density before continuing.";
+    for (const input of document.querySelectorAll('[name="density"]')) input.setAttribute("aria-invalid","true");
     document.querySelector('[name="density"]').focus();
     return;
   }
   $("validation").textContent = "";
+  for (const input of document.querySelectorAll('[name="density"]')) input.removeAttribute("aria-invalid");
   render(before.step !== state.step || before.completed !== state.completed);
 }
 for (const radio of document.querySelectorAll('input[type="radio"]')) radio.addEventListener("change", () => { if (radio.checked) act(radio.name, radio.value); });
