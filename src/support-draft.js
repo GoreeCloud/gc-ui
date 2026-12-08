@@ -206,7 +206,22 @@ export function createSupportDraftView(doc = globalThis.document) {
     });
   }
   editor.append(previewButton, discard, confirm, keep);
-  root.append(heading, intro, editor, status, review);
+  // Built-in offline help: no network, provider assumptions or destructive remedies.
+  const help = make("div", undefined, "gc-stack");
+  help.append(make("h3", "Help and troubleshooting"));
+  for (const [question, answer] of [
+    ["Something is not working", "Keep any unsaved work safe. Note what you were doing, the expected result and what actually happened. Try again only if the action is safe to repeat."],
+    ["A service is unavailable", "Check your connection and the service status through your authorized administration tools. Do not repeatedly submit an action if its outcome is uncertain."],
+    ["What should I include in a bug report?", "Include the steps to reproduce the issue and the expected and actual behavior. Remove personal information, credentials and unrelated family data before sharing anything."],
+    ["How do I report a security or privacy issue?", "Use a separately verified private reporting route supplied by the product owner. Do not include secrets or publish vulnerability details in a public issue. A private reporting destination is not configured in this view."],
+  ]) {
+    const topic = make("details");
+    topic.append(make("summary", question), make("p", answer));
+    help.append(topic);
+  }
+  help.append(make("h3", "Product resources"));
+  help.append(make("p", "Product documentation, official links and version information must be supplied by the host application. No external destination is configured here."));
+  root.append(heading, intro, editor, status, review, help);
   listen(previewButton, "click", () => {
     hideReview();
     cancelDiscard();
