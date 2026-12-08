@@ -40,7 +40,17 @@
       "./signal-board",
       ".",
       "./window-command-nodes",
-      "./feedback"
+      "./feedback",
+      "./keyline-rounded-stroke",
+      "./keyline-rounded-two-tone",
+      "./keyline-rounded-duotone",
+      "./keyline-rounded-fill",
+      "./keyline-sharp-stroke",
+      "./keyline-sharp-two-tone",
+      "./keyline-sharp-duotone",
+      "./keyline-sharp-fill",
+      "./keyline-registry",
+      "./keyline-license"
     ],
     "requiringClassification": [],
     "releaseLimitations": [

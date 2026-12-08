@@ -74,7 +74,17 @@
     "./feedback": {
       "types": "./src/feedback.d.ts",
       "default": "./src/feedback.js"
-    }
+    },
+    "./keyline-rounded-stroke": "./assets/keyline-rounded-stroke.svg",
+    "./keyline-rounded-two-tone": "./assets/keyline-rounded-two-tone.svg",
+    "./keyline-rounded-duotone": "./assets/keyline-rounded-duotone.svg",
+    "./keyline-rounded-fill": "./assets/keyline-rounded-fill.svg",
+    "./keyline-sharp-stroke": "./assets/keyline-sharp-stroke.svg",
+    "./keyline-sharp-two-tone": "./assets/keyline-sharp-two-tone.svg",
+    "./keyline-sharp-duotone": "./assets/keyline-sharp-duotone.svg",
+    "./keyline-sharp-fill": "./assets/keyline-sharp-fill.svg",
+    "./keyline-registry": "./assets/keyline-registry.json",
+    "./keyline-license": "./assets/keyline-LICENSE.txt"
   },
   "files": [
     "src/",
@@ -82,7 +92,17 @@
     "LICENSE",
     "README.md",
     "assets/gc-icons.json",
-    "assets/gc-icons.svg"
+    "assets/gc-icons.svg",
+    "assets/keyline-rounded-stroke.svg",
+    "assets/keyline-rounded-two-tone.svg",
+    "assets/keyline-rounded-duotone.svg",
+    "assets/keyline-rounded-fill.svg",
+    "assets/keyline-sharp-stroke.svg",
+    "assets/keyline-sharp-two-tone.svg",
+    "assets/keyline-sharp-duotone.svg",
+    "assets/keyline-sharp-fill.svg",
+    "assets/keyline-registry.json",
+    "assets/keyline-LICENSE.txt"
   ],
   "scripts": {
     "pretest": "npm run export:platform",
