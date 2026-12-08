@@ -71,4 +71,6 @@ test("native glyph fixture uses verified generated drawables and the pinned offi
   assert.match(kotlin,/GoreeCloudExpressiveTheme\(accent = AndroidAccent.Lagoon/);
   for(const variant of ["rounded_stroke","rounded_two_tone","rounded_duotone","rounded_fill","sharp_stroke","sharp_two_tone","sharp_duotone","sharp_fill"])assert.match(kotlin,new RegExp("R.drawable.gc_keyline_"+variant+"_credit_card"));
   assert.match(kotlin,/KeylineResourcePreview\(\)/);
+  assert.match(kotlin,/enableEdgeToEdge\(\)/);
+  assert.match(kotlin,/safeDrawingPadding\(\)/);
 });
