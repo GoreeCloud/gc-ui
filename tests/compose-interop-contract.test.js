@@ -57,3 +57,18 @@ test("native CI checks the final merged APK permissions and debug signature", ()
   assert.match(workflow,/Unexpected Android permission/);
   assert.match(workflow,/\[\[ -n "\$requested" && "\$requested" !=/);
 });
+
+test("native glyph fixture uses verified generated drawables and the pinned official launcher icon", async () => {
+  const {execFileSync}=await import("node:child_process");
+  const {createHash}=await import("node:crypto");
+  execFileSync(process.execPath,["scripts/generate-keyline-compose-fixture.mjs","--check"],{cwd:new URL("../",import.meta.url)});
+  const manifest=read(sample+"app/src/main/AndroidManifest.xml");
+  assert.match(manifest,/android:icon="@drawable\/gc_ui_official_icon"/);
+  const png=readFileSync(new URL("../"+sample+"app/src/main/res/drawable-nodpi/gc_ui_official_icon.png",import.meta.url));
+  assert.equal(createHash("sha256").update(png).digest("hex"),"eefddd525ba363d7437384df6c0d63cff060ecf80c51fb6aa24924c25954ca30");
+  const kotlin=read(sample+"app/src/main/java/com/goreecloud/ui/samples/interop/IntegrationActivity.kt");
+  assert.match(kotlin,/Icon\(painterResource\(resource\), contentDescription = null/);
+  assert.match(kotlin,/GoreeCloudExpressiveTheme\(accent = AndroidAccent.Lagoon/);
+  for(const variant of ["rounded_stroke","rounded_two_tone","rounded_duotone","rounded_fill","sharp_stroke","sharp_two_tone","sharp_duotone","sharp_fill"])assert.match(kotlin,new RegExp("R.drawable.gc_keyline_"+variant+"_credit_card"));
+  assert.match(kotlin,/KeylineResourcePreview\(\)/);
+});
