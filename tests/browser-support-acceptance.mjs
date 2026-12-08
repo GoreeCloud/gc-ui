@@ -38,6 +38,14 @@ export async function verifySupportDraftBrowser({ browser, base }) {
       button("Review report").click();
       const shown = !hidden(preview.parentElement) && document.activeElement.textContent==="Local report preview";
       const literal = preview.textContent.includes("<img src=x onerror=alert(1)>") && !preview.querySelector("img") && preview.textContent.includes("Step one\\nStep two");
+      const selections = [...root.querySelectorAll("select")];
+      const contextDefault = selections.length===3 && selections.every(el=>el.value==="" && el.labels.length===1) && preview.children.length===10;
+      selections[0].value="Offline";
+      selections[0].dispatchEvent(new Event("change",{bubbles:true}));
+      const contextRevoked = hidden(preview.parentElement) && preview.children.length===0;
+      button("Review report").click();
+      const contextIncluded = preview.children.length===12 &&
+        preview.children[10].textContent==="Connection state (user-described)" && preview.children[11].textContent==="Offline";
       const noOverflow = document.documentElement.scrollWidth <= document.documentElement.clientWidth+1;
       input(1,"Edited synthetic description");
       const revoked = hidden(preview.parentElement) && preview.children.length===0;
@@ -49,7 +57,7 @@ export async function verifySupportDraftBrowser({ browser, base }) {
       const kept = fields[0].value==="Synthetic bug";
       button("Discard draft").click();
       button("Confirm discard").click();
-      const cleared = fields.every(el=>el.value==="") && document.activeElement===fields[0];
+      const cleared = selections.every(el=>el.value==="") && fields.every(el=>el.value==="") && document.activeElement===fields[0];
       const labels = fields.map(el=>el.labels?.length);
       const noSubmit = !root.querySelector("form") && [...root.querySelectorAll("button")].every(el=>el.type==="button");
       const noWrites = JSON.stringify(storage)===JSON.stringify([localStorage.length,sessionStorage.length,document.cookie]);
@@ -59,10 +67,10 @@ export async function verifySupportDraftBrowser({ browser, base }) {
       const next = createSupportDraftView(document);
       document.querySelector("main").append(next.element);
       globalThis.gcSupportFixture = next;
-      return JSON.stringify({ready,helpReady,helpPreservesDraft,invalid,shown,literal,noOverflow,revoked,retained,kept,cleared,labels,noSubmit,noWrites,noNavigation,disposed,viewport:innerWidth,forced:matchMedia("(forced-colors:active)").matches});
+      return JSON.stringify({contextDefault,contextRevoked,contextIncluded,ready,helpReady,helpPreservesDraft,invalid,shown,literal,noOverflow,revoked,retained,kept,cleared,labels,noSubmit,noWrites,noNavigation,disposed,viewport:innerWidth,forced:matchMedia("(forced-colors:active)").matches});
     })()`));
     assert.deepEqual(result,{
-      ready:true,helpReady:true,helpPreservesDraft:true,invalid:true,shown:true,literal:true,noOverflow:true,revoked:true,retained:true,kept:true,cleared:true,
+      contextDefault:true,contextRevoked:true,contextIncluded:true,ready:true,helpReady:true,helpPreservesDraft:true,invalid:true,shown:true,literal:true,noOverflow:true,revoked:true,retained:true,kept:true,cleared:true,
       labels:[1,1,1,1,1],noSubmit:true,noWrites:true,noNavigation:true,disposed:true,
       viewport:scenario.width,forced:scenario.forcedColors
     }, "Support browser contract: "+JSON.stringify(scenario));
