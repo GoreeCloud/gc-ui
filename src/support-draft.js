@@ -78,3 +78,180 @@ export function createSupportDraft() {
     },
   });
 }
+
+/**
+ * Experimental Settings > Support view. Mount outside any host form.
+ * This is a local draft/review surface, not a submission or export interface.
+ * The host owns placement, localization, and qualified support links.
+ */
+export function createSupportDraftView(doc = globalThis.document) {
+  if (!doc || typeof doc.createElement !== "function") {
+    throw new TypeError("A document is required");
+  }
+  const model = createSupportDraft();
+  const make = (tag, text, className) => {
+    const el = doc.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  };
+  const button = (text, variant = "") => {
+    const el = make("button", text, "gc-button" + variant);
+    el.type = "button";
+    return el;
+  };
+  const root = make("section", undefined, "gc-stack");
+  root.setAttribute("aria-label", "Support");
+  const heading = make("h2", "Support");
+  const intro = make("p", "Report a bug locally. Delivery is not configured. Do not enter passwords, recovery keys or other sensitive information.");
+  const editor = make("div", undefined, "gc-stack");
+  editor.append(make("h3", "Report a bug"));
+  const fields = new Map();
+  const labels = {
+    summary: "Summary (required)",
+    description: "Description (required)",
+    reproduction: "Steps to reproduce",
+    expected: "Expected behavior",
+    observed: "Actual behavior",
+  };
+  const listeners = [];
+  const listen = (target, type, fn) => {
+    target.addEventListener(type, fn);
+    listeners.push([target, type, fn]);
+  };
+  const status = make("p", "Draft not submitted.", "gc-field__hint");
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  const previewButton = button("Review report");
+  const discard = button("Discard draft", "--outline");
+  discard.className = "gc-button gc-button--outline";
+  const confirm = button("Confirm discard");
+  const keep = button("Keep draft");
+  confirm.hidden = true;
+  keep.hidden = true;
+  const review = make("div", undefined, "gc-card gc-stack");
+  review.hidden = true;
+  const reviewHeading = make("h3", "Local report preview");
+  reviewHeading.tabIndex = -1;
+  const reviewNotice = make("p", "Destination: none. Nothing has been sent.");
+  const reviewFields = make("dl");
+  const edit = button("Back to editing");
+  review.append(reviewHeading, reviewNotice, reviewFields, edit);
+  let disposed = false;
+  const announce = message => { status.textContent = message; };
+  const hideReview = () => {
+    model.cancelPreview();
+    reviewFields.replaceChildren();
+    review.hidden = true;
+  };
+  const cancelDiscard = () => { confirm.hidden = true; keep.hidden = true; };
+  const reset = () => {
+    hideReview();
+    model.clear();
+    for (const field of fields.values()) {
+      field.value = "";
+      field.removeAttribute("aria-invalid");
+    }
+    cancelDiscard();
+  };
+  const sync = () => {
+    const patch = {};
+    let firstInvalid;
+    for (const [key, field] of fields) {
+      const value = field.value;
+      const invalid = typeof value !== "string" || value.length > LIMITS[key] ||
+        /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value) ||
+        (field.required && !value.trim());
+      if (invalid) {
+        field.setAttribute("aria-invalid", "true");
+        firstInvalid ??= field;
+      } else {
+        field.removeAttribute("aria-invalid");
+      }
+      patch[key] = value;
+    }
+    if (firstInvalid) {
+      announce("Check the marked fields. Required text cannot be empty and must fit its length limit.");
+      firstInvalid.focus();
+      return false;
+    }
+    model.update(patch);
+    return true;
+  };
+  for (const key of KEYS) {
+    const label = make("label", undefined, "gc-field");
+    const caption = make("span", labels[key] + " — maximum " + LIMITS[key] + " characters");
+    const input = make(key === "summary" ? "input" : "textarea", undefined, key === "summary" ? "gc-input" : "gc-textarea");
+    if (key === "summary") input.type = "text";
+    else input.rows = 3;
+    input.maxLength = LIMITS[key];
+    input.required = key === "summary" || key === "description";
+    input.autocomplete = "off";
+    label.append(caption, input);
+    editor.append(label);
+    fields.set(key, input);
+    listen(input, "input", () => {
+      hideReview();
+      cancelDiscard();
+      input.removeAttribute("aria-invalid");
+      announce("Draft changed. Review again before any later handoff.");
+    });
+    // The host must mount outside a form; prevent accidental Enter submission
+    // from the single-line input even if a consumer violates that boundary.
+    if (key === "summary") listen(input, "keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+    });
+  }
+  editor.append(previewButton, discard, confirm, keep);
+  root.append(heading, intro, editor, status, review);
+  listen(previewButton, "click", () => {
+    hideReview();
+    cancelDiscard();
+    if (!sync()) return;
+    const snapshot = model.preview();
+    for (const key of KEYS) {
+      const term = make("dt", labels[key]);
+      const value = make("dd", snapshot.fields[key] || "(Not provided)");
+      value.style.whiteSpace = "pre-wrap";
+      value.style.overflowWrap = "anywhere";
+      reviewFields.append(term, value);
+    }
+    review.hidden = false;
+    announce("Local preview ready. Nothing has been sent.");
+    reviewHeading.focus();
+  });
+  listen(edit, "click", () => {
+    hideReview();
+    announce("Back to editing. Draft retained.");
+    previewButton.focus();
+  });
+  listen(discard, "click", () => {
+    hideReview();
+    confirm.hidden = false;
+    keep.hidden = false;
+    announce("Discard this local draft? This cannot be undone.");
+    keep.focus();
+  });
+  listen(keep, "click", () => {
+    cancelDiscard();
+    announce("Draft retained.");
+    discard.focus();
+  });
+  listen(confirm, "click", () => {
+    if (confirm.hidden) return;
+    reset();
+    announce("Local draft discarded.");
+    fields.get("summary").focus();
+  });
+  return Object.freeze({
+    element: root,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      for (const [target, type, fn] of listeners) target.removeEventListener(type, fn);
+      reset();
+      root.remove();
+    },
+  });
+}
+
