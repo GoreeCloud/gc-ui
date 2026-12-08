@@ -67,16 +67,65 @@ function checkedPatch(patch) {
 }
 
 /**
+ * Validate and copy a version-1 local review envelope into a canonical,
+ * deeply frozen value. Structural validity is NOT evidence of user review,
+ * sanitization, identity, destination authorization, or delivery.
+ */
+export function validateSupportReportEnvelope(input) {
+  const keys = ["schemaVersion", "kind", "destination", "fields", "context"];
+  if (!input || typeof input !== "object" ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(input)) ||
+      Reflect.ownKeys(input).length !== keys.length) {
+    throw new TypeError("Invalid support report envelope");
+  }
+  const record = {};
+  for (const key of keys) {
+    const descriptor = Object.getOwnPropertyDescriptor(input, key);
+    if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError("Invalid support report envelope property");
+    }
+    record[key] = descriptor.value;
+  }
+  if (record.schemaVersion !== 1 || record.kind !== "bug-report" || record.destination !== null) {
+    throw new TypeError("Unsupported local support report envelope");
+  }
+  const fields = checkedPatch(record.fields);
+  if (Object.keys(fields).length !== KEYS.length || !fields.summary.trim() || !fields.description.trim()) {
+    throw new TypeError("Required complete report fields are missing");
+  }
+  const context = reviewSupportContext(record.context);
+  if (Reflect.ownKeys(record.context).length !== Object.keys(context).length) {
+    throw new TypeError("Unselected context must be omitted");
+  }
+  return Object.freeze({
+    schemaVersion: 1,
+    kind: "bug-report",
+    destination: null,
+    fields: Object.freeze(Object.fromEntries(KEYS.map(key => [key, fields[key]]))),
+    context: Object.freeze(Object.fromEntries(Object.keys(CONTEXT)
+      .filter(key => Object.hasOwn(context, key)).map(key => [key, context[key]]))),
+  });
+}
+
+/**
  * In-memory review state only. A preview is not submission consent, an
  * authorization token, redaction proof, or receipt. The caller owns safe
  * rendering and must never use report text as HTML. No destination is selected.
  */
 export function createSupportDraft() {
   let draft = blank();
+  let context = Object.freeze({});
   let reviewed = null;
   const read = () => Object.freeze({ ...draft });
   return Object.freeze({
     read,
+    readContext: () => context,
+    updateContext(record) {
+      const next = reviewSupportContext(record);
+      context = next;
+      reviewed = null;
+      return context;
+    },
     update(patch) {
       const values = checkedPatch(patch);
       draft = { ...draft, ...values };
@@ -87,7 +136,7 @@ export function createSupportDraft() {
       if (!draft.summary.trim() || !draft.description.trim()) {
         throw new Error("Summary and description are required");
       }
-      reviewed = Object.freeze({ destination: null, fields: read() });
+      reviewed = validateSupportReportEnvelope({ schemaVersion: 1, kind: "bug-report", destination: null, fields: read(), context });
       return reviewed;
     },
     isCurrentPreview(preview) {
@@ -101,12 +150,13 @@ export function createSupportDraft() {
       if (reviewed === null || reviewed !== preview) {
         throw new Error("A current review is required");
       }
-      const fields = reviewed.fields;
+      const envelope = reviewed;
       reviewed = null;
-      return fields;
+      return envelope;
     },
     clear() {
       draft = blank();
+      context = Object.freeze({});
       reviewed = null;
     },
   });
@@ -282,9 +332,8 @@ export function createSupportDraftView(doc = globalThis.document) {
     hideReview();
     cancelDiscard();
     if (!sync()) return;
-    let selectedContext;
     try {
-      selectedContext = reviewSupportContext(Object.fromEntries(
+      model.updateContext(Object.fromEntries(
         [...contextFields].map(([key, field]) => [key, field.value])
       ));
     } catch {
@@ -299,7 +348,7 @@ export function createSupportDraftView(doc = globalThis.document) {
       value.style.overflowWrap = "anywhere";
       reviewFields.append(term, value);
     }
-    for (const [key, value] of Object.entries(selectedContext)) {
+    for (const [key, value] of Object.entries(snapshot.context)) {
       reviewFields.append(make("dt", CONTEXT[key].label + " (user-described)"), make("dd", value));
     }
     setHidden(review, false);
