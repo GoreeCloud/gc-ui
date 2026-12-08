@@ -1,4 +1,4 @@
-/** Experimental local-only support draft model. No network, storage or diagnostics. */
+/** Experimental local-only support draft model. No network, storage or automatic diagnostic collection. */
 const LIMITS = Object.freeze({
   summary: 160,
   description: 8000,
@@ -8,6 +8,39 @@ const LIMITS = Object.freeze({
 });
 const KEYS = Object.keys(LIMITS);
 const blank = () => Object.fromEntries(KEYS.map(key => [key, ""]));
+
+// Deliberately restricted to user-described, non-identifying observations.
+// No paths, device identifiers, credentials, logs, or host probes.
+const CONTEXT = Object.freeze({
+  connection: Object.freeze({ label: "Connection state", choices: Object.freeze(["Online", "Offline", "Intermittent", "Unknown"]) }),
+  outcome: Object.freeze({ label: "Operation outcome", choices: Object.freeze(["Failed", "Incomplete", "Unexpected result", "Unknown"]) }),
+  recurrence: Object.freeze({ label: "Frequency", choices: Object.freeze(["Once", "Occasionally", "Every time", "Unknown"]) }),
+});
+
+/** Validate explicitly chosen context. Omitted and empty choices are excluded. */
+export function reviewSupportContext(record) {
+  if (!record || typeof record !== "object" ||
+      ![Object.prototype, null].includes(Object.getPrototypeOf(record))) {
+    throw new TypeError("A plain context record is required");
+  }
+  const result = {};
+  for (const key of Reflect.ownKeys(record)) {
+    if (typeof key !== "string" || !Object.hasOwn(CONTEXT, key)) {
+      throw new TypeError("Unknown support context field");
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(record, key);
+    if (!descriptor || !Object.hasOwn(descriptor, "value")) {
+      throw new TypeError("Context fields must be data properties");
+    }
+    const value = descriptor.value;
+    if (value === "") continue;
+    if (!CONTEXT[key].choices.includes(value)) {
+      throw new TypeError("Invalid support context choice");
+    }
+    result[key] = value;
+  }
+  return Object.freeze(result);
+}
 
 function checkedPatch(patch) {
   if (!patch || typeof patch !== "object" ||
@@ -107,6 +140,7 @@ export function createSupportDraftView(doc = globalThis.document) {
   const editor = make("div", undefined, "gc-stack");
   editor.append(make("h3", "Report a bug"));
   const fields = new Map();
+  const contextFields = new Map();
   const labels = {
     summary: "Summary (required)",
     description: "Description (required)",
@@ -155,6 +189,7 @@ export function createSupportDraftView(doc = globalThis.document) {
       field.value = "";
       field.removeAttribute("aria-invalid");
     }
+    for (const field of contextFields.values()) field.value = "";
     cancelDiscard();
   };
   const sync = () => {
@@ -205,7 +240,28 @@ export function createSupportDraftView(doc = globalThis.document) {
       if (event.key === "Enter" && !event.isComposing) event.preventDefault();
     });
   }
-  editor.append(previewButton, discard, confirm, keep);
+  const context = make("fieldset", undefined, "gc-stack");
+  context.append(make("legend", "Optional troubleshooting context"));
+  context.append(make("p", "Nothing is collected automatically. Choose only observations you want included in the local preview.", "gc-field__hint"));
+  for (const [key, config] of Object.entries(CONTEXT)) {
+    const label = make("label", undefined, "gc-field");
+    const select = make("select", undefined, "gc-select");
+    for (const choice of ["", ...config.choices]) {
+      const option = make("option", choice || "Not included");
+      option.value = choice;
+      select.append(option);
+    }
+    select.value = "";
+    label.append(make("span", config.label), select);
+    context.append(label);
+    contextFields.set(key, select);
+    listen(select, "change", () => {
+      hideReview();
+      cancelDiscard();
+      announce("Optional context changed. Review again.");
+    });
+  }
+  editor.append(context, previewButton, discard, confirm, keep);
   // Built-in offline help: no network, provider assumptions or destructive remedies.
   const help = make("div", undefined, "gc-stack");
   help.append(make("h3", "Help and troubleshooting"));
@@ -226,6 +282,15 @@ export function createSupportDraftView(doc = globalThis.document) {
     hideReview();
     cancelDiscard();
     if (!sync()) return;
+    let selectedContext;
+    try {
+      selectedContext = reviewSupportContext(Object.fromEntries(
+        [...contextFields].map(([key, field]) => [key, field.value])
+      ));
+    } catch {
+      announce("Optional context is invalid. Select a listed choice.");
+      return;
+    }
     const snapshot = model.preview();
     for (const key of KEYS) {
       const term = make("dt", labels[key]);
@@ -233,6 +298,9 @@ export function createSupportDraftView(doc = globalThis.document) {
       value.style.whiteSpace = "pre-wrap";
       value.style.overflowWrap = "anywhere";
       reviewFields.append(term, value);
+    }
+    for (const [key, value] of Object.entries(selectedContext)) {
+      reviewFields.append(make("dt", CONTEXT[key].label + " (user-described)"), make("dd", value));
     }
     setHidden(review, false);
     announce("Local preview ready. Nothing has been sent.");
