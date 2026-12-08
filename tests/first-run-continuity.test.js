@@ -20,10 +20,9 @@ test("returning completed state and tip completion round trip",()=>{
 test("unknown versions, extra fields, malformed and impossible state fail closed",()=>{
   const r=JSON.parse(encode(complete()));
   for(const bad of [{...r,version:2},{...r,secret:"x"},{...r,density:null},
-    {...r,step:0},{...r,tip:"clear"},{...r,completed:false},
+    {...r,step:0},{...r,tip:"clear"},{...r,completed:false,tip:"done"},
     {...r,appearance:"invalid"},{...r,completed:"true"}])
-    if(bad.completed!==false || bad.tip!=="filter")
-      assert.equal(decode(JSON.stringify(bad)),null);
+    assert.equal(decode(JSON.stringify(bad)),null);
   assert.equal(decode("not-json"),null);
   assert.equal(decode(" ".repeat(513)),null);
   assert.equal(decode(null),null);

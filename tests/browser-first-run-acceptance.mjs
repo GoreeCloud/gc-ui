@@ -130,7 +130,7 @@ export async function verifyFirstRunLab({browser,base,directory,join}) {
   const waitFor=async (id,expected)=>{
     const value=await browser.evaluate(`(async()=>{for(let n=0;n<60;n++){
       const el=document.getElementById(${JSON.stringify(id)});
-      if(el&&!el.hidden&&el.textContent.includes(${JSON.stringify(expected)}))return true;
+      if(el&&el.getClientRects().length>0&&!el.closest("[hidden]")&&el.textContent.includes(${JSON.stringify(expected)}))return true;
       await new Promise(r=>setTimeout(r,50));
     }return false;})()`);
     assert.equal(value,true,"Continuity state did not render: "+expected);
