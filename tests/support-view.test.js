@@ -127,3 +127,17 @@ test("hidden preview and confirmation suppress author CSS display defaults", () 
   byText("Keep draft").fire("click");
   assert.equal(byText("Confirm discard").style.display, "none");
 });
+
+test("offline support topics are native disclosures with truthful unconfigured resource status", () => {
+  const { nodes, byText, enter, fields } = setup();
+  const topics = nodes().filter(n => n.tagName === "DETAILS");
+  assert.equal(topics.length, 4);
+  assert.ok(topics.every(n => n.children[0].tagName === "SUMMARY" && n.children[1].tagName === "P"));
+  assert.ok(byText("Help and troubleshooting"));
+  assert.ok(byText("Product resources"));
+  assert.ok(byText("Product documentation, official links and version information must be supplied by the host application. No external destination is configured here."));
+  enter(0, "Retain this draft");
+  topics[0].open = true;
+  assert.equal(fields[0].value, "Retain this draft");
+  assert.ok(!nodes().some(n => n.tagName === "A" || n.tagName === "FORM"));
+});
