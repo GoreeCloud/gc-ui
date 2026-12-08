@@ -35,6 +35,7 @@ export async function verifyFirstRunLab({browser,base,directory,join}) {
     assert.equal(welcome.shadow,"none");
     assert.equal(welcome.radius,"0px");
     assert.equal(welcome.forced,c.forcedColors);
+    assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"),c.dark?"dark":"light");
     await browser.evaluate('document.getElementById("next").focus()');
     await browser.pressSpace();
     const required=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{
@@ -124,4 +125,41 @@ export async function verifyFirstRunLab({browser,base,directory,join}) {
     }
     console.log("First-run browser acceptance "+c.name+": setup, focus, filtering, dismissal, replay and rendered bounds passed");
   }
+  // Exercise optional tab continuity using the actual UI, then remove the synthetic record.
+  const url=base+"/lab/first-run.html";
+  const waitFor=async (id,expected)=>{
+    const value=await browser.evaluate(`(async()=>{for(let n=0;n<60;n++){
+      const el=document.getElementById(${JSON.stringify(id)});
+      if(el&&!el.hidden&&el.textContent.includes(${JSON.stringify(expected)}))return true;
+      await new Promise(r=>setTimeout(r,50));
+    }return false;})()`);
+    assert.equal(value,true,"Continuity state did not render: "+expected);
+  };
+  await browser.setViewport(390,844,{dark:false,forcedColors:false});
+  await browser.navigate(url);
+  await waitFor("step-heading","Welcome to Files");
+  await browser.evaluate(`(()=>{const $=id=>document.getElementById(id);
+    $("remember").click();$("next").click();
+    document.querySelector('[name="density"][value="compact"]').click();
+    $("next").click();})()`);
+  await browser.navigate(url);
+  await waitFor("step-heading","Set the mood");
+  assert.equal(await browser.evaluate('document.getElementById("remember").checked'),true);
+  await browser.evaluate('document.getElementById("skip").click()');
+  await browser.navigate(url);
+  await waitFor("workspace-heading","Find your files");
+  assert.equal(await browser.evaluate('document.getElementById("workspace").dataset.density'),"compact");
+  await browser.evaluate(`(()=>{const $=id=>document.getElementById(id);
+    $("filter").value="garden";$("filter").dispatchEvent(new Event("input",{bubbles:true}));
+    $("dismiss").click();})()`);
+  await browser.navigate(url);
+  await waitFor("workspace-heading","Find your files");
+  assert.equal(await browser.evaluate('document.getElementById("filter").value'),"");
+  assert.equal(await browser.evaluate('document.getElementById("tip").hidden'),true);
+  await browser.evaluate('document.getElementById("remember").click()');
+  assert.equal(await browser.evaluate('document.getElementById("workspace").hidden'),false);
+  await browser.navigate(url);
+  await waitFor("step-heading","Welcome to Files");
+  assert.equal(await browser.evaluate('document.getElementById("remember").checked'),false);
+  console.log("First-run tab continuity: opt-in, interruption, returning launch, minimization, dismissal and forgetting passed");
 }

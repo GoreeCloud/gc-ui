@@ -36,3 +36,9 @@
 .first-run :focus-visible { outline: 2px solid var(--gc-focus-ring); outline-offset: 3px; }
 @media (max-width: 700px) { .fr-main { grid-template-columns: minmax(0,1fr); gap: var(--gc-space-6); } .fr-rail { border-inline-end: 0; padding: 0; border-bottom: 1px solid var(--gc-outline-soft); } .fr-rail ol { display: flex; flex-wrap: wrap; gap: var(--gc-space-6); margin-block: var(--gc-space-3); } }
 @media (forced-colors: active) { .fr-tip,.fr-rail,.fr-choice,.fr-actions,.fr-results li { border-color: CanvasText; } .first-run :focus-visible { outline-color: Highlight; } }
+
+.fr-continuity { padding: var(--gc-space-3) clamp(1rem, 5vw, 5rem); border-bottom: 1px solid var(--gc-outline-soft); overflow-wrap: anywhere; }
+.fr-continuity label { display: inline-flex; align-items: center; gap: var(--gc-space-2); min-height: var(--gc-touch-min); font-size: var(--gc-type-support); }
+.fr-continuity input { accent-color: var(--gc-brand); flex: none; width: 1.125rem; height: 1.125rem; }
+.fr-continuity p { margin: var(--gc-space-1) 0; color: var(--gc-text-soft); font-size: var(--gc-type-support); line-height: var(--gc-line-body); }
+.fr-continuity p:empty { display:none; }

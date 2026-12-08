@@ -12,6 +12,7 @@
 </head>
 <body class="gc-app first-run">
 <header class="fr-header"><a href="./index.html">GoreeCloud UI / Design Lab</a><span>Experimental · Local sample</span></header>
+<div class="fr-continuity"><label><input type="checkbox" id="remember" aria-describedby="continuity-help"> Remember demo setup in this tab</label><p id="continuity-help">Optional. Only sample setup choices and tip progress are retained until the tab session ends. Search text is never saved.</p><p id="continuity-status" role="status"></p></div>
 <noscript><p>This interactive prototype requires JavaScript. No setup or changes have been made.</p></noscript>
 <main class="fr-main" id="wizard" hidden aria-labelledby="step-heading">
   <aside class="fr-rail" aria-label="Setup progress">
@@ -34,7 +35,7 @@
   <section id="tip" class="fr-tip" aria-labelledby="tip-title"><h2 id="tip-title">Interactive tip</h2><p id="tip-text" role="status"></p><button type="button" id="dismiss" class="gc-button gc-button--quiet">Dismiss tip</button></section>
   <label for="filter">Search sample files</label><div class="fr-search"><input class="gc-input" id="filter" type="search" autocomplete="off" aria-controls="results"><button id="clear" type="button" class="gc-button gc-button--quiet">Clear</button></div>
   <p id="count" role="status"></p><ul id="results" class="fr-results"></ul>
-  <footer><button type="button" id="replay" class="gc-button gc-button--quiet">Replay interactive tips</button><p class="fr-muted">Lab session only: reloading resets the sample. Production clients must own safe per-profile persistence and recovery.</p></footer>
+  <footer><button type="button" id="replay" class="gc-button gc-button--quiet">Replay interactive tips</button><p class="fr-muted">Demo only. Reloading resets the sample unless tab continuity is enabled above. Production clients must own safe per-profile persistence and recovery.</p></footer>
 </main>
 </body>
 </html>

@@ -36,5 +36,6 @@ test("fixture uses native controls, no card composition or implicit persistence"
   const js=readFileSync(new URL("../lab/first-run.js",import.meta.url),"utf8");
   assert.match(html,/<fieldset>/); assert.match(html,/role="status"/);
   assert.match(html,/id="replay"/); assert.doesNotMatch(html,/class="[^"]*gc-card/);
-  assert.doesNotMatch(js,/localStorage|sessionStorage|fetch\(|innerHTML/);
+  assert.doesNotMatch(js,/localStorage|fetch\(|innerHTML/);
+  assert.match(html,/id="remember"/); assert.match(js,/if \(remembered/);
 });
