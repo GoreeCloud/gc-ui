@@ -96,7 +96,7 @@ export function createSupportDraftView(doc = globalThis.document) {
     return el;
   };
   const button = (text, variant = "") => {
-    const el = make("button", text, "gc-button" + variant);
+    const el = make("button", text, "gc-button" + (variant ? " gc-button" + variant : ""));
     el.type = "button";
     return el;
   };
@@ -124,13 +124,16 @@ export function createSupportDraftView(doc = globalThis.document) {
   status.setAttribute("aria-live", "polite");
   const previewButton = button("Review report");
   const discard = button("Discard draft", "--outline");
-  discard.className = "gc-button gc-button--outline";
   const confirm = button("Confirm discard");
   const keep = button("Keep draft");
-  confirm.hidden = true;
-  keep.hidden = true;
+  const setHidden = (el, hidden) => {
+    el.hidden = hidden;
+    el.style.display = hidden ? "none" : "";
+  };
+  setHidden(confirm, true);
+  setHidden(keep, true);
   const review = make("div", undefined, "gc-card gc-stack");
-  review.hidden = true;
+  setHidden(review, true);
   const reviewHeading = make("h3", "Local report preview");
   reviewHeading.tabIndex = -1;
   const reviewNotice = make("p", "Destination: none. Nothing has been sent.");
@@ -142,9 +145,9 @@ export function createSupportDraftView(doc = globalThis.document) {
   const hideReview = () => {
     model.cancelPreview();
     reviewFields.replaceChildren();
-    review.hidden = true;
+    setHidden(review, true);
   };
-  const cancelDiscard = () => { confirm.hidden = true; keep.hidden = true; };
+  const cancelDiscard = () => { setHidden(confirm, true); setHidden(keep, true); };
   const reset = () => {
     hideReview();
     model.clear();
@@ -216,7 +219,7 @@ export function createSupportDraftView(doc = globalThis.document) {
       value.style.overflowWrap = "anywhere";
       reviewFields.append(term, value);
     }
-    review.hidden = false;
+    setHidden(review, false);
     announce("Local preview ready. Nothing has been sent.");
     reviewHeading.focus();
   });
@@ -227,8 +230,8 @@ export function createSupportDraftView(doc = globalThis.document) {
   });
   listen(discard, "click", () => {
     hideReview();
-    confirm.hidden = false;
-    keep.hidden = false;
+    setHidden(confirm, false);
+    setHidden(keep, false);
     announce("Discard this local draft? This cannot be undone.");
     keep.focus();
   });
@@ -254,4 +257,3 @@ export function createSupportDraftView(doc = globalThis.document) {
     },
   });
 }
-
