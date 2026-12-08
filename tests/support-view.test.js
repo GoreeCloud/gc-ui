@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSupportDraftView } from "../src/support-draft.js";
+import { createSupportDraftView, reviewSupportContext } from "../src/support-draft.js";
 
 class Element {
   constructor(tag, doc) {
@@ -49,7 +49,7 @@ test("native labels, bounded fields, non-submitting buttons and truthful local s
   assert.equal(view.element.getAttribute("aria-label"), "Support");
   assert.deepEqual(fields.map(f => f.maxLength), [160,8000,4000,2000,2000]);
   assert.deepEqual(fields.map(f => f.required), [true,true,false,false,false]);
-  assert.equal(nodes().filter(n => n.tagName === "LABEL").length, 5);
+  assert.equal(nodes().filter(n => n.tagName === "LABEL").length, 8);
   assert.ok(nodes().filter(n => n.tagName === "BUTTON").every(n => n.type === "button"));
   assert.ok(!nodes().some(n => n.tagName === "FORM" || n.tagName === "A"));
   assert.ok(review.hidden);
@@ -140,4 +140,41 @@ test("offline support topics are native disclosures with truthful unconfigured r
   topics[0].open = true;
   assert.equal(fields[0].value, "Retain this draft");
   assert.ok(!nodes().some(n => n.tagName === "A" || n.tagName === "FORM"));
+});
+
+test("structured context excludes omitted fields and rejects arbitrary diagnostic values", () => {
+  assert.deepEqual(reviewSupportContext({}), {});
+  assert.deepEqual(reviewSupportContext({connection:"", outcome:"Failed"}), {outcome:"Failed"});
+  assert.ok(Object.isFrozen(reviewSupportContext({recurrence:"Once"})));
+  for (const bad of [{connection:"192.0.2.1"}, {logs:"synthetic"}, {outcome:42}, null, [], JSON.parse('{"__proto__":"x"}')]) {
+    assert.throws(() => reviewSupportContext(bad), TypeError);
+  }
+  let called = false;
+  assert.throws(() => reviewSupportContext({get connection(){called=true;return "Online";}}), TypeError);
+  assert.equal(called,false);
+});
+test("optional context is excluded by default, explicitly reviewed, revoked on change and cleared on discard", () => {
+  const { view, nodes, enter, review, report, byText } = setup();
+  const selects = nodes().filter(n=>n.tagName==="SELECT");
+  assert.equal(selects.length,3);
+  assert.ok(selects.every(el=>el.value===""));
+  enter(0,"Sample"); enter(1,"Description");
+  byText("Review report").fire("click");
+  assert.equal(report.children.length,10);
+  selects[0].value="Offline"; selects[0].fire("change");
+  assert.ok(review.hidden);
+  assert.equal(report.children.length,0);
+  byText("Review report").fire("click");
+  assert.equal(report.children.length,12);
+  assert.equal(report.children[10].textContent,"Connection state (user-described)");
+  assert.equal(report.children[11].textContent,"Offline");
+  selects[1].value="invalid";
+  byText("Review report").fire("click");
+  assert.ok(review.hidden);
+  assert.equal(report.children.length,0);
+  byText("Discard draft").fire("click"); byText("Confirm discard").fire("click");
+  assert.ok(selects.every(el=>el.value===""));
+  selects[0].value="Online";
+  view.dispose();
+  assert.ok(selects.every(el=>el.value===""));
 });
