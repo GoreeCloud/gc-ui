@@ -56,6 +56,10 @@ Open the lab from a static local web server:
 
 Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and @goreecloud/ui/components.css. Import applyTheme from @goreecloud/ui/foundation; defineCustomElements is a preview-compatibility root export. Add class gc-app to the document body and use native buttons/labels/inputs. Test changes with npm test or npm run check. Check the release record for actual distribution availability; do not assume npm publication.
 
+## Experimental first-run experience
+
+The [first-run Design Lab prototype](lab/first-run.html) demonstrates a continuous non-card wizard and interactive tips using sample data only. See the [first-run experience contract](docs/FIRST_RUN_EXPERIENCE.md). This is not a published component or consumer migration.
+
 ## Contracts and documentation
 
 - [Semantic badges, indicators, counts, progress, skeletons, and privacy contract](docs/SEMANTIC_BADGES_INDICATORS.md) — alpha web feedback API and [laboratory examples](lab/badges.html).
