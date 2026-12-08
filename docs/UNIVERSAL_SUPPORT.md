@@ -30,4 +30,6 @@ GC UI owns presentation and accessible interaction. Product-owned adapters own a
 - Verify that status and receipts are based on trusted adapter evidence, not inferred from button clicks or local UI state.
 - Assess all six platform responsibilities, platform-specific accessibility, recovery, source and runtime evidence before claiming functional compliance.
 
-Implementation is pending. First candidate: a bounded local-only draft/preview interaction, with a product-owned adapter contract and synthetic tests before any real submission path. Do not mark a placeholder as functional support or claim deployment based on this document.
+## First experimental implementation
+
+The internal `src/support-draft.js` model now implements bounded in-memory fields, required-field validation, immutable local previews, review invalidation on accepted edits, cancellation, and a one-use reviewed-field handoff. `tests/support-draft.test.js` covers 11 focused cases including atomic validation failures, forged and stale previews, and absence of implicit browser storage, clipboard or network access. The reviewed data remains plain text; this model does not sanitize free text or authorize sending it. No recipient, diagnostics, attachment handling, persistence, public package export, rendered support view or submission adapter is implemented yet. The model is an experimental source-level component, not a complete support feature. Full CI and downstream product adoption remain pending.
