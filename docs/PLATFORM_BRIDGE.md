@@ -21,6 +21,21 @@ The generator uses built-in Node APIs only; it requires no network, telemetry, c
 | platform/generated/swift/GCUIColors.swift | SwiftUI Color dictionaries for each palette | Requires Xcode/device compilation before adoption |
 | platform/generated/windows/GCUIColors.xaml | XAML Color resources keyed by accent, mode and semantic role | Consuming Windows app resolves brushes and high-contrast behavior |
 | platform/generated/gtk/gc-colors.css | GTK @define-color roles for each accent/mode | Linux UI integrates and switches its preferred palette explicitly |
+| platform/generated/qt/GCUIShapeTokens.qml | Read-only Qt Quick logical-pixel radius roles (sm/md/lg/xl) | Source-level geometry resource, not a native window or component SDK |
+
+## Qt Quick shape integration (development preview)
+
+Generate resources with `npm run export:platform`. Include the generated QML file in the consumer's approved Qt Quick 6.12.0 application resources, import its directory, and instantiate `GCUIShapeTokens`. Bind discrete app-owned shapes to its read-only `radiusSm`, `radiusMd`, `radiusLg`, and `radiusXl` properties; keep continuous content surfaces unboxed. Values are logical pixels, not physical device pixels. Preserve native window decorations and system-managed window behavior. No new dependency or native release is implied.
+
+To exercise the source resource with an already installed, verified Qt 6.12.0 SDK, generate resources and run that SDK's `qmltestrunner -input tests/qt -platform offscreen` from the repository root. This checks QML loading and a real rectangle radius binding; it does not prove screen-reader, compositor or physical-device acceptance.
+
+### Rounded native control preview
+
+The generated Qt directory also includes `GCUIControlPalette.qml`, `GCUIRoundedButton.qml` and `GCUIRoundedField.qml`. Include that directory as a unit, instantiate one palette in the consuming QML view and pass it via each control's required `gcTheme` property. The palette defaults to lagoon/light; set its accent and dark properties from the application's explicit appearance preference. An unknown accent falls back to lagoon in the selected appearance. The source controls live under `qt/controls/`; edit those, then regenerate. Do not edit generated copies.
+
+Both controls extend Qt Quick Controls Basic, preserving native activation, text editing and button icon/label handling. The button uses the medium radius, the field the small radius; both use canonical minimum control height and disabled opacity, with visible focus borders. Consumers must supply meaningful accessible names for icon-only buttons and fields, and handle high contrast, context-menu styling, text scaling, application actions, authentication and window ownership. The current preview is not a general-purpose native SDK or application migration.
+
+Run the same QtTest command above for the geometry and synthetic keyboard/mouse interaction fixtures. Record any QML warnings as qualification failures. Offscreen tests are not evidence of a physical keyboard, screen reader, compositor or production acceptance.
 
 ## Token mapping
 

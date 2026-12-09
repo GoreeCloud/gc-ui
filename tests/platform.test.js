@@ -32,3 +32,37 @@ test("generator uses controlled paths and has no network or telemetry", () => {
   assert.doesNotMatch(source,/sendBeacon/);
   assert.match(source,/throw new TypeError/);
 });
+
+test("Qt Quick shape resource matches canonical logical-pixel radii", () => {
+  const manifest=JSON.parse(load("tokens/gc.tokens.json"));
+  const qml=load("platform/generated/qt/GCUIShapeTokens.qml");
+  assert.match(qml,/^import QtQml$/m);
+  for (const role of ["sm","md","lg","xl"]) {
+    const radius=manifest.foundations.radius[role];
+    assert.match(radius,/^[1-9][0-9]*px$/);
+    const property="radius"+role[0].toUpperCase()+role.slice(1);
+    assert.ok(qml.includes("    readonly property int "+property+": "+parseInt(radius,10)+"\n"));
+  }
+});
+
+test("Qt Quick exports native controls and canonical semantic palette", () => {
+  const manifest=JSON.parse(load("tokens/gc.tokens.json"));
+  const qml=load("platform/generated/qt/GCUIControlPalette.qml");
+  const row=qml.split("\n").find(line=>line.startsWith("    readonly property var palettes: ("));
+  assert.ok(row);
+  const matrix=JSON.parse(row.slice("    readonly property var palettes: (".length,-1));
+  assert.equal(Object.keys(matrix).length,10);
+  for(const [name,colors] of Object.entries(matrix)){
+    const [accent,mode]=name.split("/");
+    const source={...manifest.semantic[mode],...manifest.accents[accent][mode]};
+    assert.deepEqual(Object.keys(colors).sort(),Object.keys(source).sort());
+    for(const [role,color] of Object.entries(source)){
+      const expected=color.startsWith("#")?"#FF"+color.slice(1).toUpperCase():"#"+(()=>{const [r,g,b,a]=color.slice(5,-1).split(",").map(Number);return [Math.round(a*255),r,g,b].map(n=>n.toString(16).padStart(2,"0")).join("").toUpperCase()})();
+      assert.equal(colors[role],expected,name+"/"+role);
+    }
+  }
+  assert.ok(qml.includes("readonly property int controlMinimum: "+parseInt(manifest.foundations.size.touch,10)));
+  assert.ok(qml.includes("readonly property real disabledOpacity: "+Number(manifest.foundations.opacity.disabled)));
+  for(const name of ["GCUIRoundedButton","GCUIRoundedField"])
+    assert.equal(load("platform/generated/qt/"+name+".qml"),load("qt/controls/"+name+".qml"));
+});

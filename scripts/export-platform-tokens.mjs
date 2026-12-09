@@ -100,7 +100,36 @@ const dimensions = ['<?xml version="1.0" encoding="utf-8"?>','<!-- '+heading+' -
   ...Object.entries(src.foundations.radius).filter(([name])=>name!=="full").map(([name,val])=>'  <dimen name="gc_radius_'+name+'">'+val.replace("px","dp")+'</dimen>'),
   '</resources>',''].join("\n");
 
+// Qt Quick logical-pixel geometry; consumers retain native window ownership.
+const qtShapes = ["// "+heading,"import QtQml","","QtObject {"];
+for (const role of ["sm","md","lg","xl"]) {
+  const match=/^([1-9][0-9]*)px$/.exec(src.foundations.radius[role]??"");
+  if (!match || !Number.isSafeInteger(Number(match[1])) || Number(match[1])>2147483647)
+    throw new Error("Invalid positive integral canonical radius "+role);
+  qtShapes.push("    readonly property int radius"+pretty(role)+": "+match[1]);
+}
+qtShapes.push("}","");
+const touchMatch=/^([1-9][0-9]*)px$/.exec(src.foundations.size.touch??"");
+if (!touchMatch || !Number.isSafeInteger(Number(touchMatch[1])) || Number(touchMatch[1])>2147483647)
+  throw new Error("Invalid canonical touch minimum");
+const disabled=Number(src.foundations.opacity.disabled);
+if (!Number.isFinite(disabled) || disabled<=0 || disabled>1)
+  throw new Error("Invalid canonical disabled opacity");
+const qtPalette = [
+  "// "+heading, "import QtQml", "", "QtObject {",
+  '    property string accent: "lagoon"',
+  "    property bool dark: false",
+  '    readonly property int controlMinimum: '+touchMatch[1],
+  '    readonly property real disabledOpacity: '+disabled,
+  "    readonly property var palettes: ("+JSON.stringify(Object.fromEntries(Object.entries(matrix).map(([name,colors])=>[name,Object.fromEntries(Object.entries(colors).map(([role,value])=>[role,argb(value)]))])))+")",
+  '    readonly property var colors: palettes[accent+"/"+(dark?"dark":"light")] || palettes["lagoon/"+(dark?"dark":"light")]',
+  "}", ""
+].join("\n");
 const outputs={
+  "qt/GCUIControlPalette.qml":qtPalette,
+  "qt/GCUIRoundedButton.qml":readFileSync(join(root,"qt/controls/GCUIRoundedButton.qml"),"utf8"),
+  "qt/GCUIRoundedField.qml":readFileSync(join(root,"qt/controls/GCUIRoundedField.qml"),"utf8"),
+  "qt/GCUIShapeTokens.qml":qtShapes.join("\n"),
   "GCUI.palettes.json":JSON.stringify({schemaVersion:1,name:"GoreeCloud UI",status:"alpha-platform-bridge",palettes:matrix,spacing:src.foundations.space,radius:src.foundations.radius,motion:src.foundations.motion},null,2)+"\n",
   "android/gc-colors.xml":android,
   "android/gc-dimensions.xml":dimensions,
