@@ -30,11 +30,11 @@ object GoreeCloudTheme {
 }
 
 private val GoreeShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(36.dp)
+    extraSmall = RoundedCornerShape(GeneratedGoreePalettes.radiusSM.dp),
+    small = RoundedCornerShape(GeneratedGoreePalettes.radiusSM.dp),
+    medium = RoundedCornerShape(GeneratedGoreePalettes.radiusMD.dp),
+    large = RoundedCornerShape(GeneratedGoreePalettes.radiusLG.dp),
+    extraLarge = RoundedCornerShape(GeneratedGoreePalettes.radiusXL.dp)
 )
 
 private fun paletteScheme(t: Map<String, Long>, dark: Boolean): ColorScheme {

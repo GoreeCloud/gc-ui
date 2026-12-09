@@ -124,11 +124,11 @@ object GoreeCloudTokens {
 }
 
 private val GoreeShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(26.dp),
-    extraLarge = RoundedCornerShape(36.dp)
+    extraSmall = RoundedCornerShape(GeneratedGoreePalettes.radiusSM.dp),
+    small = RoundedCornerShape(GeneratedGoreePalettes.radiusSM.dp),
+    medium = RoundedCornerShape(GeneratedGoreePalettes.radiusMD.dp),
+    large = RoundedCornerShape(GeneratedGoreePalettes.radiusLG.dp),
+    extraLarge = RoundedCornerShape(GeneratedGoreePalettes.radiusXL.dp)
 )
 
 /**
@@ -192,7 +192,7 @@ fun GoreeCloudNavigation(
     GoreeNavigationContract.validate(items, selectedId)
     NavigationBar(
         modifier = modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(26.dp)),
+            .clip(RoundedCornerShape(GeneratedGoreePalettes.radiusLG.dp)),
         containerColor = MaterialTheme.colorScheme.surface,
         // Outer navigationBarsPadding consumes the safe area exactly once.
         // Otherwise NavigationBar applies its own default inset as well.
