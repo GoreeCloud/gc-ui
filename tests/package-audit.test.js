@@ -53,7 +53,17 @@ test("packed tarball must not contain official brand marks even if npm files all
 
 test("npm file allowlist contains only verified web runtime resources",()=>{
  const expected=["src/","tokens/gc.tokens.json","LICENSE","README.md",
-   "assets/gc-icons.json","assets/gc-icons.svg"];
+   "assets/gc-icons.json","assets/gc-icons.svg",
+   "assets/keyline-rounded-stroke.svg",
+   "assets/keyline-rounded-two-tone.svg",
+   "assets/keyline-rounded-duotone.svg",
+   "assets/keyline-rounded-fill.svg",
+   "assets/keyline-sharp-stroke.svg",
+   "assets/keyline-sharp-two-tone.svg",
+   "assets/keyline-sharp-duotone.svg",
+   "assets/keyline-sharp-fill.svg",
+   "assets/keyline-registry.json",
+   "assets/keyline-license.txt"];
  assert.deepEqual(pkg.files,expected);
  const allowed=new Set(["package.json","LICENSE","README.md",
    "tokens/gc.tokens.json","assets/gc-icons.json","assets/gc-icons.svg",

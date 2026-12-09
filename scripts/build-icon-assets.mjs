@@ -3,6 +3,7 @@
 import { readFileSync,writeFileSync,mkdirSync } from "node:fs";
 import { ICON_NAMES,iconSvg } from "../src/icons.js";
 import { fileURLToPath } from "node:url";
+import { checkKeyline } from "./keyline-assets.mjs";
 function renderSprite(entries) {
   const symbols=entries.map(({name,body})=>{
     if(!/^[A-Za-z][A-Za-z0-9]*$/.test(name)||/script|onload|onclick|<style/i.test(body))throw new Error("Unsafe glyph");
@@ -32,3 +33,5 @@ for(const [path,content] of targets){
     if(actual!==content)throw new Error("Stale icon resource "+path+"; run npm run icons:generate")}
 }
 console.log(mode[0]==="--check"?"GC UI icon assets match source glyphs":"GC UI icon assets generated: "+entries.length+" original glyphs");
+
+if(mode[0]==="--check")checkKeyline();

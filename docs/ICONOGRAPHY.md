@@ -1,6 +1,6 @@
 # GoreeCloud UI — Original glyph and iconography contract
 
-**Status:** Original line icon family, alpha. No vendor assets, proprietary icon fonts or remote icon services.
+**Status:** Original line icon family plus separately attributed, offline Keyline functional glyphs. No proprietary icon fonts or remote icon services.
 
 ## Core rules
 
@@ -47,3 +47,62 @@ The SVG reference uses a same-origin relative path provided by the integrating a
 ## Verification
 
 `npm run icons:check` compares generated glyph assets byte-for-byte with the programmatic source. `tests/icon-assets.test.js` checks symbol count, names, path safety and package exports. This does not establish optical alignment in every display density or real assistive-technology acceptance.
+
+## Keyline Icons — governed functional glyph provider
+
+Founder requested the Keyline integration on December 8, 2026. The original API and 42 original glyphs remain unchanged. Keyline is a complementary functional glyph provider, not a replacement for approved application identity artwork or a new design authority.
+
+- Source: [Keyline Icons](https://github.com/keyline-icons/keyline-icons), via `@iconify-json/keyline-icons@1.2.27`. The pinned archive SHA-512 is recorded in `assets/keyline-registry.json`. The upstream MIT copyright and license ship as `assets/keyline-license.txt`.
+- The 2,429 published families include 19,432 drawings: stroke, two-tone, duotone and fill, each with rounded or sharp corners. Upstream-hidden entries and aliases are not exposed. The original 1.8px paths are not modified; Keyline stroke drawings retain their upstream 2px optical weight.
+- Default to rounded stroke; use two-tone, duotone or fill deliberately for meaningful emphasis, not decoration. Sharp variants are opt-in where a product surface warrants them. Preserve each application's approved color identity through currentColor.
+- Select exact semantic names for banking, photos, albums, media, AI, settings and other domain-specific controls; audit actual labels, state, behavior, size, light/dark appearance and optical fit. Never substitute a generic unrelated icon or introduce a card layout.
+- Use the registry to locate a family, then resolve one explicit package sprite export: `@goreecloud/ui/keyline-rounded-stroke`, `keyline-rounded-two-tone`, `keyline-rounded-duotone`, `keyline-rounded-fill`, or the four corresponding `keyline-sharp-*` subpaths. Do not load all eight into an application at runtime. For small applications, extract only reviewed symbols through the local build pipeline.
+- Example: serve the resolved rounded-stroke sprite at your same-origin path and reference its stable symbol ID.
+
+    <button type="button" aria-label="Notifications">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+        <use href="/assets/keyline-rounded-stroke.svg#keyline-bell"></use>
+      </svg>
+    </button>
+
+The registry is exported as `@goreecloud/ui/keyline-registry` and the notice as `@goreecloud/ui/keyline-license`. Keep the notice with redistributed substantial copies. No runtime React dependency, CDN, network lookup, executable upstream code or change to `gc-icon` is required.
+
+Offline validation runs via `npm run icons:check`: name uniqueness, full eight-variant coverage, SHA-256, safe path/group-only SVG markup and notice integrity. To regenerate, obtain the exact upstream npm archive without running scripts, verify its SHA-512 against the manifest, extract it, and run `node scripts/keyline-assets.mjs --write /path/to/package/icons.json`. Review changes to the pinned source and license before adopting another release. Automated geometry checks do not certify visual quality, native rendering or consumer migration.
+
+The local Studio [Glyph Atlas](../lab/keyline.html) supports name search, paged browsing, all eight variants, five preview sizes, light/dark comparison and copyable same-origin SVG references. Serve the checkout over local HTTP; no external service is contacted. The atlas is a development reference, not a packaged application or native SDK.
+
+## Semantic packs and selective distribution
+
+The build-time semantic inventory in `registry/keyline-semantic-packs.json` defines 60 action and object roles across finance, photos, video, AI, settings/security and workspace. These are reviewed reference mappings, not blanket approval of a consumer's actual controls. For example, transfer-between-accounts uses opposing arrows, not refresh; photo albums use a gallery symbol, not a document. Show a visible label for ambiguous operations, particularly money transfer and recording. Use a distinct active recording state with a label, not color alone. A Wi-Fi glyph is for wireless connectivity, not general connection health.
+
+From a verified repository checkout with Node 20 or newer, generate a minimal local distribution:
+
+    node scripts/export-keyline-pack.mjs --pack finance,photos --names search,settings --variant rounded-stroke --out ./new-glyph-assets
+
+Use any comma-separated pack names or explicit registered glyph names, optionally both. Omit the variant to use rounded stroke. The output directory must not exist. The command writes only a deterministic SVG symbol subset (`keyline.svg`), the upstream MIT notice (`keyline-license.txt`), and a provenance and semantic-role manifest (`keyline-pack.json`). An error exits nonzero; inspect any newly created partial output before retrying with a fresh directory. No dependencies, network calls, or overwrite operations occur. Use the actual emitted sprite path with the same `keyline-<name>` symbol IDs.
+
+A reference export of all six packs contains 58 unique glyphs and measures 30,397 bytes versus 1,345,953 bytes for the complete rounded-stroke sprite (97.7% smaller, raw bytes, excludes notice and manifest). This is not a network latency benchmark. Only selected assets should be served by a consuming application. Preserve the license, keep app-brand assets separate, and inspect actual controls in context before acceptance. This utility is repository build tooling, not a new public runtime API or native adapter.
+
+## Native vector resource export
+
+The repository build-time converter emits Android VectorDrawable XML from the same admitted Keyline paths and semantic packs. It preserves the 24-unit viewport, inherited fill/stroke presentation, path order, alpha, cap, join and even-odd fill. Current-color paint becomes opaque black plus the original path alpha, intended for tinting with the consumer's approved semantic color. No app icons are generated or replaced.
+
+From the verified checkout:
+
+    node scripts/export-keyline-native.mjs --pack finance,photos --variant rounded-stroke --out ./new-native-glyphs
+
+The new directory contains `drawable/*.xml`, `keyline-license.txt`, and `keyline-native-pack.json` with exact names and per-resource SHA-256 hashes. The manifest also retains provenance of the intermediate SVG subset (its sprite hash/byte count describes that intermediate, not an output file). All eight variants are supported separately. Variant-qualified resource names prevent collisions when multiple styles are selected. Unknown inputs and pre-existing output directories fail closed; inspect partial output before retrying with a fresh path.
+
+For Android Jetpack Compose, copy only selected XMLs into the consumer's `src/main/res/drawable/`, retain the notice in its distributed licenses, and use its own generated resource identifiers:
+
+    Icon(
+        painter = painterResource(R.drawable.gc_keyline_rounded_stroke_credit_card),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurface
+    )
+
+An icon-only actionable control must expose a meaningful accessible name through its containing control. Use the approved Material 3 Expressive host; do not create a second theme.
+
+For Compose Multiplatform consumers with resource support configured, the same XML format is intended for `src/commonMain/composeResources/drawable/`; use the consumer's generated `Res.drawable` identifiers and `org.jetbrains.compose.resources.painterResource`. See [Compose resources](https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-resources-usage.html) and [Android VectorDrawable](https://developer.android.com/reference/android/graphics/drawable/VectorDrawable). No new Compose dependency is added to GC UI, and the generated assets are not yet bundled in the shared module. Native Compose runtime, iOS rendering, physical devices, theme/alpha fidelity, and application-context acceptance require separate qualification.
+
+Verification: `node --test tests/keyline-native.test.js` converts all 19,432 drawings and checks deterministic resource names and hashes. With SDK build-tools 36.0.0 and platform android-36 installed, run `node scripts/verify-keyline-native.mjs` to compile and link 464 resources (58 unique glyphs across eight variants) into a disposable resource-only fixture. No app installation, signing, publication or deployment occurs. This verifies XML admission and Android resource linkage, not native rendering or a Compose build. The dedicated native resource workflow repeats the checks.

@@ -31,7 +31,7 @@ Linux graphical clients must still use Qt Quick 6.12.0, Flutter Linux Desktop or
 - **Neutral** default and optional **Iris / Lagoon / Ember / Moss** accent families, separately defined light and dark palettes, and high-contrast, reduced-motion and reduced-transparency rules.
 - Shared tokens for color, typography, four-pixel spacing, shape, elevation, motion, icon size, control dimensions, breakpoints and z-index.
 - Native-first styled buttons, cards, form fields, switches, tabs, chips, badges, alerts, dialogs, accordions, drawers, range sliders, breadcrumbs, steppers, structured detail lists, toolbars, **adaptive collapsible tablet/desktop/web navigation rails**, navigation tables, toasts, progress and loading patterns.
-- An original 24px line-glyph icon set with optional GC icon custom element.
+- An original 24px line-glyph icon set with optional GC icon custom element, plus separately loadable MIT-licensed Keyline SVG sprites.
 - Framework-independent JS utilities for themes, reactive custom accents on OS appearance changes, tabs, native disclosure groups, roving button selection, range outputs, modal drawers, dialog focus return and toasts.
 - Static reference lab, tests, GitHub CI and machine-readable design authority registry.
 
@@ -85,9 +85,11 @@ The canonical JSON token file generates the browser stylesheet. Run `npm run tok
 
 Run `npm run contrast:check` to test 82 intended solid foreground/background pairs across light, dark, and all four curated accent families. Machine-readable results: `node scripts/audit-contrast.mjs --json`. This is not a WCAG certification: translucent glass against mixed backdrops, nontext icons, screen reader interactions, browser behavior and native devices still require independent inspection.
 
-## Original icon registry and sprite
+## Functional glyph libraries
 
 GoreeCloud UI includes an original 42-glyph family. The canonical path shapes remain in `src/icons.js`; `npm run icons:generate` builds an offline SVG symbol sprite at `assets/gc-icons.svg` and a registry at `assets/gc-icons.json`. CI and npm packaging run `npm run icons:check` to reject stale glyph exports. Give each icon-only control an accessible label; the icon itself is decorative unless explicitly named. Native applications must implement and verify their own appropriate vector adapters.
+
+Keyline Icons adds 2,429 named glyphs in eight variants (19,432 drawings), pinned to the MIT-licensed Iconify collection version 1.2.27. Use `@goreecloud/ui/keyline-rounded-stroke` for the default, other explicit style/corner sprite exports as needed, and `@goreecloud/ui/keyline-registry` for the name inventory. Symbols are named `keyline-<name>`; serve only the needed sprite from your own origin. No runtime dependency, CDN, or change to original glyph names. The upstream copyright and MIT notice ship as `@goreecloud/ui/keyline-license`. See [iconography](docs/ICONOGRAPHY.md) for governance, usage and verification. This is a source integration, not a claim that downstream applications or native adapters have migrated. From the repository checkout, the [selective export tool](docs/ICONOGRAPHY.md#semantic-packs-and-selective-distribution) generates small, attributed SVG bundles by semantic domain or explicit glyph name. The [native vector exporter](docs/ICONOGRAPHY.md#native-vector-resource-export) also generates selected Android VectorDrawable XML assets; native runtime and consumer adoption remain unverified.
 
 ## Browser interaction and screenshot QA
 
