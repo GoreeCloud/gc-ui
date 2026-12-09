@@ -93,7 +93,7 @@
 .gc-alert[data-kind="negative"] { border-inline-start:4px solid var(--gc-negative); }
 .gc-alert[data-kind="info"] { border-inline-start:4px solid var(--gc-brand); }
 .gc-tabs { display:flex; gap:var(--gc-space-1); border-block-end:1px solid var(--gc-outline-soft); overflow-x:auto; }
-.gc-tabs [role="tab"] { min-block-size:var(--gc-control-min); background:transparent; color:var(--gc-text-soft); border:0; border-block-end:3px solid transparent; padding:var(--gc-space-2) var(--gc-space-4); font-weight:650; white-space:nowrap; }
+.gc-tabs [role="tab"] { min-block-size:var(--gc-control-min); border-radius:var(--gc-radius-sm); background:transparent; color:var(--gc-text-soft); border:0; border-block-end:3px solid transparent; padding:var(--gc-space-2) var(--gc-space-4); font-weight:650; white-space:nowrap; }
 .gc-tabs [role="tab"][aria-selected="true"] { color:var(--gc-brand); border-block-end-color:var(--gc-brand); }
 .gc-tabpanel { padding-block:var(--gc-space-5); }
 .gc-chip { display:inline-flex; align-items:center; gap:var(--gc-space-2); min-block-size:36px; padding:var(--gc-space-1) var(--gc-space-4); border:1px solid var(--gc-outline); border-radius:var(--gc-radius-full); background:var(--gc-surface); color:var(--gc-text); }
@@ -202,7 +202,7 @@
 }
 .gc-command::backdrop { background:var(--gc-scrim); backdrop-filter:blur(5px); }
 .gc-command__header { display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-4); margin-block-end:var(--gc-space-3); }
-.gc-command__search { inline-size:100%; min-block-size:var(--gc-control-lg); margin-block:var(--gc-space-2); }
+.gc-command__search { inline-size:100%; border-radius:var(--gc-radius-sm); min-block-size:var(--gc-control-lg); margin-block:var(--gc-space-2); }
 .gc-command__list { display:grid; gap:var(--gc-space-1); list-style:none; margin:var(--gc-space-4) 0 0; padding:0; }
 .gc-command__item { display:flex; align-items:center; gap:var(--gc-space-3); inline-size:100%; min-block-size:var(--gc-touch-min); padding:var(--gc-space-3) var(--gc-space-4); border:1px solid transparent; border-radius:var(--gc-radius-md); color:var(--gc-text); background:transparent; text-align:start; }
 .gc-command__item:hover:not(:disabled),.gc-command__item:focus-visible { color:var(--gc-on-brand-container); background:var(--gc-brand-container); }
