@@ -1,0 +1,12 @@
+/* Reuse the continuous first-run layout and semantic design tokens. */
+#server-form { display: grid; gap: var(--gc-space-2); min-width: 0; }
+#server-origin { width: 100%; min-width: 0; max-width: 100%; }
+#server-form label { font-weight: 650; }
+#server-form p { margin-block: var(--gc-space-1); }
+#server-form .fr-actions { justify-content: flex-start; margin-top: var(--gc-space-4); }
+#server-error { color: var(--gc-negative); }
+#server-error:empty { display: none; }
+.server-consent { margin-top: var(--gc-space-8); overflow-wrap: anywhere; }
+.server-consent h2 { font-size: var(--gc-type-heading); }
+#server-status { color: var(--gc-text); font-weight: 600; }
+@media (forced-colors: active) { #server-error { color: CanvasText; } }

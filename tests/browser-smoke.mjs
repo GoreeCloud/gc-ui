@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { verifyFirstRunLab } from "./browser-first-run-acceptance.mjs";
+import { verifyIndependentServerLab } from "./browser-independent-server-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -2398,6 +2399,7 @@ try {
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyFirstRunLab({browser,base,directory,join});
+  await verifyIndependentServerLab({browser,base});
 
 } finally {
   if (browser) await browser.close();

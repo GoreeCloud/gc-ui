@@ -1,5 +1,8 @@
 # GoreeCloud UI
 
+**Internal document revision:** rev.1 (first controlled baseline)  
+**Last edited:** 2026-12-09T09:49:43-06:00
+
 **Official identity:** The founder-approved Aperture Weave [logo, favicon and interface artwork](docs/OFFICIAL_IDENTITY.md) are centrally maintained in GoreeCloud/brand-assets and integrated into the experimental lab. Consumer visual acceptance remains separate from Stable release status.
 
 **Rejected identity experiment:** The founder reviewed **Frame Relay v1** on November 15, 2026 and rejected its visual design. See the [archived design decision](docs/OFFICIAL_IDENTITY.md#november-15-founder-rejection-of-the-frame-relay-experiment). It is **not an active candidate** and must not be adopted. The founder-approved interim Aperture Weave asset pins remain unchanged. A genuinely new identity is still needed.
@@ -167,3 +170,6 @@ Apps embedded in one document can choose light/dark/auto appearance, accents and
 ## Flutter Android Material 3 expressive-equivalent adapter
 
 The source-level [Flutter adapter](flutter/gc_ui_expressive/README.md) now shares canonical GC UI light/dark palettes and the four accent families with Android Compose, using rounded Material 3 widgets and inset floating navigation. This is an **expressive-equivalent Flutter baseline**, not the full native Jetpack Compose Expressive component/motion library, a published package or verified device adoption.
+
+
+[Independent-server configuration Design Lab](lab/independent-server.html) demonstrates explicit HTTPS origin selection and separate optional-processing consent. No real connection, credential entry, persistent storage or public package API. See [contract](docs/INDEPENDENT_SERVER_CONFIGURATION.md).
