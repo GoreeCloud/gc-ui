@@ -29,6 +29,12 @@ test("Android floating navigation enforces labeled, coherent destinations and av
   assert.match(nav,/destinations\.map\s*\{\s*it\.id\s*\}\.distinct\(\)\.size\s*==\s*destinations\.size/);
   assert.match(nav,/destinations\.any\s*\{\s*it\.id\s*==\s*selectedId\s*\}/);
   assert.match(nav,/if\s*\(destination\.id\s*!=\s*selectedId\)\s*onDestinationSelected\(destination\.id\)/);
-  assert.match(nav,/alwaysShowLabel\s*=\s*true/);
+  assert.match(nav,/Text\(destination\.label/);
+  assert.match(nav,/widthIn\(max = 480\.dp\)/);
+  assert.match(nav,/heightIn\(min = 52\.dp\)/);
+  assert.match(nav,/widthIn\(min = 60\.dp/);
+  assert.match(nav,/horizontalScroll\(rememberScrollState\(\)\)/);
+  assert.match(nav,/selectableGroup\(\)/);
+  assert.match(nav,/role = Role\.Tab/);
   assert.match(nav,/navigationBarsPadding\(\)/);
 });
