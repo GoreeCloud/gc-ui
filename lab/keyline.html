@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Glyph Atlas · GoreeCloud UI Studio</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="./keyline.css">
+<script type="module" src="./keyline.js"></script>
+</head>
+<body>
+<header class="atlas-top"><a href="./index.html#iconography" aria-label="Return to UI Studio iconography"><img src="../assets/identity/app-icon.svg" alt="" width="28" height="28"> <span class="studio-label">UI Studio</span><span class="studio-label" aria-hidden="true">/</span> <span>Glyph Atlas</span></a><label>Appearance <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
+<main>
+<div class="intro"><p class="eyebrow">FUNCTIONAL ICONOGRAPHY</p><h1>Find the right glyph.</h1><p class="muted">2,429 Keyline designs. Eight styles and corner combinations. One consistent 24px grid.</p></div>
+<div class="controls">
+<label class="search">Search glyphs<input id="search" type="search" placeholder="Search by name, e.g. credit card" autocomplete="off" spellcheck="false"></label>
+<label>Style<select id="style"><option value="stroke">Stroke</option><option value="two-tone">Two-tone</option><option value="duotone">Duotone</option><option value="fill">Fill</option></select></label>
+<label>Corners<select id="corners"><option value="rounded">Rounded</option><option value="sharp">Sharp</option></select></label>
+<label>Size<select id="size"><option>16</option><option>20</option><option selected>24</option><option>32</option><option>48</option></select></label>
+</div>
+<div class="workspace">
+<section class="catalog" id="catalog" aria-label="Glyph results">
+<div class="results"><p id="status" role="status" aria-live="polite">Loading local glyph registry…</p><button type="button" id="reset">Reset</button></div>
+<div id="glyphs" class="glyphs"></div>
+<nav class="paging" aria-label="Results pages"><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></nav>
+</section>
+<aside class="inspector" aria-labelledby="selected"><p class="eyebrow">GLYPH INSPECTOR</p><h2 id="selected" tabindex="-1">Select a glyph</h2><div id="preview" class="preview"></div><p id="variant" class="muted"></p><label for="snippet">SVG markup</label><textarea id="snippet" readonly rows="5" spellcheck="false"></textarea><button type="button" id="copy" class="primary" disabled>Copy SVG reference</button><p id="copy-status" role="status" class="muted"></p><a class="back-results" href="#catalog">Back to glyph results</a><p class="muted note">Serve the chosen sprite from your application’s own origin. Keep the MIT notice with redistributed glyphs. <a href="../assets/keyline-license.txt">License</a></p></aside>
+</div>
+</main>
+<footer>GoreeCloud UI · Keyline Icons, MIT · Local design reference</footer>
+</body></html>

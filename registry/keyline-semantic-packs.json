@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "provider": "Keyline Icons",
+  "defaultVariant": "rounded-stroke",
+  "status": "reference-mappings-require-consumer-context-review",
+  "packs": {
+    "finance": {
+      "financial-institution": "landmark",
+      "wallet": "wallet",
+      "payment-card": "credit-card",
+      "cash": "banknote",
+      "transfer-between-accounts": "arrow-left-right",
+      "receipt": "receipt",
+      "transaction-history": "history",
+      "financial-trend": "chart-line"
+    },
+    "photos": {
+      "photo": "image",
+      "photo-collection": "images",
+      "album-gallery": "gallery-image",
+      "capture-photo": "camera",
+      "crop-photo": "crop",
+      "rotate-clockwise": "rotate-cw",
+      "image-adjustments": "sliders-horizontal",
+      "favorite": "heart",
+      "delete-photo": "bin"
+    },
+    "video": {
+      "video": "video",
+      "film": "film",
+      "production": "clapperboard",
+      "play": "play",
+      "pause": "pause",
+      "stop": "stop",
+      "record": "record",
+      "next-track": "skip-forward",
+      "previous-track": "skip-back",
+      "microphone": "mic",
+      "mute-audio": "volume-x"
+    },
+    "ai": {
+      "assistant": "bot",
+      "model-reasoning": "brain",
+      "neural-processing": "brain-circuit",
+      "generate-content": "sparkles",
+      "generative-edit": "wand-sparkles",
+      "conversation": "message",
+      "source-code": "code",
+      "model-compute": "cpu"
+    },
+    "settings-security": {
+      "preferences": "settings",
+      "adjustments": "sliders-horizontal",
+      "account": "user",
+      "access-key": "key",
+      "lock": "lock",
+      "protection": "shield",
+      "fingerprint": "fingerprint-pattern",
+      "notifications": "bell",
+      "wireless-connectivity": "wifi"
+    },
+    "workspace": {
+      "document": "file",
+      "folder": "folder",
+      "open-folder": "folder-open",
+      "download": "download",
+      "upload": "upload",
+      "share": "share",
+      "search": "search",
+      "filter": "filter",
+      "list-view": "list",
+      "grid-view": "grid-2x2",
+      "delete": "bin",
+      "refresh": "refresh-cw",
+      "cloud-storage": "cloud",
+      "calendar": "calendar",
+      "clock": "clock"
+    }
+  }
+}

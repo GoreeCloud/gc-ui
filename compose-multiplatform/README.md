@@ -64,3 +64,7 @@ On Android use GoreeCloudExpressiveTheme as the *outer theme* instead of GoreeCl
 ## Validation and rollout boundary
 
 Automated source-contract tests check deterministic parity between the generated Android and common Kotlin palettes, dependency declarations, portable API surfaces, and framework boundaries. A successful common metadata compile is not iOS/Xcode, Android device, accessibility, runtime, release, deployment or downstream adoption evidence. See [architecture and phased rollout](../docs/COMPOSE_MULTIPLATFORM.md).
+
+## Functional glyph resources (preview)
+
+The [Keyline native vector exporter](../docs/ICONOGRAPHY.md#native-vector-resource-export) creates selected 24dp Android VectorDrawable XML resources usable as inputs to a configured Compose Multiplatform resource pipeline. Keep the MIT notice and source manifest with the consumer's asset inventory. This repository tool does not add a resource dependency to this module; Android resource linkage is tested separately from Compose compilation and iOS runtime acceptance.
