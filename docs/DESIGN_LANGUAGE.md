@@ -1,5 +1,7 @@
 # GoreeCloud UI — Design language and token contract
 
+**Revision:** 1 · **Last edited:** 2026-12-09 08:47 UTC
+
 **Status:** Alpha implementation specification, November 10, 2026. Founder-approved design philosophy and rules are active; this newly generated palette is provisional pending design acceptance.
 
 ## Identity
@@ -84,7 +86,7 @@ Use a rounded floating Cloud Lens bottom destination bar whenever a GoreeCloud a
 
 ## Founder color freedom — no mandatory GoreeCloud hue
 
-GoreeCloud UI has no ecosystem-wide signature hue. Founder direction (2026-12-05, superseding the December 1 neutral product default): each existing and future application or service interface must have a distinct chromatic default identity, with unique primary colors and perceptually differentiated palettes in both appearances. Preserve explicit user overrides, neutral reading surfaces, functional semantic colors and accessibility preferences. Neutral remains the unconfigured library fallback for backwards compatibility, not a compliant first-launch product identity. See [product color identity registry and adoption gate](PRODUCT_COLOR_IDENTITIES.md).
+GoreeCloud UI has no signature brand hue across the ecosystem. Founder direction (2026-12-05, superseding the December 1 neutral product default): each existing and future application or service interface must have a distinct chromatic default identity, with unique primary colors and perceptually differentiated palettes in both appearances. Preserve explicit user overrides, neutral reading surfaces, functional semantic colors and accessibility preferences. Neutral remains the unconfigured library fallback for backwards compatibility, not a compliant first-launch product identity. See [product color identity registry and adoption gate](PRODUCT_COLOR_IDENTITIES.md).
 
 All choices must still preserve semantic foreground/background roles, text and focus contrast, forced-colors and reduced-transparency support, and independent light/dark behavior. Current local deriveAccent supports opaque hex custom colors with contrast adjustment, not comprehensive wallpaper-derived color or native platform harmonization. The written design authority retains its 100 active UX principles; this clarifies the founder's separate no-mandated-hue decision rather than replacing it.
 
