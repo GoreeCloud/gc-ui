@@ -64,12 +64,31 @@
     </section>
     <div class="cw-divider" id="cw-list-divider" role="separator" tabindex="0" aria-label="Message list width" aria-controls="cw-list" aria-orientation="vertical" aria-valuemin="256" aria-valuemax="384" aria-valuenow="320" hidden></div>
     <article id="cw-detail" class="cw-pane cw-detail" aria-labelledby="cw-subject">
-      <button type="button" class="gc-button gc-button--quiet" id="cw-back" hidden>Back to messages</button>
+      <div class="cw-reader-toolbar">
+        <button type="button" class="gc-button gc-button--quiet" id="cw-back" hidden>Back to messages</button>
+        <button type="button" class="gc-button gc-button--quiet" id="cw-inspector-toggle" aria-controls="cw-inspector" aria-expanded="false">Message details</button>
+      </div>
+      <div class="cw-reader-content">
+      <div class="cw-reader-message">
       <h2 class="gc-heading" id="cw-subject" tabindex="-1"></h2>
       <p id="cw-sender" class="cw-sender"></p>
       <p id="cw-date" class="gc-support"></p>
       <div class="cw-message-body" id="cw-body"></div>
       <p class="gc-support">Read-only synthetic message.</p>
+      </div>
+      <aside id="cw-inspector" class="cw-inspector" aria-labelledby="cw-inspector-title" hidden>
+        <div class="cw-inspector-header">
+          <h3 class="gc-heading" id="cw-inspector-title" tabindex="-1">Message details</h3>
+          <button type="button" class="gc-button gc-button--quiet" id="cw-inspector-close">Close details</button>
+        </div>
+        <dl class="cw-inspector-facts">
+          <div><dt>Mailbox</dt><dd id="cw-inspector-folder"></dd></div>
+          <div><dt>Position</dt><dd id="cw-inspector-position"></dd></div>
+          <div><dt>Paragraphs</dt><dd id="cw-inspector-paragraphs"></dd></div>
+          <div><dt>Origin</dt><dd>Fictional local specimen</dd></div>
+        </dl>
+      </aside>
+      </div>
     </article>
   </div>
 </main>

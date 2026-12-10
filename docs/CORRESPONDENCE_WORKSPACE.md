@@ -38,3 +38,14 @@ navigation and resize controls, centers a bounded reading measure, and retains
 an explicit exit button. Escape exits focus reading; the prior compact
 destination and sidebar preference are restored. These preferences are
 tab-local and do not enter the published package or persistent user settings.
+
+## Contextual inspector
+
+An optional message-details disclosure follows the current selection, using
+only fictional in-memory data. The inspector sits alongside the reader when
+the reader itself has at least 42rem of inline space, otherwise it follows the
+message in ordinary document flow. This is a nonmodal region, not a dialog or
+a fourth viewport-wide pane. The explicit close action and Escape while focus
+is inside the inspector return focus to its trigger. The inspector is suspended
+in focus reading and compact list views, with its open preference retained.
+No source of real message metadata, network request or storage is introduced.

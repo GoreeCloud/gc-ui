@@ -100,7 +100,28 @@ export async function verifyCorrespondence({browser,base}) {
   assert.equal(await state(),"cw-focus-toggle");
   await browser.setViewport(1440,900);await settle();await browser.evaluate('document.getElementById("cw-sidebar-toggle").focus()');
   await browser.setViewport(900,900);await settle();assert.equal(await state(),"cw-folder");
-  console.log("Correspondence: 12 layout cases, bounded resize, keyboard/RTL, display modes, folder selection and adaptive focus passed");
+  // Contextual inspector uses the selected message and available reader width.
+  const inspector=()=>browser.evaluate(`({visible:!document.getElementById("cw-inspector").hidden,folder:document.getElementById("cw-inspector-folder").textContent,position:document.getElementById("cw-inspector-position").textContent,paragraphs:document.getElementById("cw-inspector-paragraphs").textContent,columns:getComputedStyle(document.querySelector(".cw-reader-content")).gridTemplateColumns.split(" ").length})`);
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  assert.equal((await inspector()).visible,false);
+  await change("cw-nav-size","288","input");await change("cw-list-size","384","input");
+  await click("cw-inspector-toggle");assert.equal(await state(),"cw-inspector-title");
+  assert.deepEqual(await inspector(),{visible:true,folder:"Inbox",position:"1 of 3",paragraphs:"2",columns:1});
+  await click("cw-sidebar-toggle");assert.equal((await inspector()).columns,2);
+  await browser.evaluate('document.querySelector("[data-message=walk]").click()');
+  assert.equal((await inspector()).position,"3 of 3");assert.equal((await inspector()).paragraphs,"1");
+  await change("cw-folder","archive");assert.equal((await inspector()).folder,"Archive");assert.equal((await inspector()).position,"1 of 2");
+  await browser.evaluate('document.getElementById("cw-inspector-close").focus()');
+  await browser.setViewport(390,900);await settle();assert.equal((await inspector()).visible,true);assert.equal((await inspector()).columns,1);
+  assert.equal(await state(),"cw-inspector-close");assert.ok((await layout()).scroll<=391);
+  await key("cw-inspector-close","Escape");assert.equal((await inspector()).visible,false);assert.equal(await state(),"cw-inspector-toggle");
+  await click("cw-inspector-toggle");await click("cw-focus-toggle");assert.equal((await inspector()).visible,false);
+  await click("cw-focus-toggle");assert.equal((await inspector()).visible,true);
+  await click("cw-back");assert.equal((await inspector()).visible,false);
+  await browser.evaluate('document.querySelector("[data-message=photos]").click()');
+  assert.equal((await inspector()).visible,true);assert.equal((await inspector()).position,"2 of 2");
+  await click("cw-inspector-close");assert.equal((await inspector()).visible,false);assert.equal(await state(),"cw-inspector-toggle");
+  console.log("Correspondence: 12 layout cases, resizing, display modes, contextual inspector and adaptive focus passed");
 }
 
 // Real browser input; the CDP adapter is supplied by browser-smoke.mjs.

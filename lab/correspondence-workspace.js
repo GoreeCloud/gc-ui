@@ -17,7 +17,23 @@ const subject=byId("cw-subject"), messages=byId("cw-messages");
 const medium=matchMedia("(min-width:48rem)"), wide=matchMedia("(min-width:72rem)");
 const selection={inbox:"garden",archive:"recipes"};
 let folder="inbox", view="list", sidebarCollapsed=false, focusReading=false;
-let preFocusView="list";
+let preFocusView="list", inspectorOpen=false;
+const inspector=byId("cw-inspector"), inspectorToggle=byId("cw-inspector-toggle");
+function renderInspector(){
+  const visible=inspectorOpen&&!focusReading&&!detail.hidden;
+  inspector.hidden=!visible;
+  inspectorToggle.hidden=focusReading;
+  inspectorToggle.setAttribute("aria-expanded",String(visible));
+  inspectorToggle.textContent=visible?"Hide details":"Message details";
+}
+function setInspector(open){
+  if(focusReading||detail.hidden)return;
+  inspectorOpen=open;renderInspector();
+  if(open)byId("cw-inspector-title").focus();
+  else inspectorToggle.focus();
+}
+inspectorToggle.addEventListener("click",()=>setInspector(!inspectorOpen));
+byId("cw-inspector-close").addEventListener("click",()=>setInspector(false));
 const sidebarToggle=byId("cw-sidebar-toggle"), focusToggle=byId("cw-focus-toggle");
 const showNav=()=>wide.matches&&!sidebarCollapsed&&!focusReading;
 const showSplit=()=>medium.matches&&!focusReading;
@@ -28,6 +44,9 @@ function renderMessage(){
   subject.textContent=m.subject;
   byId("cw-sender").textContent=m.sender;
   byId("cw-date").textContent=m.date;
+  byId("cw-inspector-folder").textContent=picker.selectedOptions[0].textContent;
+  byId("cw-inspector-position").textContent=(folders[folder].indexOf(m)+1)+" of "+folders[folder].length;
+  byId("cw-inspector-paragraphs").textContent=String(m.body.length);
   byId("cw-body").replaceChildren(...m.body.map(text=>{
     const p=document.createElement("p");p.textContent=text;return p;
   }));
@@ -71,6 +90,7 @@ function renderLayout(preserveFocus=true){
   focusToggle.setAttribute("aria-pressed",String(focusReading));
   focusToggle.textContent=focusReading?"Exit focus reading":"Focus reading";
   workspace.dataset.layout=focusReading?"reader":showNav()?"three":showSplit()?"split":"compact";
+  renderInspector();
   applyWidths();
   if(!preserveFocus)return;
   if(focusReading){
@@ -80,7 +100,7 @@ function renderLayout(preserveFocus=true){
   if(showNav()&&folderControl.contains(active))nav.querySelector('[aria-pressed="true"]').focus();
   else if(!showNav()&&(nav.contains(active)||active===byId("cw-nav-divider")||active===sidebarToggle&&sidebarToggle.hidden))picker.focus();
   else if(!medium.matches&&(byId("cw-list-controls").contains(active)||active===byId("cw-list-divider"))){
-    view="list";list.hidden=false;detail.hidden=true;selectedRow()?.focus();
+    view="list";list.hidden=false;detail.hidden=true;renderInspector();selectedRow()?.focus();
   }
   else if(medium.matches&&active===back)subject.focus();
 }
@@ -100,7 +120,11 @@ function toggleFocus(){
 }
 focusToggle.addEventListener("click",toggleFocus);
 document.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&focusReading&&!event.defaultPrevented){event.preventDefault();toggleFocus();}
+  if(event.key!=="Escape"||event.defaultPrevented)return;
+  if(focusReading){event.preventDefault();toggleFocus();}
+  else if(!inspector.hidden&&(inspector.contains(document.activeElement)||document.activeElement===inspectorToggle)){
+    event.preventDefault();setInspector(false);
+  }
 });
 function chooseFolder(id){
   if(!Object.hasOwn(folders,id))return;
