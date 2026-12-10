@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 /**
  * Dependency-free Chromium browser verification with exact CSS viewport emulation.
  * Chrome's --window-size alone can clamp the CSS viewport to 500px on Linux;
@@ -2406,6 +2407,7 @@ try {
   await verifyCorrespondence({browser,base});
   await verifyCorrespondencePointer({browser,base});
   await verifyTaskWorkspace({browser,base});
+  await verifyEditorialLibrary({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 
 } finally {

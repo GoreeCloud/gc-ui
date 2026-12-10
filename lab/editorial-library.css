@@ -1,0 +1,40 @@
+/* Editorial hierarchy, not a dashboard of equal cards. */
+.el-top,.el-tools,.el-tabs,.el-reader-tools {display:flex;align-items:center;flex-wrap:wrap;gap:var(--gc-space-2)}
+.el-top {justify-content:space-between;padding:var(--gc-space-4);border-block-end:1px solid var(--gc-outline-soft)}
+.el-top label {display:flex;align-items:center;flex-wrap:wrap;gap:var(--gc-space-2)}
+.el-main {max-inline-size:var(--gc-content-wide);margin-inline:auto;padding:var(--gc-space-4);container-type:inline-size}
+.el-main [hidden] {display:none}
+.el-heading h1,.el-reader h1 {margin-block:0 var(--gc-space-2)}
+.el-heading p {margin-block:0 var(--gc-space-4)}
+.el-tools {border-block-end:1px solid var(--gc-outline-soft);padding-block-end:var(--gc-space-3)}
+.el-tabs {margin-inline-end:auto}
+.el-tools label,.el-reader-tools label {color:var(--gc-text-soft);font-size:var(--gc-type-support)}
+.el-tools input {inline-size:min(100%,16rem);min-inline-size:0;min-block-size:var(--gc-touch-min)}
+.el-main button,.el-main select,.el-top select {min-block-size:var(--gc-touch-min)}
+.el-main select,.el-top select {inline-size:auto;max-inline-size:100%}
+#el-feature {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:var(--gc-space-6);padding-block:var(--gc-space-3) var(--gc-space-6);border-block-end:1px solid var(--gc-outline-soft)}
+.el-art {background:#e3e9d9;border-radius:var(--gc-radius-lg);overflow:hidden;min-inline-size:0}
+.el-art svg {display:block;inline-size:100%;block-size:auto}
+.el-feature-copy {min-inline-size:0;overflow-wrap:anywhere}
+.el-feature-copy h2 {margin-block:var(--gc-space-2)}
+.el-kicker {font-size:var(--gc-type-support);font-weight:650;color:var(--gc-text-soft);margin-block:0 var(--gc-space-2)}
+.el-items {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gc-space-6)}
+.el-items button {display:flex;align-items:center;gap:var(--gc-space-3);white-space:normal;text-align:start;justify-content:flex-start;padding:var(--gc-space-3) 0;border-radius:var(--gc-radius-sm)}
+.el-items .el-copy {display:flex;flex-direction:column;gap:var(--gc-space-1);min-inline-size:0}
+.el-thumb {flex:0 0 64px;inline-size:64px;block-size:64px;border-radius:var(--gc-radius-sm);display:grid;place-items:center;background:#d8e3db;color:#315b47;font-size:1.5rem;font-weight:700}
+.el-thumb[data-topic="Making"] {background:#e7ddd3;color:#795135}
+.el-thumb[data-topic="Learning"] {background:#dbe2ec;color:#435d81}
+.el-reader-tools {border-block-end:1px solid var(--gc-outline-soft);padding-block-end:var(--gc-space-3);margin-block-end:var(--gc-space-5)}
+.el-reader-tools #el-back {margin-inline-end:auto}
+.el-body {font-size:var(--gc-type-body);line-height:1.75;overflow-wrap:anywhere}
+.el-body[data-size="large"] {font-size:1.25rem}
+.el-status {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.el-main :is(h1,h2):focus-visible {border-radius:var(--gc-radius-sm);outline-offset:2px}
+@container (max-width:44rem) {#el-feature {grid-template-columns:minmax(0,1fr);gap:var(--gc-space-3)}.el-items {grid-template-columns:minmax(0,1fr)}.el-art {max-block-size:240px}.el-art svg {max-block-size:240px;object-fit:cover}}
+@container (max-width:27rem) {.el-tools {display:grid;grid-template-columns:minmax(0,1fr)}.el-tools input {inline-size:100%}.el-reader-tools {gap:var(--gc-space-2)}.el-reader-tools #el-back {flex-basis:100%;justify-content:flex-start}.el-reader-tools button {white-space:normal}}
+
+.el-filter {max-inline-size:100%;min-inline-size:0}
+.el-filter summary {cursor:pointer;min-block-size:var(--gc-touch-min);padding:var(--gc-space-2);border-radius:var(--gc-radius-sm)}
+.el-filter-fields {display:flex;align-items:center;flex-wrap:wrap;gap:var(--gc-space-2);padding-block-end:var(--gc-space-2)}
+#el-count {margin-block:var(--gc-space-2)}
+@container (max-width:27rem) {.el-tools {display:flex;align-items:flex-start}.el-filter {flex:1 1 auto}.el-filter[open] {flex-basis:100%}.el-filter-fields {display:grid;grid-template-columns:minmax(0,1fr)}.el-filter-fields select {inline-size:100%}}
