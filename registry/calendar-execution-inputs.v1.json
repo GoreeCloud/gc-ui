@@ -1,0 +1,181 @@
+{
+  "schema": "gc.consumer-execution-inputs.v1",
+  "contractId": "calendar-web-phase10",
+  "repository": "GoreeCloud/calendar",
+  "sourceSha": "eb44db7650a12bbaa7f332869792193b4542c313",
+  "sourceRoot": "web-client",
+  "harnessPath": "scripts/content-first-render.mjs",
+  "build": "vite",
+  "files": [
+    {
+      "path": "GC-UI-LICENSE",
+      "blobSha": "1ca5ac91dfb32202f113f4686d593d127fafde11",
+      "bytes": 1067
+    },
+    {
+      "path": "index.html",
+      "blobSha": "ce4cd9cdd6f3d7d61ce869683c71a0d1b0b6e41f",
+      "bytes": 347
+    },
+    {
+      "path": "package-lock.json",
+      "blobSha": "fd49f54cad3f1d7422191f09f0599c255ccb53ac",
+      "bytes": 36385
+    },
+    {
+      "path": "package.json",
+      "blobSha": "8b3db5b1fa3f3bdabaf31b57a87f3cc47f0b9cb6",
+      "bytes": 227
+    },
+    {
+      "path": "scripts/content-first-render.mjs",
+      "blobSha": "14e321931b44edb040b331c349ee4b8c161d3ce9",
+      "bytes": 8011
+    },
+    {
+      "path": "src/ForegroundReminders.jsx",
+      "blobSha": "5c43131590349bdb77570e358e137f1681e057f9",
+      "bytes": 1750
+    },
+    {
+      "path": "src/MonthBoard.jsx",
+      "blobSha": "11f596071c8cb91eb3e82240f3cb1e347ac2c235",
+      "bytes": 2258
+    },
+    {
+      "path": "src/OfflineSchedule.jsx",
+      "blobSha": "dca41b2015f202f91966c2463fe268d0bec82ff6",
+      "bytes": 3526
+    },
+    {
+      "path": "src/TimeGrid.jsx",
+      "blobSha": "5b65e1455f46e0d960c5ca6de6fa1e0d6fe1c413",
+      "bytes": 3000
+    },
+    {
+      "path": "src/calendar-overlay.js",
+      "blobSha": "d54051895021b824c0462d2183f8a7f299b6ad49",
+      "bytes": 1754
+    },
+    {
+      "path": "src/dav.js",
+      "blobSha": "55b83df395b177087724415329743e027d603c8e",
+      "bytes": 12164
+    },
+    {
+      "path": "src/encrypted-snapshot.js",
+      "blobSha": "f2af49bd89d2edd933d3d4cc703870e8fdf4f8ef",
+      "bytes": 2659
+    },
+    {
+      "path": "src/foreground-reminders.js",
+      "blobSha": "d51e0d7a6eba83eb398eee1b7c4a20c3a4704b8d",
+      "bytes": 537
+    },
+    {
+      "path": "src/ics-export.js",
+      "blobSha": "8ee50efae80b11a4b86f259444993e2083342428",
+      "bytes": 720
+    },
+    {
+      "path": "src/ics-import.js",
+      "blobSha": "4b617dbcd9ddbd1f1197f7cc81054488d58257d4",
+      "bytes": 1633
+    },
+    {
+      "path": "src/main.jsx",
+      "blobSha": "42e44fde9694aef2b83b2d628e1452382149b046",
+      "bytes": 23627
+    },
+    {
+      "path": "src/month-board.js",
+      "blobSha": "a86ada25e2ff341b9b5ed3c8a5a7b0b4e5c7eb2a",
+      "bytes": 1016
+    },
+    {
+      "path": "src/offline-schedule.js",
+      "blobSha": "b663588a1bb054c8227e5b0aa21760affe354ad3",
+      "bytes": 1828
+    },
+    {
+      "path": "src/recurrence.js",
+      "blobSha": "cfb5acbe5695732197cf5f01a5b2be88267c51dc",
+      "bytes": 3088
+    },
+    {
+      "path": "src/style.css",
+      "blobSha": "e0076043d3a1b1254a0a442b67c6b122b92ad8ed",
+      "bytes": 21617
+    },
+    {
+      "path": "src/time-grid.js",
+      "blobSha": "a0b3499a36759f84a8930efdb881c84e054a1c6c",
+      "bytes": 1148
+    },
+    {
+      "path": "src/tokens.css",
+      "blobSha": "5368785885490a868579bced4b6999bc00e43a1c",
+      "bytes": 7742
+    },
+    {
+      "path": "src/views.js",
+      "blobSha": "d0318f873a26df5d5bd70503a154df655b7939bb",
+      "bytes": 1405
+    },
+    {
+      "path": "test/calendar-overlay.test.js",
+      "blobSha": "1c5211105228217b0348147b6b5c3eda895cc998",
+      "bytes": 1593
+    },
+    {
+      "path": "test/dav.test.js",
+      "blobSha": "39202f0d8e576b1294b72e28b578fc25629603c5",
+      "bytes": 2148
+    },
+    {
+      "path": "test/encrypted-snapshot.test.js",
+      "blobSha": "a6014d4d82de660a8b8b99281fc315760a5e005b",
+      "bytes": 1451
+    },
+    {
+      "path": "test/foreground-reminders.test.js",
+      "blobSha": "1187ce0f67b898f1e0d78ebd793011e59e98ec54",
+      "bytes": 1088
+    },
+    {
+      "path": "test/ics-export.test.js",
+      "blobSha": "11d9151fe44ea1b032009d7eeb7f3c633b0701f2",
+      "bytes": 556
+    },
+    {
+      "path": "test/ics-import.test.js",
+      "blobSha": "74f1b3dca07bf85b2cbc062e6ee7db214582ca08",
+      "bytes": 1183
+    },
+    {
+      "path": "test/month-board.test.js",
+      "blobSha": "08d8eca7b18d13043ad20eb581c90aae0cf4cbaa",
+      "bytes": 1240
+    },
+    {
+      "path": "test/offline-schedule.test.js",
+      "blobSha": "f205541b1e0d644cf43d826b9d22a0e9e28df366",
+      "bytes": 1223
+    },
+    {
+      "path": "test/recurrence.test.js",
+      "blobSha": "72d68b7a16883d1a63360b6dca8bec3df1e4c67e",
+      "bytes": 2434
+    },
+    {
+      "path": "test/time-grid.test.js",
+      "blobSha": "a95c292469314fe843a93bd2a99073660013e0cb",
+      "bytes": 1048
+    },
+    {
+      "path": "test/views.test.js",
+      "blobSha": "851b5d29af57f5cefd0b9f0581719c4564a7a7d4",
+      "bytes": 1448
+    }
+  ]
+}
