@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Task planning workspace — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="../src/compositions.css"><link rel="stylesheet" href="./task-workspace.css">
+<script type="module" src="./task-workspace.js"></script>
+</head>
+<body class="gc-app gc-composition">
+<header class="tw-header"><a href="./workflow-atlas.html">Workflow Atlas</a><label>Appearance <select id="tw-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="tw-main">
+<h1 class="gc-title">Task planning</h1><p class="gc-support">Experimental reference · fictional tasks · changes reset on reload</p>
+<div id="tw-project-picker" class="tw-controls"><label for="tw-project">Project</label><select id="tw-project" class="gc-select"><option value="home">Home</option><option value="learning">Learning</option></select></div>
+<div id="tw-workspace" class="tw-workspace" data-layout="compact">
+<nav id="tw-nav" class="tw-pane" aria-labelledby="tw-nav-title" hidden><h2 class="gc-heading" id="tw-nav-title">Projects</h2><ul class="gc-compose-rows"><li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-project="home" aria-pressed="true">Home</button></li><li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-project="learning" aria-pressed="false">Learning</button></li></ul></nav>
+<section id="tw-list" class="tw-pane" aria-labelledby="tw-list-title"><h2 class="gc-heading" id="tw-list-title" tabindex="-1">Home</h2>
+<div class="tw-controls"><label for="tw-search">Find tasks in project</label><input id="tw-search" type="search" class="gc-input" autocomplete="off" maxlength="120" placeholder="Search task titles"><label for="tw-filter">Show</label><select id="tw-filter" class="gc-select"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select></div>
+<p class="gc-support" id="tw-count" role="status"></p><ul class="gc-compose-rows" id="tw-items"></ul><p id="tw-empty" class="gc-support" hidden>No matching tasks. Change the search or filter.</p>
+</section>
+<article id="tw-detail" class="tw-pane" aria-labelledby="tw-title" hidden><button id="tw-back" type="button" class="gc-button gc-button--quiet" hidden>Back to tasks</button><h2 id="tw-title" class="gc-section-title" tabindex="-1">Task details</h2><div id="tw-content" hidden><p id="tw-state" class="gc-support"></p><p id="tw-description"></p><dl class="tw-facts"><div><dt>Project</dt><dd id="tw-task-project"></dd></div><div><dt>Priority</dt><dd id="tw-priority"></dd></div></dl><button id="tw-complete" type="button" class="gc-button">Mark complete</button></div><p id="tw-no-selection" class="gc-support">Select a task to see its details.</p></article>
+</div><p id="tw-status" role="status" class="gc-support"></p>
+</main></body></html>

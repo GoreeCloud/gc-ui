@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {verifyTaskWorkspace} from "./browser-task-workspace.mjs";
 import {verifyCorrespondence} from "./browser-correspondence.mjs";
 
 /** Run the same correspondence assertions with the existing Playwright lab runtime. */
@@ -14,7 +15,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator("#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -29,7 +30,14 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     assert.equal(await navWidth(),271);
     await page.keyboard.press("Escape");assert.equal(await navWidth(),240);await page.mouse.up();
     await handle.focus();await page.keyboard.press("ArrowRight");assert.equal(await navWidth(),248);
-    assert.deepEqual(errors,[],engine+" uncaught correspondence errors");
+    await verifyTaskWorkspace({browser:adapter,base});
+    await page.locator('[data-task="garden"]').focus();await page.keyboard.press("Space");
+    assert.equal(await page.locator("#tw-title").evaluate(el=>document.activeElement===el),true);
+    await page.locator("#tw-complete").focus();await page.keyboard.press("Space");
+    assert.equal(await page.locator("#tw-state").textContent(),"Completed");
+    await page.locator("#tw-back").focus();await page.keyboard.press("Space");
+    assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
+    assert.deepEqual(errors,[],engine+" uncaught workspace errors");
     console.log(engine+" correspondence: portable suite and actual pointer/keyboard cancellation passed");
   } finally {await ctx.close();}
 }

@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { verifyTaskWorkspace } from "./browser-task-workspace.mjs";
 import { verifyCorrespondence, verifyCorrespondencePointer } from "./browser-correspondence.mjs";
 import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 
@@ -2404,6 +2405,7 @@ try {
   await verifyWorkflowAtlas({browser,base});
   await verifyCorrespondence({browser,base});
   await verifyCorrespondencePointer({browser,base});
+  await verifyTaskWorkspace({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 
 } finally {
