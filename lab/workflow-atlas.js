@@ -1,3 +1,4 @@
+import {inspectComposition} from "./content-layout-audit.js";
 // Synthetic, tab-local workflows. No storage, fetch, telemetry or external actions.
 const byId = id => document.getElementById(id);
 const choice = byId("workflow");
@@ -281,3 +282,31 @@ byId("tool-input").addEventListener("input",transformText);
 byId("text-transform").addEventListener("change",transformText);
 byId("tool-reset").addEventListener("click",()=>{byId("text-transform").value="original";transformText();});
 transformText();
+
+const profileProduct=byId("profile-product"),profileLayout=byId("profile-layout");
+function renderProfile(){
+  const profile=profileProduct.selectedOptions[0];
+  byId("profile-task").textContent=profile.dataset.workflowLabel;
+  byId("profile-compact").textContent=profile.dataset.compact;
+  profileLayout.replaceChildren();
+  for(const id of [profile.dataset.primary,...profile.dataset.secondary.split(",")]){
+    const source=[...choice.options].find(option=>option.value===id);
+    if(!source)continue;
+    const option=document.createElement("option");
+    option.value=id;option.textContent=source.textContent+(id===profile.dataset.primary?" · Primary":" · Secondary");
+    profileLayout.append(option);
+  }
+}
+profileProduct.addEventListener("change",renderProfile);
+byId("profile-preview").addEventListener("click",()=>{
+  if(matchMedia("(max-width: 48rem)").matches)byId("architecture-guidance").open=false;
+  showWorkflow(profileLayout.value,true);
+});
+renderProfile();
+byId("audit-workflow").addEventListener("click",()=>{
+  const active=sections.find(section=>!section.hidden);
+  if(!active)return;
+  const result=inspectComposition(active);
+  const f=result.findings;
+  byId("audit-result").textContent=active.querySelector("h2").textContent+": "+f.explicitCards+" explicit cards, "+f.nestedCards+" nested cards, "+f.repeatedBoundedGroups+" repeated groups, "+f.boxedNavigation+" boxed navigation, "+f.declaredFunctionalSurfaces+" declared surfaces. "+(result.truncated?"Scan truncated. ":"")+"Visual acceptance is not assessed.";
+});

@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const profiles=JSON.parse(readFileSync(new URL("../registry/content-architecture-profiles.v1.json",import.meta.url),"utf8")).profiles;
+import {inspectComposition} from "../lab/content-layout-audit.js";
 
 // Reusable with the existing loopback-only browser smoke harness.
 export async function verifyWorkflowAtlas({browser, base}) {
@@ -21,6 +24,70 @@ export async function verifyWorkflowAtlas({browser, base}) {
       }
     }
   }
+  await change("workflow","document");
+  const audit=async()=>browser.evaluate(`(${inspectComposition.toString()})(document.querySelector(".atlas-content"))`);
+  const initialAudit=await audit();
+  assert.equal(initialAudit.acceptance,"not-assessed");
+  assert.equal(initialAudit.findings.explicitCards,0);
+  const fixture=await browser.evaluate(`(() => {
+    const root=document.createElement("div"); root.id="audit-fixture";
+    for(let i=0;i<3;i++){const item=document.createElement("div");item.className="gc-card";
+      const text=document.createElement("p");text.textContent="Synthetic fixture";item.append(text);root.append(item);}
+    const nested=document.createElement("div");nested.className="gc-card";nested.textContent="Nested";
+    root.firstElementChild.append(nested);root.firstElementChild.setAttribute("data-gc-functional-surface","");
+    document.querySelector(".atlas-content").append(root);return root.children.length;
+  })()`);
+  assert.equal(fixture,3);
+  const flagged=await audit();
+  assert.equal(flagged.findings.explicitCards,4);
+  assert.equal(flagged.findings.nestedCards,1);
+  assert.equal(flagged.findings.repeatedBoundedGroups,1);
+  assert.equal(flagged.findings.declaredFunctionalSurfaces,1);
+  assert.equal(flagged.reviewRequired,true);
+  assert.equal(flagged.acceptance,"not-assessed");
+  assert.equal(await browser.evaluate(`(${inspectComposition.toString()})(document.querySelector(".atlas-content"),{maxElements:1}).truncated`),true);
+  await browser.evaluate('document.getElementById("audit-fixture").remove()');
+  const calibration=await browser.evaluate(`(() => {
+    const root=document.createElement("div");
+    root.id="calibration-fixture";
+    const nav=document.createElement("nav");nav.className="gc-card";nav.append(document.createElement("p"));root.append(nav);
+    const hidden=document.createElement("div");hidden.hidden=true;hidden.className="gc-card";root.append(hidden);
+    const transparent=document.createElement("div");transparent.style.opacity="0";const hiddenCard=document.createElement("div");hiddenCard.className="gc-card";transparent.append(hiddenCard);root.append(transparent);
+    const controls=document.createElement("div");
+    for(let i=0;i<3;i++){const button=document.createElement("button");button.className="gc-button";button.append(document.createElement("span"));controls.append(button);}
+    root.append(controls);
+    const surface=document.createElement("div");surface.setAttribute("data-gc-functional-surface","synthetic-purpose");surface.textContent="PRIVATE SYNTHETIC";root.append(surface);
+    document.querySelector(".atlas-content").append(root);
+    const result=(${inspectComposition.toString()})(root);
+    root.remove();return result;
+  })()`);
+  assert.deepEqual(calibration.findings,{explicitCards:1,nestedCards:0,repeatedBoundedGroups:0,boxedNavigation:1,declaredFunctionalSurfaces:1});
+  assert.equal(calibration.acceptance,"not-assessed");
+  assert.ok(!JSON.stringify(calibration).includes("PRIVATE SYNTHETIC"));
+  await browser.evaluate('document.getElementById("architecture-guidance").open=true');
+  const actualProfiles=await browser.evaluate(`[...document.getElementById("profile-product").options].map(o=>({id:o.value,name:o.textContent,workflow:o.dataset.workflowLabel,primary:o.dataset.primary,secondary:o.dataset.secondary.split(","),compact:o.dataset.compact}))`);
+  assert.deepEqual(actualProfiles,profiles.map(({status,...profile})=>profile));
+  for(const profile of profiles){
+    await change("profile-product",profile.id);
+    assert.deepEqual(await browser.evaluate('[...document.getElementById("profile-layout").options].map(o=>o.value)'),[profile.primary,...profile.secondary]);
+  }
+  for(const width of [320,390,900,1440]){
+    await browser.setViewport(width,900);
+    assert.ok(await browser.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),"Expanded architecture guidance overflow at "+width);
+  }
+  await change("profile-product","mail");
+  assert.equal(await browser.evaluate('document.getElementById("profile-layout").value'),"split-workspace");
+  await change("profile-layout","document");
+  await browser.evaluate('document.getElementById("profile-preview").click()');
+  assert.equal(await browser.evaluate('document.activeElement.id'),"document-title");
+  await browser.evaluate('document.getElementById("audit-workflow").click()');
+  assert.match(await browser.evaluate('document.getElementById("audit-result").textContent'),/0 explicit cards.*Visual acceptance is not assessed/);
+  await browser.setViewport(390,900);
+  await browser.evaluate('document.getElementById("profile-preview").click()');
+  assert.equal(await browser.evaluate('document.getElementById("architecture-guidance").open'),false);
+  assert.equal(await browser.evaluate('document.activeElement.id'),"document-title");
+  await browser.setViewport(1440,900);
+  await browser.evaluate('document.getElementById("architecture-guidance").open=false');
   // Confirm the shared stylesheet, rather than duplicate specimen CSS, supplies the layout.
   await change("workflow","split-workspace");
   const shared=await browser.evaluate(`(() => {

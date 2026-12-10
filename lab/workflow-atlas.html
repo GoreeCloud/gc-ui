@@ -30,6 +30,51 @@
       <select id="workflow" class="gc-select">
         <option value="document">Document</option><option value="list">List</option><option value="data">Data</option><option value="timeline">Timeline</option><option value="command">Command</option><option value="split-workspace">Split workspace</option><option value="conversation">Conversation</option><option value="calendar">Calendar</option><option value="monitoring">Monitoring</option><option value="editorial">Editorial</option><option value="canvas">Canvas</option><option value="gallery">Gallery</option><option value="immersive">Immersive</option><option value="spatial">Spatial</option><option value="tool-workspace">Tool workspace</option>
       </select>
+      <details class="atlas-governance" id="architecture-guidance">
+        <summary>Architecture guidance</summary>
+        <p class="gc-support">Proposed profiles, not audited products. Preview a generic specimen, not the actual app.</p>
+        <label for="profile-product" class="gc-label">Product</label>
+        <select id="profile-product" class="gc-select">
+          <option value="drive" data-primary="split-workspace" data-secondary="list,gallery" data-workflow-label="Browse files" data-compact="Keep selected file and location; open details as a separate destination.">GoreeCloud Drive</option>
+          <option value="mail" data-primary="split-workspace" data-secondary="list,document" data-workflow-label="Triage and read mail" data-compact="Preserve folder, draft and message selection; separate reading and composing.">GoreeCloud Mail</option>
+          <option value="vault" data-primary="list" data-secondary="split-workspace" data-workflow-label="Locate credentials" data-compact="Keep secrets masked; reveal only with explicit authorized action.">GoreeCloud Vault</option>
+          <option value="keyring" data-primary="split-workspace" data-secondary="list" data-workflow-label="Inspect key records" data-compact="Keep selection without displaying private key material by default.">GoreeCloud Keyring</option>
+          <option value="notes" data-primary="document" data-secondary="list,editorial" data-workflow-label="Write notes" data-compact="Preserve draft and cursor while switching between collection and editor.">GoreeCloud Notes</option>
+          <option value="documents" data-primary="document" data-secondary="split-workspace,data" data-workflow-label="Read and classify records" data-compact="Preserve document position and metadata selection.">GoreeCloud Documents</option>
+          <option value="pdf" data-primary="tool-workspace" data-secondary="document" data-workflow-label="Edit a PDF artifact" data-compact="Prioritize page preview; use contextual tools without obscuring essential content.">GoreeCloud PDF</option>
+          <option value="tasks" data-primary="list" data-secondary="calendar,timeline" data-workflow-label="Complete tasks" data-compact="Preserve filters and task selection; keep completion reachable.">GoreeCloud Tasks</option>
+          <option value="projects" data-primary="data" data-secondary="timeline,list" data-workflow-label="Manage project records" data-compact="Prioritize essential columns and issue details; preserve filters.">GoreeCloud Projects</option>
+          <option value="teams" data-primary="conversation" data-secondary="split-workspace" data-workflow-label="Communicate in threads" data-compact="Keep draft and thread context when navigating channels.">GoreeCloud Teams</option>
+          <option value="finance" data-primary="data" data-secondary="monitoring,timeline" data-workflow-label="Review transactions" data-compact="Preserve date filters; obscure sensitive balances when privacy mode is enabled.">GoreeCloud Finance</option>
+          <option value="health" data-primary="timeline" data-secondary="monitoring,data" data-workflow-label="Review health history" data-compact="Keep time range and consent boundaries; avoid exposed sensitive records.">GoreeCloud Health</option>
+          <option value="home" data-primary="monitoring" data-secondary="spatial,list" data-workflow-label="Inspect home state" data-compact="Prioritize actionable incidents; preserve room/device selection.">GoreeCloud Home</option>
+          <option value="photos" data-primary="gallery" data-secondary="immersive,timeline" data-workflow-label="Browse visual memories" data-compact="Keep scroll and selected image; respect private album access.">GoreeCloud Photos</option>
+          <option value="movies" data-primary="gallery" data-secondary="immersive" data-workflow-label="Discover and play media" data-compact="Preserve playback position and library selection; reachable playback controls.">GoreeCloud Movies</option>
+          <option value="camera" data-primary="immersive" data-secondary="gallery" data-workflow-label="Capture media" data-compact="Keep capture controls reachable and respect camera/microphone permissions.">GoreeCloud Camera</option>
+          <option value="browser" data-primary="document" data-secondary="command,tool-workspace" data-workflow-label="Read and navigate web content" data-compact="Preserve active tab and scroll; expose origin and privacy indicators.">GoreeCloud Browser</option>
+          <option value="terminal" data-primary="tool-workspace" data-secondary="command" data-workflow-label="Operate terminal sessions" data-compact="Retain session and text selection; never hide execution context.">GoreeCloud Terminal</option>
+          <option value="code" data-primary="split-workspace" data-secondary="tool-workspace,data" data-workflow-label="Navigate repositories and edit" data-compact="Preserve branch, file and editor context; distinguish private repositories.">GoreeCloud Code</option>
+          <option value="database" data-primary="data" data-secondary="tool-workspace" data-workflow-label="Inspect structured records" data-compact="Prioritize key columns; distinguish read from mutation and keep transaction context.">GoreeCloud Database</option>
+          <option value="bookmarks" data-primary="list" data-secondary="gallery,command" data-workflow-label="Find saved links" data-compact="Retain search and filters; avoid unexpected remote previews.">GoreeCloud Bookmarks</option>
+          <option value="backup" data-primary="data" data-secondary="timeline,monitoring" data-workflow-label="Review backup and recovery state" data-compact="Keep snapshot and destination context; separate restore from destructive actions.">GoreeCloud Backup</option>
+          <option value="gateway" data-primary="data" data-secondary="monitoring" data-workflow-label="Inspect routes and services" data-compact="Preserve selected route; show configuration state without exposing credentials.">GoreeCloud Gateway</option>
+          <option value="open-sync" data-primary="timeline" data-secondary="data,monitoring" data-workflow-label="Review synchronization continuity" data-compact="Retain device and conflict context; never imply unsynced data is saved.">Open Sync</option>
+          <option value="wardveil" data-primary="monitoring" data-secondary="data,timeline" data-workflow-label="Investigate incidents" data-compact="Prioritize severity, evidence and authorized response actions.">Wardveil</option>
+          <option value="goreeshield" data-primary="document" data-secondary="data,list" data-workflow-label="Review consent and privacy" data-compact="Keep consent scope readable; make revocation and effects clear.">GoreeShield</option>
+          <option value="identity" data-primary="split-workspace" data-secondary="list,data" data-workflow-label="Manage identity records" data-compact="Preserve principal and tenant context; clearly distinguish privileged actions.">GoreeCloud Identity</option>
+          <option value="mesh" data-primary="canvas" data-secondary="data,monitoring" data-workflow-label="Inspect integrations" data-compact="Provide an equivalent accessible connection list and preserve selected node.">GoreeCloud Mesh</option>
+          <option value="calendar" data-primary="calendar" data-secondary="timeline,list" data-workflow-label="Plan events" data-compact="Use agenda on narrow screens; preserve selected date and time zone.">GoreeCloud Calendar</option>
+          <option value="ui" data-primary="tool-workspace" data-secondary="editorial,data" data-workflow-label="Inspect and qualify design specimens" data-compact="Preserve specimen, appearance and evidence context.">GoreeCloud UI</option>
+        </select>
+        <p id="profile-task" class="gc-support"></p>
+        <label for="profile-layout" class="gc-label">Suggested layout</label>
+        <select id="profile-layout" class="gc-select"></select>
+        <p id="profile-compact" class="gc-support"></p>
+        <button type="button" id="profile-preview" class="gc-button gc-button--outline">Open specimen</button>
+        <hr class="gc-divider">
+        <button type="button" id="audit-workflow" class="gc-button gc-button--outline">Inspect current specimen</button>
+        <p id="audit-result" role="status" class="gc-support">Advisory only. Visual acceptance is not assessed.</p>
+      </details>
     </nav>
     <div class="atlas-content">
       <section id="document" data-workflow aria-labelledby="document-title">
