@@ -15,8 +15,8 @@
 <header class="gc-content-toolbar atlas-bar">
   <a href="./index.html">Design Lab</a>
   <span class="gc-support">Workflow Atlas · Experimental</span>
-  <label for="atlas-theme">Appearance</label>
-  <select id="atlas-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select>
+  <div class="atlas-appearance"><label for="atlas-theme">Appearance</label>
+  <select id="atlas-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></div>
 </header>
 <main class="atlas-main">
   <header class="atlas-heading">
@@ -29,12 +29,11 @@
       <select id="workflow" class="gc-select">
         <option value="document">Document</option><option value="list">List</option><option value="data">Data</option><option value="timeline">Timeline</option><option value="command">Command</option>
       </select>
-      <p class="gc-support">Five examples of content organized by purpose, not containers.</p>
     </nav>
     <div class="atlas-content">
       <section id="document" data-workflow aria-labelledby="document-title">
         <h2 class="gc-section-title" id="document-title">Field notes</h2>
-        <div class="atlas-tool"><span class="gc-support">Local draft</span><output id="word-count" aria-live="polite"></output></div>
+        <div class="atlas-tool"><span class="gc-support">Local draft · Edit below</span><output id="word-count" aria-live="polite"></output></div>
         <label for="note" class="gc-label">Document text</label>
         <textarea class="gc-textarea atlas-editor" id="note" rows="9">A quiet afternoon in the garden.
 
