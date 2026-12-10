@@ -1,0 +1,167 @@
+{
+  "schema": "gc.consumer-run-contracts.v1",
+  "contracts": [
+    {
+      "id": "calendar-web-phase10",
+      "repository": "GoreeCloud/calendar",
+      "sourceSha": "eb44db7650a12bbaa7f332869792193b4542c313",
+      "harness": {
+        "path": "web-client/scripts/content-first-render.mjs",
+        "blobSha": "14e321931b44edb040b331c349ee4b8c161d3ce9"
+      },
+      "layout": "calendar",
+      "widths": [
+        320,
+        390,
+        1440
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "variants": [
+        "light",
+        "dark"
+      ],
+      "states": [
+        "month",
+        "agenda",
+        "details",
+        "empty",
+        "week"
+      ],
+      "suites": []
+    },
+    {
+      "id": "database-web-phase15",
+      "repository": "GoreeCloud/database",
+      "sourceSha": "d66e7e1c74d6e1ef9eed865e310a581e6bc7fd32",
+      "harness": {
+        "path": "apps/web/scripts/content-first-render.mjs",
+        "blobSha": "2441a1ad311ae040e870f11e6ec4c7ae51a58c7f"
+      },
+      "layout": "database",
+      "widths": [
+        320,
+        390,
+        1440
+      ],
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "variants": [
+        "reader",
+        "admin"
+      ],
+      "states": [
+        "login",
+        "rows",
+        "page-empty",
+        "table-empty"
+      ],
+      "suites": [
+        {
+          "file": "session-boundaries",
+          "prefix": "session-",
+          "cases": [
+            "denied",
+            "unavailable",
+            "unknown",
+            "malformed",
+            "verification",
+            "tables",
+            "rows",
+            "export"
+          ],
+          "captures": [
+            "denied",
+            "unavailable",
+            "unknown",
+            "malformed"
+          ]
+        },
+        {
+          "file": "revocation",
+          "prefix": "revocation-",
+          "cases": [
+            "tables",
+            "rows",
+            "stream",
+            "schema",
+            "objects",
+            "audit",
+            "csv",
+            "object-download",
+            "recheck-denied",
+            "recheck-downgrade",
+            "recheck-unavailable",
+            "recheck-same",
+            "notes-denial",
+            "object-delayed"
+          ],
+          "captures": [
+            "tables",
+            "rows",
+            "stream",
+            "schema",
+            "objects",
+            "audit",
+            "csv",
+            "object-download",
+            "recheck-denied",
+            "recheck-downgrade",
+            "recheck-unavailable"
+          ]
+        },
+        {
+          "file": "lifecycle",
+          "prefix": "lifecycle-",
+          "cases": [
+            "timer-denied",
+            "timer-same",
+            "visibility-downgrade",
+            "timeout",
+            "idle",
+            "idle-activity",
+            "insert-denied",
+            "upload-denied",
+            "object-delete-denied",
+            "notes-refresh-denied",
+            "notes-create-denied",
+            "notes-delete-denied"
+          ],
+          "captures": [
+            "timer-denied",
+            "timer-same",
+            "visibility-downgrade",
+            "timeout",
+            "idle",
+            "idle-activity",
+            "insert-denied",
+            "upload-denied",
+            "object-delete-denied",
+            "notes-refresh-denied",
+            "notes-create-denied",
+            "notes-delete-denied"
+          ]
+        },
+        {
+          "file": "initial-verification",
+          "prefix": "",
+          "cases": [
+            "initial-timeout",
+            "initial-disconnect",
+            "initial-denial"
+          ],
+          "captures": [
+            "initial-timeout",
+            "initial-denial"
+          ]
+        }
+      ]
+    }
+  ]
+}

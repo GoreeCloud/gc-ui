@@ -1,0 +1,77 @@
+{
+  "schema": "gc.consumer-execution-index.v1",
+  "entries": [
+    {
+      "id": "database-web-source-bound-pilot-2026-12-10",
+      "contractId": "database-web-phase15",
+      "repository": "GoreeCloud/database",
+      "sourceSha": "d66e7e1c74d6e1ef9eed865e310a581e6bc7fd32",
+      "runnerSourceSha": "168010bcc7eff8dca610193a7b444e60d4947aa2",
+      "inputManifestSha256": "ea1ee040661aabd1a60814ae0340239dfb9ebc879fe8efeba4ba46d5d49c127c",
+      "executionReceiptSha256": "f78f2e5bf2f6b799df6eb83f387b939bbc254a96078a181bd22157d18922b6d2",
+      "consumerReceiptSha256": "48b2c145ecfa2392d1f6616dff11d40fec856953bd097586d2aed5e0da529ce6",
+      "sourceFiles": 17,
+      "buildArtifacts": 3,
+      "observedSuccessfulSteps": 5,
+      "regressionCases": 183,
+      "screenshotFiles": 159,
+      "resultFiles": 15,
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "nodeVersion": "v24.19.0",
+      "playwrightVersion": "1.64.1",
+      "retention": {
+        "manifestSha256": "438261a59a3bc054916be6baf894dd7a090cec4d73df07d2b275140bbb3f6271",
+        "payloadFiles": 205,
+        "totalFiles": 206,
+        "payloadBytes": 15141574,
+        "storageClass": "owner-private-authorized-external-storage",
+        "readback": "passed",
+        "encryptedSeparateVolumeBackup": "not-yet-qualified"
+      },
+      "provenance": "local-execution-observed",
+      "signed": false,
+      "acceptance": "not-assessed",
+      "visualReviewRequired": true
+    },
+    {
+      "id": "calendar-web-source-bound-pilot-2026-12-10",
+      "contractId": "calendar-web-phase10",
+      "repository": "GoreeCloud/calendar",
+      "sourceSha": "eb44db7650a12bbaa7f332869792193b4542c313",
+      "runnerSourceSha": "6986e2b606c259f47c761200f58ae70e3f73d0ba",
+      "inputManifestSha256": "6021516776bfab1295e24def4209e4fae0063328a1b73e4c77e4f24b47cdd3cb",
+      "executionReceiptSha256": "4e98ef187644d6831e93f6bfe720b273f8649733b26d17fe7f44d7d15c7733ef",
+      "consumerReceiptSha256": "3a0e4087a2fe5507e3a1e84d9de403079b2627e613c8accd8407d1affe02b468",
+      "sourceFiles": 34,
+      "buildArtifacts": 3,
+      "observedSuccessfulSteps": 4,
+      "regressionCases": 90,
+      "screenshotFiles": 90,
+      "resultFiles": 3,
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "nodeVersion": "v24.19.0",
+      "playwrightVersion": "1.64.1",
+      "retention": {
+        "manifestSha256": "c6c29c2531e6020d73466a7a9ad8cccca3390cf5ad859bbb3065a3a785baf9f0",
+        "payloadFiles": 144,
+        "totalFiles": 145,
+        "payloadBytes": 7837689,
+        "storageClass": "owner-private-authorized-external-storage",
+        "readback": "passed",
+        "encryptedSeparateVolumeBackup": "not-yet-qualified"
+      },
+      "provenance": "local-execution-observed",
+      "signed": false,
+      "acceptance": "not-assessed",
+      "visualReviewRequired": true
+    }
+  ]
+}
