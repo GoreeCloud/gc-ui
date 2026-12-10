@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Correspondence workspace — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="../src/compositions.css">
+<link rel="stylesheet" href="./correspondence-workspace.css">
+<script type="module" src="./correspondence-workspace.js"></script>
+</head>
+<body class="gc-app gc-composition gc-content-first">
+<header class="cw-header">
+  <div><a href="./workflow-atlas.html">Workflow Atlas</a><p class="gc-support">Experimental · fictional messages · no account connection</p></div>
+  <div class="cw-appearance"><label for="cw-theme">Appearance</label>
+    <select id="cw-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></div>
+</header>
+<main class="cw-main">
+  <header class="cw-heading">
+    <h1 class="gc-title">Correspondence</h1>
+    <p class="gc-support">A three-pane reading and triage specimen.</p>
+  </header>
+  <div class="cw-toolbar" id="cw-folder-control">
+    <label for="cw-folder">Mailbox</label>
+    <select id="cw-folder" class="gc-select"><option value="inbox">Inbox</option><option value="archive">Archive</option></select>
+  </div>
+  <div class="cw-workspace" id="cw-workspace" data-nav-size="2" data-list-size="2">
+    <nav id="cw-nav" class="cw-pane" aria-labelledby="cw-nav-title">
+      <h2 class="gc-heading" id="cw-nav-title" tabindex="-1">Mailboxes</h2>
+      <ul class="gc-compose-rows cw-rows">
+        <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action cw-row" data-folder="inbox" aria-pressed="true">Inbox <span class="gc-support">3</span></button></li>
+        <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action cw-row" data-folder="archive" aria-pressed="false">Archive <span class="gc-support">2</span></button></li>
+      </ul>
+      <div class="cw-width" id="cw-nav-controls">
+        <label for="cw-nav-size">Sidebar width</label>
+        <input type="range" id="cw-nav-size" min="1" max="3" step="1" value="2" aria-valuetext="Standard">
+        <output id="cw-nav-value" for="cw-nav-size">Standard</output>
+      </div>
+    </nav>
+    <section id="cw-list" class="cw-pane" aria-labelledby="cw-list-title">
+      <h2 id="cw-list-title" class="gc-heading" tabindex="-1">Inbox</h2>
+      <p class="gc-support" id="cw-count">3 messages</p>
+      <ul class="gc-compose-rows cw-rows" id="cw-messages"></ul>
+      <div class="cw-width" id="cw-list-controls">
+        <label for="cw-list-size">Message list width</label>
+        <input type="range" id="cw-list-size" min="1" max="3" step="1" value="2" aria-valuetext="Standard">
+        <output id="cw-list-value" for="cw-list-size">Standard</output>
+        <button type="button" class="gc-button gc-button--quiet" id="cw-reset-width">Reset widths</button>
+      </div>
+    </section>
+    <article id="cw-detail" class="cw-pane cw-detail" aria-labelledby="cw-subject">
+      <button type="button" class="gc-button gc-button--quiet" id="cw-back" hidden>Back to messages</button>
+      <h2 class="gc-heading" id="cw-subject" tabindex="-1"></h2>
+      <p id="cw-sender" class="cw-sender"></p>
+      <p id="cw-date" class="gc-support"></p>
+      <div class="cw-message-body" id="cw-body"></div>
+      <p class="gc-support">Read-only synthetic message.</p>
+    </article>
+  </div>
+</main>
+</body>
+</html>

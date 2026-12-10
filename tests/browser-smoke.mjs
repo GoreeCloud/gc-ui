@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { verifyCorrespondence } from "./browser-correspondence.mjs";
 import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -2399,6 +2400,7 @@ try {
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyWorkflowAtlas({browser,base});
+  await verifyCorrespondence({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 
 } finally {
