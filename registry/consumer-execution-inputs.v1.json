@@ -1,0 +1,96 @@
+{
+  "schema": "gc.consumer-execution-inputs.v1",
+  "contractId": "database-web-phase15",
+  "repository": "GoreeCloud/database",
+  "sourceSha": "d66e7e1c74d6e1ef9eed865e310a581e6bc7fd32",
+  "sourceRoot": "apps/web",
+  "harnessPath": "scripts/content-first-render.mjs",
+  "build": "typescript-vite",
+  "files": [
+    {
+      "path": ".dockerignore",
+      "blobSha": "e537e12c6a7c54988e38aef1ff56c54966af5db3",
+      "bytes": 29
+    },
+    {
+      "path": "Dockerfile",
+      "blobSha": "f69556281fb0f4861fc12edb3494c03a245b380a",
+      "bytes": 306
+    },
+    {
+      "path": "index.html",
+      "blobSha": "a27af9edd650f33cc78bbdc131aeb645baf0c27a",
+      "bytes": 447
+    },
+    {
+      "path": "nginx.conf",
+      "blobSha": "56358271268608fd5966d10dbf543b02f6f2cc80",
+      "bytes": 731
+    },
+    {
+      "path": "package-lock.json",
+      "blobSha": "2a94c0680744a49b2c33c322677c4a0f3234eb27",
+      "bytes": 61765
+    },
+    {
+      "path": "package.json",
+      "blobSha": "8bde0272efe03b23204b4c0cf603fbb107cd219a",
+      "bytes": 527
+    },
+    {
+      "path": "scripts/content-first-render.mjs",
+      "blobSha": "2441a1ad311ae040e870f11e6ec4c7ae51a58c7f",
+      "bytes": 31480
+    },
+    {
+      "path": "src/App.tsx",
+      "blobSha": "c16778757b9b16a9279153b0dea81d89c625cdc1",
+      "bytes": 20024
+    },
+    {
+      "path": "src/AuditPanel.tsx",
+      "blobSha": "132dcb46e1a8f89277c6e025d493c130cf1b84fa",
+      "bytes": 3474
+    },
+    {
+      "path": "src/ObjectPanel.tsx",
+      "blobSha": "0817062d97d29620e70cbd4d1d81c772de7468dd",
+      "bytes": 7950
+    },
+    {
+      "path": "src/PersonalNotesPanel.tsx",
+      "blobSha": "e9a20c9120956132dd9c6c168441e95c319054df",
+      "bytes": 9547
+    },
+    {
+      "path": "src/SchemaPanel.tsx",
+      "blobSha": "c04772130a94f7de23935b591823c3cb5fe4bd98",
+      "bytes": 3496
+    },
+    {
+      "path": "src/main.tsx",
+      "blobSha": "7a499e48458a74d646e3e9ab11ce3e563cdd753a",
+      "bytes": 284
+    },
+    {
+      "path": "src/session-transport.ts",
+      "blobSha": "b624a4b96549c9c38141d4202156a35c17bfe4a9",
+      "bytes": 1728
+    },
+    {
+      "path": "src/style.css",
+      "blobSha": "a3e68af04d76400f0c0e548ef88906f072761723",
+      "bytes": 13257
+    },
+    {
+      "path": "tsconfig.json",
+      "blobSha": "1681d9bf7a6a074a92e3f5d6bd0c516bf7ccdf3d",
+      "bytes": 360
+    },
+    {
+      "path": "vite.config.ts",
+      "blobSha": "5dcbaf2282164596c9a208de8e69741db283b456",
+      "bytes": 291
+    }
+  ]
+}
