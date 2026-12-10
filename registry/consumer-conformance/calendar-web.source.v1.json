@@ -1,0 +1,117 @@
+{
+  "schema": "gc.consumer-source-conformance.v1",
+  "repository": "GoreeCloud/calendar",
+  "sourceSha": "d051067836ecc08a975facb956022f93371a523b",
+  "product": "GoreeCloud Calendar",
+  "profile": "calendar",
+  "scope": "source-only",
+  "criterion": "VQ-11",
+  "acceptance": "not-assessed",
+  "sources": [
+    {
+      "path": "web-client/src/main.jsx",
+      "blobSha": "aa708ccfe1f932793a01228a48fef43eefaa6382"
+    },
+    {
+      "path": "web-client/src/style.css",
+      "blobSha": "7ea3ae61a6646699a086dc30f63f020f6f6ee493"
+    },
+    {
+      "path": "web-client/src/MonthBoard.jsx",
+      "blobSha": "c8f7db1e7fb006543d566393be55b0f2e646bf14"
+    },
+    {
+      "path": "web-client/src/tokens.css",
+      "blobSha": "5368785885490a868579bced4b6999bc00e43a1c"
+    }
+  ],
+  "observations": [
+    {
+      "id": "calendar-workflow",
+      "kind": "observed",
+      "summary": "Source provides day, three-day, week, month, year, agenda and schedule choices with a month board and time-grid components; consistent with the proposed calendar-first task.",
+      "evidence": [
+        {
+          "path": "web-client/src/main.jsx",
+          "anchor": "['Day','3 days','Week','Month','Year','Agenda','Schedule']"
+        },
+        {
+          "path": "web-client/src/MonthBoard.jsx",
+          "anchor": "className=\"board-week\""
+        }
+      ]
+    },
+    {
+      "id": "token-foundation",
+      "kind": "observed",
+      "summary": "Source imports a generated semantic token sheet and references GC typography, colors and radii. Current upstream token parity and product identity acceptance are not established.",
+      "evidence": [
+        {
+          "path": "web-client/src/main.jsx",
+          "anchor": "import './tokens.css';"
+        },
+        {
+          "path": "web-client/src/tokens.css",
+          "anchor": "Generated from tokens/gc.tokens.json"
+        },
+        {
+          "path": "web-client/src/style.css",
+          "anchor": "font-family:var(--gc-font-ui)"
+        }
+      ]
+    },
+    {
+      "id": "bounded-panel-review",
+      "kind": "review-needed",
+      "summary": "Calendar board and event section share a rounded bordered panel treatment. Review real workflow renders for unnecessary separation; prefer continuous calendar/agenda surfaces with functional dividers if the rendered composition confirms the issue.",
+      "evidence": [
+        {
+          "path": "web-client/src/MonthBoard.jsx",
+          "anchor": "className=\"panel month board\""
+        },
+        {
+          "path": "web-client/src/main.jsx",
+          "anchor": "className=\"panel events\""
+        },
+        {
+          "path": "web-client/src/style.css",
+          "anchor": ".panel{background:var(--gc-surface);border:1px solid var(--gc-outline-soft);border-radius:var(--gc-radius-lg)"
+        }
+      ]
+    },
+    {
+      "id": "compact-workflow",
+      "kind": "review-needed",
+      "summary": "Source stacks calendar and agenda columns at narrow widths and allows horizontal scrolling for week timeline. Validate actual content reachability, compact continuity and zoom before selecting a responsive redesign.",
+      "evidence": [
+        {
+          "path": "web-client/src/style.css",
+          "anchor": "@media(max-width:800px){.layout{grid-template-columns:1fr}"
+        },
+        {
+          "path": "web-client/src/style.css",
+          "anchor": ".timeline-scroll{overflow-x:auto}"
+        }
+      ]
+    },
+    {
+      "id": "event-targets",
+      "kind": "review-needed",
+      "summary": "Month bars and positioned time blocks explicitly override minimum height. Verify actual target sizes, equivalent accessible agenda actions and focus handling with densely populated synthetic schedules.",
+      "evidence": [
+        {
+          "path": "web-client/src/style.css",
+          "anchor": ".board-bar{min-width:0;min-height:0"
+        },
+        {
+          "path": "web-client/src/style.css",
+          "anchor": ".time-block{position:absolute;min-height:0"
+        },
+        {
+          "path": "web-client/src/MonthBoard.jsx",
+          "anchor": "onEvent(event)"
+        }
+      ]
+    }
+  ]
+}
