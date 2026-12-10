@@ -27,7 +27,7 @@
     <nav aria-label="Workflow examples" class="atlas-nav">
       <label for="workflow" class="gc-label">Composition</label>
       <select id="workflow" class="gc-select">
-        <option value="document">Document</option><option value="list">List</option><option value="data">Data</option><option value="timeline">Timeline</option><option value="command">Command</option>
+        <option value="document">Document</option><option value="list">List</option><option value="data">Data</option><option value="timeline">Timeline</option><option value="command">Command</option><option value="split-workspace">Split workspace</option><option value="conversation">Conversation</option><option value="calendar">Calendar</option><option value="monitoring">Monitoring</option><option value="editorial">Editorial</option>
       </select>
     </nav>
     <div class="atlas-content">
@@ -75,8 +75,75 @@ Next visit: check soil moisture and take a few photographs.</textarea>
           <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="list">Open tasks</button></li>
           <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="data">Open backup inventory</button></li>
           <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="timeline">Open activity</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="split-workspace">Open library</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="conversation">Open discussion</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="calendar">Open agenda</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="monitoring">Open service status</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="editorial">Open field journal</button></li>
         </ul>
         <p class="gc-support" id="actions-empty" hidden>No matching actions.</p>
+      </section>
+      <section id="split-workspace" data-workflow aria-labelledby="split-title" hidden>
+        <h2 class="gc-section-title" id="split-title">Library</h2>
+        <div class="atlas-split">
+          <div><h3 class="gc-heading">Sample files</h3>
+            <ul class="atlas-rows" id="library-files">
+              <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-file="garden" aria-pressed="true">Garden journal</button></li>
+              <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-file="recipes" aria-pressed="false">Recipe index</button></li>
+              <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-file="travel" aria-pressed="false">Travel notes</button></li>
+            </ul>
+          </div>
+          <article class="atlas-preview gc-readable" aria-labelledby="library-title">
+            <h3 class="gc-heading" id="library-title">Garden journal</h3>
+            <p id="library-text">Planting plans and notes for the next season.</p>
+            <p class="gc-support">Read-only sample preview.</p>
+          </article>
+        </div>
+      </section>
+      <section id="conversation" data-workflow aria-labelledby="conversation-title" hidden>
+        <h2 class="gc-section-title" id="conversation-title">Garden discussion</h2>
+        <ol class="atlas-rows atlas-thread" id="thread" aria-label="Sample conversation">
+          <li><div class="atlas-message-head"><strong>Alex</strong><time>09:15</time></div><p>Shall we plant basil this weekend?</p></li>
+          <li><div class="atlas-message-head"><strong>Sam</strong><time>09:20</time></div><p>Yes, the forecast looks good for seedlings.</p></li>
+        </ol>
+        <form id="local-message-form" class="atlas-composer">
+          <label for="local-message" class="gc-label">Local reply</label>
+          <textarea id="local-message" class="gc-textarea" rows="2" maxlength="500" required></textarea>
+          <button class="gc-button" type="submit">Add sample reply</button>
+        </form>
+        <p id="message-status" role="status" class="gc-support">Replies stay in this tab; nothing is sent.</p>
+      </section>
+      <section id="calendar" data-workflow aria-labelledby="calendar-title" hidden>
+        <h2 class="gc-section-title" id="calendar-title">Weekly agenda</h2>
+        <div class="atlas-tool"><button type="button" class="gc-button gc-button--quiet" id="week-prev">Previous</button><output id="week-label" aria-live="polite">Jan 12–18, 2026</output><button type="button" class="gc-button gc-button--quiet" id="week-next">Next</button></div>
+        <div class="atlas-week" id="week-days" aria-label="Select a day"></div>
+        <h3 class="gc-heading" id="agenda-title">Monday, January 12</h3>
+        <ul class="atlas-rows" id="agenda-items"></ul>
+        <p id="agenda-empty" class="gc-support" hidden>No sample events on this date.</p>
+      </section>
+      <section id="monitoring" data-workflow aria-labelledby="monitoring-title" hidden>
+        <h2 class="gc-section-title" id="monitoring-title">Service status</h2>
+        <p class="gc-support">Simulated status only; no live service connection.</p>
+        <div class="atlas-metrics"><div><span>Ready</span><strong>2</strong></div><div><span>Attention</span><strong>1</strong></div><div><span>Unavailable</span><strong>0</strong></div></div>
+        <div class="atlas-tool"><label for="incident-filter">Show</label><select class="gc-select" id="incident-filter"><option value="all">All services</option><option value="attention">Needs attention</option></select></div>
+        <ul id="service-rows" class="atlas-rows atlas-service">
+          <li data-state="ready"><strong>Library</strong><span>Ready</span></li>
+          <li data-state="attention"><strong>Sync</strong><span>Attention · queued sample</span></li>
+          <li data-state="ready"><strong>Archive</strong><span>Ready</span></li>
+        </ul>
+        <p id="incident-count" class="gc-support" role="status"></p>
+      </section>
+      <section id="editorial" data-workflow aria-labelledby="editorial-title" hidden>
+        <article class="atlas-story gc-readable">
+          <p class="gc-support">Field journal · 2 sections</p>
+          <h2 class="gc-title" id="editorial-title">A slower season</h2>
+          <p class="atlas-deck">A few observations about designing a garden around the changing light.</p>
+          <div class="atlas-tool"><label for="reading-size">Reading size</label><select id="reading-size" class="gc-select"><option value="normal">Default</option><option value="large">Larger</option></select></div>
+          <div id="reading-content">
+            <h3 class="gc-heading">Morning light</h3><p>The eastern edge receives gentle light early in the day. It is a useful place for herbs and a quiet morning routine.</p>
+            <h3 class="gc-heading">Room to grow</h3><p>Leave space between plants and make paths easy to reach. A good layout gives its contents room without surrounding everything with borders.</p>
+          </div>
+        </article>
       </section>
     </div>
   </div>
