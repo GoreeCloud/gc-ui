@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
-import { verifyCorrespondence } from "./browser-correspondence.mjs";
+import { verifyCorrespondence, verifyCorrespondencePointer } from "./browser-correspondence.mjs";
 import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -206,6 +206,8 @@ async function startBrowser() {
       }));
     };
     return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
+      mouse:async(type,x,y,buttons=0)=>command("Input.dispatchMouseEvent",{type,x,y,button:type==="mouseMoved"&&!buttons?"none":"left",buttons,clickCount:type==="mouseMoved"?0:1,pointerType:"mouse"}),
+      key:async(key,code,vk)=>{await command("Input.dispatchKeyEvent",{type:"rawKeyDown",key,code,windowsVirtualKeyCode:vk});await command("Input.dispatchKeyEvent",{type:"keyUp",key,code,windowsVirtualKeyCode:vk});},
       dispatchHorizontalWheel:async(x,y,deltaX)=>{
         // CDP mouse-wheel delivery can race viewport emulation until a real
         // pointer-move has established the hit-test target.
@@ -2401,6 +2403,7 @@ try {
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyWorkflowAtlas({browser,base});
   await verifyCorrespondence({browser,base});
+  await verifyCorrespondencePointer({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 
 } finally {

@@ -7,8 +7,13 @@ and does not implement message sending, account integration or storage.
 - Wide (72rem and above): navigation, message list and continuous reader.
 - Medium (48rem to below 72rem): mailbox selector, list and reader.
 - Compact (below 48rem): mailbox selector and focused list/detail with Back.
-- Native range controls offer three discrete width presets, real grid-track
-  adjustment, keyboard access and explicit reset; no custom drag splitter.
+- Native range controls offer bounded pixel widths, real grid-track adjustment,
+  keyboard access and explicit reset. Optional vertical separators offer direct
+  pointer dragging, Arrow keys (8px), Shift+Arrow (32px), Home/End and Escape
+  cancellation. Logical RTL direction is respected; pointer cancellation and
+  capture loss restore the original width. The reader retains at least 320 CSS
+  pixels at supported multi-pane viewports. Preferred widths remain tab-local
+  and recover when space returns.
   Width settings are collapsed disclosures by default, so reading stays primary.
 - Per-folder selection and width preferences are tab-local. Focus is restored
   when a control disappears at a breakpoint. Existing GC UI tokens, native

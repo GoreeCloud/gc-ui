@@ -14,7 +14,7 @@ export async function verifyCorrespondence({browser,base}) {
       assert.equal(await browser.evaluate('document.documentElement.dataset.gcTheme'),theme);
       let s=await layout();assert.equal(s.width,width);assert.ok(s.scroll<=width+1,"overflow "+width+" "+theme);
       assert.deepEqual(s.panes,width>=1152?[true,true,true]:width>=768?[false,true,true]:[false,true,false]);
-      assert.equal(s.columns,width>=1152?3:width>=768?2:1);
+      assert.equal(s.columns,width>=1152?5:width>=768?3:1);
       assert.equal(s.folder,width<1152);
       assert.equal(await browser.evaluate('document.querySelectorAll(".gc-card").length'),0);
     }
@@ -26,10 +26,10 @@ export async function verifyCorrespondence({browser,base}) {
   assert.equal(await browser.evaluate('document.getElementById("cw-list-controls").open'),false);
   await browser.evaluate('document.querySelector("#cw-nav-controls summary").click();document.querySelector("#cw-list-controls summary").click()');
   assert.equal(await browser.evaluate('document.getElementById("cw-nav-controls").open&&document.getElementById("cw-list-controls").open'),true);
-  await change("cw-nav-size","3","input");await change("cw-list-size","3","input");
+  await change("cw-nav-size","288","input");await change("cw-list-size","384","input");
   const expanded=await track();assert.ok(expanded[0]>initial[0]&&expanded[1]>initial[1]&&expanded[2]<initial[2]);
   assert.ok(expanded[2]>=320);
-  assert.equal(await browser.evaluate('document.getElementById("cw-nav-size").getAttribute("aria-valuetext")'),"Wide");
+  assert.equal(await browser.evaluate('document.getElementById("cw-nav-size").getAttribute("aria-valuetext")'),"288 pixels");
   await browser.evaluate('document.querySelector("[data-message=library]").click()');
   assert.equal(await subject(),"Library visit");
   await browser.evaluate('document.querySelector("[data-folder=archive]").click()');
@@ -55,5 +55,49 @@ export async function verifyCorrespondence({browser,base}) {
   await browser.setViewport(320,900);await settle();assert.deepEqual((await layout()).panes,[false,false,true]);
   await change("cw-folder","inbox");assert.deepEqual((await layout()).panes,[false,true,false]);assert.equal(await subject(),"Library visit");
   assert.equal(await browser.evaluate('document.querySelector("#cw-messages [aria-pressed=true]").dataset.message'),"library");
-  console.log("Correspondence: 12 layout cases, width geometry, folder selection and adaptive focus passed");
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  const key=(id,key,shiftKey=false)=>browser.evaluate(`document.getElementById(${JSON.stringify(id)}).dispatchEvent(new KeyboardEvent("keydown",{key:${JSON.stringify(key)},shiftKey:${shiftKey},bubbles:true,cancelable:true}))`);
+  await key("cw-nav-divider","ArrowRight");assert.equal((await track())[0],248);
+  await key("cw-nav-divider","ArrowLeft",true);assert.equal((await track())[0],216);
+  await key("cw-nav-divider","End");assert.equal((await track())[0],288);
+  await key("cw-list-divider","Home");assert.equal((await track())[1],256);
+  await key("cw-list-divider","End");assert.equal((await track())[1],384);
+  assert.equal(await browser.evaluate('document.getElementById("cw-list-divider").getAttribute("aria-valuenow")'),"384");
+  await browser.setViewport(1152,900);await settle();assert.ok((await track())[2]>=320);
+  await browser.setViewport(768,900);await settle();assert.ok((await track())[2]>=320);
+  await browser.evaluate('document.getElementById("cw-list-divider").focus()');
+  await browser.setViewport(390,900);await settle();
+  assert.equal(await browser.evaluate('document.activeElement.dataset.message'),"garden");
+  assert.deepEqual((await layout()).panes,[false,true,false]);
+  await browser.setViewport(1440,900);await settle();assert.equal((await track())[0],288);assert.equal((await track())[1],384);
+  await browser.evaluate('document.documentElement.dir="rtl"');
+  await key("cw-nav-divider","ArrowRight");assert.equal((await track())[0],280);
+  await key("cw-nav-divider","ArrowLeft");assert.equal((await track())[0],288);
+  console.log("Correspondence: 12 layout cases, bounded resize, keyboard/RTL, folder selection and adaptive focus passed");
+}
+
+// Real browser input; the CDP adapter is supplied by browser-smoke.mjs.
+export async function verifyCorrespondencePointer({browser,base}) {
+  await browser.setViewport(1440,900);
+  await browser.navigate(base+"/lab/correspondence-workspace.html");
+  await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+  const geom=()=>browser.evaluate('document.getElementById("cw-nav").getBoundingClientRect().width');
+  const point=()=>browser.evaluate('(()=>{const r=document.getElementById("cw-nav-divider").getBoundingClientRect();return [r.x+r.width/2,r.y+50]})()');
+  let [x,y]=await point();
+  await browser.mouse("mouseMoved",x,y);await browser.mouse("mousePressed",x,y,1);await browser.mouse("mouseMoved",x+31,y,1);await browser.mouse("mouseReleased",x+31,y);
+  assert.equal(await geom(),271);
+  [x,y]=await point();await browser.mouse("mouseMoved",x,y);await browser.mouse("mousePressed",x,y,1);await browser.mouse("mouseMoved",x-28,y,1);
+  assert.equal(await geom(),243);await browser.key("Escape","Escape",27);assert.equal(await geom(),271);await browser.mouse("mouseReleased",x-28,y);
+  await browser.key("ArrowRight","ArrowRight",39);assert.equal(await geom(),279);
+  // Explicit pointer-cancel regression while a real pointer is captured.
+  [x,y]=await point();await browser.mouse("mouseMoved",x,y);await browser.mouse("mousePressed",x,y,1);await browser.mouse("mouseMoved",x-20,y,1);
+  assert.equal(await geom(),259);
+  await browser.evaluate('document.getElementById("cw-nav-divider").dispatchEvent(new PointerEvent("pointercancel",{pointerId:1,bubbles:true}))');
+  assert.equal(await geom(),279);await browser.mouse("mouseReleased",x-20,y);
+  // Native capture loss must also restore the width.
+  [x,y]=await point();await browser.mouse("mouseMoved",x,y);await browser.mouse("mousePressed",x,y,1);await browser.mouse("mouseMoved",x-10,y,1);
+  assert.equal(await geom(),269);
+  await browser.evaluate('document.getElementById("cw-nav-divider").releasePointerCapture(1)');
+  await browser.mouse("mouseMoved",x-11,y,1);assert.equal(await geom(),279);await browser.mouse("mouseReleased",x-11,y);
+  console.log("Correspondence: real mouse drag, Escape, cancellation, capture loss and keyboard passed");
 }
