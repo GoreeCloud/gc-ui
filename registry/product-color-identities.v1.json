@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "effective": "2026-12-05",
+  "scope": "initial audit; not an exhaustive ecosystem inventory",
+  "products": [
+    {
+      "id": "gallery",
+      "status": "candidate",
+      "source": "https://github.com/GoreeCloud/brand-assets/blob/main/products/gallery/README.md",
+      "notes": "Approved icon uses Iris; existing GC UI Iris tokens are candidate product roles, not approved application-wide palette.",
+      "palette": {
+        "light": {
+          "primary": "#5146C8",
+          "onPrimary": "#FFFFFF",
+          "surface": "#FFFFFF"
+        },
+        "dark": {
+          "primary": "#BFB8FF",
+          "onPrimary": "#272057",
+          "surface": "#1C1C1C"
+        }
+      }
+    },
+    {
+      "id": "launcher",
+      "status": "candidate",
+      "source": "https://github.com/GoreeCloud/launcher/blob/main/app/src/main/res/values/gc_colors.xml",
+      "notes": "Observed native selection accent, not a new brand approval. Approved Ocean icon is a separate artwork reference; reconcile before assignment.",
+      "palette": {
+        "light": {
+          "primary": "#136B8F",
+          "onPrimary": "#FFFFFF",
+          "surface": "#F9FAFD"
+        },
+        "dark": {
+          "primary": "#9CDFF7",
+          "onPrimary": "#10131E",
+          "surface": "#1D2231"
+        }
+      }
+    },
+    {
+      "id": "search",
+      "status": "review-required",
+      "source": "https://github.com/GoreeCloud/brand-assets/blob/main/products/search/README.md",
+      "notes": "Approved Focus Lens icon uses navy and near-white. Preserve mark; audit actual product UI and distinguish from Launcher."
+    },
+    {
+      "id": "keyboard",
+      "status": "review-required",
+      "source": "https://github.com/GoreeCloud/brand-assets/blob/main/products/keyboard/README.md",
+      "notes": "Approved monochrome icon is not an application palette; preserve artwork."
+    },
+    {
+      "id": "system-manager",
+      "status": "review-required",
+      "source": "https://github.com/GoreeCloud/brand-assets/blob/main/products/system-manager/README.md",
+      "notes": "Approved neutral Pulse Frame icon is not an application palette; preserve artwork."
+    },
+    {
+      "id": "notify",
+      "status": "review-required",
+      "source": "https://github.com/GoreeCloud/brand-assets/blob/main/products/notify/README.md",
+      "notes": "Existing violet/blue icon risks similarity with Gallery; audit current Notify consumer independently."
+    },
+    {
+      "id": "projects",
+      "status": "candidate",
+      "source": "https://github.com/GoreeCloud/projects/blob/00be9a9a0b685fdb76d3e4dc903f7164fbe1da3d/web/src/style.css",
+      "notes": "Provisional source-derived ochre identity in the synthetic React preview; not official artwork or assigned production palette. Independent consumer visual acceptance and wider ecosystem collision audit remain required.",
+      "palette": {
+        "light": {
+          "primary": "#805414",
+          "onPrimary": "#FFFFFF",
+          "surface": "#FFFDFA"
+        },
+        "dark": {
+          "primary": "#E8B76F",
+          "onPrimary": "#322005",
+          "surface": "#211D16"
+        }
+      }
+    }
+  ]
+}
