@@ -6,7 +6,7 @@ const text=(s,max=500)=>typeof s==="string"&&s.trim().length>0&&s.length<=max;
 function requireValue(ok,message){if(!ok)throw new Error(message);}
 function fields(object,keys){
   requireValue(object!==null&&typeof object==="object"&&!Array.isArray(object),"Invalid object");
-  requireValue(Object.keys(object).sort().join("|")===[...keys].sort().join("|"),"Unexpected or missing fields");
+  requireValue(Object.keys(object).length===keys.length&&keys.every(key=>Object.hasOwn(object,key)),"Unexpected or missing fields");
 }
 export function gitBlobSha(bytes){
   requireValue(Buffer.isBuffer(bytes)&&bytes.length<=2*1024*1024,"Bounded source bytes required");
@@ -20,10 +20,10 @@ export function verifySourceConformance(report,{repository,sourceSha,files,profi
   requireValue(Array.isArray(report.sources)&&report.sources.length>0&&report.sources.length<=50&&files instanceof Map,"Invalid source inventory");
   const seen=new Map();
   for(const source of report.sources){
-    fields(source,["path","blobSha"]);
-    requireValue(typeof source.path==="string"&&source.path.length<=250&&pathPattern.test(source.path)&&!seen.has(source.path)&&sha.test(source.blobSha),"Invalid or duplicate source path/blob");
+    fields(source,["path","blobSha","sha256"]);
+    requireValue(typeof source.path==="string"&&source.path.length<=250&&pathPattern.test(source.path)&&!seen.has(source.path)&&sha.test(source.blobSha)&&/^[0-9a-f]{64}$/.test(source.sha256),"Invalid or duplicate source path/blob");
     const bytes=files.get(source.path);
-    requireValue(Buffer.isBuffer(bytes)&&gitBlobSha(bytes)===source.blobSha,"Missing or mismatched source blob: "+source.path);
+    requireValue(Buffer.isBuffer(bytes)&&gitBlobSha(bytes)===source.blobSha&&createHash("sha256").update(bytes).digest("hex")===source.sha256,"Missing or mismatched source blob: "+source.path);
     seen.set(source.path,new TextDecoder("utf-8",{fatal:true}).decode(bytes));
   }
   requireValue(files.size===seen.size,"Unexpected supplied source files");
