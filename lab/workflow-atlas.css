@@ -73,3 +73,12 @@
 @media(forced-colors:active) {
   .atlas-action[aria-pressed="true"],.atlas-day[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; }
 }
+
+/* The week controls stay adjacent at narrow widths; the date is not squeezed between them. */
+#calendar > .atlas-tool { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+#week-label { margin:0; text-align:center; font-weight:680; }
+@media(max-width:48rem) {
+  #calendar > .atlas-tool { grid-template-columns:1fr 1fr; }
+  #week-label { grid-column:1/-1; grid-row:1; }
+  #week-prev,#week-next { grid-row:2; }
+}
