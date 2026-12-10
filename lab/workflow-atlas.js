@@ -171,3 +171,82 @@ filterIncidents();
 byId("reading-size").addEventListener("change",event=>{
   byId("reading-content").classList.toggle("atlas-reading-large",event.target.value==="large");
 });
+
+const initialPositions={source:[60,90],transform:[160,50],output:[260,110]};
+let positions=structuredClone(initialPositions);
+const graphNode=byId("graph-node");
+const graphNames={source:"Input",transform:"Process",output:"Output"};
+function renderGraph(){
+  for(const [key,[x,y]] of Object.entries(positions)){
+    const node=byId("graph-"+key);
+    node.setAttribute("transform","translate("+x+" "+y+")");
+    node.classList.toggle("atlas-selected",key===graphNode.value);
+  }
+  byId("graph-edges").setAttribute("d","M"+positions.source.join(" ")+"L"+positions.transform.join(" ")+"L"+positions.output.join(" "));
+  const [x,y]=positions[graphNode.value];
+  byId("graph-position").textContent=graphNames[graphNode.value]+": "+x+", "+y;
+  const list=byId("graph-list");list.replaceChildren();
+  for(const [key,point] of Object.entries(positions)){
+    const li=document.createElement("li");li.textContent=graphNames[key]+": "+point.join(", ");list.append(li);
+  }
+}
+graphNode.addEventListener("change",renderGraph);
+const directions={left:[-10,0],right:[10,0],up:[0,-10],down:[0,10]};
+byId("canvas").addEventListener("click",event=>{
+  const button=event.target.closest("button[data-move]");
+  if(!button||!Object.hasOwn(directions,button.dataset.move))return;
+  const [dx,dy]=directions[button.dataset.move],point=positions[graphNode.value];
+  point[0]=Math.max(30,Math.min(290,point[0]+dx));
+  point[1]=Math.max(30,Math.min(150,point[1]+dy));
+  renderGraph();
+});
+byId("graph-reset").addEventListener("click",()=>{positions=structuredClone(initialPositions);renderGraph();});
+renderGraph();
+const studies=[...byId("gallery-items").querySelectorAll("button[data-study]")];
+const studyDescriptions={dawn:"Dawn — warm sky and mountain silhouette.",grove:"Grove — three trees in a green landscape.",shore:"Shore — blue water and a sandy shoreline."};
+function showStudy(index,target,caption){
+  const source=studies[index],art=source.querySelector("svg").cloneNode(true);
+  art.removeAttribute("aria-hidden");
+  art.setAttribute("role","img");art.setAttribute("aria-label",studyDescriptions[source.dataset.study]);
+  byId(target).replaceChildren(art);
+  byId(caption).textContent=studyDescriptions[source.dataset.study]+" ("+(index+1)+" of "+studies.length+")";
+}
+let galleryIndex=0,viewerIndex=0;
+byId("gallery-items").addEventListener("click",event=>{
+  const index=studies.indexOf(event.target.closest("button[data-study]"));
+  if(index<0)return;
+  galleryIndex=index;
+  studies.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===index)));
+  showStudy(galleryIndex,"study-art","study-caption");
+});
+showStudy(galleryIndex,"study-art","study-caption");
+function renderViewer(){
+  showStudy(viewerIndex,"immersive-art","immersive-caption");
+}
+byId("view-prev").addEventListener("click",()=>{viewerIndex=(viewerIndex+studies.length-1)%studies.length;renderViewer();});
+byId("view-next").addEventListener("click",()=>{viewerIndex=(viewerIndex+1)%studies.length;renderViewer();});
+byId("view-chrome").addEventListener("click",event=>{
+  const button=event.currentTarget,active=button.getAttribute("aria-pressed")!=="true";
+  button.setAttribute("aria-pressed",String(active));
+  byId("immersive").classList.toggle("atlas-focus-view",active);
+  button.textContent=active?"Exit focus view":"Focus view";
+});
+renderViewer();
+const zones={herbs:["Herbs","Morning light · basil and mint."],path:["Path","Clear central route · keep unobstructed."],trees:["Trees","Afternoon shade · sample orchard."]};
+function renderZone(){
+  const selected=byId("garden-zone").value;
+  for(const key of Object.keys(zones))byId("zone-"+key).classList.toggle("atlas-selected",key===selected);
+  const [title,detail]=zones[selected];
+  byId("zone-title").textContent=title;byId("zone-detail").textContent=detail;
+}
+byId("garden-zone").addEventListener("change",renderZone);renderZone();
+function transformText(){
+  const source=byId("tool-input").value.slice(0,2000),op=byId("text-transform").value;
+  const result=op==="upper"?source.toUpperCase():op==="lower"?source.toLowerCase():op==="trim"?source.split("\n").map(line=>line.trim()).join("\n"):source;
+  byId("tool-result").textContent=result;
+  byId("tool-count").textContent=Array.from(result).length+" characters";
+}
+byId("tool-input").addEventListener("input",transformText);
+byId("text-transform").addEventListener("change",transformText);
+byId("tool-reset").addEventListener("click",()=>{byId("text-transform").value="original";transformText();});
+transformText();
