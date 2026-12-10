@@ -1,0 +1,28 @@
+{
+  "schema": "gc.consumer-retention-index.v1",
+  "entries": [
+    {
+      "id": "calendar-database-2026-12-10",
+      "date": "2026-12-10",
+      "storageClass": "owner-private-authorized-external-storage",
+      "manifestSha256": "adcc3b13080dd1b9b9bea2c463c9f2e07f0b4b15a78ab99de2dfddb24389cad6",
+      "retentionVerifierSourceSha": "3ed44457d852a0e633ef07a204037cdc89649e08",
+      "consumerVerifierSourceSha": "e45331d7cd51dd20b893c92679eb6afd570142b6",
+      "contractIds": [
+        "calendar-web-phase10",
+        "database-web-phase15"
+      ],
+      "payloadFiles": 278,
+      "totalFiles": 279,
+      "payloadBytes": 22081413,
+      "regressionCases": 273,
+      "screenshotFiles": 249,
+      "resultFiles": 18,
+      "restoreRehearsal": "passed-local-isolated-copy",
+      "provenance": "retrospective-caller-supplied",
+      "acceptance": "not-assessed",
+      "signed": false,
+      "independentDurableReplica": "not-qualified"
+    }
+  ]
+}
