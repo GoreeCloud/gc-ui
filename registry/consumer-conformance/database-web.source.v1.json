@@ -1,0 +1,123 @@
+{
+  "schema": "gc.consumer-source-conformance.v1",
+  "repository": "GoreeCloud/database",
+  "sourceSha": "d24794a629dd5489ed0262b5a778b3315c5c612b",
+  "product": "GoreeCloud Database",
+  "profile": "database",
+  "scope": "source-only",
+  "criterion": "VQ-11",
+  "acceptance": "not-assessed",
+  "sources": [
+    {
+      "path": "apps/web/src/App.tsx",
+      "blobSha": "7960161c63911753685a59372ad3b6d643487268",
+      "sha256": "de96987f481ee2275744897440fcf482690a472c0bed2e4c8eb84a3a034cdc7b"
+    },
+    {
+      "path": "apps/web/src/style.css",
+      "blobSha": "3f44ff4cf9c62472ef3f33eb67085097014a0b15",
+      "sha256": "e04716cc1e97c548a73ec9b57fd71763ea62a07166c873dac3fb59b094dd2995"
+    },
+    {
+      "path": "apps/web/src/PersonalNotesPanel.tsx",
+      "blobSha": "b8ee479d6e3520907cbe50e40b666b0aa6fbe75b",
+      "sha256": "e40a3fcb5d1d793ebdb5199ff69afd0b7927415104a1567c52ff655f3992050f"
+    }
+  ],
+  "observations": [
+    {
+      "id": "data-workflow",
+      "kind": "observed",
+      "summary": "Native HTML table renders columns and records with bounded page navigation; consistent with the proposed data-first profile.",
+      "evidence": [
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "data.columns.map(column => <th"
+        },
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "setOffset(offset + 25)"
+        }
+      ]
+    },
+    {
+      "id": "private-notes-boundary",
+      "kind": "observed",
+      "summary": "Personal notes opt-in uses a separate signed OIDC endpoint and clears local component state; source inspection does not certify server authorization.",
+      "evidence": [
+        {
+          "path": "apps/web/src/PersonalNotesPanel.tsx",
+          "anchor": "const REQUIRES_OIDC"
+        },
+        {
+          "path": "apps/web/src/PersonalNotesPanel.tsx",
+          "anchor": "controller.current?.abort()"
+        }
+      ]
+    },
+    {
+      "id": "repeated-surfaces",
+      "kind": "review-needed",
+      "summary": "Metrics and data sections use repeated rounded bounded surfaces; compact layout stacks metric cards ahead of the table.",
+      "evidence": [
+        {
+          "path": "apps/web/src/style.css",
+          "anchor": ".stat{padding:24px;border:1px solid #252D3D;border-radius:18px"
+        },
+        {
+          "path": "apps/web/src/style.css",
+          "anchor": ".data-panel,.insert-panel{background:#171D2A;border:1px solid #252D3D;border-radius:18px"
+        },
+        {
+          "path": "apps/web/src/style.css",
+          "anchor": ".stat-grid{grid-template-columns:1fr}"
+        }
+      ]
+    },
+    {
+      "id": "compact-disconnect",
+      "kind": "review-needed",
+      "summary": "Disconnect is contained in sidebar-bottom, which compact CSS hides; verify a visible session exit across supported widths.",
+      "evidence": [
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "className=\"link-button\" onClick={disconnect}"
+        },
+        {
+          "path": "apps/web/src/style.css",
+          "anchor": ".nav-label,.nav-active,.space-top,.sidebar-bottom{display:none}"
+        }
+      ]
+    },
+    {
+      "id": "access-state",
+      "kind": "review-needed",
+      "summary": "Secured label is unconditional despite an unknown scope. Render explicit verification states without asserting transport security.",
+      "evidence": [
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "className=\"status-dot\" /> Secured"
+        },
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "'Verifying access…'"
+        }
+      ]
+    },
+    {
+      "id": "draft-lifecycle",
+      "kind": "review-needed",
+      "summary": "Insert draft lives in App state while disconnect clears other session fields; verify draft reset and stale asynchronous responses before consumer acceptance.",
+      "evidence": [
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "const [payload, setPayload] = useState("
+        },
+        {
+          "path": "apps/web/src/App.tsx",
+          "anchor": "function disconnect()"
+        }
+      ]
+    }
+  ]
+}
