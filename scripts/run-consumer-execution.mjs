@@ -42,7 +42,7 @@ function tree(root,ignored=[]){
   return result;
 }
 export function validateSource(root,manifest){
-  insist(manifest.schema==="gc.consumer-execution-inputs.v1"&&manifest.contractId==="database-web-phase15"&&manifest.repository==="GoreeCloud/database"&&manifest.sourceRoot==="apps/web"&&manifest.build==="typescript-vite"&&manifest.harnessPath==="scripts/content-first-render.mjs"&&/^[a-f0-9]{40}$/.test(manifest.sourceSha),"Unsupported execution manifest");
+  insist(manifest.schema==="gc.consumer-execution-inputs.v1"&&((manifest.contractId==="database-web-phase15"&&manifest.repository==="GoreeCloud/database"&&manifest.sourceRoot==="apps/web"&&manifest.build==="typescript-vite")||(manifest.contractId==="calendar-web-phase10"&&manifest.repository==="GoreeCloud/calendar"&&manifest.sourceRoot==="web-client"&&manifest.build==="vite"))&&manifest.harnessPath==="scripts/content-first-render.mjs"&&/^[a-f0-9]{40}$/.test(manifest.sourceSha),"Unsupported execution manifest");
   insist(Array.isArray(manifest.files)&&manifest.files.length>0&&manifest.files.length<=100,"Invalid source inventory");
   const actual=tree(root,["node_modules","dist","tsconfig.tsbuildinfo"]);
   insist(actual.size===manifest.files.length,"Unexpected source inventory");
@@ -70,12 +70,12 @@ function identity(path,max=512*1024*1024){
   const real=realpathSync(path),b=read(real,max);
   return {bytes:b.length,sha256:digest(b)};
 }
-function execute(root,out,modulePath,binaries){
+function execute(root,out,modulePath,binaries,calendar=false){
   directory(root);
   insist(isAbsolute(out)&&resolve(out)===out&&!existsSync(out),"Fresh absolute output directory required");
   directory(dirname(out));
   insist(out!==root&&!out.startsWith(root+"/"),"Evidence must be outside source");
-  const inputBytes=readFileSync(new URL("../registry/consumer-execution-inputs.v1.json",import.meta.url));
+  const inputBytes=readFileSync(new URL(calendar?"../registry/calendar-execution-inputs.v1.json":"../registry/consumer-execution-inputs.v1.json",import.meta.url));
   const manifest=JSON.parse(inputBytes);
   const registryBytes=readFileSync(new URL("../registry/consumer-run-contracts.v1.json",import.meta.url));
   const c=getConsumerContract(registryBytes,manifest.contractId);
@@ -83,7 +83,7 @@ function execute(root,out,modulePath,binaries){
   const sources=validateSource(root,manifest);
   insist(!existsSync(join(root,"dist"))&&!existsSync(join(root,"tsconfig.tsbuildinfo")),"Fresh build required");
   directory(join(root,"node_modules"));
-  const buildEntrypoints=["node_modules/typescript/bin/tsc","node_modules/vite/bin/vite.js"];
+  const buildEntrypoints=manifest.build==="typescript-vite"?["node_modules/typescript/bin/tsc","node_modules/vite/bin/vite.js"]:["node_modules/vite/bin/vite.js"];
   const buildTools=buildEntrypoints.map(path=>({path,...identity(join(root,path),2*1024*1024)}));
   const moduleIdentity=identity(modulePath,2*1024*1024);
   const pwVersion=JSON.parse(read(join(dirname(realpathSync(modulePath)),"package.json"),2*1024*1024)).version;
@@ -101,8 +101,8 @@ function execute(root,out,modulePath,binaries){
     insist(!r.error&&r.status===0&&!r.signal,label+" failed or timed out");
     steps.push({label,started,finished:new Date().toISOString(),exitCode:0});
   }
-  run("typescript",[join(root,buildEntrypoints[0]),"-b"]);
-  run("vite",[join(root,buildEntrypoints[1]),"build"]);
+  if(manifest.build==="typescript-vite")run("typescript",[join(root,buildEntrypoints[0]),"-b"]);
+  run("vite",[join(root,"node_modules/vite/bin/vite.js"),"build"]);
   unchanged(sources,validateSource(root,manifest),"Source");
   const build=snapshotBuild(join(root,"dist"));
   const engineFiles=new Map();
@@ -127,8 +127,10 @@ function execute(root,out,modulePath,binaries){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
-    const [root,out,pw,...binaries]=process.argv.slice(2);
-    insist(process.argv.length===8&&binaries.length===3&&[root,out,pw,...binaries].every(isAbsolute),"Usage: node scripts/run-consumer-execution.mjs ABS_SOURCE_ROOT ABS_NEW_OUTPUT ABS_PLAYWRIGHT_MODULE ABS_CHROMIUM ABS_FIREFOX ABS_WEBKIT");
-    execute(root,out,pw,binaries);
+    const args=process.argv.slice(2);
+    const calendar=args.at(-1)==="--calendar";if(calendar)args.pop();
+    const [root,out,pw,...binaries]=args;
+    insist(args.length===6&&binaries.length===3&&[root,out,pw,...binaries].every(isAbsolute),"Usage: node scripts/run-consumer-execution.mjs ABS_SOURCE_ROOT ABS_NEW_OUTPUT ABS_PLAYWRIGHT_MODULE ABS_CHROMIUM ABS_FIREFOX ABS_WEBKIT [--calendar]");
+    execute(root,out,pw,binaries,calendar);
   }catch(e){console.error("Consumer execution rejected: "+String(e?.message||e));process.exitCode=1;}
 }
