@@ -20,6 +20,7 @@
     "./tokens": "./tokens/gc.tokens.json",
     "./tokens.css": "./src/tokens.css",
     "./components.css": "./src/components.css",
+    "./compositions.css": "./src/compositions.css",
     "./icons": {
       "types": "./src/icons.d.ts",
       "default": "./src/icons.js"
