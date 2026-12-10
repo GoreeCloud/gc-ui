@@ -21,3 +21,5 @@ No signature brand hue exists. The default web foundation is neutral light; each
 **Alpha semantic feedback:** `@goreecloud/ui/feedback` and the corresponding root re-exports are explicitly **advanced preview**, not part of the Stable 1.0 foundation. This contains passive badge, status, count, progress and skeleton primitives only; see [Semantic feedback](SEMANTIC_BADGES_INDICATORS.md).
 
 The ten explicit Keyline sprite, registry and license subpaths are preview additions pending independent exact-source qualification; they do not change the frozen Stable API.
+
+`@goreecloud/ui/compositions.css` is a deferred preview stylesheet in the composition-primitives development branch. It requires explicit import after tokens and components, plus an ancestor with `gc-composition`. It is not part of the frozen Stable export set or the 1.1 release acceptance record. See [composition primitives](COMPOSITION_PRIMITIVES.md).
