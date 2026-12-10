@@ -81,5 +81,37 @@ export async function verifySupportDraftBrowser({ browser, base }) {
     assert.ok(!ax.some(n=>n.role==="button" && n.name==="Confirm discard"),"Hidden destructive confirmation exposed");
     await browser.evaluate("globalThis.gcSupportFixture.dispose();delete globalThis.gcSupportFixture");
     console.log("Chromium support draft: "+scenario.width+"px, forced colors "+scenario.forcedColors+" passed");
+    for(const [kind,title,action] of [["feature-request","Feature request","Review feature request"],["feedback","Application feedback","Review feedback"]]){
+      const result=JSON.parse(await browser.evaluate(`(async()=>{
+        const {createSupportDraftView}=await import("/src/support-draft.js");
+        const storage=JSON.stringify([localStorage.length,sessionStorage.length,document.cookie]);
+        const url=location.href;
+        const view=createSupportDraftView(document,${JSON.stringify(kind)});
+        document.querySelector("main").append(view.element);
+        const root=view.element,fields=[...root.querySelectorAll("input,textarea")],button=name=>[...root.querySelectorAll("button")].find(b=>b.textContent===name);
+        const review=button(${JSON.stringify(action)}),preview=root.querySelector("dl");
+        review.click();
+        const invalid=fields[0].getAttribute("aria-invalid")==="true"&&document.activeElement===fields[0];
+        const input=(i,v)=>{fields[i].value=v;fields[i].dispatchEvent(new Event("input",{bubbles:true}));};
+        input(0,"Synthetic request");input(1,"<img src=x onerror=alert(1)>");review.click();
+        const reviewed=preview.children.length===4&&preview.textContent.includes("<img src=x onerror=alert(1)>")&&!preview.querySelector("img")&&document.activeElement.textContent==="Local "+${JSON.stringify(title.toLowerCase())}+" preview";
+        const minimal=fields.length===2&&fields.every(x=>x.required&&x.labels.length===1)&&!root.querySelector("select,fieldset,form,a")&&[...root.querySelectorAll("button")].every(b=>b.type==="button");
+        input(1,"Edited synthetic text");const revoked=preview.children.length===0&&getComputedStyle(preview.parentElement).display==="none";
+        review.click();button("Back to editing").click();const retained=fields[1].value==="Edited synthetic text";
+        button("Discard draft").click();button("Keep draft").click();const kept=fields[0].value==="Synthetic request";
+        button("Discard draft").click();button("Confirm discard").click();const cleared=fields.every(x=>x.value==="");
+        const noOverflow=document.documentElement.scrollWidth<=document.documentElement.clientWidth+1;
+        const noWrites=storage===JSON.stringify([localStorage.length,sessionStorage.length,document.cookie])&&url===location.href;
+        globalThis.gcFeedbackFixture=view;
+        return JSON.stringify({invalid,reviewed,minimal,revoked,retained,kept,cleared,noOverflow,noWrites});
+      })()`));
+      for(const [key,value] of Object.entries(result))assert.equal(value,true,kind+" "+scenario.width+" "+key);
+      const tree=await browser.accessibilityTree();
+      assert.ok(tree.some(n=>n.role==="region"&&n.name===title),kind+" accessible region");
+      assert.ok(tree.some(n=>n.role==="button"&&n.name===action),kind+" accessible review");
+      await browser.evaluate("globalThis.gcFeedbackFixture.dispose();delete globalThis.gcFeedbackFixture");
+      console.log("Chromium "+kind+": "+scenario.width+"px passed");
+    }
+
   }
 }
