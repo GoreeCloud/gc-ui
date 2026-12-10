@@ -11,7 +11,7 @@ export async function verifyWorkflowAtlas({browser, base}) {
     for (const appearance of ["light", "dark"]) {
       await change("atlas-theme", appearance);
       assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"), appearance);
-      for (const id of ["document","list","data","timeline","command"]) {
+      for (const id of ["document","list","data","timeline","command","split-workspace","conversation","calendar","monitoring","editorial"]) {
         await change("workflow", id);
         const state=await layout();
         assert.equal(state.width,width);
@@ -48,5 +48,38 @@ export async function verifyWorkflowAtlas({browser, base}) {
   assert.equal(await browser.evaluate('document.getElementById("note").value'),"Two words");
   await change("workflow","list");
   assert.equal(await browser.evaluate('document.getElementById("task-count").textContent'),"1 of 3 complete");
-  console.log("Workflow Atlas: 40 layout combinations and tab-local interactions passed");
+  await change("workflow","split-workspace");
+  await browser.evaluate('document.querySelector("[data-file=recipes]").click()');
+  assert.equal(await browser.evaluate('document.getElementById("library-title").textContent'),"Recipe index");
+  assert.equal(await browser.evaluate('document.querySelectorAll("#library-files [aria-pressed=true]").length'),1);
+  await change("workflow","conversation");
+  await browser.evaluate(`(() => { document.getElementById("local-message").value="<b>local text</b>"; document.getElementById("local-message-form").requestSubmit(); })()`);
+  assert.equal(await browser.evaluate('document.querySelector("#thread li:last-child p").textContent'),"<b>local text</b>");
+  assert.equal(await browser.evaluate('document.querySelectorAll("#thread li:last-child p b").length'),0);
+  assert.equal(await browser.evaluate('document.activeElement.id'),"local-message");
+  await change("workflow","calendar");
+  assert.equal(await browser.evaluate('document.querySelectorAll("#agenda-items li").length'),2);
+  await browser.evaluate('document.querySelectorAll("#week-days button")[2].click()');
+  assert.equal(await browser.evaluate('document.querySelector("#agenda-items li").textContent'),"11:00 · Library visit");
+  assert.equal(await browser.evaluate('document.activeElement.getAttribute("aria-pressed")'),"true");
+  await browser.evaluate('document.querySelectorAll("#week-days button")[1].click()');
+  assert.equal(await browser.evaluate('document.getElementById("agenda-empty").hidden'),false);
+  await browser.evaluate('document.getElementById("week-next").click()');
+  assert.match(await browser.evaluate('document.getElementById("week-label").textContent'),/Jan 19/);
+  await change("workflow","monitoring");
+  await change("incident-filter","attention");
+  assert.equal(await browser.evaluate('document.querySelectorAll("#service-rows li:not([hidden])").length'),1);
+  assert.equal(await browser.evaluate('document.getElementById("incident-count").textContent'),"1 of 3 sample services");
+  await change("workflow","editorial");
+  await change("reading-size","large");
+  assert.equal(await browser.evaluate('document.getElementById("reading-content").classList.contains("atlas-reading-large")'),true);
+  await change("workflow","split-workspace");
+  assert.equal(await browser.evaluate('document.getElementById("library-title").textContent'),"Recipe index");
+  await change("workflow","conversation");
+  assert.equal(await browser.evaluate('document.querySelectorAll("#thread li").length'),3);
+  await change("workflow","calendar");
+  assert.match(await browser.evaluate('document.getElementById("week-label").textContent'),/Jan 19/);
+  await change("workflow","editorial");
+  assert.equal(await browser.evaluate('document.getElementById("reading-size").value'),"large");
+  console.log("Workflow Atlas: 80 layout combinations and tab-local interactions passed");
 }
