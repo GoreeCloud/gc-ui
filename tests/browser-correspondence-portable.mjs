@@ -1,3 +1,4 @@
+import {verifyMediaLibrary} from "./browser-media-library.mjs";
 import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
 import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 import assert from "node:assert/strict";
@@ -8,7 +9,9 @@ import {verifyCorrespondence} from "./browser-correspondence.mjs";
 export async function verifyCorrespondencePortable({browser,base,engine}){
   const ctx=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,serviceWorkers:"block"});
   try{
-    await ctx.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort("blockedbyclient"));
+    // WebKit exposes local object URLs to the interception layer. Allow only
+    // this loopback origin's generated audio blobs, not remote destinations.
+    await ctx.route("**/*",route=>{const url=route.request().url();return url.startsWith(base+"/")||url.startsWith("blob:"+base+"/")?route.continue():route.abort("blockedbyclient");});
     const page=await ctx.newPage(),errors=[];
     page.on("pageerror",e=>errors.push(String(e).slice(0,300)));
     const adapter={
@@ -17,7 +20,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator(url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -41,6 +44,10 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
     await verifyEditorialLibrary({browser:adapter,base});
     await verifySpatialWorkspace({browser:adapter,base});
+    await verifyMediaLibrary({browser:adapter,base});
+    await page.locator("#ml-play").focus();await page.keyboard.press("Space");
+    await page.waitForFunction(()=>!document.getElementById("ml-audio").paused&&document.getElementById("ml-audio").currentTime>0,{},{timeout:5000});
+    await page.keyboard.press("Space");await page.waitForFunction(()=>document.getElementById("ml-audio").paused);
     assert.deepEqual(errors,[],engine+" uncaught workspace errors");
     console.log(engine+" correspondence: portable suite and actual pointer/keyboard cancellation passed");
   } finally {await ctx.close();}

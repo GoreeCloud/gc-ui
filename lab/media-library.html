@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Listening library — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="../src/compositions.css"><link rel="stylesheet" href="./media-library.css"><script type="module" src="./media-library.js"></script></head>
+<body class="gc-app gc-composition">
+<header class="ml-top"><a href="./workflow-atlas.html">Workflow Atlas</a><label>Appearance <select id="ml-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="ml-main">
+<h1 class="gc-title">Listening library</h1><p class="gc-support">Local synthetic audio previews · no streaming or recordings</p>
+<section class="ml-player" aria-labelledby="ml-now-title">
+<div class="ml-now"><span id="ml-cover" class="ml-cover ml-ambient" aria-hidden="true">♪</span><div><p class="gc-support">Selected preview</p><h2 class="gc-heading" id="ml-now-title"></h2><p id="ml-now-meta" class="gc-support"></p></div></div>
+<div class="ml-transport" role="group" aria-label="Playback controls"><button type="button" class="gc-button gc-button--quiet" id="ml-prev" aria-label="Previous sample">Previous</button><button type="button" class="gc-button" id="ml-play">Play</button><button type="button" class="gc-button gc-button--quiet" id="ml-next" aria-label="Next sample">Next</button></div>
+<div class="ml-seek"><label for="ml-position">Position</label><input id="ml-position" type="range" min="0" max="8" step="0.1" value="0" disabled><output id="ml-time">0:00 / 0:08</output></div>
+<p id="ml-status" class="gc-support" role="status">Paused</p><audio id="ml-audio" preload="metadata"></audio>
+</section>
+<div class="ml-workspace">
+<section class="ml-library" aria-labelledby="ml-library-title">
+<h2 class="gc-section-title" id="ml-library-title">Explore samples</h2>
+<div class="gc-compose-media-strip" id="ml-collections" role="group" aria-label="Filter collection">
+<button type="button" class="gc-button gc-button--quiet ml-tile" data-collection="all" aria-pressed="true"><span class="ml-art ml-all" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#e8ddbd" stroke-width="3"/><circle cx="50" cy="50" r="21" fill="none" stroke="#e8ddbd" stroke-width="2"/><circle cx="50" cy="50" r="7" fill="#e8ddbd"/></svg></span>All samples</button>
+<button type="button" class="gc-button gc-button--quiet ml-tile" data-collection="ambient" aria-pressed="false"><span class="ml-art ml-ambient" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="73" cy="27" r="14" fill="#e9d3a3"/><path d="M0 73Q25 28 53 65T100 48V100H0Z" fill="#8eb2a2"/></svg></span>Ambient</button>
+<button type="button" class="gc-button gc-button--quiet ml-tile" data-collection="pulse" aria-pressed="false"><span class="ml-art ml-pulse" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M10 58H25L33 29L45 77L58 38L69 58H90" fill="none" stroke="#f2d5c0" stroke-width="5" stroke-linejoin="round"/></svg></span>Pulse</button>
+</div>
+<label for="ml-search" class="gc-label">Find a sample</label><input id="ml-search" class="gc-input" type="search" maxlength="100" autocomplete="off" placeholder="Search sample titles">
+<p id="ml-count" class="gc-support" role="status"></p><ul id="ml-list" class="gc-compose-rows"></ul><p id="ml-empty" class="gc-support" hidden>No matching samples.</p>
+</section>
+<section class="ml-queue" aria-labelledby="ml-queue-title"><h2 class="gc-section-title" id="ml-queue-title">Queue</h2><p class="gc-support">Select a track to load it. Playback requires Play.</p><ol id="ml-queue-list" class="gc-compose-rows"></ol></section>
+</div>
+
+</main></body></html>
