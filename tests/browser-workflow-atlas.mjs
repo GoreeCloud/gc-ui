@@ -21,6 +21,21 @@ export async function verifyWorkflowAtlas({browser, base}) {
       }
     }
   }
+  // Confirm the shared stylesheet, rather than duplicate specimen CSS, supplies the layout.
+  await change("workflow","split-workspace");
+  const shared=await browser.evaluate(`(() => {
+    const root=document.body, split=document.querySelector("#split-workspace .gc-compose-split");
+    const initial=getComputedStyle(split).display;
+    root.classList.remove("gc-composition");
+    const unscoped=getComputedStyle(split).display;
+    root.classList.add("gc-composition");
+    return {initial,unscoped,restored:getComputedStyle(split).display};
+  })()`);
+  assert.deepEqual(shared,{initial:"grid",unscoped:"block",restored:"grid"});
+  await browser.setViewport(390,900);
+  assert.equal(await browser.evaluate('getComputedStyle(document.querySelector("#split-workspace .gc-compose-split")).gridTemplateColumns.split(" ").length'),1);
+  await browser.setViewport(1440,900);
+  assert.equal(await browser.evaluate('getComputedStyle(document.querySelector("#split-workspace .gc-compose-split")).gridTemplateColumns.split(" ").length'),2);
   await change("workflow","document");
   await browser.evaluate(`(() => { const note=document.getElementById("note"); note.value="Two words"; note.dispatchEvent(new Event("input",{bubbles:true})); })()`);
   assert.equal(await browser.evaluate('document.getElementById("word-count").textContent'),"2 words");
