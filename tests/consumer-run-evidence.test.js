@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {gitBlobSha} from "../scripts/consumer-conformance.mjs";
-import {inspectConsumerRun,verifyConsumerRun} from "../scripts/consumer-run-evidence.mjs";
+import {inspectConsumerRun,verifyConsumerRun,verifyConsumerRunDigest,consumerReceiptBytes} from "../scripts/consumer-run-evidence.mjs";
 const bytes=o=>Buffer.from(JSON.stringify(o));
 function fixture(layout="calendar"){
   const harnessBytes=Buffer.from("// test fixture only");
@@ -56,4 +57,13 @@ test("reject modified receipt including false visual approval and stale contract
  for(const change of [r=>r.acceptance="pass",r=>r.signed=true,r=>r.sourceSha="b".repeat(40),r=>r.registrySha256="0".repeat(64)]){
   const input=fixture(),r=inspectConsumerRun(input);change(r);assert.throws(()=>verifyConsumerRun(input,r));
  }
+});
+
+test("independently retained receipt digest detects altered evidence and invalid anchors",()=>{
+ const input=fixture(),receipt=inspectConsumerRun(input),hash=createHash("sha256").update(consumerReceiptBytes(receipt)).digest("hex");
+ assert.deepEqual(verifyConsumerRunDigest(input,hash),receipt);
+ assert.throws(()=>verifyConsumerRunDigest(input,"not-a-digest"),/Invalid expected receipt digest/);
+ modify(input,"chromium-extra.json",j=>j.reverse());
+ assert.doesNotThrow(()=>inspectConsumerRun(input));
+ assert.throws(()=>verifyConsumerRunDigest(input,hash),/Receipt digest mismatch/);
 });
