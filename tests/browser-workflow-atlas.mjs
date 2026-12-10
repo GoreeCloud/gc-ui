@@ -11,7 +11,7 @@ export async function verifyWorkflowAtlas({browser, base}) {
     for (const appearance of ["light", "dark"]) {
       await change("atlas-theme", appearance);
       assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"), appearance);
-      for (const id of ["document","list","data","timeline","command","split-workspace","conversation","calendar","monitoring","editorial"]) {
+      for (const id of ["document","list","data","timeline","command","split-workspace","conversation","calendar","monitoring","editorial","canvas","gallery","immersive","spatial","tool-workspace"]) {
         await change("workflow", id);
         const state=await layout();
         assert.equal(state.width,width);
@@ -81,5 +81,36 @@ export async function verifyWorkflowAtlas({browser, base}) {
   assert.match(await browser.evaluate('document.getElementById("week-label").textContent'),/Jan 19/);
   await change("workflow","editorial");
   assert.equal(await browser.evaluate('document.getElementById("reading-size").value'),"large");
-  console.log("Workflow Atlas: 80 layout combinations and tab-local interactions passed");
+  await change("workflow","canvas");
+  await change("graph-node","transform");
+  await browser.evaluate('document.querySelector("[data-move=right]").click()');
+  assert.match(await browser.evaluate('document.getElementById("graph-position").textContent'),/170, 50/);
+  assert.match(await browser.evaluate('document.getElementById("graph-edges").getAttribute("d")'),/L170 50/);
+  await browser.evaluate('document.getElementById("graph-reset").click()');
+  assert.match(await browser.evaluate('document.getElementById("graph-position").textContent'),/160, 50/);
+  await change("workflow","gallery");
+  await browser.evaluate('document.querySelector("[data-study=grove]").click()');
+  assert.match(await browser.evaluate('document.getElementById("study-caption").textContent'),/Grove/);
+  assert.equal(await browser.evaluate('document.querySelectorAll("#gallery-items [aria-pressed=true]").length'),1);
+  await change("workflow","immersive");
+  await browser.evaluate('document.getElementById("view-prev").click()');
+  assert.match(await browser.evaluate('document.getElementById("immersive-caption").textContent'),/Shore/);
+  await browser.evaluate('document.getElementById("view-chrome").click()');
+  assert.equal(await browser.evaluate('document.getElementById("immersive").classList.contains("atlas-focus-view")'),true);
+  await change("workflow","spatial");
+  await change("garden-zone","trees");
+  assert.equal(await browser.evaluate('document.getElementById("zone-title").textContent'),"Trees");
+  assert.equal(await browser.evaluate('document.getElementById("zone-trees").classList.contains("atlas-selected")'),true);
+  await change("workflow","tool-workspace");
+  await change("text-transform","trim");
+  assert.equal(await browser.evaluate('document.getElementById("tool-result").textContent'),"Garden notes\nBring a notebook.");
+  await change("text-transform","upper");
+  assert.match(await browser.evaluate('document.getElementById("tool-result").textContent'),/GARDEN NOTES/);
+  await browser.evaluate('document.getElementById("tool-reset").click()');
+  assert.equal(await browser.evaluate('document.getElementById("tool-result").textContent'),await browser.evaluate('document.getElementById("tool-input").value'));
+  await change("workflow","gallery");
+  assert.match(await browser.evaluate('document.getElementById("study-caption").textContent'),/Grove/);
+  await change("workflow","spatial");
+  assert.equal(await browser.evaluate('document.getElementById("garden-zone").value'),"trees");
+  console.log("Workflow Atlas: 120 layout combinations and tab-local interactions passed");
 }
