@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "authority": "GoreeCloud UI",
+  "status": "proposed-workflow-guidance-not-consumer-acceptance",
+  "catalogue": "registry/content-first-layouts.v1.json",
+  "criterion": "VQ-11",
+  "waivable": false,
+  "profiles": [
+    {
+      "id": "drive",
+      "name": "GoreeCloud Drive",
+      "workflow": "Browse files",
+      "primary": "split-workspace",
+      "secondary": [
+        "list",
+        "gallery"
+      ],
+      "compact": "Keep selected file and location; open details as a separate destination.",
+      "status": "not-audited"
+    },
+    {
+      "id": "mail",
+      "name": "GoreeCloud Mail",
+      "workflow": "Triage and read mail",
+      "primary": "split-workspace",
+      "secondary": [
+        "list",
+        "document"
+      ],
+      "compact": "Preserve folder, draft and message selection; separate reading and composing.",
+      "status": "not-audited"
+    },
+    {
+      "id": "vault",
+      "name": "GoreeCloud Vault",
+      "workflow": "Locate credentials",
+      "primary": "list",
+      "secondary": [
+        "split-workspace"
+      ],
+      "compact": "Keep secrets masked; reveal only with explicit authorized action.",
+      "status": "not-audited"
+    },
+    {
+      "id": "keyring",
+      "name": "GoreeCloud Keyring",
+      "workflow": "Inspect key records",
+      "primary": "split-workspace",
+      "secondary": [
+        "list"
+      ],
+      "compact": "Keep selection without displaying private key material by default.",
+      "status": "not-audited"
+    },
+    {
+      "id": "notes",
+      "name": "GoreeCloud Notes",
+      "workflow": "Write notes",
+      "primary": "document",
+      "secondary": [
+        "list",
+        "editorial"
+      ],
+      "compact": "Preserve draft and cursor while switching between collection and editor.",
+      "status": "not-audited"
+    },
+    {
+      "id": "documents",
+      "name": "GoreeCloud Documents",
+      "workflow": "Read and classify records",
+      "primary": "document",
+      "secondary": [
+        "split-workspace",
+        "data"
+      ],
+      "compact": "Preserve document position and metadata selection.",
+      "status": "not-audited"
+    },
+    {
+      "id": "pdf",
+      "name": "GoreeCloud PDF",
+      "workflow": "Edit a PDF artifact",
+      "primary": "tool-workspace",
+      "secondary": [
+        "document"
+      ],
+      "compact": "Prioritize page preview; use contextual tools without obscuring essential content.",
+      "status": "not-audited"
+    },
+    {
+      "id": "tasks",
+      "name": "GoreeCloud Tasks",
+      "workflow": "Complete tasks",
+      "primary": "list",
+      "secondary": [
+        "calendar",
+        "timeline"
+      ],
+      "compact": "Preserve filters and task selection; keep completion reachable.",
+      "status": "not-audited"
+    },
+    {
+      "id": "projects",
+      "name": "GoreeCloud Projects",
+      "workflow": "Manage project records",
+      "primary": "data",
+      "secondary": [
+        "timeline",
+        "list"
+      ],
+      "compact": "Prioritize essential columns and issue details; preserve filters.",
+      "status": "not-audited"
+    },
+    {
+      "id": "teams",
+      "name": "GoreeCloud Teams",
+      "workflow": "Communicate in threads",
+      "primary": "conversation",
+      "secondary": [
+        "split-workspace"
+      ],
+      "compact": "Keep draft and thread context when navigating channels.",
+      "status": "not-audited"
+    },
+    {
+      "id": "finance",
+      "name": "GoreeCloud Finance",
+      "workflow": "Review transactions",
+      "primary": "data",
+      "secondary": [
+        "monitoring",
+        "timeline"
+      ],
+      "compact": "Preserve date filters; obscure sensitive balances when privacy mode is enabled.",
+      "status": "not-audited"
+    },
+    {
+      "id": "health",
+      "name": "GoreeCloud Health",
+      "workflow": "Review health history",
+      "primary": "timeline",
+      "secondary": [
+        "monitoring",
+        "data"
+      ],
+      "compact": "Keep time range and consent boundaries; avoid exposed sensitive records.",
+      "status": "not-audited"
+    },
+    {
+      "id": "home",
+      "name": "GoreeCloud Home",
+      "workflow": "Inspect home state",
+      "primary": "monitoring",
+      "secondary": [
+        "spatial",
+        "list"
+      ],
+      "compact": "Prioritize actionable incidents; preserve room/device selection.",
+      "status": "not-audited"
+    },
+    {
+      "id": "photos",
+      "name": "GoreeCloud Photos",
+      "workflow": "Browse visual memories",
+      "primary": "gallery",
+      "secondary": [
+        "immersive",
+        "timeline"
+      ],
+      "compact": "Keep scroll and selected image; respect private album access.",
+      "status": "not-audited"
+    },
+    {
+      "id": "movies",
+      "name": "GoreeCloud Movies",
+      "workflow": "Discover and play media",
+      "primary": "gallery",
+      "secondary": [
+        "immersive"
+      ],
+      "compact": "Preserve playback position and library selection; reachable playback controls.",
+      "status": "not-audited"
+    },
+    {
+      "id": "camera",
+      "name": "GoreeCloud Camera",
+      "workflow": "Capture media",
+      "primary": "immersive",
+      "secondary": [
+        "gallery"
+      ],
+      "compact": "Keep capture controls reachable and respect camera/microphone permissions.",
+      "status": "not-audited"
+    },
+    {
+      "id": "browser",
+      "name": "GoreeCloud Browser",
+      "workflow": "Read and navigate web content",
+      "primary": "document",
+      "secondary": [
+        "command",
+        "tool-workspace"
+      ],
+      "compact": "Preserve active tab and scroll; expose origin and privacy indicators.",
+      "status": "not-audited"
+    },
+    {
+      "id": "terminal",
+      "name": "GoreeCloud Terminal",
+      "workflow": "Operate terminal sessions",
+      "primary": "tool-workspace",
+      "secondary": [
+        "command"
+      ],
+      "compact": "Retain session and text selection; never hide execution context.",
+      "status": "not-audited"
+    },
+    {
+      "id": "code",
+      "name": "GoreeCloud Code",
+      "workflow": "Navigate repositories and edit",
+      "primary": "split-workspace",
+      "secondary": [
+        "tool-workspace",
+        "data"
+      ],
+      "compact": "Preserve branch, file and editor context; distinguish private repositories.",
+      "status": "not-audited"
+    },
+    {
+      "id": "database",
+      "name": "GoreeCloud Database",
+      "workflow": "Inspect structured records",
+      "primary": "data",
+      "secondary": [
+        "tool-workspace"
+      ],
+      "compact": "Prioritize key columns; distinguish read from mutation and keep transaction context.",
+      "status": "not-audited"
+    },
+    {
+      "id": "bookmarks",
+      "name": "GoreeCloud Bookmarks",
+      "workflow": "Find saved links",
+      "primary": "list",
+      "secondary": [
+        "gallery",
+        "command"
+      ],
+      "compact": "Retain search and filters; avoid unexpected remote previews.",
+      "status": "not-audited"
+    },
+    {
+      "id": "backup",
+      "name": "GoreeCloud Backup",
+      "workflow": "Review backup and recovery state",
+      "primary": "data",
+      "secondary": [
+        "timeline",
+        "monitoring"
+      ],
+      "compact": "Keep snapshot and destination context; separate restore from destructive actions.",
+      "status": "not-audited"
+    },
+    {
+      "id": "gateway",
+      "name": "GoreeCloud Gateway",
+      "workflow": "Inspect routes and services",
+      "primary": "data",
+      "secondary": [
+        "monitoring"
+      ],
+      "compact": "Preserve selected route; show configuration state without exposing credentials.",
+      "status": "not-audited"
+    },
+    {
+      "id": "open-sync",
+      "name": "Open Sync",
+      "workflow": "Review synchronization continuity",
+      "primary": "timeline",
+      "secondary": [
+        "data",
+        "monitoring"
+      ],
+      "compact": "Retain device and conflict context; never imply unsynced data is saved.",
+      "status": "not-audited"
+    },
+    {
+      "id": "wardveil",
+      "name": "Wardveil",
+      "workflow": "Investigate incidents",
+      "primary": "monitoring",
+      "secondary": [
+        "data",
+        "timeline"
+      ],
+      "compact": "Prioritize severity, evidence and authorized response actions.",
+      "status": "not-audited"
+    },
+    {
+      "id": "goreeshield",
+      "name": "GoreeShield",
+      "workflow": "Review consent and privacy",
+      "primary": "document",
+      "secondary": [
+        "data",
+        "list"
+      ],
+      "compact": "Keep consent scope readable; make revocation and effects clear.",
+      "status": "not-audited"
+    },
+    {
+      "id": "identity",
+      "name": "GoreeCloud Identity",
+      "workflow": "Manage identity records",
+      "primary": "split-workspace",
+      "secondary": [
+        "list",
+        "data"
+      ],
+      "compact": "Preserve principal and tenant context; clearly distinguish privileged actions.",
+      "status": "not-audited"
+    },
+    {
+      "id": "mesh",
+      "name": "GoreeCloud Mesh",
+      "workflow": "Inspect integrations",
+      "primary": "canvas",
+      "secondary": [
+        "data",
+        "monitoring"
+      ],
+      "compact": "Provide an equivalent accessible connection list and preserve selected node.",
+      "status": "not-audited"
+    },
+    {
+      "id": "calendar",
+      "name": "GoreeCloud Calendar",
+      "workflow": "Plan events",
+      "primary": "calendar",
+      "secondary": [
+        "timeline",
+        "list"
+      ],
+      "compact": "Use agenda on narrow screens; preserve selected date and time zone.",
+      "status": "not-audited"
+    },
+    {
+      "id": "ui",
+      "name": "GoreeCloud UI",
+      "workflow": "Inspect and qualify design specimens",
+      "primary": "tool-workspace",
+      "secondary": [
+        "editorial",
+        "data"
+      ],
+      "compact": "Preserve specimen, appearance and evidence context.",
+      "status": "not-audited"
+    }
+  ]
+}
