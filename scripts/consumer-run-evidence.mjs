@@ -116,6 +116,16 @@ export function inspectConsumerRun({registryBytes,contractId,repository,sourceSh
   }
   return {schema:"gc.consumer-run-receipt.v1",contractId,repository,sourceSha,harnessBlobSha:c.harness.blobSha,harnessSha256:digest(harnessBytes),registrySha256:digest(registryBytes),provenance:"retrospective-caller-supplied",signed:false,acceptance:"not-assessed",visualReviewRequired:true,regressionCases,screenshotCount,resultFiles,engines};
 }
+// Stable byte encoding used by the local recorder and independently pinned digests.
+export function consumerReceiptBytes(receipt){
+  return Buffer.from(JSON.stringify(receipt,null,2)+"\n","utf8");
+}
+export function verifyConsumerRunDigest(input,expectedDigest){
+  insist(typeof expectedDigest==="string"&&/^[0-9a-f]{64}$/.test(expectedDigest),"Invalid expected receipt digest");
+  const actual=inspectConsumerRun(input);
+  insist(digest(consumerReceiptBytes(actual))===expectedDigest,"Receipt digest mismatch: evidence changed or incorrect expected digest");
+  return actual;
+}
 export function verifyConsumerRun(input,expected){
   const actual=inspectConsumerRun(input);
   // Canonical receipts are produced by this module, not by an untrusted runner.
