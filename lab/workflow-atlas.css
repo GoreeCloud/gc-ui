@@ -88,3 +88,9 @@
 @media(max-width:48rem) {
   #library-detail { margin:0; padding:0; border:0; }
 }
+
+.atlas-governance { margin-block-start:var(--gc-space-4); padding-block-start:var(--gc-space-3); border-block-start:1px solid var(--gc-outline-soft); }
+.atlas-governance summary { cursor:pointer; font-weight:680; min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-2); }
+.atlas-governance p { margin-block:var(--gc-space-2) var(--gc-space-3); overflow-wrap:anywhere; }
+.atlas-governance select { max-inline-size:100%; min-block-size:var(--gc-touch-min); }
+.atlas-governance button { max-inline-size:100%; white-space:normal; min-block-size:var(--gc-touch-min); }
