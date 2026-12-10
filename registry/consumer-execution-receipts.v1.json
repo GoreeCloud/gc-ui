@@ -36,6 +36,42 @@
       "signed": false,
       "acceptance": "not-assessed",
       "visualReviewRequired": true
+    },
+    {
+      "id": "calendar-web-source-bound-pilot-2026-12-10",
+      "contractId": "calendar-web-phase10",
+      "repository": "GoreeCloud/calendar",
+      "sourceSha": "eb44db7650a12bbaa7f332869792193b4542c313",
+      "runnerSourceSha": "6986e2b606c259f47c761200f58ae70e3f73d0ba",
+      "inputManifestSha256": "6021516776bfab1295e24def4209e4fae0063328a1b73e4c77e4f24b47cdd3cb",
+      "executionReceiptSha256": "4e98ef187644d6831e93f6bfe720b273f8649733b26d17fe7f44d7d15c7733ef",
+      "consumerReceiptSha256": "3a0e4087a2fe5507e3a1e84d9de403079b2627e613c8accd8407d1affe02b468",
+      "sourceFiles": 34,
+      "buildArtifacts": 3,
+      "observedSuccessfulSteps": 4,
+      "regressionCases": 90,
+      "screenshotFiles": 90,
+      "resultFiles": 3,
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "nodeVersion": "v24.19.0",
+      "playwrightVersion": "1.64.1",
+      "retention": {
+        "manifestSha256": "c6c29c2531e6020d73466a7a9ad8cccca3390cf5ad859bbb3065a3a785baf9f0",
+        "payloadFiles": 144,
+        "totalFiles": 145,
+        "payloadBytes": 7837689,
+        "storageClass": "owner-private-authorized-external-storage",
+        "readback": "passed",
+        "encryptedSeparateVolumeBackup": "not-yet-qualified"
+      },
+      "provenance": "local-execution-observed",
+      "signed": false,
+      "acceptance": "not-assessed",
+      "visualReviewRequired": true
     }
   ]
 }
