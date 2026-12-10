@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Workflow Atlas — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./workflow-atlas.css">
+<script type="module" src="./workflow-atlas.js"></script>
+</head>
+<body class="gc-app gc-content-first">
+<header class="gc-content-toolbar atlas-bar">
+  <a href="./index.html">Design Lab</a>
+  <span class="gc-support">Workflow Atlas · Experimental</span>
+  <label for="atlas-theme">Appearance</label>
+  <select id="atlas-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select>
+</header>
+<main class="atlas-main">
+  <header class="atlas-heading">
+    <h1 class="gc-title">Content-first workflows</h1>
+    <p class="gc-support">Synthetic examples. Changes are temporary and stay in this tab.</p>
+  </header>
+  <div class="atlas-workspace">
+    <nav aria-label="Workflow examples" class="atlas-nav">
+      <label for="workflow" class="gc-label">Composition</label>
+      <select id="workflow" class="gc-select">
+        <option value="document">Document</option><option value="list">List</option><option value="data">Data</option><option value="timeline">Timeline</option><option value="command">Command</option>
+      </select>
+      <p class="gc-support">Five examples of content organized by purpose, not containers.</p>
+    </nav>
+    <div class="atlas-content">
+      <section id="document" data-workflow aria-labelledby="document-title">
+        <h2 class="gc-section-title" id="document-title">Field notes</h2>
+        <div class="atlas-tool"><span class="gc-support">Local draft</span><output id="word-count" aria-live="polite"></output></div>
+        <label for="note" class="gc-label">Document text</label>
+        <textarea class="gc-textarea atlas-editor" id="note" rows="9">A quiet afternoon in the garden.
+
+Plant herbs near the kitchen. Keep the path clear and leave room for spring seedlings.
+
+Next visit: check soil moisture and take a few photographs.</textarea>
+      </section>
+      <section id="list" data-workflow aria-labelledby="list-title" hidden>
+        <h2 class="gc-section-title" id="list-title">Today</h2>
+        <div class="atlas-tool"><label for="task-filter">Show</label><select class="gc-select" id="task-filter"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select><output id="task-count" aria-live="polite"></output></div>
+        <ul class="atlas-rows" id="task-list">
+          <li><label><input type="checkbox"> Prepare the garden tools</label></li>
+          <li><label><input type="checkbox"> Review the reading list</label></li>
+          <li><label><input type="checkbox"> Water the seedlings</label></li>
+        </ul>
+        <p class="gc-support" id="tasks-empty" hidden>No tasks match this view.</p>
+      </section>
+      <section id="data" data-workflow aria-labelledby="data-title" hidden>
+        <h2 class="gc-section-title" id="data-title">Backup inventory</h2>
+        <p class="gc-support">Illustrative records, not live storage metrics.</p>
+        <div class="atlas-tool"><label for="sort-records">Sort by</label><select class="gc-select" id="sort-records"><option value="name">Name</option><option value="size">Size (largest first)</option></select></div>
+        <table class="atlas-table"><caption class="atlas-sr">Sample backup inventory</caption><thead><tr><th scope="col" id="name-column" aria-sort="ascending">Collection</th><th scope="col" id="size-column">Size (MiB)</th><th scope="col">State</th></tr></thead><tbody id="records"><tr data-size="120"><th scope="row">Documents</th><td>120</td><td>Ready</td></tr><tr data-size="30"><th scope="row">Notes</th><td>30</td><td>Ready</td></tr><tr data-size="840"><th scope="row">Photos</th><td>840</td><td>Pending</td></tr></tbody></table>
+      </section>
+      <section id="timeline" data-workflow aria-labelledby="timeline-title" hidden>
+        <h2 class="gc-section-title" id="timeline-title">Activity</h2>
+        <div class="atlas-tool"><label for="event-filter">Event type</label><select class="gc-select" id="event-filter"><option value="all">All events</option><option value="sync">Sync</option><option value="review">Review</option></select><output id="event-count" aria-live="polite"></output></div>
+        <ol class="atlas-timeline" id="events">
+          <li data-kind="sync"><time datetime="2026-01-12T15:30">Jan 12 · 15:30</time><strong>Sample sync complete</strong><p>Three example records updated.</p></li>
+          <li data-kind="review"><time datetime="2026-01-12T11:00">Jan 12 · 11:00</time><strong>Review recorded</strong><p>Example document checked.</p></li>
+          <li data-kind="sync"><time datetime="2026-01-11T09:00">Jan 11 · 09:00</time><strong>Sample sync started</strong><p>Local demonstration event.</p></li>
+        </ol>
+      </section>
+      <section id="command" data-workflow aria-labelledby="command-title" hidden>
+        <h2 class="gc-section-title" id="command-title">Find an action</h2>
+        <label class="gc-label" for="action-filter">Search local actions</label>
+        <input class="gc-input" id="action-filter" type="search" autocomplete="off" aria-controls="actions">
+        <ul class="atlas-rows" id="actions">
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="document">Open field notes</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="list">Open tasks</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="data">Open backup inventory</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet atlas-action" data-action="timeline">Open activity</button></li>
+        </ul>
+        <p class="gc-support" id="actions-empty" hidden>No matching actions.</p>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
