@@ -16,7 +16,11 @@ const picker=byId("cw-folder"), folderControl=byId("cw-folder-control"), back=by
 const subject=byId("cw-subject"), messages=byId("cw-messages");
 const medium=matchMedia("(min-width:48rem)"), wide=matchMedia("(min-width:72rem)");
 const selection={inbox:"garden",archive:"recipes"};
-let folder="inbox", view="list";
+let folder="inbox", view="list", sidebarCollapsed=false, focusReading=false;
+let preFocusView="list";
+const sidebarToggle=byId("cw-sidebar-toggle"), focusToggle=byId("cw-focus-toggle");
+const showNav=()=>wide.matches&&!sidebarCollapsed&&!focusReading;
+const showSplit=()=>medium.matches&&!focusReading;
 const activeMessage=()=>folders[folder].find(m=>m.id===selection[folder]);
 const selectedRow=()=>messages.querySelector('[aria-pressed="true"]');
 function renderMessage(){
@@ -46,30 +50,58 @@ function renderFolder(){
 }
 function renderLayout(preserveFocus=true){
   const active=document.activeElement;
-  if(drag?.handle.hidden||(drag?.kind==="nav"&&!wide.matches)||(drag?.kind==="list"&&!medium.matches))cancelDrag();
-  if(preserveFocus&&!medium.matches){
+  if(drag?.handle.hidden||(drag?.kind==="nav"&&!showNav())||(drag?.kind==="list"&&!showSplit()))cancelDrag();
+  if(preserveFocus&&!medium.matches&&!focusReading){
     if(list.contains(active))view="list";
     else if(detail.contains(active))view="detail";
   }
   // Unhide the target before moving focus; width controls are separate from content.
-  nav.hidden=!wide.matches;
-  folderControl.hidden=wide.matches;
-  list.hidden=!medium.matches&&view==="detail";
-  detail.hidden=!medium.matches&&view==="list";
-  back.hidden=medium.matches;
-  byId("cw-nav-controls").hidden=!wide.matches;
-  byId("cw-list-controls").hidden=!medium.matches;
-  byId("cw-nav-divider").hidden=!wide.matches;
-  byId("cw-list-divider").hidden=!medium.matches;
+  nav.hidden=!showNav();
+  folderControl.hidden=showNav()||focusReading;
+  list.hidden=focusReading||(!medium.matches&&view==="detail");
+  detail.hidden=!focusReading&&!medium.matches&&view==="list";
+  back.hidden=medium.matches||focusReading;
+  byId("cw-nav-controls").hidden=!showNav();
+  byId("cw-list-controls").hidden=!showSplit();
+  byId("cw-nav-divider").hidden=!showNav();
+  byId("cw-list-divider").hidden=!showSplit();
+  sidebarToggle.hidden=!wide.matches||focusReading;
+  sidebarToggle.setAttribute("aria-expanded",String(showNav()));
+  sidebarToggle.textContent=sidebarCollapsed?"Show sidebar":"Hide sidebar";
+  focusToggle.setAttribute("aria-pressed",String(focusReading));
+  focusToggle.textContent=focusReading?"Exit focus reading":"Focus reading";
+  workspace.dataset.layout=focusReading?"reader":showNav()?"three":showSplit()?"split":"compact";
   applyWidths();
   if(!preserveFocus)return;
-  if(wide.matches&&folderControl.contains(active))nav.querySelector('[aria-pressed="true"]').focus();
-  else if(!wide.matches&&(nav.contains(active)||active===byId("cw-nav-divider")))picker.focus();
+  if(focusReading){
+    if(nav.contains(active)||list.contains(active)||folderControl.contains(active)||active===sidebarToggle||active===back||active===byId("cw-nav-divider")||active===byId("cw-list-divider"))subject.focus();
+    return;
+  }
+  if(showNav()&&folderControl.contains(active))nav.querySelector('[aria-pressed="true"]').focus();
+  else if(!showNav()&&(nav.contains(active)||active===byId("cw-nav-divider")||active===sidebarToggle&&sidebarToggle.hidden))picker.focus();
   else if(!medium.matches&&(byId("cw-list-controls").contains(active)||active===byId("cw-list-divider"))){
     view="list";list.hidden=false;detail.hidden=true;selectedRow()?.focus();
   }
   else if(medium.matches&&active===back)subject.focus();
 }
+sidebarToggle.addEventListener("click",()=>{
+  if(!wide.matches||focusReading)return;
+  sidebarCollapsed=!sidebarCollapsed;
+  renderLayout();
+});
+function toggleFocus(){
+  cancelDrag();
+  if(!focusReading){preFocusView=view;focusReading=true;renderLayout(false);subject.focus();}
+  else {
+    focusReading=false;view=preFocusView;renderLayout(false);
+    // Keep exit focus on the always-available mode control.
+    focusToggle.focus();
+  }
+}
+focusToggle.addEventListener("click",toggleFocus);
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&focusReading&&!event.defaultPrevented){event.preventDefault();toggleFocus();}
+});
 function chooseFolder(id){
   if(!Object.hasOwn(folders,id))return;
   folder=id;view="list";renderFolder();renderLayout(false);
@@ -96,10 +128,10 @@ const preferred={nav:240,list:320};
 let drag=null;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,Math.round(value)));
 function applyWidths(){
-  const available=Math.floor(workspace.clientWidth)-320-(wide.matches?24:12);
-  const navMax=wide.matches?Math.max(limits.nav[0],Math.min(limits.nav[2],available-limits.list[0])):limits.nav[2];
+  const available=Math.floor(workspace.clientWidth)-320-(showNav()?24:12);
+  const navMax=showNav()?Math.max(limits.nav[0],Math.min(limits.nav[2],available-limits.list[0])):limits.nav[2];
   const navWidth=clamp(preferred.nav,limits.nav[0],navMax);
-  const listMax=medium.matches?Math.max(limits.list[0],Math.min(limits.list[2],available-(wide.matches?navWidth:0))):limits.list[2];
+  const listMax=showSplit()?Math.max(limits.list[0],Math.min(limits.list[2],available-(showNav()?navWidth:0))):limits.list[2];
   const values={nav:navWidth,list:clamp(preferred.list,limits.list[0],listMax)};
   for(const kind of ["nav","list"]){
     const input=byId("cw-"+kind+"-size"), separator=byId("cw-"+kind+"-divider");

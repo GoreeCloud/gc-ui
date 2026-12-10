@@ -73,7 +73,34 @@ export async function verifyCorrespondence({browser,base}) {
   await browser.evaluate('document.documentElement.dir="rtl"');
   await key("cw-nav-divider","ArrowRight");assert.equal((await track())[0],280);
   await key("cw-nav-divider","ArrowLeft");assert.equal((await track())[0],288);
-  console.log("Correspondence: 12 layout cases, bounded resize, keyboard/RTL, folder selection and adaptive focus passed");
+  // Display modes are separate from width and mailbox preferences.
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  await change("cw-nav-size","280","input");await change("cw-list-size","370","input");
+  await browser.evaluate('document.querySelector("[data-message=library]").click()');
+  await click("cw-sidebar-toggle");
+  assert.deepEqual((await layout()).panes,[false,true,true]);assert.equal((await layout()).columns,3);
+  assert.equal((await layout()).folder,true);
+  assert.equal(await browser.evaluate('document.getElementById("cw-sidebar-toggle").getAttribute("aria-expanded")'),"false");
+  assert.equal(await subject(),"Library visit");assert.equal((await track())[1],370);
+  await change("cw-folder","archive");await browser.evaluate('document.querySelector("[data-message=photos]").click()');
+  await click("cw-focus-toggle");assert.deepEqual((await layout()).panes,[false,false,true]);
+  assert.equal((await layout()).columns,1);assert.equal((await layout()).folder,false);
+  assert.equal(await state(),"cw-subject");assert.equal(await subject(),"Photo selection");
+  assert.equal(await browser.evaluate('document.getElementById("cw-focus-toggle").getAttribute("aria-pressed")'),"true");
+  await browser.setViewport(390,900);await settle();assert.deepEqual((await layout()).panes,[false,false,true]);
+  await browser.setViewport(1440,900);await settle();assert.deepEqual((await layout()).panes,[false,false,true]);
+  await key("cw-focus-toggle","Escape");assert.deepEqual((await layout()).panes,[false,true,true]);
+  assert.equal(await state(),"cw-focus-toggle");assert.equal((await track())[1],370);
+  await click("cw-sidebar-toggle");assert.deepEqual((await layout()).panes,[true,true,true]);assert.equal((await track())[0],280);
+  await change("cw-folder","inbox");assert.equal(await subject(),"Library visit");
+  await browser.setViewport(390,900);await settle();await change("cw-folder","inbox");
+  assert.deepEqual((await layout()).panes,[false,true,false]);
+  await click("cw-focus-toggle");assert.deepEqual((await layout()).panes,[false,false,true]);
+  await click("cw-focus-toggle");assert.deepEqual((await layout()).panes,[false,true,false]);
+  assert.equal(await state(),"cw-focus-toggle");
+  await browser.setViewport(1440,900);await settle();await browser.evaluate('document.getElementById("cw-sidebar-toggle").focus()');
+  await browser.setViewport(900,900);await settle();assert.equal(await state(),"cw-folder");
+  console.log("Correspondence: 12 layout cases, bounded resize, keyboard/RTL, display modes, folder selection and adaptive focus passed");
 }
 
 // Real browser input; the CDP adapter is supplied by browser-smoke.mjs.

@@ -28,3 +28,13 @@ server. The browser smoke harness invokes the targeted fixture. The layout
 uses viewport breakpoints; embedding, full RTL, screen readers, touch hardware,
 real zoom, consumer routing/permissions, actual product data and full visual
 acceptance still require separate qualification.
+
+## Optional workspace display modes
+
+A wide-layout sidebar toggle collapses navigation into the existing mailbox
+selector without losing the selected mailbox, message or preferred pane widths.
+Focus reading is available at all supported widths; it hides collection,
+navigation and resize controls, centers a bounded reading measure, and retains
+an explicit exit button. Escape exits focus reading; the prior compact
+destination and sidebar preference are restored. These preferences are
+tab-local and do not enter the published package or persistent user settings.
