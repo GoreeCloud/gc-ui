@@ -151,5 +151,35 @@ export async function verifyWorkflowAtlas({browser, base}) {
   assert.match(await browser.evaluate('document.getElementById("study-caption").textContent'),/Grove/);
   await change("workflow","spatial");
   assert.equal(await browser.evaluate('document.getElementById("garden-zone").value'),"trees");
-  console.log("Workflow Atlas: 120 layout combinations and tab-local interactions passed");
+  // Compact master/detail: one pane at a time, selected row restored on Back,
+  // state survives view switches and resizing never leaves a hidden active control.
+  await browser.setViewport(390,900);
+  await browser.navigate(url);
+  await change("workflow","split-workspace");
+  const panes=()=>browser.evaluate('({collection:!document.getElementById("library-collection").hidden,detail:!document.getElementById("library-detail").hidden,back:!document.getElementById("library-back").hidden})');
+  const settled=()=>browser.evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
+  assert.deepEqual(await panes(),{collection:true,detail:false,back:true});
+  await browser.evaluate('document.querySelector("[data-file=recipes]").click()');
+  assert.deepEqual(await panes(),{collection:false,detail:true,back:true});
+  assert.equal(await browser.evaluate('document.activeElement.id'),"library-title");
+  await change("workflow","document");
+  await change("workflow","split-workspace");
+  assert.deepEqual(await panes(),{collection:false,detail:true,back:true});
+  assert.equal(await browser.evaluate('document.getElementById("library-title").textContent'),"Recipe index");
+  await browser.evaluate('document.getElementById("library-back").click()');
+  assert.deepEqual(await panes(),{collection:true,detail:false,back:true});
+  assert.equal(await browser.evaluate('document.activeElement.dataset.file'),"recipes");
+  await browser.evaluate('document.querySelector("[data-file=travel]").click()');
+  await browser.evaluate('document.getElementById("library-back").focus()');
+  await browser.setViewport(1440,900);
+  await settled();
+  assert.deepEqual(await panes(),{collection:true,detail:true,back:false});
+  assert.equal(await browser.evaluate('document.activeElement.id'),"library-title");
+  await browser.setViewport(320,900);
+  await settled();
+  assert.deepEqual(await panes(),{collection:false,detail:true,back:true});
+  assert.equal(await browser.evaluate('document.getElementById("library-title").textContent'),"Travel notes");
+  await browser.evaluate('document.getElementById("library-back").click()');
+  assert.equal(await browser.evaluate('document.activeElement.dataset.file'),"travel");
+  console.log("Workflow Atlas: 120 layout combinations, compact navigation and tab-local interactions passed");
 }
