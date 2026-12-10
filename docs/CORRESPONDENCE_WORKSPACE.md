@@ -9,6 +9,7 @@ and does not implement message sending, account integration or storage.
 - Compact (below 48rem): mailbox selector and focused list/detail with Back.
 - Native range controls offer three discrete width presets, real grid-track
   adjustment, keyboard access and explicit reset; no custom drag splitter.
+  Width settings are collapsed disclosures by default, so reading stays primary.
 - Per-folder selection and width preferences are tab-local. Focus is restored
   when a control disappears at a breakpoint. Existing GC UI tokens, native
   controls, semantic elements, rounded row actions and content-first primitives

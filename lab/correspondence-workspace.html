@@ -34,22 +34,28 @@
         <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action cw-row" data-folder="inbox" aria-pressed="true">Inbox <span class="gc-support">3</span></button></li>
         <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action cw-row" data-folder="archive" aria-pressed="false">Archive <span class="gc-support">2</span></button></li>
       </ul>
-      <div class="cw-width" id="cw-nav-controls">
+      <details class="cw-width" id="cw-nav-controls">
+        <summary>Sidebar width</summary>
+        <div class="cw-width-settings">
         <label for="cw-nav-size">Sidebar width</label>
         <input type="range" id="cw-nav-size" min="1" max="3" step="1" value="2" aria-valuetext="Standard">
         <output id="cw-nav-value" for="cw-nav-size">Standard</output>
-      </div>
+        </div>
+      </details>
     </nav>
     <section id="cw-list" class="cw-pane" aria-labelledby="cw-list-title">
       <h2 id="cw-list-title" class="gc-heading" tabindex="-1">Inbox</h2>
       <p class="gc-support" id="cw-count">3 messages</p>
       <ul class="gc-compose-rows cw-rows" id="cw-messages"></ul>
-      <div class="cw-width" id="cw-list-controls">
+      <details class="cw-width" id="cw-list-controls">
+        <summary>List width</summary>
+        <div class="cw-width-settings">
         <label for="cw-list-size">Message list width</label>
         <input type="range" id="cw-list-size" min="1" max="3" step="1" value="2" aria-valuetext="Standard">
         <output id="cw-list-value" for="cw-list-size">Standard</output>
         <button type="button" class="gc-button gc-button--quiet" id="cw-reset-width">Reset widths</button>
-      </div>
+        </div>
+      </details>
     </section>
     <article id="cw-detail" class="cw-pane cw-detail" aria-labelledby="cw-subject">
       <button type="button" class="gc-button gc-button--quiet" id="cw-back" hidden>Back to messages</button>

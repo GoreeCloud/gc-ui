@@ -22,6 +22,10 @@ export async function verifyCorrespondence({browser,base}) {
   // Desktop width controls use actual CSS tracks, not just labels.
   const track=()=>browser.evaluate('["cw-nav","cw-list","cw-detail"].map(id=>document.getElementById(id).getBoundingClientRect().width)');
   const initial=await track();
+  assert.equal(await browser.evaluate('document.getElementById("cw-nav-controls").open'),false);
+  assert.equal(await browser.evaluate('document.getElementById("cw-list-controls").open'),false);
+  await browser.evaluate('document.querySelector("#cw-nav-controls summary").click();document.querySelector("#cw-list-controls summary").click()');
+  assert.equal(await browser.evaluate('document.getElementById("cw-nav-controls").open&&document.getElementById("cw-list-controls").open'),true);
   await change("cw-nav-size","3","input");await change("cw-list-size","3","input");
   const expanded=await track();assert.ok(expanded[0]>initial[0]&&expanded[1]>initial[1]&&expanded[2]<initial[2]);
   assert.ok(expanded[2]>=320);
