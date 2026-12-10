@@ -43,3 +43,10 @@ test("build inventory detects changed or unexpected artifacts",t=>{
  assert.equal(before.length,2);unchanged(before,snapshotBuild(d),"Build");
  writeFileSync(join(d,"app.js"),"// changed");assert.throws(()=>unchanged(before,snapshotBuild(d),"Build"),/Build changed/);
 });
+
+test("Calendar adapter recognizes only its explicit repository, root and build plan",t=>{
+ const {root,manifest}=fixture(t); Object.assign(manifest,{contractId:"calendar-web-phase10",repository:"GoreeCloud/calendar",sourceRoot:"web-client",build:"vite"});
+ assert.equal(validateSource(root,manifest).length,4);
+ manifest.build="typescript-vite";assert.throws(()=>validateSource(root,manifest),/Unsupported execution manifest/);
+ manifest.build="vite";manifest.repository="GoreeCloud/database";assert.throws(()=>validateSource(root,manifest),/Unsupported execution manifest/);
+});
