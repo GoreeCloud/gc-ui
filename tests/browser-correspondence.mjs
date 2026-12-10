@@ -171,7 +171,36 @@ export async function verifyCorrespondence({browser,base}) {
   await browser.setViewport(320,900);await settle();await click("cw-command-trigger");
   assert.equal(await commandOpen(),true);assert.ok((await layout()).scroll<=321);
   await search("dark appearance");await key("cw-command-search","Enter");await settle();assert.equal(await browser.evaluate('document.documentElement.dataset.gcTheme'),"dark");
-  console.log("Correspondence: 12 layout cases, context-aware commands, density, actions, resizing, modes, inspector and focus passed");
+  // Profiles are explicit presentation-only changes; a personal snapshot uses
+  // preferred widths, not geometry clamped to the current viewport.
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  await browser.evaluate('document.querySelector("[data-message=library]").click()');
+  await change("cw-theme","dark");
+  const current=()=>browser.evaluate('document.getElementById("cw-profile-current").textContent');
+  const apply=async id=>{await change("cw-profile-choice",id);await click("cw-profile-apply");};
+  assert.equal(await current(),"Balanced");
+  await change("cw-profile-choice","triage");assert.equal(await current(),"Balanced");
+  await click("cw-profile-apply");assert.equal(await current(),"Triage");
+  assert.deepEqual((await track()).slice(0,2),[192,384]);
+  assert.equal((await inspector()).visible,true);
+  assert.equal(await subject(),"Library visit");
+  assert.equal(await browser.evaluate('document.documentElement.dataset.gcTheme'),"dark");
+  await apply("reading");assert.equal(await current(),"Reading");assert.deepEqual((await layout()).panes,[false,true,true]);
+  assert.equal((await track())[1],256);assert.equal((await inspector()).visible,false);
+  await change("cw-list-size","301","input");assert.equal(await current(),"Custom");
+  await click("cw-profile-save");assert.equal(await current(),"Personal");
+  await click("cw-profile-reset");assert.equal(await current(),"Balanced");
+  await apply("personal");assert.equal(await current(),"Personal");assert.equal((await track())[1],301);
+  await browser.setViewport(320,900);await settle();assert.equal(await current(),"Personal");
+  await apply("triage");assert.equal(await current(),"Triage");assert.equal(await subject(),"Library visit");
+  await browser.setViewport(1440,900);await settle();assert.deepEqual((await track()).slice(0,2),[192,384]);
+  await click("cw-focus-toggle");assert.equal(await browser.evaluate('document.getElementById("cw-profile").hidden'),true);
+  await click("cw-command-trigger");await search("apply balanced");await command("profile-balanced");assert.equal(await commandOpen(),true);
+  await click("cw-command-close");await settle();await click("cw-focus-toggle");
+  await click("cw-command-trigger");await search("apply balanced");await key("cw-command-search","Enter");await settle();assert.equal(await current(),"Balanced");
+  assert.equal(await subject(),"Library visit");
+  await browser.navigate(url);assert.equal(await current(),"Balanced");assert.equal(await browser.evaluate('document.querySelector("#cw-profile-choice option[value=personal]").disabled'),true);
+  console.log("Correspondence: 12 layout cases, profiles, commands and all workspace regressions passed");
 }
 
 // Real browser input; the CDP adapter is supplied by browser-smoke.mjs.

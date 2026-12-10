@@ -114,3 +114,20 @@
 .cw-command .gc-command__list { min-block-size:0; overflow:auto; overscroll-behavior:contain; padding:var(--gc-space-1); }
 .cw-command .gc-command__footer { margin-block-start:var(--gc-space-2); padding-block-start:var(--gc-space-2); }
 @media(max-height:440px) { .cw-command[open] { display:block; overflow:auto; } }
+
+/* Optional local layout preferences; the primary content stays unobstructed. */
+.cw-profile { margin-block-end:var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); }
+.cw-profile summary { cursor:pointer; min-block-size:var(--gc-touch-min); padding:var(--gc-space-2); border-radius:var(--gc-radius-sm); }
+.cw-profile summary span { margin-inline-start:var(--gc-space-2); }
+.cw-profile-settings { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-2); padding:var(--gc-space-2); }
+.cw-profile-settings select { inline-size:auto; max-inline-size:100%; }
+.cw-profile-settings button,.cw-profile-settings select { min-block-size:var(--gc-touch-min); }
+.cw-profile-settings p { flex-basis:100%; margin:0; }
+.cw-profile[hidden] { display:none; }
+
+@media(max-width:30rem) {
+  .cw-profile-settings { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .cw-profile-settings label,.cw-profile-settings select,.cw-profile-settings p { grid-column:1/-1; }
+  .cw-profile-settings button { white-space:normal; min-inline-size:0; padding-inline:var(--gc-space-2); }
+  #cw-profile-apply { grid-column:1/-1; }
+}

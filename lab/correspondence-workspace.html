@@ -28,6 +28,22 @@
     <button type="button" class="gc-button gc-button--quiet" id="cw-focus-toggle" aria-pressed="false">Focus reading</button>
     <button type="button" class="gc-button gc-button--quiet" id="cw-command-trigger" aria-haspopup="dialog" aria-controls="cw-command-dialog" aria-keyshortcuts="Control+k Meta+k">Commands <span class="gc-kbd" aria-hidden="true">Ctrl / ⌘ K</span></button>
   </div>
+  <details class="cw-profile" id="cw-profile">
+    <summary>Workspace layout <span id="cw-profile-current" class="gc-support">Balanced</span></summary>
+    <div class="cw-profile-settings">
+      <label for="cw-profile-choice">Layout profile</label>
+      <select class="gc-select" id="cw-profile-choice">
+        <option value="balanced">Balanced</option>
+        <option value="triage">Triage</option>
+        <option value="reading">Reading</option>
+        <option value="personal" disabled>Personal (not saved)</option>
+      </select>
+      <button type="button" class="gc-button gc-button--quiet" id="cw-profile-apply">Apply profile</button>
+      <button type="button" class="gc-button gc-button--quiet" id="cw-profile-save">Save personal layout</button>
+      <button type="button" class="gc-button gc-button--quiet" id="cw-profile-reset">Reset to balanced</button>
+      <p class="gc-support" id="cw-profile-status" role="status"></p>
+    </div>
+  </details>
   <div class="cw-toolbar" id="cw-folder-control">
     <label for="cw-folder">Mailbox</label>
     <select id="cw-folder" class="gc-select"><option value="inbox">Inbox</option><option value="archive">Archive</option></select>

@@ -72,3 +72,19 @@ focus after dismissal. Search is limited to static local action labels and
 keywords, not message content, OS indexing or account data. System-wide
 search/launching remains GoreeCloud Index's responsibility. No new package
 export, persistence, network, permissions or production action is introduced.
+
+## Optional layout profiles
+
+Balanced restores the original 240/320px preferred widths and standard density.
+Triage uses 192/384px widths, compact density and an open contextual inspector.
+Reading uses a collapsed sidebar, 256px preferred list width and comfortable
+density. Personal saves a single explicit in-memory snapshot, including preferred
+rather than currently clamped widths. Applying a profile does not alter the
+mailbox, selected message, compact destination, theme or focus mode. Manual
+changes show Custom when no preset matches. Reset applies Balanced without
+discarding the saved personal snapshot. Profile commands are unavailable in
+focus reading, and a reload discards the personal snapshot. No persistent
+preferences or cross-device sync is introduced.
+When a personal snapshot exactly matches a built-in preset, the current layout
+label uses the built-in name; the personal snapshot remains available. On
+narrow screens the expanded disclosure groups save/reset in a wrapping grid.

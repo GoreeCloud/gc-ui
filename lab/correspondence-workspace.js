@@ -30,7 +30,7 @@ function renderInspector(){
 }
 function setInspector(open){
   if(focusReading||detail.hidden)return;
-  inspectorOpen=open;renderInspector();
+  inspectorOpen=open;renderInspector();refreshProfile();
   if(open)byId("cw-inspector-title").focus();
   else inspectorToggle.focus();
 }
@@ -57,7 +57,7 @@ function stepMessage(delta){
 previous.addEventListener("click",()=>stepMessage(-1));
 next.addEventListener("click",()=>stepMessage(1));
 density.addEventListener("change",()=>{
-  if(["compact","standard","comfortable"].includes(density.value))workspace.dataset.density=density.value;
+  if(["compact","standard","comfortable"].includes(density.value)){workspace.dataset.density=density.value;refreshProfile();}
 });
 workspace.dataset.density="standard";
 const selectedRow=()=>messages.querySelector('[aria-pressed="true"]');
@@ -110,6 +110,7 @@ function renderLayout(preserveFocus=true){
   byId("cw-nav-divider").hidden=!showNav();
   byId("cw-list-divider").hidden=!showSplit();
   sidebarToggle.hidden=!wide.matches||focusReading;
+  byId("cw-profile").hidden=focusReading;
   sidebarToggle.setAttribute("aria-expanded",String(showNav()));
   sidebarToggle.textContent=sidebarCollapsed?"Show sidebar":"Hide sidebar";
   focusToggle.setAttribute("aria-pressed",String(focusReading));
@@ -193,6 +194,7 @@ function applyWidths(){
     separator.setAttribute("aria-valuemax",String(max));separator.setAttribute("aria-valuenow",String(value));separator.setAttribute("aria-valuetext",label);
     byId("cw-"+kind+"-value").textContent=label;
   }
+  refreshProfile();
 }
 function cancelDrag(){
   if(!drag)return;
@@ -259,6 +261,52 @@ const commands=[
   ...["compact","standard","comfortable"].map(value=>({id:"density-"+value,label:()=>value[0].toUpperCase()+value.slice(1)+" list density",keywords:"spacing rows",group:"View",enabled:()=>!focusReading&&!list.hidden,run:()=>setDensity(value),after:()=>density})),
   ...["light","dark","auto"].map(value=>({id:"theme-"+value,label:()=>value==="auto"?"Follow system appearance":"Switch to "+value+" appearance",keywords:"theme color",group:"Appearance",enabled:()=>true,run:()=>setTheme(value),after:()=>byId("cw-theme")}))
 ];
+const profiles=Object.freeze({
+  balanced:Object.freeze({nav:240,list:320,density:"standard",collapsed:false,inspector:false}),
+  triage:Object.freeze({nav:192,list:384,density:"compact",collapsed:false,inspector:true}),
+  reading:Object.freeze({nav:240,list:256,density:"comfortable",collapsed:true,inspector:false})
+});
+const profileChoice=byId("cw-profile-choice"),profileStatus=byId("cw-profile-status");
+let personalProfile=null;
+const snapshotProfile=()=>({nav:preferred.nav,list:preferred.list,density:density.value,collapsed:sidebarCollapsed,inspector:inspectorOpen});
+const sameProfile=(a,b)=>!!b&&Object.keys(a).every(key=>a[key]===b[key]);
+function refreshProfile(){
+  const snapshot=snapshotProfile();
+  const match=Object.keys(profiles).find(key=>sameProfile(snapshot,profiles[key]));
+  const name=match?match[0].toUpperCase()+match.slice(1):sameProfile(snapshot,personalProfile)?"Personal":"Custom";
+  byId("cw-profile-current").textContent=name;
+}
+function applyProfile(id){
+  if(focusReading)return;
+  const profile=Object.hasOwn(profiles,id)?profiles[id]:id==="personal"?personalProfile:null;
+  if(!profile)return;
+  cancelDrag();
+  const active=document.activeElement;
+  preferred.nav=profile.nav;preferred.list=profile.list;
+  sidebarCollapsed=profile.collapsed;inspectorOpen=profile.inspector;
+  setDensity(profile.density);
+  // A profile changes presentation, not the active compact destination.
+  renderLayout(false);
+  if(active.closest?.("[hidden]"))focusVisible(detail.hidden?commandTrigger:subject);
+  profileChoice.value=id;
+  profileStatus.textContent="Applied "+(id==="personal"?"personal":id)+" layout.";
+}
+byId("cw-profile-apply").addEventListener("click",()=>applyProfile(profileChoice.value));
+byId("cw-profile-reset").addEventListener("click",()=>applyProfile("balanced"));
+byId("cw-profile-save").addEventListener("click",()=>{
+  if(focusReading)return;
+  cancelDrag();personalProfile=Object.freeze(snapshotProfile());
+  const option=profileChoice.querySelector('option[value="personal"]');
+  option.disabled=false;option.textContent="Personal";
+  profileChoice.value="personal";refreshProfile();
+  profileStatus.textContent="Personal layout saved for this tab.";
+  refreshCommandContext();
+});
+commands.push(...["balanced","triage","reading","personal"].map(id=>({
+  id:"profile-"+id,label:()=>"Apply "+id+" layout",keywords:"workspace preset profile",group:"Layout",
+  enabled:()=>!focusReading&&(id!=="personal"||personalProfile!==null),
+  run:()=>applyProfile(id),after:()=>commandTrigger
+})));
 const commandMap=new Map(commands.map(command=>[command.id,command]));
 const commandButtons=new Map();
 for(const command of commands){
