@@ -18,6 +18,7 @@ import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { verifySupportDraftBrowser } from "./browser-support-acceptance.mjs";
+import { verifyApplicationReferenceBrowser } from "./browser-application-reference.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -26,7 +27,7 @@ const binary = candidates.find(name => spawnSync("which", [name], { encoding:"ut
 if (!binary) throw new Error("Chrome/Chromium not found in PATH. Set GC_CHROME_BIN to an existing executable path (for example a trusted Playwright Chromium binary) and rerun npm run browser:smoke; no browser is downloaded automatically.");
 if (typeof WebSocket !== "function") throw new Error("Node 22+ WebSocket support is required");
 const mime = {
-  ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8",
+  ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".mjs":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml",
   ".json":"application/json"
 };
@@ -35,7 +36,7 @@ const server = createServer(async (req, res) => {
     if (req.method !== "GET") { res.writeHead(405); res.end(); return; }
     const url = new URL(req.url, "http://localhost");
     const relative = url.pathname === "/lab/" ? "lab/index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (!/^(src|lab|tests|assets)\//.test(relative)) { res.writeHead(404); res.end(); return; }
+    if (!/^(src|lab|tests|assets)\//.test(relative) && !["registry/official-links.mjs","registry/official-links.v1.json"].includes(relative)) { res.writeHead(404); res.end(); return; }
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep)) { res.writeHead(403); res.end(); return; }
     const bytes = await readFile(file);
@@ -238,6 +239,7 @@ let browser;
 try {
   browser = await startBrowser();
   await verifySupportDraftBrowser({browser,base});
+  await verifyApplicationReferenceBrowser({browser,base});
   // Capture exact content-first evidence before the wider design-lab matrix.
   const contentFirstShots=join(root,"qa/screenshots");
   await mkdir(contentFirstShots,{recursive:true});
