@@ -88,3 +88,40 @@ preferences or cross-device sync is introduced.
 When a personal snapshot exactly matches a built-in preset, the current layout
 label uses the built-in name; the personal snapshot remains available. On
 narrow screens the expanded disclosure groups save/reset in a wrapping grid.
+
+## Reusable adaptive pane geometry (deferred lab)
+
+The dependency-free `lab/adaptive-workspace-layout.js` policy separates pane
+capacity from DOM state. Consumers supply validated min/default/max bounds,
+reader minimum, divider width, requested mode and preferred widths. It returns
+the resolved mode, visible tracks, effective widths and maxima, reserved divider
+space and remaining reader width without mutating preferences. The current
+reference requests a mode from its viewport and explicit display preferences,
+then downgrades if its own inline capacity cannot support it: below 792 CSS px
+for three panes, below 588 CSS px for two. Restoration uses the original
+preferred widths. Selection and focus are still the application's responsibility.
+
+The unit suite exercises two distinct geometry policies (including a hypothetical
+document workspace) at every integer capacity 0–1600 with every mode and
+min/default/max combination, plus boundary and malformed-input checks. The
+correspondence browser suite additionally constrains the container at a fixed
+desktop viewport to exercise actual reflow, focus recovery and selection.
+This is a lab-only extraction, not a Stable package export, native adapter or
+completed consumer integration. Consumer-specific styling, authorization and
+accessibility acceptance remain required.
+
+### Cross-engine checkpoint
+
+The 5 Node contract tests cover 115,272 geometry combinations across two
+configurations. The same 12-case correspondence regression runs in Chromium,
+Firefox and WebKit (36 layout/theme cases), with actual pointer and keyboard
+cancellation in each. The portable adapter reuses the existing Playwright lab
+runtime and loopback server; the full cross-engine job invokes it when not
+filtered to an individual legacy scenario. The local run used installed
+Playwright Core 1.65.2, Firefox 159.0 and WebKit 27.2. The hosted runner remains
+on its existing pinned runtime and requires independent exact-head evidence.
+An initial WebKit run exposed a ResizeObserver notification loop; filtering
+inline-size changes and deferring DOM writes to animation frames resolved it.
+The repeated three-engine run completed without uncaught page errors in the
+portable engines. This is not official Safari, real zoom, physical-device,
+screen-reader or independent visual acceptance.

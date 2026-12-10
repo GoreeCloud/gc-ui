@@ -1,5 +1,6 @@
 // Fictional correspondence; no accounts, persistence, network or external actions.
 import { initCommandPalette } from "../src/commands.js";
+import { createWorkspaceLayoutPolicy, clampPane as clamp } from "./adaptive-workspace-layout.js";
 const byId=id=>document.getElementById(id);
 const folders=Object.freeze({
   inbox:[
@@ -37,8 +38,14 @@ function setInspector(open){
 inspectorToggle.addEventListener("click",()=>setInspector(!inspectorOpen));
 byId("cw-inspector-close").addEventListener("click",()=>setInspector(false));
 const sidebarToggle=byId("cw-sidebar-toggle"), focusToggle=byId("cw-focus-toggle");
-const showNav=()=>wide.matches&&!sidebarCollapsed&&!focusReading;
-const showSplit=()=>medium.matches&&!focusReading;
+const limits=Object.freeze({nav:Object.freeze([192,240,288]),list:Object.freeze([256,320,384])});
+const preferred={nav:240,list:320};
+const layoutPolicy=createWorkspaceLayoutPolicy({limits,readerMin:320,divider:12});
+const requestedMode=()=>focusReading?"reader":wide.matches&&!sidebarCollapsed?"three":medium.matches?"split":"compact";
+const geometry=()=>layoutPolicy.resolve({inlineSize:workspace.clientWidth,requestedMode:requestedMode(),preferred});
+const showNav=()=>geometry().showNav;
+const showSplit=()=>geometry().showSplit;
+const canShowSidebar=()=>wide.matches&&workspace.clientWidth>=layoutPolicy.minimum.three;
 const activeMessage=()=>folders[folder].find(m=>m.id===selection[folder]);
 const previous=byId("cw-previous"), next=byId("cw-next"), actionStatus=byId("cw-action-status");
 const density=byId("cw-density");
@@ -95,27 +102,27 @@ function renderFolder(){
 function renderLayout(preserveFocus=true){
   const active=document.activeElement;
   if(drag?.handle.hidden||(drag?.kind==="nav"&&!showNav())||(drag?.kind==="list"&&!showSplit()))cancelDrag();
-  if(preserveFocus&&!medium.matches&&!focusReading){
+  if(preserveFocus&&!showSplit()&&!focusReading){
     if(list.contains(active))view="list";
     else if(detail.contains(active))view="detail";
   }
   // Unhide the target before moving focus; width controls are separate from content.
   nav.hidden=!showNav();
   folderControl.hidden=showNav()||focusReading;
-  list.hidden=focusReading||(!medium.matches&&view==="detail");
-  detail.hidden=!focusReading&&!medium.matches&&view==="list";
-  back.hidden=medium.matches||focusReading;
+  list.hidden=focusReading||(!showSplit()&&view==="detail");
+  detail.hidden=!focusReading&&!showSplit()&&view==="list";
+  back.hidden=showSplit()||focusReading;
   byId("cw-nav-controls").hidden=!showNav();
   byId("cw-list-controls").hidden=!showSplit();
   byId("cw-nav-divider").hidden=!showNav();
   byId("cw-list-divider").hidden=!showSplit();
-  sidebarToggle.hidden=!wide.matches||focusReading;
+  sidebarToggle.hidden=!canShowSidebar()||focusReading;
   byId("cw-profile").hidden=focusReading;
   sidebarToggle.setAttribute("aria-expanded",String(showNav()));
   sidebarToggle.textContent=sidebarCollapsed?"Show sidebar":"Hide sidebar";
   focusToggle.setAttribute("aria-pressed",String(focusReading));
   focusToggle.textContent=focusReading?"Exit focus reading":"Focus reading";
-  workspace.dataset.layout=focusReading?"reader":showNav()?"three":showSplit()?"split":"compact";
+  workspace.dataset.layout=geometry().mode;
   renderInspector();
   refreshCommandContext();
   byId("cw-message-actions").hidden=focusReading;
@@ -128,13 +135,13 @@ function renderLayout(preserveFocus=true){
   }
   if(showNav()&&folderControl.contains(active))nav.querySelector('[aria-pressed="true"]').focus();
   else if(!showNav()&&(nav.contains(active)||active===byId("cw-nav-divider")||active===sidebarToggle&&sidebarToggle.hidden))picker.focus();
-  else if(!medium.matches&&(byId("cw-list-controls").contains(active)||active===byId("cw-list-divider"))){
-    view="list";list.hidden=false;detail.hidden=true;renderInspector();selectedRow()?.focus();
+  else if(!showSplit()&&(byId("cw-list-controls").contains(active)||active===byId("cw-list-divider"))){
+    view="list";list.hidden=false;detail.hidden=true;renderInspector();refreshCommandContext();selectedRow()?.focus();
   }
-  else if(medium.matches&&active===back)subject.focus();
+  else if(showSplit()&&active===back)subject.focus();
 }
 sidebarToggle.addEventListener("click",()=>{
-  if(!wide.matches||focusReading)return;
+  if(!canShowSidebar()||focusReading)return;
   sidebarCollapsed=!sidebarCollapsed;
   renderLayout();
 });
@@ -168,27 +175,20 @@ messages.addEventListener("click",event=>{
   const button=event.target.closest("button[data-message]");
   if(!button||!folders[folder].some(m=>m.id===button.dataset.message))return;
   selection[folder]=button.dataset.message;view="detail";renderMessage();renderLayout(false);
-  if(!medium.matches)subject.focus();
+  if(!showSplit())subject.focus();
 });
 back.addEventListener("click",()=>{
-  if(medium.matches)return;
+  if(showSplit()||focusReading)return;
   view="list";renderLayout(false);selectedRow()?.focus();
 });
 medium.addEventListener("change",()=>renderLayout());
 wide.addEventListener("change",()=>renderLayout());
-const limits=Object.freeze({nav:[192,240,288],list:[256,320,384]});
-const preferred={nav:240,list:320};
 let drag=null;
-const clamp=(value,min,max)=>Math.max(min,Math.min(max,Math.round(value)));
 function applyWidths(){
-  const available=Math.floor(workspace.clientWidth)-320-(showNav()?24:12);
-  const navMax=showNav()?Math.max(limits.nav[0],Math.min(limits.nav[2],available-limits.list[0])):limits.nav[2];
-  const navWidth=clamp(preferred.nav,limits.nav[0],navMax);
-  const listMax=showSplit()?Math.max(limits.list[0],Math.min(limits.list[2],available-(showNav()?navWidth:0))):limits.list[2];
-  const values={nav:navWidth,list:clamp(preferred.list,limits.list[0],listMax)};
+  const {values,max:maximum}=geometry();
   for(const kind of ["nav","list"]){
     const input=byId("cw-"+kind+"-size"), separator=byId("cw-"+kind+"-divider");
-    const max=kind==="nav"?navMax:listMax, value=values[kind], label=value+" pixels";
+    const max=maximum[kind], value=values[kind], label=value+" pixels";
     workspace.style.setProperty("--cw-"+kind,value+"px");
     input.max=String(max);input.value=String(value);input.setAttribute("aria-valuetext",label);
     separator.setAttribute("aria-valuemax",String(max));separator.setAttribute("aria-valuenow",String(value));separator.setAttribute("aria-valuetext",label);
@@ -241,7 +241,19 @@ for(const kind of ["nav","list"]){
   });
 }
 byId("cw-reset-width").addEventListener("click",()=>{cancelDrag();preferred.nav=limits.nav[1];preferred.list=limits.list[1];applyWidths();});
-new ResizeObserver(()=>applyWidths()).observe(workspace);
+// Ignore block-size-only changes and keep DOM writes outside the observer delivery.
+let observedInlineSize=-1, resizeFrame=0;
+new ResizeObserver(()=>{
+  const size=workspace.clientWidth;
+  if(size===observedInlineSize)return;
+  observedInlineSize=size;
+  if(resizeFrame)return;
+  resizeFrame=requestAnimationFrame(()=>{
+    resizeFrame=0;
+    if(workspace.dataset.layout!==geometry().mode||sidebarToggle.hidden!==(!canShowSidebar()||focusReading))renderLayout();
+    else applyWidths();
+  });
+}).observe(workspace);
 byId("cw-theme").addEventListener("change",event=>{
   if(["light","dark","auto"].includes(event.target.value))document.documentElement.dataset.gcTheme=event.target.value;
 });
@@ -253,7 +265,7 @@ const setTheme=value=>{const theme=byId("cw-theme");theme.value=value;theme.disp
 const canRead=()=>!focusReading&&!detail.hidden;
 const commands=[
   {id:"focus",label:()=>focusReading?"Exit focus reading":"Enter focus reading",keywords:"distraction free reader",group:"View",enabled:()=>true,run:toggleFocus,after:()=>focusReading?subject:focusToggle},
-  {id:"sidebar",label:()=>sidebarCollapsed?"Show sidebar":"Hide sidebar",keywords:"navigation collapse expand",group:"View",enabled:()=>wide.matches&&!focusReading,run:()=>sidebarToggle.click(),after:()=>sidebarToggle},
+  {id:"sidebar",label:()=>sidebarCollapsed?"Show sidebar":"Hide sidebar",keywords:"navigation collapse expand",group:"View",enabled:()=>canShowSidebar()&&!focusReading,run:()=>sidebarToggle.click(),after:()=>sidebarToggle},
   {id:"details",label:()=>inspectorOpen?"Hide message details":"Show message details",keywords:"inspector metadata",group:"View",enabled:canRead,run:()=>setInspector(!inspectorOpen),after:()=>inspectorOpen?byId("cw-inspector-title"):inspectorToggle},
   {id:"previous",label:()=>"Previous message",keywords:"older back",group:"Message",enabled:()=>canRead()&&folders[folder].indexOf(activeMessage())>0,run:()=>stepMessage(-1),after:()=>subject},
   {id:"next",label:()=>"Next message",keywords:"newer forward",group:"Message",enabled:()=>canRead()&&folders[folder].indexOf(activeMessage())<folders[folder].length-1,run:()=>stepMessage(1),after:()=>subject},

@@ -131,3 +131,8 @@
   .cw-profile-settings button { white-space:normal; min-inline-size:0; padding-inline:var(--gc-space-2); }
   #cw-profile-apply { grid-column:1/-1; }
 }
+
+/* Container capacity may be smaller than the viewport. Explicit resolved
+   modes override viewport grid defaults without changing the published CSS. */
+.cw-workspace[data-layout="compact"] { grid-template-columns:minmax(0,1fr); }
+.cw-workspace[data-layout="compact"] .cw-pane { padding-inline:0; border-inline:0; }

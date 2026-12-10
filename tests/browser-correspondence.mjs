@@ -3,7 +3,7 @@ export async function verifyCorrespondence({browser,base}) {
   const url=base+"/lab/correspondence-workspace.html";
   const change=(id,value,event="change")=>browser.evaluate(`(()=>{const el=document.getElementById(${JSON.stringify(id)});el.value=${JSON.stringify(value)};el.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}))})()`);
   const click=id=>browser.evaluate(`document.getElementById(${JSON.stringify(id)}).click()`);
-  const settle=()=>browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+  const settle=()=>browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))');
   const layout=()=>browser.evaluate(`({width:innerWidth,scroll:document.documentElement.scrollWidth,panes:["nav","list","detail"].map(id=>!document.getElementById("cw-"+id).hidden),folder:!document.getElementById("cw-folder-control").hidden,columns:getComputedStyle(document.getElementById("cw-workspace")).gridTemplateColumns.split(" ").length})`);
   const subject=()=>browser.evaluate('document.getElementById("cw-subject").textContent');
   const state=()=>browser.evaluate('document.activeElement.id');
@@ -200,14 +200,32 @@ export async function verifyCorrespondence({browser,base}) {
   await click("cw-command-trigger");await search("apply balanced");await key("cw-command-search","Enter");await settle();assert.equal(await current(),"Balanced");
   assert.equal(await subject(),"Library visit");
   await browser.navigate(url);assert.equal(await current(),"Balanced");assert.equal(await browser.evaluate('document.querySelector("#cw-profile-choice option[value=personal]").disabled'),true);
-  console.log("Correspondence: 12 layout cases, profiles, commands and all workspace regressions passed");
+  // A desktop-sized viewport can still host a constrained embedded workspace.
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  await change("cw-nav-size","288","input");await change("cw-list-size","384","input");
+  await browser.evaluate('document.querySelector("[data-message=library]").click()');
+  const constrain=async width=>{await browser.evaluate(`document.getElementById("cw-workspace").style.inlineSize=${JSON.stringify(width+"px")}`);await settle();};
+  const resolvedMode=()=>browser.evaluate('document.getElementById("cw-workspace").dataset.layout');
+  await browser.evaluate('document.getElementById("cw-nav-divider").focus()');
+  await constrain(791);assert.equal(await resolvedMode(),"split");assert.equal(await state(),"cw-folder");
+  assert.ok((await track())[2]>=320);assert.equal(await subject(),"Library visit");
+  await browser.evaluate('document.getElementById("cw-list-divider").focus()');
+  await constrain(587);assert.equal(await resolvedMode(),"compact");
+  assert.equal(await browser.evaluate('document.activeElement.dataset.message'),"library");
+  assert.deepEqual((await layout()).panes,[false,true,false]);assert.equal((await layout()).columns,1);
+  await browser.evaluate('document.querySelector("[data-message=library]").click()');
+  assert.equal(await state(),"cw-subject");assert.deepEqual((await layout()).panes,[false,false,true]);
+  await constrain(588);assert.equal(await resolvedMode(),"split");assert.ok((await track())[2]>=320);
+  await constrain(792);assert.equal(await resolvedMode(),"three");assert.ok((await track())[2]>=320);
+  await constrain(1288);assert.deepEqual((await track()).slice(0,2),[288,384]);assert.equal(await subject(),"Library visit");
+  console.log("Correspondence: 12 layout cases, container capacity, profiles, commands and all workspace regressions passed");
 }
 
 // Real browser input; the CDP adapter is supplied by browser-smoke.mjs.
 export async function verifyCorrespondencePointer({browser,base}) {
   await browser.setViewport(1440,900);
   await browser.navigate(base+"/lab/correspondence-workspace.html");
-  await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
+  await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))');
   const geom=()=>browser.evaluate('document.getElementById("cw-nav").getBoundingClientRect().width');
   const point=()=>browser.evaluate('(()=>{const r=document.getElementById("cw-nav-divider").getBoundingClientRect();return [r.x+r.width/2,r.y+50]})()');
   let [x,y]=await point();
