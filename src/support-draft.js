@@ -7,7 +7,10 @@ const LIMITS = Object.freeze({
   observed: 2000,
 });
 const KEYS = Object.keys(LIMITS);
-const blank = () => Object.fromEntries(KEYS.map(key => [key, ""]));
+const SHORT_KEYS = Object.freeze(["summary", "description"]);
+const KINDS = Object.freeze(["bug-report", "feature-request", "feedback"]);
+const keysForKind = kind => kind === "bug-report" ? KEYS : SHORT_KEYS;
+const blank = (keys = KEYS) => Object.fromEntries(keys.map(key => [key, ""]));
 
 // Deliberately restricted to user-described, non-identifying observations.
 // No paths, device identifiers, credentials, logs, or host probes.
@@ -42,14 +45,14 @@ export function reviewSupportContext(record) {
   return Object.freeze(result);
 }
 
-function checkedPatch(patch) {
+function checkedPatch(patch, allowed = KEYS) {
   if (!patch || typeof patch !== "object" ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(patch))) {
     throw new TypeError("A plain draft field record is required");
   }
   const values = {};
   for (const key of Reflect.ownKeys(patch)) {
-    if (typeof key !== "string" || !Object.hasOwn(LIMITS, key)) {
+    if (typeof key !== "string" || !allowed.includes(key) || !Object.hasOwn(LIMITS, key)) {
       throw new TypeError("Unknown support draft field");
     }
     const descriptor = Object.getOwnPropertyDescriptor(patch, key);
@@ -86,22 +89,24 @@ export function validateSupportReportEnvelope(input) {
     }
     record[key] = descriptor.value;
   }
-  if (record.schemaVersion !== 1 || record.kind !== "bug-report" || record.destination !== null) {
+  if (!KINDS.includes(record.kind) || record.schemaVersion !== (record.kind === "bug-report" ? 1 : 2) || record.destination !== null) {
     throw new TypeError("Unsupported local support report envelope");
   }
-  const fields = checkedPatch(record.fields);
-  if (Object.keys(fields).length !== KEYS.length || !fields.summary.trim() || !fields.description.trim()) {
+  const allowed = keysForKind(record.kind);
+  const fields = checkedPatch(record.fields, allowed);
+  if (Object.keys(fields).length !== allowed.length || !fields.summary.trim() || !fields.description.trim()) {
     throw new TypeError("Required complete report fields are missing");
   }
   const context = reviewSupportContext(record.context);
-  if (Reflect.ownKeys(record.context).length !== Object.keys(context).length) {
+  if (Reflect.ownKeys(record.context).length !== Object.keys(context).length ||
+      (record.kind !== "bug-report" && Object.keys(context).length !== 0)) {
     throw new TypeError("Unselected context must be omitted");
   }
   return Object.freeze({
-    schemaVersion: 1,
-    kind: "bug-report",
+    schemaVersion: record.schemaVersion,
+    kind: record.kind,
     destination: null,
-    fields: Object.freeze(Object.fromEntries(KEYS.map(key => [key, fields[key]]))),
+    fields: Object.freeze(Object.fromEntries(allowed.map(key => [key, fields[key]]))),
     context: Object.freeze(Object.fromEntries(Object.keys(CONTEXT)
       .filter(key => Object.hasOwn(context, key)).map(key => [key, context[key]]))),
   });
@@ -112,8 +117,10 @@ export function validateSupportReportEnvelope(input) {
  * authorization token, redaction proof, or receipt. The caller owns safe
  * rendering and must never use report text as HTML. No destination is selected.
  */
-export function createSupportDraft() {
-  let draft = blank();
+export function createSupportDraft(kind = "bug-report") {
+  if (!KINDS.includes(kind)) throw new TypeError("Unsupported draft kind");
+  const allowed = keysForKind(kind);
+  let draft = blank(allowed);
   let context = Object.freeze({});
   let reviewed = null;
   const read = () => Object.freeze({ ...draft });
@@ -122,12 +129,13 @@ export function createSupportDraft() {
     readContext: () => context,
     updateContext(record) {
       const next = reviewSupportContext(record);
+      if (kind !== "bug-report" && Reflect.ownKeys(record).length !== 0) throw new TypeError("Troubleshooting context is bug-report only");
       context = next;
       reviewed = null;
       return context;
     },
     update(patch) {
-      const values = checkedPatch(patch);
+      const values = checkedPatch(patch, allowed);
       draft = { ...draft, ...values };
       reviewed = null;
       return read();
@@ -136,7 +144,7 @@ export function createSupportDraft() {
       if (!draft.summary.trim() || !draft.description.trim()) {
         throw new Error("Summary and description are required");
       }
-      reviewed = validateSupportReportEnvelope({ schemaVersion: 1, kind: "bug-report", destination: null, fields: read(), context });
+      reviewed = validateSupportReportEnvelope({ schemaVersion: kind === "bug-report" ? 1 : 2, kind, destination: null, fields: read(), context });
       return reviewed;
     },
     isCurrentPreview(preview) {
@@ -155,7 +163,7 @@ export function createSupportDraft() {
       return envelope;
     },
     clear() {
-      draft = blank();
+      draft = blank(allowed);
       context = Object.freeze({});
       reviewed = null;
     },
