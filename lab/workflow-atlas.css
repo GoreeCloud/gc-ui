@@ -1,6 +1,8 @@
 /* Scoped, experimental composition; reuse the released semantic foundation. */
 .atlas-bar { padding-inline:max(var(--gc-space-4),calc((100% - var(--gc-content-wide))/2)); }
 .atlas-bar a { font-weight:680; }
+.atlas-appearance { display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-2); }
+.atlas-nav .gc-label { display:block; margin-block-end:var(--gc-space-2); }
 .atlas-bar select,.atlas-tool select { inline-size:auto; max-inline-size:100%; min-block-size:var(--gc-touch-min); }
 .atlas-main { max-inline-size:var(--gc-content-wide); margin-inline:auto; padding:var(--gc-space-6) var(--gc-space-4); }
 .atlas-heading { border-block-end:1px solid var(--gc-outline-soft); padding-block-end:var(--gc-space-3); }
@@ -11,7 +13,7 @@
 .atlas-content { min-inline-size:0; border-inline-start:1px solid var(--gc-outline-soft); padding:var(--gc-space-5); overflow-wrap:anywhere; }
 .atlas-tool { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-3); padding-block:var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); margin-block-end:var(--gc-space-4); }
 .atlas-tool output { margin-inline-start:auto; font-variant-numeric:tabular-nums; }
-.atlas-editor { display:block; margin-block-start:var(--gc-space-2); max-inline-size:var(--gc-content-readable); line-height:var(--gc-line-body); border:0; border-radius:0; background:var(--gc-canvas); padding-inline:var(--gc-space-2); }
+.atlas-editor { display:block; margin-block-start:var(--gc-space-2); max-inline-size:var(--gc-content-readable); line-height:var(--gc-line-body); border:0; border-block-end:1px solid var(--gc-outline); border-radius:0; background:var(--gc-canvas); padding-inline:var(--gc-space-2); }
 .atlas-rows { list-style:none; padding:0; margin:0; }
 .atlas-rows li { border-block-end:1px solid var(--gc-outline-soft); }
 .atlas-rows label,.atlas-action { display:flex; align-items:center; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-3); }
