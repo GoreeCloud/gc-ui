@@ -175,11 +175,14 @@ export function createSupportDraft(kind = "bug-report") {
  * This is a local draft/review surface, not a submission or export interface.
  * The host owns placement, localization, and qualified support links.
  */
-export function createSupportDraftView(doc = globalThis.document) {
+export function createSupportDraftView(doc = globalThis.document, kind = "bug-report") {
   if (!doc || typeof doc.createElement !== "function") {
     throw new TypeError("A document is required");
   }
-  const model = createSupportDraft();
+  const model = createSupportDraft(kind);
+  const bug = kind === "bug-report";
+  const allowed = keysForKind(kind);
+  const title = bug ? "Support" : kind === "feature-request" ? "Feature request" : "Application feedback";
   const make = (tag, text, className) => {
     const el = doc.createElement(tag);
     if (text !== undefined) el.textContent = text;
@@ -192,11 +195,11 @@ export function createSupportDraftView(doc = globalThis.document) {
     return el;
   };
   const root = make("section", undefined, "gc-stack");
-  root.setAttribute("aria-label", "Support");
-  const heading = make("h2", "Support");
-  const intro = make("p", "Report a bug locally. Delivery is not configured. Do not enter passwords, recovery keys or other sensitive information.");
+  root.setAttribute("aria-label", title);
+  const heading = make("h2", title);
+  const intro = make("p", (bug ? "Report a bug locally." : "Prepare " + title.toLowerCase() + " locally.") + " Delivery is not configured. Do not enter passwords, recovery keys or other sensitive information.");
   const editor = make("div", undefined, "gc-stack");
-  editor.append(make("h3", "Report a bug"));
+  editor.append(make("h3", bug ? "Report a bug" : kind === "feature-request" ? "Describe the requested improvement" : "Describe your experience"));
   const fields = new Map();
   const contextFields = new Map();
   const labels = {
@@ -214,7 +217,7 @@ export function createSupportDraftView(doc = globalThis.document) {
   const status = make("p", "Draft not submitted.", "gc-field__hint");
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
-  const previewButton = button("Review report");
+  const previewButton = button(bug ? "Review report" : kind === "feature-request" ? "Review feature request" : "Review feedback");
   const discard = button("Discard draft", "--outline");
   const confirm = button("Confirm discard");
   const keep = button("Keep draft");
@@ -226,7 +229,7 @@ export function createSupportDraftView(doc = globalThis.document) {
   setHidden(keep, true);
   const review = make("div", undefined, "gc-card gc-stack");
   setHidden(review, true);
-  const reviewHeading = make("h3", "Local report preview");
+  const reviewHeading = make("h3", bug ? "Local report preview" : "Local " + title.toLowerCase() + " preview");
   reviewHeading.tabIndex = -1;
   const reviewNotice = make("p", "Destination: none. Nothing has been sent.");
   const reviewFields = make("dl");
@@ -274,7 +277,7 @@ export function createSupportDraftView(doc = globalThis.document) {
     model.update(patch);
     return true;
   };
-  for (const key of KEYS) {
+  for (const key of allowed) {
     const label = make("label", undefined, "gc-field");
     const caption = make("span", labels[key] + " — maximum " + LIMITS[key] + " characters");
     const input = make(key === "summary" ? "input" : "textarea", undefined, key === "summary" ? "gc-input" : "gc-textarea");
@@ -298,6 +301,7 @@ export function createSupportDraftView(doc = globalThis.document) {
       if (event.key === "Enter" && !event.isComposing) event.preventDefault();
     });
   }
+  if (bug) {
   const context = make("fieldset", undefined, "gc-stack");
   context.append(make("legend", "Optional troubleshooting context"));
   context.append(make("p", "Nothing is collected automatically. Choose only observations you want included in the local preview.", "gc-field__hint"));
@@ -319,7 +323,9 @@ export function createSupportDraftView(doc = globalThis.document) {
       announce("Optional context changed. Review again.");
     });
   }
-  editor.append(context, previewButton, discard, confirm, keep);
+  editor.append(context);
+  }
+  editor.append(previewButton, discard, confirm, keep);
   // Built-in offline help: no network, provider assumptions or destructive remedies.
   const help = make("div", undefined, "gc-stack");
   help.append(make("h3", "Help and troubleshooting"));
@@ -335,7 +341,8 @@ export function createSupportDraftView(doc = globalThis.document) {
   }
   help.append(make("h3", "Product resources"));
   help.append(make("p", "Product documentation, official links and version information must be supplied by the host application. No external destination is configured here."));
-  root.append(heading, intro, editor, status, review, help);
+  root.append(heading, intro, editor, status, review);
+  if (bug) root.append(help);
   listen(previewButton, "click", () => {
     hideReview();
     cancelDiscard();
@@ -349,7 +356,7 @@ export function createSupportDraftView(doc = globalThis.document) {
       return;
     }
     const snapshot = model.preview();
-    for (const key of KEYS) {
+    for (const key of allowed) {
       const term = make("dt", labels[key]);
       const value = make("dd", snapshot.fields[key] || "(Not provided)");
       value.style.whiteSpace = "pre-wrap";
