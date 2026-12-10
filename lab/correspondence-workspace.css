@@ -77,3 +77,22 @@
   .cw-reader-content:has(.cw-inspector:not([hidden])) { grid-template-columns:minmax(0,1fr) minmax(0,14rem); }
   .cw-inspector { border-block-start:0; border-inline-start:1px solid var(--gc-outline-soft); padding-block-start:0; padding-inline-start:var(--gc-space-3); }
 }
+
+/* Density affects collection spacing only; reading measure and targets stay intact. */
+.cw-list-controls { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-2); }
+.cw-list-controls p { flex-basis:100%; margin:0; }
+.cw-list-controls select { inline-size:auto; max-inline-size:100%; min-block-size:var(--gc-touch-min); }
+#cw-messages .cw-row { min-block-size:var(--gc-touch-min); }
+#cw-workspace[data-density="compact"] #cw-messages .cw-row { gap:0; padding-block:var(--gc-space-1); }
+#cw-workspace[data-density="comfortable"] #cw-messages .cw-row { gap:var(--gc-space-2); padding-block:var(--gc-space-4); }
+.cw-message-actions { display:flex; flex-wrap:wrap; gap:var(--gc-space-1); }
+.cw-message-actions[hidden] { display:none; }
+.cw-message-actions button[aria-disabled="true"] { color:var(--gc-text-soft); cursor:default; }
+/* Announce sequential navigation without repeating the visible subject. */
+.cw-action-status { position:absolute; inline-size:1px; block-size:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@container (max-width: 24rem) {
+  .cw-reader-toolbar { justify-content:flex-start; }
+  .cw-reader-toolbar button { padding-inline:var(--gc-space-2); }
+  .cw-reader-toolbar #cw-back:not([hidden]) { flex-basis:100%; text-align:start; }
+  .cw-message-actions { gap:0; }
+}

@@ -121,7 +121,33 @@ export async function verifyCorrespondence({browser,base}) {
   await browser.evaluate('document.querySelector("[data-message=photos]").click()');
   assert.equal((await inspector()).visible,true);assert.equal((await inspector()).position,"2 of 2");
   await click("cw-inspector-close");assert.equal((await inspector()).visible,false);assert.equal(await state(),"cw-inspector-toggle");
-  console.log("Correspondence: 12 layout cases, resizing, display modes, contextual inspector and adaptive focus passed");
+  // Collection density and message actions remain independent of layout state.
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  const rows=()=>browser.evaluate('Array.from(document.querySelectorAll("#cw-messages button"),b=>b.getBoundingClientRect().height)');
+  const standard=await rows();
+  await change("cw-density","compact");const compact=await rows();
+  await change("cw-density","comfortable");const comfortable=await rows();
+  assert.ok(compact.every((h,i)=>h>=44&&h<standard[i]&&standard[i]<comfortable[i]));
+  assert.equal(await subject(),"Garden journal");
+  await click("cw-previous");assert.equal(await subject(),"Garden journal");
+  await click("cw-inspector-toggle");
+  await browser.evaluate('document.getElementById("cw-next").focus()');await click("cw-next");
+  assert.equal(await subject(),"Library visit");assert.equal(await state(),"cw-next");
+  assert.equal((await inspector()).position,"2 of 3");
+  await click("cw-next");assert.equal(await subject(),"Weekend walk");
+  assert.equal(await browser.evaluate('document.getElementById("cw-next").getAttribute("aria-disabled")'),"true");
+  await click("cw-next");assert.equal(await subject(),"Weekend walk");
+  assert.equal(await browser.evaluate('document.getElementById("cw-action-status").textContent'),"Message 3 of 3: Weekend walk");
+  await click("cw-focus-toggle");assert.equal(await browser.evaluate('document.getElementById("cw-message-actions").hidden'),true);
+  await click("cw-focus-toggle");assert.equal(await browser.evaluate('document.getElementById("cw-message-actions").hidden'),false);
+  await browser.setViewport(390,900);await settle();await change("cw-folder","archive");
+  assert.equal(await browser.evaluate('document.getElementById("cw-density").value'),"comfortable");
+  await change("cw-density","compact");assert.ok((await rows()).every(h=>h>=44));
+  await browser.evaluate('document.querySelector("[data-message=recipes]").click()');
+  await click("cw-next");assert.equal(await subject(),"Photo selection");
+  await click("cw-back");assert.equal(await browser.evaluate('document.activeElement.dataset.message'),"photos");
+  assert.ok((await layout()).scroll<=391);
+  console.log("Correspondence: 12 layout cases, density, contextual actions, resizing, modes, inspector and focus passed");
 }
 
 // Real browser input; the CDP adapter is supplied by browser-smoke.mjs.

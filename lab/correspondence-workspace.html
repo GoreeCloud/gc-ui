@@ -50,7 +50,11 @@
     <div class="cw-divider" id="cw-nav-divider" role="separator" tabindex="0" aria-label="Sidebar width" aria-controls="cw-nav" aria-orientation="vertical" aria-valuemin="192" aria-valuemax="288" aria-valuenow="240" hidden></div>
     <section id="cw-list" class="cw-pane" aria-labelledby="cw-list-title">
       <h2 id="cw-list-title" class="gc-heading" tabindex="-1">Inbox</h2>
-      <p class="gc-support" id="cw-count">3 messages</p>
+      <div class="cw-list-controls">
+        <p class="gc-support" id="cw-count">3 messages</p>
+        <label for="cw-density">List density</label>
+        <select class="gc-select" id="cw-density"><option value="compact">Compact</option><option value="standard" selected>Standard</option><option value="comfortable">Comfortable</option></select>
+      </div>
       <ul class="gc-compose-rows cw-rows" id="cw-messages"></ul>
       <details class="cw-width" id="cw-list-controls">
         <summary>List width</summary>
@@ -66,8 +70,13 @@
     <article id="cw-detail" class="cw-pane cw-detail" aria-labelledby="cw-subject">
       <div class="cw-reader-toolbar">
         <button type="button" class="gc-button gc-button--quiet" id="cw-back" hidden>Back to messages</button>
-        <button type="button" class="gc-button gc-button--quiet" id="cw-inspector-toggle" aria-controls="cw-inspector" aria-expanded="false">Message details</button>
+        <div class="cw-message-actions" id="cw-message-actions" role="group" aria-label="Message navigation">
+          <button type="button" class="gc-button gc-button--quiet" id="cw-previous" aria-disabled="true">Previous</button>
+          <button type="button" class="gc-button gc-button--quiet" id="cw-next" aria-disabled="false">Next</button>
+        </div>
+        <button type="button" class="gc-button gc-button--quiet" id="cw-inspector-toggle" aria-controls="cw-inspector" aria-expanded="false" aria-label="Message details">Details</button>
       </div>
+      <p class="gc-support cw-action-status" id="cw-action-status" role="status"></p>
       <div class="cw-reader-content">
       <div class="cw-reader-message">
       <h2 class="gc-heading" id="cw-subject" tabindex="-1"></h2>

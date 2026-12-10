@@ -49,3 +49,14 @@ a fourth viewport-wide pane. The explicit close action and Escape while focus
 is inside the inspector return focus to its trigger. The inspector is suspended
 in focus reading and compact list views, with its open preference retained.
 No source of real message metadata, network request or storage is introduced.
+
+## Density and contextual actions
+
+The collection exposes three explicit tab-local density choices, using shared
+spacing tokens and a 44 CSS pixel minimum row target. Reading typography,
+message content and navigation geometry are unchanged. Previous/Next follow
+the active mailbox without wrapping; boundary buttons remain focusable and
+expose aria-disabled, with execution guarded in the handler. A polite status
+announces explicit sequential navigation. Actions hide in focus reading.
+The inspector and selected-row state update from the same current selection.
+No real message changes, persistence or account integration.

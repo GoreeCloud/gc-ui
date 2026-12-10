@@ -24,7 +24,8 @@ function renderInspector(){
   inspector.hidden=!visible;
   inspectorToggle.hidden=focusReading;
   inspectorToggle.setAttribute("aria-expanded",String(visible));
-  inspectorToggle.textContent=visible?"Hide details":"Message details";
+  inspectorToggle.textContent=visible?"Hide details":"Details";
+  inspectorToggle.setAttribute("aria-label",visible?"Hide message details":"Message details");
 }
 function setInspector(open){
   if(focusReading||detail.hidden)return;
@@ -38,9 +39,31 @@ const sidebarToggle=byId("cw-sidebar-toggle"), focusToggle=byId("cw-focus-toggle
 const showNav=()=>wide.matches&&!sidebarCollapsed&&!focusReading;
 const showSplit=()=>medium.matches&&!focusReading;
 const activeMessage=()=>folders[folder].find(m=>m.id===selection[folder]);
+const previous=byId("cw-previous"), next=byId("cw-next"), actionStatus=byId("cw-action-status");
+const density=byId("cw-density");
+function renderActions(){
+  const index=folders[folder].indexOf(activeMessage());
+  previous.setAttribute("aria-disabled",String(index===0));
+  next.setAttribute("aria-disabled",String(index===folders[folder].length-1));
+}
+function stepMessage(delta){
+  if(focusReading||detail.hidden)return;
+  const items=folders[folder], index=items.indexOf(activeMessage())+delta;
+  if(index<0||index>=items.length)return;
+  selection[folder]=items[index].id;view="detail";renderMessage();
+  actionStatus.textContent="Message "+(index+1)+" of "+items.length+": "+items[index].subject;
+}
+previous.addEventListener("click",()=>stepMessage(-1));
+next.addEventListener("click",()=>stepMessage(1));
+density.addEventListener("change",()=>{
+  if(["compact","standard","comfortable"].includes(density.value))workspace.dataset.density=density.value;
+});
+workspace.dataset.density="standard";
 const selectedRow=()=>messages.querySelector('[aria-pressed="true"]');
 function renderMessage(){
   const m=activeMessage();
+  actionStatus.textContent="";
+  renderActions();
   subject.textContent=m.subject;
   byId("cw-sender").textContent=m.sender;
   byId("cw-date").textContent=m.date;
@@ -91,6 +114,8 @@ function renderLayout(preserveFocus=true){
   focusToggle.textContent=focusReading?"Exit focus reading":"Focus reading";
   workspace.dataset.layout=focusReading?"reader":showNav()?"three":showSplit()?"split":"compact";
   renderInspector();
+  byId("cw-message-actions").hidden=focusReading;
+  if(focusReading||detail.hidden)actionStatus.textContent="";
   applyWidths();
   if(!preserveFocus)return;
   if(focusReading){
