@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {createApplicationAbout} from "../src/application-about.js";
+import {createApplicationAbout} from "../lab/application-about.js";
 const registry=JSON.parse(readFileSync(new URL("../registry/official-links.v1.json",import.meta.url),"utf8"));
 const info={name:"Example",externalVersion:"1.0.0",internalVersion:"rev.4",buildId:"17",builtAt:"2026-12-10T12:00:00Z",revision:"a".repeat(40),channel:"candidate",license:"MIT",acknowledgments:[],releaseNotes:["Example update"],knownIssues:[]};
 class Node{
