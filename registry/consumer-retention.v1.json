@@ -22,7 +22,23 @@
       "provenance": "retrospective-caller-supplied",
       "acceptance": "not-assessed",
       "signed": false,
-      "independentDurableReplica": "not-qualified"
+      "independentDurableReplica": "separate-physical-volume-same-host-restore-qualified",
+      "encryptedBackup": {
+        "engine": "Kopia 0.23.1",
+        "binarySha256": "e306c3d48b47756912928738241baffe68d1a8a16ab804ab3fbabd725a61df7f",
+        "encryption": "AES256-GCM-HMAC-SHA256",
+        "recoveryReceiptSha256": "8a5be179531499d0b89e5a076175653736d9c71b547c9d6031ea5b06534f04e3",
+        "snapshotFiles": 279,
+        "snapshotBytes": 22132485,
+        "encryptedRepositoryFiles": 11,
+        "encryptedRepositoryBytes": 19582822,
+        "failedSnapshotEntries": 0,
+        "restore": "passed-full-readonly",
+        "consumerReceipts": "both-matched",
+        "credentialCustody": "owner-private-local-independent-custody-pending",
+        "offHostReplica": "not-qualified",
+        "scheduled": "no"
+      }
     }
   ]
 }
