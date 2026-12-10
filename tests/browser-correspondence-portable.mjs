@@ -1,3 +1,4 @@
+import {verifyGalleryWorkspace} from "./browser-gallery-workspace.mjs";
 import {verifyMediaLibrary} from "./browser-media-library.mjs";
 import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
 import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
@@ -20,7 +21,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator(url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -44,6 +45,8 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
     await verifyEditorialLibrary({browser:adapter,base});
     await verifySpatialWorkspace({browser:adapter,base});
+    await verifyGalleryWorkspace({browser:adapter,base});
+    await adapter.navigate(base+"/lab/gallery-workspace.html");await page.locator("[data-art=hills]").focus();await page.keyboard.press("Space");assert.equal(await page.locator("#gw-title").textContent(),"Quiet hills");await page.keyboard.press("Escape");assert.equal(await page.locator("[data-art=hills]").evaluate(el=>document.activeElement===el),true);
     await verifyMediaLibrary({browser:adapter,base});
     await page.locator("#ml-play").focus();await page.keyboard.press("Space");
     await page.waitForFunction(()=>!document.getElementById("ml-audio").paused&&document.getElementById("ml-audio").currentTime>0,{},{timeout:5000});

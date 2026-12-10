@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {verifyGalleryWorkspace} from "./browser-gallery-workspace.mjs";
 import {verifyMediaLibrary} from "./browser-media-library.mjs";
 import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
 import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
@@ -2411,6 +2412,7 @@ try {
   await verifyTaskWorkspace({browser,base});
   await verifyEditorialLibrary({browser,base});
  await verifySpatialWorkspace({browser,base});
+ await verifyGalleryWorkspace({browser,base});
  await verifyMediaLibrary({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 

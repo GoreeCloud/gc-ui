@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Gallery workspace — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="../src/compositions.css"><link rel="stylesheet" href="./gallery-workspace.css"><script type="module" src="./gallery-workspace.js"></script></head>
+<body class="gc-app gc-composition">
+<header class="gw-top"><a href="./workflow-atlas.html">Workflow Atlas</a><label>Appearance <select class="gc-select" id="gw-theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="gw-main">
+<section id="gw-browse" aria-labelledby="gw-heading"><h1 class="gc-title" id="gw-heading" tabindex="-1">Gallery</h1><p class="gc-support">Original illustrative specimens · no personal photos</p>
+<div class="gw-tools"><div class="gw-field"><label for="gw-album">Collection</label><select class="gc-select" id="gw-album"><option value="all">All artwork</option><option value="nature">Nature</option><option value="objects">Objects</option><option value="favorites">Favorites</option></select></div><div class="gw-field"><label for="gw-density">Grid size</label><select class="gc-select" id="gw-density"><option value="standard">Standard</option><option value="large">Large</option></select></div></div>
+<p class="gc-support" id="gw-count" role="status"></p><ul id="gw-grid" class="gw-grid" data-density="standard"></ul><p id="gw-empty" hidden>No artwork in this collection.</p></section>
+<article id="gw-viewer" aria-labelledby="gw-title" hidden><div class="gw-toolbar"><button type="button" id="gw-back" class="gc-button gc-button--quiet">Back to gallery</button><button type="button" id="gw-favorite" class="gc-button gc-button--quiet" aria-pressed="false">Favorite</button><button type="button" id="gw-info" class="gc-button gc-button--quiet" aria-expanded="false" aria-controls="gw-details">Details</button></div>
+<h1 class="gc-section-title" id="gw-title" tabindex="-1"></h1><p id="gw-position" class="gc-support"></p>
+<div class="gw-stage" id="gw-stage"></div>
+<div class="gw-toolbar gw-navigation" role="group" aria-label="Artwork navigation"><button id="gw-prev" type="button" class="gc-button gc-button--quiet">Previous</button><button id="gw-next" type="button" class="gc-button gc-button--quiet">Next</button><div class="gw-field"><label for="gw-zoom">View</label><select class="gc-select" id="gw-zoom"><option value="fit">Fit</option><option value="detail">Detail crop</option></select></div></div>
+<section id="gw-details" class="gw-details" aria-labelledby="gw-details-title" hidden><h2 class="gc-heading" id="gw-details-title">Artwork details</h2><dl><div><dt>Collection</dt><dd id="gw-type"></dd></div><div><dt>Format</dt><dd>Original vector illustration</dd></div><div><dt>View box</dt><dd>320 × 200 units</dd></div><div><dt>Location metadata</dt><dd>None</dd></div></dl><p id="gw-description"></p></section>
+</article><p class="gc-support" id="gw-status" role="status"></p>
+</main></body></html>
