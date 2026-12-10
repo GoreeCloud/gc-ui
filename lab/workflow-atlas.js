@@ -90,3 +90,84 @@ actions.addEventListener("click", event => {
 });
 updateActions();
 showWorkflow(choice.value);
+
+// All examples remain in the current tab; no network or persistence.
+const previews = Object.freeze({
+  garden: ["Garden journal","Planting plans and notes for the next season."],
+  recipes: ["Recipe index","Three sample recipes grouped by season."],
+  travel: ["Travel notes","Ideas for a quiet weekend walk."]
+});
+const library = byId("library-files");
+library.addEventListener("click", event => {
+  const button=event.target.closest("button[data-file]");
+  if (!button || !Object.hasOwn(previews,button.dataset.file)) return;
+  for(const item of library.querySelectorAll("button")) item.setAttribute("aria-pressed", String(item===button));
+  const [title,body]=previews[button.dataset.file];
+  byId("library-title").textContent=title;
+  byId("library-text").textContent=body;
+});
+const message=byId("local-message");
+byId("local-message-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const value=message.value.trim();
+  if(!value) { byId("message-status").textContent="Enter a reply first."; message.focus(); return; }
+  const thread=byId("thread");
+  if(thread.children.length>=52) { byId("message-status").textContent="Sample thread limit reached. Reload to reset."; return; }
+  const row=document.createElement("li");
+  const header=document.createElement("div");
+  header.className="atlas-message-head";
+  const name=document.createElement("strong");
+  name.textContent="You · local";
+  const body=document.createElement("p");
+  body.textContent=value.slice(0,500);
+  header.append(name); row.append(header,body); thread.append(row);
+  message.value="";
+  byId("message-status").textContent="Sample reply added locally; nothing sent.";
+  message.focus();
+});
+const weekStart=new Date(Date.UTC(2026,0,12));
+let weekOffset=0, selectedDay=0;
+const agenda=Object.freeze({"2026-01-12":["09:00 · Check seedlings","15:30 · Review garden journal"],"2026-01-14":["11:00 · Library visit"],"2026-01-17":["10:00 · Plant basil"],"2026-01-19":["09:00 · Review planting plan"]});
+const dateFormat=(options)=>new Intl.DateTimeFormat("en-US",{...options,timeZone:"UTC"});
+const dayAt=(index)=>new Date(weekStart.getTime()+(weekOffset*7+index)*86400000);
+function renderWeek(focusDay=false) {
+  const days=byId("week-days");
+  days.replaceChildren();
+  const start=dayAt(0),end=dayAt(6);
+  byId("week-label").textContent=dateFormat({month:"short",day:"numeric"}).format(start)+" – "+dateFormat({month:"short",day:"numeric",year:"numeric"}).format(end);
+  byId("week-prev").disabled=weekOffset<=-4;
+  byId("week-next").disabled=weekOffset>=4;
+  for(let i=0;i<7;i++){
+    const date=dayAt(i),button=document.createElement("button");
+    button.type="button"; button.className="gc-button gc-button--quiet atlas-day";
+    button.textContent=dateFormat({weekday:"short",day:"numeric"}).format(date);
+    button.setAttribute("aria-label",dateFormat({weekday:"long",month:"long",day:"numeric",year:"numeric"}).format(date));
+    button.setAttribute("aria-pressed",String(i===selectedDay));
+    button.addEventListener("click",()=>{selectedDay=i;renderWeek(true);});
+    days.append(button);
+  }
+  const selected=dayAt(selectedDay);
+  byId("agenda-title").textContent=dateFormat({weekday:"long",month:"long",day:"numeric"}).format(selected);
+  const items=byId("agenda-items");items.replaceChildren();
+  const entries=agenda[selected.toISOString().slice(0,10)]||[];
+  for(const entry of entries){const li=document.createElement("li");li.textContent=entry;items.append(li);}
+  byId("agenda-empty").hidden=entries.length!==0;
+  if(focusDay)days.children[selectedDay].focus();
+}
+byId("week-prev").addEventListener("click",()=>{if(weekOffset>-4){weekOffset--;renderWeek();if(byId("week-prev").disabled)byId("week-next").focus();}});
+byId("week-next").addEventListener("click",()=>{if(weekOffset<4){weekOffset++;renderWeek();if(byId("week-next").disabled)byId("week-prev").focus();}});
+renderWeek();
+const incidentFilter=byId("incident-filter");
+function filterIncidents(){
+  let count=0;
+  for(const row of byId("service-rows").children){
+    row.hidden=incidentFilter.value!=="all"&&row.dataset.state!==incidentFilter.value;
+    if(!row.hidden)count++;
+  }
+  byId("incident-count").textContent=count+" of 3 sample services";
+}
+incidentFilter.addEventListener("change",filterIncidents);
+filterIncidents();
+byId("reading-size").addEventListener("change",event=>{
+  byId("reading-content").classList.toggle("atlas-reading-large",event.target.value==="large");
+});
