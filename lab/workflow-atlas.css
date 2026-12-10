@@ -81,3 +81,10 @@
   #atlas-graph .atlas-selected circle,.atlas-zone.atlas-selected { stroke:Highlight; }
   .atlas-thumb[aria-pressed="true"] { border-block-end-color:Highlight; }
 }
+
+/* Compact collection/detail navigation is a lab behavior, not a package API. */
+#split-workspace .atlas-library-pane[hidden], #library-back[hidden] { display:none; }
+#library-back { margin-block-end:var(--gc-space-3); min-block-size:var(--gc-touch-min); }
+@media(max-width:48rem) {
+  #library-detail { margin:0; padding:0; border:0; }
+}

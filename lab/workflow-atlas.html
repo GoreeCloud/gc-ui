@@ -92,15 +92,16 @@ Next visit: check soil moisture and take a few photographs.</textarea>
       <section id="split-workspace" data-workflow aria-labelledby="split-title" hidden>
         <h2 class="gc-section-title" id="split-title">Library</h2>
         <div class="gc-compose-split">
-          <div><h3 class="gc-heading">Sample files</h3>
+          <div id="library-collection" class="atlas-library-pane"><h3 class="gc-heading">Sample files</h3>
             <ul class="gc-compose-rows" id="library-files">
               <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-file="garden" aria-pressed="true">Garden journal</button></li>
               <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-file="recipes" aria-pressed="false">Recipe index</button></li>
               <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-file="travel" aria-pressed="false">Travel notes</button></li>
             </ul>
           </div>
-          <article class="gc-compose-detail gc-readable" aria-labelledby="library-title">
-            <h3 class="gc-heading" id="library-title">Garden journal</h3>
+          <article id="library-detail" class="gc-compose-detail gc-readable atlas-library-pane" aria-labelledby="library-title">
+            <button type="button" class="gc-button gc-button--quiet atlas-library-back" id="library-back" hidden>Back to files</button>
+            <h3 class="gc-heading" id="library-title" tabindex="-1">Garden journal</h3>
             <p id="library-text">Planting plans and notes for the next season.</p>
             <p class="gc-support">Read-only sample preview.</p>
           </article>

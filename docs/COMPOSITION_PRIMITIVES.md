@@ -42,3 +42,15 @@ The button is a markup illustration; actual consumers must supply selection beha
 Behavioral revision `68063589179b4763fe78a8831a7722ea994e885e` was independently retrieved and tested on the authorized laptop. Three Node contract tests passed. Chromium, Firefox and WebKit each passed all 120 Atlas layout combinations (360 total), functional assertions, and explicit scope-isolation plus responsive split checks. All 90 newly captured light-mode screenshots (390 and 1440 CSS px, 15 specimens, 3 engines) were byte-identical to matching previous checkpoint screenshots. This supports visual preservation in the measured states, not general VFS or VQ-11 acceptance. No new screenshot review, physical-device, assistive-technology, full RTL, real zoom, or native-adapter acceptance is implied.
 
 The previous Atlas draft #233 passed six hosted checks at b99af06281d6a80dc942cf59a017d3711caab610. This separate stacked branch changes the candidate package export map and classifies the new path as deferred preview; the frozen Stable exports and all release gates remain unchanged. No publication, consumer migration or deployment. Exact-head hosted CI and offline package qualification remain pending.
+
+## Compact collection/detail reference
+
+The Atlas Library specimen now presents one focused destination on compact
+viewports: collection first, selection opens detail, Back restores the selected
+row, and detail/selection survive switching workflow examples. On wide screens
+the list and detail coexist; narrowing preserves the focused pane and widening
+restores both panes without retaining focus on a hidden Back control. Native
+buttons, explicit hidden semantics, and heading focus preserve keyboard access.
+This lab implementation does not change the shared CSS primitive contract or
+published runtime API. Consumer integration must implement its own route/history,
+authorization, scroll continuity, native accessibility and real content validation.

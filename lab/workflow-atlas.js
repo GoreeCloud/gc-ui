@@ -98,6 +98,31 @@ const previews = Object.freeze({
   travel: ["Travel notes","Ideas for a quiet weekend walk."]
 });
 const library = byId("library-files");
+const collectionPane=byId("library-collection"), detailPane=byId("library-detail");
+const libraryBack=byId("library-back"), libraryTitle=byId("library-title");
+const compactLibrary=matchMedia("(max-width:48rem)");
+let libraryView="collection";
+const selectedFile=()=>library.querySelector('[aria-pressed="true"]');
+function renderLibrary() {
+  const compact=compactLibrary.matches, active=document.activeElement;
+  // On narrowing, preserve the pane that contains focus. On widening, the
+  // compact Back action disappears; focus moves to the still-visible title.
+  if(compact && collectionPane.contains(active)) libraryView="collection";
+  else if(compact && detailPane.contains(active)) libraryView="detail";
+  collectionPane.hidden=compact && libraryView==="detail";
+  detailPane.hidden=compact && libraryView==="collection";
+  libraryBack.hidden=!compact;
+  if(!compact && active===libraryBack) libraryTitle.focus();
+}
+compactLibrary.addEventListener("change",renderLibrary);
+renderLibrary();
+libraryBack.addEventListener("click",()=>{
+  if(!compactLibrary.matches)return;
+  libraryView="collection";
+  collectionPane.hidden=false;
+  detailPane.hidden=true;
+  selectedFile()?.focus();
+});
 library.addEventListener("click", event => {
   const button=event.target.closest("button[data-file]");
   if (!button || !Object.hasOwn(previews,button.dataset.file)) return;
@@ -105,6 +130,12 @@ library.addEventListener("click", event => {
   const [title,body]=previews[button.dataset.file];
   byId("library-title").textContent=title;
   byId("library-text").textContent=body;
+  libraryView="detail";
+  if(compactLibrary.matches){
+    detailPane.hidden=false;
+    collectionPane.hidden=true;
+    libraryTitle.focus();
+  }
 });
 const message=byId("local-message");
 byId("local-message-form").addEventListener("submit", event => {
