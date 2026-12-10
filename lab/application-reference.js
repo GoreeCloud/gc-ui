@@ -1,8 +1,11 @@
 // Source-only integration fixture. No package export or live service connection.
 export function mountApplicationReference(doc,container,{registry,createGroupedSettings,createApplicationAbout,createSupportDraftView}){
-  const support=createSupportDraftView(doc);
+  const views=[];
   let settings;
   try {
+    const support=createSupportDraftView(doc);views.push(support);
+    const feature=createSupportDraftView(doc,"feature-request");views.push(feature);
+    const feedback=createSupportDraftView(doc,"feedback");views.push(feedback);
     const about=createApplicationAbout(doc,{registry,productId:"gc-ui",info:{
       name:"GoreeCloud UI reference (synthetic)",externalVersion:"0.0.0-demo",internalVersion:"demo.1",buildId:"fixture-1",
       builtAt:"2026-12-10T00:00:00Z",revision:"0".repeat(40),channel:"development",license:"MIT",
@@ -10,16 +13,20 @@ export function mountApplicationReference(doc,container,{registry,createGroupedS
       knownIssues:["Live support delivery is not configured."],acknowledgments:["GoreeCloud UI"]
     }});
     settings=createGroupedSettings(doc,{prefix:"reference",groups:[
-      {id:"assistance",label:"Help and support",entries:[{id:"support",label:"Support",keywords:"bug report troubleshooting feedback",panel:support.element}]},
+      {id:"assistance",label:"Help and support",entries:[
+        {id:"support",label:"Support",keywords:"bug report troubleshooting",panel:support.element},
+        {id:"feature",label:"Feature request",keywords:"suggest improvement capability",panel:feature.element},
+        {id:"feedback",label:"Application feedback",keywords:"experience usability comments",panel:feedback.element}
+      ]},
       {id:"information",label:"Application information",entries:[{id:"about",label:"About",keywords:"version build license official links release notes",panel:about}]}
     ]});
     container.append(settings.element);
   } catch(error) {
-    settings?.dispose();support.dispose();throw error;
+    settings?.dispose();for(const view of views)view.dispose();throw error;
   }
   let disposed=false;
   return Object.freeze({element:settings.element,dispose(){
-    if(disposed)return;disposed=true;settings.dispose();support.dispose();
+    if(disposed)return;disposed=true;settings.dispose();for(const view of views)view.dispose();
   }});
 }
 const container=document.querySelector("#reference-root");
