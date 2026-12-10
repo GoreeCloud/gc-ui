@@ -1,10 +1,5 @@
 // Source-only integration fixture. No package export or live service connection.
-import {createGroupedSettings} from "./grouped-settings.js";
-import {createApplicationAbout} from "./application-about.js";
-import {createSupportDraftView} from "../src/support-draft.js";
-import registry from "../registry/official-links.v1.json" with {type:"json"};
-
-export function mountApplicationReference(doc,container){
+export function mountApplicationReference(doc,container,{registry,createGroupedSettings,createApplicationAbout,createSupportDraftView}){
   const support=createSupportDraftView(doc);
   let settings;
   try {
@@ -31,7 +26,17 @@ const container=document.querySelector("#reference-root");
 const status=document.querySelector("#reference-status");
 if(container&&status){
   try {
-    const reference=mountApplicationReference(document,container);
+    const [{createGroupedSettings},{createApplicationAbout},{createSupportDraftView}]=await Promise.all([
+      import("./grouped-settings.js"),import("./application-about.js"),import("../src/support-draft.js")
+    ]);
+    const url=new URL("../registry/official-links.v1.json",import.meta.url);
+    if(url.origin!==location.origin)throw new Error("Registry origin mismatch");
+    const response=await fetch(url,{credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
+    if(!response.ok||!response.headers.get("content-type")?.startsWith("application/json"))throw new Error("Registry response invalid");
+    const bytes=await response.text();
+    if(bytes.length>32768)throw new Error("Registry too large");
+    const registry=JSON.parse(bytes);
+    const reference=mountApplicationReference(document,container,{registry,createGroupedSettings,createApplicationAbout,createSupportDraftView});
     status.textContent="Reference ready. Reports remain local.";
     document.documentElement.dataset.referenceState="pass";
     window.addEventListener("pagehide",event=>{if(!event.persisted)reference.dispose();});
