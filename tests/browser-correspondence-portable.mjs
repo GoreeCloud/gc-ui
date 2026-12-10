@@ -1,3 +1,4 @@
+import {verifyCalendarWorkspace} from "./browser-calendar-workspace.mjs";
 import {verifyGalleryWorkspace} from "./browser-gallery-workspace.mjs";
 import {verifyMediaLibrary} from "./browser-media-library.mjs";
 import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
@@ -21,7 +22,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator(url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/calendar-workspace.html")?"#ca-grid button":url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -45,6 +46,8 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
     await verifyEditorialLibrary({browser:adapter,base});
     await verifySpatialWorkspace({browser:adapter,base});
+    await verifyCalendarWorkspace({browser:adapter,base});
+    await adapter.setViewport(1440,900);await adapter.navigate(base+"/lab/calendar-workspace.html");await page.locator("[data-day][aria-pressed=true]").focus();await page.keyboard.press("ArrowRight");assert.equal(await page.locator("#ca-date").inputValue(),"2026-12-11");
     await verifyGalleryWorkspace({browser:adapter,base});
     await adapter.navigate(base+"/lab/gallery-workspace.html");await page.locator("[data-art=hills]").focus();await page.keyboard.press("Space");assert.equal(await page.locator("#gw-title").textContent(),"Quiet hills");await page.keyboard.press("Escape");assert.equal(await page.locator("[data-art=hills]").evaluate(el=>document.activeElement===el),true);
     await verifyMediaLibrary({browser:adapter,base});
