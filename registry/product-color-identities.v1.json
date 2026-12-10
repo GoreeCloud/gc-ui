@@ -62,6 +62,24 @@
       "status": "review-required",
       "source": "https://github.com/GoreeCloud/brand-assets/blob/main/products/notify/README.md",
       "notes": "Existing violet/blue icon risks similarity with Gallery; audit current Notify consumer independently."
+    },
+    {
+      "id": "projects",
+      "status": "candidate",
+      "source": "https://github.com/GoreeCloud/projects/blob/00be9a9a0b685fdb76d3e4dc903f7164fbe1da3d/web/src/style.css",
+      "notes": "Provisional source-derived ochre identity in the synthetic React preview; not official artwork or assigned production palette. Independent consumer visual acceptance and wider ecosystem collision audit remain required.",
+      "palette": {
+        "light": {
+          "primary": "#805414",
+          "onPrimary": "#FFFFFF",
+          "surface": "#FFFDFA"
+        },
+        "dark": {
+          "primary": "#E8B76F",
+          "onPrimary": "#322005",
+          "surface": "#211D16"
+        }
+      }
     }
   ]
 }

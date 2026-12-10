@@ -5,8 +5,8 @@ const fixture=()=>structuredClone(productColorRegistry);
 test("source-reviewed candidate registry passes color checks and retains pending products",()=>{
   const result=auditProductColors(fixture());
   assert.deepEqual(result.errors,[]);
-  assert.equal(result.checked,4);
-  assert.equal(result.pending.length,6);
+  assert.equal(result.checked,6);
+  assert.equal(result.pending.length,7);
 });
 test("exact and near-identical product colors are rejected",()=>{
   for (const color of ["#5146C8","#5247C9"]) {
@@ -21,7 +21,7 @@ test("neutral and low-contrast defaults fail",()=>{
 });
 test("unknown, provisional or unapproved products cannot pass the assignment gate",()=>{
   const r=fixture();
-  for (const id of ["gallery","keyboard","unknown"]) assert.throws(()=>requireAssignedProduct(r,id),/Unassigned/);
+  for (const id of ["gallery","keyboard","projects","unknown"]) assert.throws(()=>requireAssignedProduct(r,id),/Unassigned/);
   r.products[0].status="assigned"; assert.throws(()=>requireAssignedProduct(r,"gallery"),/approval reference/);
   r.products[0].approvalReference="synthetic-test-only"; assert.deepEqual(requireAssignedProduct(r,"gallery"),r.products[0].palette);
 });
