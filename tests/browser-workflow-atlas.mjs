@@ -67,6 +67,14 @@ export async function verifyWorkflowAtlas({browser, base}) {
   await browser.evaluate('document.getElementById("architecture-guidance").open=true');
   const actualProfiles=await browser.evaluate(`[...document.getElementById("profile-product").options].map(o=>({id:o.value,name:o.textContent,workflow:o.dataset.workflowLabel,primary:o.dataset.primary,secondary:o.dataset.secondary.split(","),compact:o.dataset.compact}))`);
   assert.deepEqual(actualProfiles,profiles.map(({status,...profile})=>profile));
+  for(const profile of profiles){
+    await change("profile-product",profile.id);
+    assert.deepEqual(await browser.evaluate('[...document.getElementById("profile-layout").options].map(o=>o.value)'),[profile.primary,...profile.secondary]);
+  }
+  for(const width of [320,390,900,1440]){
+    await browser.setViewport(width,900);
+    assert.ok(await browser.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),"Expanded architecture guidance overflow at "+width);
+  }
   await change("profile-product","mail");
   assert.equal(await browser.evaluate('document.getElementById("profile-layout").value'),"split-workspace");
   await change("profile-layout","document");
