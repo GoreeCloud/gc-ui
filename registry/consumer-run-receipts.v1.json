@@ -1,0 +1,28 @@
+{
+  "schema": "gc.consumer-run-receipt-index.v1",
+  "verifierSourceSha": "e45331d7cd51dd20b893c92679eb6afd570142b6",
+  "contractRegistrySha256": "3899e790567f2c2ff16571fef25fba573c992f65468b1b9f62b4cf5ea3a6badc",
+  "provenance": "retrospective-caller-supplied",
+  "signed": false,
+  "acceptance": "not-assessed",
+  "entries": [
+    {
+      "contractId": "calendar-web-phase10",
+      "repository": "GoreeCloud/calendar",
+      "sourceSha": "eb44db7650a12bbaa7f332869792193b4542c313",
+      "receiptSha256": "39ee4a0d54d2f2cd98007f9691566dde55204710effcee14a6cb3fc0faccf285",
+      "regressionCases": 90,
+      "screenshotCount": 90,
+      "resultFiles": 3
+    },
+    {
+      "contractId": "database-web-phase15",
+      "repository": "GoreeCloud/database",
+      "sourceSha": "d66e7e1c74d6e1ef9eed865e310a581e6bc7fd32",
+      "receiptSha256": "15ad1593ca83232194972d2c96536ec0f9971003c0e73e00b5e83eb91573ae2d",
+      "regressionCases": 183,
+      "screenshotCount": 159,
+      "resultFiles": 15
+    }
+  ]
+}
