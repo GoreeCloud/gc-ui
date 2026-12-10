@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+import {verifyReferenceCatalog} from "./browser-reference-catalog.mjs";
+import {verifyCalendarWorkspace} from "./browser-calendar-workspace.mjs";
+import {verifyGalleryWorkspace} from "./browser-gallery-workspace.mjs";
+import {verifyMediaLibrary} from "./browser-media-library.mjs";
+import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
+import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 /**
  * Dependency-free Chromium browser verification with exact CSS viewport emulation.
  * Chrome's --window-size alone can clamp the CSS viewport to 500px on Linux;
@@ -17,6 +23,8 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { verifyTaskWorkspace } from "./browser-task-workspace.mjs";
+import { verifyCorrespondence, verifyCorrespondencePointer } from "./browser-correspondence.mjs";
 import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -205,6 +213,8 @@ async function startBrowser() {
       }));
     };
     return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
+      mouse:async(type,x,y,buttons=0)=>command("Input.dispatchMouseEvent",{type,x,y,button:type==="mouseMoved"&&!buttons?"none":"left",buttons,clickCount:type==="mouseMoved"?0:1,pointerType:"mouse"}),
+      key:async(key,code,vk)=>{await command("Input.dispatchKeyEvent",{type:"rawKeyDown",key,code,windowsVirtualKeyCode:vk});await command("Input.dispatchKeyEvent",{type:"keyUp",key,code,windowsVirtualKeyCode:vk});},
       dispatchHorizontalWheel:async(x,y,deltaX)=>{
         // CDP mouse-wheel delivery can race viewport emulation until a real
         // pointer-move has established the hit-test target.
@@ -944,7 +954,7 @@ try {
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
     const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:3});
     const contextual=JSON.parse(await browser.evaluate(`(()=>{const o=document.querySelector("#overview"),components=document.querySelector("#components");const surface=getComputedStyle(o);return JSON.stringify({command:!!o.querySelector("#open-command"),overviewDemos:o.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,componentDemos:components.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,background:surface.backgroundColor});})()`));
     assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
     if(width<=390){
@@ -2399,6 +2409,15 @@ try {
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyWorkflowAtlas({browser,base});
+  await verifyCorrespondence({browser,base});
+  await verifyCorrespondencePointer({browser,base});
+  await verifyTaskWorkspace({browser,base});
+  await verifyEditorialLibrary({browser,base});
+ await verifySpatialWorkspace({browser,base});
+ await verifyReferenceCatalog({browser,base});
+ await verifyCalendarWorkspace({browser,base});
+ await verifyGalleryWorkspace({browser,base});
+ await verifyMediaLibrary({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 
 } finally {

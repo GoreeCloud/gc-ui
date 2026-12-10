@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Correspondence workspace — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="../src/compositions.css">
+<link rel="stylesheet" href="./correspondence-workspace.css">
+<script type="module" src="./correspondence-workspace.js"></script>
+</head>
+<body class="gc-app gc-composition gc-content-first">
+<header class="cw-header">
+  <div><a href="./reference-catalog.html">Application references</a><p class="gc-support">Experimental · fictional messages · no account connection</p></div>
+  <div class="cw-appearance"><label for="cw-theme">Appearance</label>
+    <select id="cw-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></div>
+</header>
+<main class="cw-main">
+  <header class="cw-heading">
+    <h1 class="gc-title">Correspondence</h1>
+    <p class="gc-support">A three-pane reading and triage specimen.</p>
+  </header>
+  <div class="cw-mode-controls" aria-label="Workspace display">
+    <button type="button" class="gc-button gc-button--quiet" id="cw-sidebar-toggle" aria-controls="cw-nav" aria-expanded="true" hidden>Hide sidebar</button>
+    <button type="button" class="gc-button gc-button--quiet" id="cw-focus-toggle" aria-pressed="false">Focus reading</button>
+    <button type="button" class="gc-button gc-button--quiet" id="cw-command-trigger" aria-haspopup="dialog" aria-controls="cw-command-dialog" aria-keyshortcuts="Control+k Meta+k">Commands <span class="gc-kbd" aria-hidden="true">Ctrl / ⌘ K</span></button>
+  </div>
+  <details class="cw-profile" id="cw-profile">
+    <summary>Workspace layout <span id="cw-profile-current" class="gc-support">Balanced</span></summary>
+    <div class="cw-profile-settings">
+      <label for="cw-profile-choice">Layout profile</label>
+      <select class="gc-select" id="cw-profile-choice">
+        <option value="balanced">Balanced</option>
+        <option value="triage">Triage</option>
+        <option value="reading">Reading</option>
+        <option value="personal" disabled>Personal (not saved)</option>
+      </select>
+      <button type="button" class="gc-button gc-button--quiet" id="cw-profile-apply">Apply profile</button>
+      <button type="button" class="gc-button gc-button--quiet" id="cw-profile-save">Save personal layout</button>
+      <button type="button" class="gc-button gc-button--quiet" id="cw-profile-reset">Reset to balanced</button>
+      <p class="gc-support" id="cw-profile-status" role="status"></p>
+    </div>
+  </details>
+  <div class="cw-toolbar" id="cw-folder-control">
+    <label for="cw-folder">Mailbox</label>
+    <select id="cw-folder" class="gc-select"><option value="inbox">Inbox</option><option value="archive">Archive</option></select>
+  </div>
+  <div class="cw-workspace" id="cw-workspace">
+    <nav id="cw-nav" class="cw-pane" aria-labelledby="cw-nav-title">
+      <h2 class="gc-heading" id="cw-nav-title" tabindex="-1">Mailboxes</h2>
+      <ul class="gc-compose-rows cw-rows">
+        <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action cw-row" data-folder="inbox" aria-pressed="true">Inbox <span class="gc-support">3</span></button></li>
+        <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action cw-row" data-folder="archive" aria-pressed="false">Archive <span class="gc-support">2</span></button></li>
+      </ul>
+      <details class="cw-width" id="cw-nav-controls">
+        <summary>Sidebar width</summary>
+        <div class="cw-width-settings">
+        <label for="cw-nav-size">Sidebar width</label>
+        <input type="range" id="cw-nav-size" min="192" max="288" step="1" value="240" aria-valuetext="240 pixels">
+        <output id="cw-nav-value" for="cw-nav-size">240 pixels</output>
+        </div>
+      </details>
+    </nav>
+    <div class="cw-divider" id="cw-nav-divider" role="separator" tabindex="0" aria-label="Sidebar width" aria-controls="cw-nav" aria-orientation="vertical" aria-valuemin="192" aria-valuemax="288" aria-valuenow="240" hidden></div>
+    <section id="cw-list" class="cw-pane" aria-labelledby="cw-list-title">
+      <h2 id="cw-list-title" class="gc-heading" tabindex="-1">Inbox</h2>
+      <div class="cw-list-controls">
+        <p class="gc-support" id="cw-count">3 messages</p>
+        <label for="cw-density">List density</label>
+        <select class="gc-select" id="cw-density"><option value="compact">Compact</option><option value="standard" selected>Standard</option><option value="comfortable">Comfortable</option></select>
+      </div>
+      <ul class="gc-compose-rows cw-rows" id="cw-messages"></ul>
+      <details class="cw-width" id="cw-list-controls">
+        <summary>List width</summary>
+        <div class="cw-width-settings">
+        <label for="cw-list-size">Message list width</label>
+        <input type="range" id="cw-list-size" min="256" max="384" step="1" value="320" aria-valuetext="320 pixels">
+        <output id="cw-list-value" for="cw-list-size">320 pixels</output>
+        <button type="button" class="gc-button gc-button--quiet" id="cw-reset-width">Reset widths</button>
+        </div>
+      </details>
+    </section>
+    <div class="cw-divider" id="cw-list-divider" role="separator" tabindex="0" aria-label="Message list width" aria-controls="cw-list" aria-orientation="vertical" aria-valuemin="256" aria-valuemax="384" aria-valuenow="320" hidden></div>
+    <article id="cw-detail" class="cw-pane cw-detail" aria-labelledby="cw-subject">
+      <div class="cw-reader-toolbar">
+        <button type="button" class="gc-button gc-button--quiet" id="cw-back" hidden>Back to messages</button>
+        <div class="cw-message-actions" id="cw-message-actions" role="group" aria-label="Message navigation">
+          <button type="button" class="gc-button gc-button--quiet" id="cw-previous" aria-disabled="true">Previous</button>
+          <button type="button" class="gc-button gc-button--quiet" id="cw-next" aria-disabled="false">Next</button>
+        </div>
+        <button type="button" class="gc-button gc-button--quiet" id="cw-inspector-toggle" aria-controls="cw-inspector" aria-expanded="false" aria-label="Message details">Details</button>
+      </div>
+      <p class="gc-support cw-action-status" id="cw-action-status" role="status"></p>
+      <div class="cw-reader-content">
+      <div class="cw-reader-message">
+      <h2 class="gc-heading" id="cw-subject" tabindex="-1"></h2>
+      <p id="cw-sender" class="cw-sender"></p>
+      <p id="cw-date" class="gc-support"></p>
+      <div class="cw-message-body" id="cw-body"></div>
+      <p class="gc-support">Read-only synthetic message.</p>
+      </div>
+      <aside id="cw-inspector" class="cw-inspector" aria-labelledby="cw-inspector-title" hidden>
+        <div class="cw-inspector-header">
+          <h3 class="gc-heading" id="cw-inspector-title" tabindex="-1">Message details</h3>
+          <button type="button" class="gc-button gc-button--quiet" id="cw-inspector-close">Close details</button>
+        </div>
+        <dl class="cw-inspector-facts">
+          <div><dt>Mailbox</dt><dd id="cw-inspector-folder"></dd></div>
+          <div><dt>Position</dt><dd id="cw-inspector-position"></dd></div>
+          <div><dt>Paragraphs</dt><dd id="cw-inspector-paragraphs"></dd></div>
+          <div><dt>Origin</dt><dd>Fictional local specimen</dd></div>
+        </dl>
+      </aside>
+      </div>
+    </article>
+  </div>
+</main>
+<dialog class="gc-command cw-command" id="cw-command-dialog" aria-labelledby="cw-command-title" aria-describedby="cw-command-hint">
+  <div class="gc-command__header">
+    <h2 class="gc-heading" id="cw-command-title">Commands</h2>
+    <button type="button" class="gc-button gc-button--quiet" id="cw-command-close">Close</button>
+  </div>
+  <label class="gc-label" for="cw-command-search">Find an action</label>
+  <input type="search" class="gc-input gc-command__search" id="cw-command-search" placeholder="Search workspace actions" autocomplete="off">
+  <p class="gc-support" id="cw-command-hint">Local workspace actions only. No message content is searched.</p>
+  <p data-gc-command-status role="status"></p>
+  <ul class="gc-command__list" id="cw-command-list"></ul>
+  <p data-gc-command-empty hidden>No matching commands. Try another word.</p>
+  <div class="gc-command__footer"><span>↑ ↓ Navigate</span><span>Enter Select · Esc Close</span></div>
+</dialog>
+</body>
+</html>
