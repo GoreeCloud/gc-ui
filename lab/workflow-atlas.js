@@ -298,7 +298,10 @@ function renderProfile(){
   }
 }
 profileProduct.addEventListener("change",renderProfile);
-byId("profile-preview").addEventListener("click",()=>showWorkflow(profileLayout.value,true));
+byId("profile-preview").addEventListener("click",()=>{
+  if(matchMedia("(max-width: 48rem)").matches)byId("architecture-guidance").open=false;
+  showWorkflow(profileLayout.value,true);
+});
 renderProfile();
 byId("audit-workflow").addEventListener("click",()=>{
   const active=sections.find(section=>!section.hidden);
