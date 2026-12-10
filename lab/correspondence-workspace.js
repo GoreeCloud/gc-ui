@@ -1,4 +1,5 @@
 // Fictional correspondence; no accounts, persistence, network or external actions.
+import { initCommandPalette } from "../src/commands.js";
 const byId=id=>document.getElementById(id);
 const folders=Object.freeze({
   inbox:[
@@ -64,6 +65,7 @@ function renderMessage(){
   const m=activeMessage();
   actionStatus.textContent="";
   renderActions();
+  refreshCommandContext();
   subject.textContent=m.subject;
   byId("cw-sender").textContent=m.sender;
   byId("cw-date").textContent=m.date;
@@ -114,6 +116,7 @@ function renderLayout(preserveFocus=true){
   focusToggle.textContent=focusReading?"Exit focus reading":"Focus reading";
   workspace.dataset.layout=focusReading?"reader":showNav()?"three":showSplit()?"split":"compact";
   renderInspector();
+  refreshCommandContext();
   byId("cw-message-actions").hidden=focusReading;
   if(focusReading||detail.hidden)actionStatus.textContent="";
   applyWidths();
@@ -145,7 +148,7 @@ function toggleFocus(){
 }
 focusToggle.addEventListener("click",toggleFocus);
 document.addEventListener("keydown",event=>{
-  if(event.key!=="Escape"||event.defaultPrevented)return;
+  if(event.key!=="Escape"||event.defaultPrevented||byId("cw-command-dialog").open)return;
   if(focusReading){event.preventDefault();toggleFocus();}
   else if(!inspector.hidden&&(inspector.contains(document.activeElement)||document.activeElement===inspectorToggle)){
     event.preventDefault();setInspector(false);
@@ -239,5 +242,69 @@ byId("cw-reset-width").addEventListener("click",()=>{cancelDrag();preferred.nav=
 new ResizeObserver(()=>applyWidths()).observe(workspace);
 byId("cw-theme").addEventListener("change",event=>{
   if(["light","dark","auto"].includes(event.target.value))document.documentElement.dataset.gcTheme=event.target.value;
+});
+// Local action registry delegates to existing workspace handlers.
+const commandDialog=byId("cw-command-dialog"), commandTrigger=byId("cw-command-trigger");
+const commandList=byId("cw-command-list");
+const setDensity=value=>{density.value=value;density.dispatchEvent(new Event("change",{bubbles:true}));};
+const setTheme=value=>{const theme=byId("cw-theme");theme.value=value;theme.dispatchEvent(new Event("change",{bubbles:true}));};
+const canRead=()=>!focusReading&&!detail.hidden;
+const commands=[
+  {id:"focus",label:()=>focusReading?"Exit focus reading":"Enter focus reading",keywords:"distraction free reader",group:"View",enabled:()=>true,run:toggleFocus,after:()=>focusReading?subject:focusToggle},
+  {id:"sidebar",label:()=>sidebarCollapsed?"Show sidebar":"Hide sidebar",keywords:"navigation collapse expand",group:"View",enabled:()=>wide.matches&&!focusReading,run:()=>sidebarToggle.click(),after:()=>sidebarToggle},
+  {id:"details",label:()=>inspectorOpen?"Hide message details":"Show message details",keywords:"inspector metadata",group:"View",enabled:canRead,run:()=>setInspector(!inspectorOpen),after:()=>inspectorOpen?byId("cw-inspector-title"):inspectorToggle},
+  {id:"previous",label:()=>"Previous message",keywords:"older back",group:"Message",enabled:()=>canRead()&&folders[folder].indexOf(activeMessage())>0,run:()=>stepMessage(-1),after:()=>subject},
+  {id:"next",label:()=>"Next message",keywords:"newer forward",group:"Message",enabled:()=>canRead()&&folders[folder].indexOf(activeMessage())<folders[folder].length-1,run:()=>stepMessage(1),after:()=>subject},
+  ...Object.keys(folders).map(id=>({id:"folder-"+id,label:()=>"Open "+(id==="inbox"?"Inbox":"Archive"),keywords:"mailbox folder",group:"Navigate",enabled:()=>!focusReading,run:()=>chooseFolder(id),after:()=>byId("cw-list-title")})),
+  ...["compact","standard","comfortable"].map(value=>({id:"density-"+value,label:()=>value[0].toUpperCase()+value.slice(1)+" list density",keywords:"spacing rows",group:"View",enabled:()=>!focusReading&&!list.hidden,run:()=>setDensity(value),after:()=>density})),
+  ...["light","dark","auto"].map(value=>({id:"theme-"+value,label:()=>value==="auto"?"Follow system appearance":"Switch to "+value+" appearance",keywords:"theme color",group:"Appearance",enabled:()=>true,run:()=>setTheme(value),after:()=>byId("cw-theme")}))
+];
+const commandMap=new Map(commands.map(command=>[command.id,command]));
+const commandButtons=new Map();
+for(const command of commands){
+  const row=document.createElement("li"),button=document.createElement("button"),label=document.createElement("span"),meta=document.createElement("span");
+  button.type="button";button.className="gc-command__item";button.dataset.gcCommand=command.id;button.dataset.gcKeywords=command.keywords;
+  label.textContent=command.label();meta.className="gc-command__meta";meta.textContent=command.group;
+  button.append(label,meta);row.append(button);commandList.append(row);commandButtons.set(command.id,{button,label});
+}
+let commandFocusTarget=null, palette=null, commandInvoker=null;
+function refreshCommandContext(){
+  for(const command of commands){
+    const {button,label}=commandButtons.get(command.id);
+    const title=command.label();
+    if(label.textContent!==title)label.textContent=title;
+    const disabled=String(!command.enabled());
+    if(button.getAttribute("aria-disabled")!==disabled)button.setAttribute("aria-disabled",disabled);
+  }
+  palette?.refresh();
+}
+function focusVisible(target){
+  if(target?.isConnected&&target.getClientRects().length&&!target.closest("[hidden]"))target.focus();
+  else commandTrigger.focus();
+}
+palette=initCommandPalette(commandDialog,{shortcut:false,onSelect(button,{signal}){
+  const command=commandMap.get(button.dataset.gcCommand);
+  if(signal.aborted||!command?.enabled())throw Error("Unavailable command");
+  command.run();commandFocusTarget=command.after();
+}});
+function openCommands(){
+  if(commandDialog.open)return;
+  commandInvoker=document.activeElement;commandFocusTarget=null;
+  refreshCommandContext();
+  palette.open();
+}
+commandTrigger.addEventListener("click",openCommands);
+byId("cw-command-close").addEventListener("click",()=>palette.close());
+document.addEventListener("keydown",event=>{
+  if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.shiftKey||event.repeat)return;
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
+    event.preventDefault();openCommands();
+  }
+});
+commandDialog.addEventListener("close",()=>{
+  if(commandDialog.open)return;
+  const target=commandFocusTarget||commandInvoker;
+  commandFocusTarget=null;commandInvoker=null;
+  focusVisible(target);
 });
 renderFolder();renderLayout(false);

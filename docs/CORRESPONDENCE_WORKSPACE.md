@@ -60,3 +60,15 @@ expose aria-disabled, with execution guarded in the handler. A polite status
 announces explicit sequential navigation. Actions hide in focus reading.
 The inspector and selected-row state update from the same current selection.
 No real message changes, persistence or account integration.
+
+## Local command discovery
+
+The correspondence reference consumes the existing GC UI native-dialog
+command controller (`src/commands.js`) and command styles, rather than
+creating a separate search or action engine. Explicit button and Ctrl/Meta+K
+open the palette; native Escape or Close dismiss it. Commands reuse existing
+workspace actions, recheck availability at execution and retain appropriate
+focus after dismissal. Search is limited to static local action labels and
+keywords, not message content, OS indexing or account data. System-wide
+search/launching remains GoreeCloud Index's responsibility. No new package
+export, persistence, network, permissions or production action is introduced.

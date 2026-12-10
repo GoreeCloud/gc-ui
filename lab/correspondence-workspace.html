@@ -26,6 +26,7 @@
   <div class="cw-mode-controls" aria-label="Workspace display">
     <button type="button" class="gc-button gc-button--quiet" id="cw-sidebar-toggle" aria-controls="cw-nav" aria-expanded="true" hidden>Hide sidebar</button>
     <button type="button" class="gc-button gc-button--quiet" id="cw-focus-toggle" aria-pressed="false">Focus reading</button>
+    <button type="button" class="gc-button gc-button--quiet" id="cw-command-trigger" aria-haspopup="dialog" aria-controls="cw-command-dialog" aria-keyshortcuts="Control+k Meta+k">Commands <span class="gc-kbd" aria-hidden="true">Ctrl / ⌘ K</span></button>
   </div>
   <div class="cw-toolbar" id="cw-folder-control">
     <label for="cw-folder">Mailbox</label>
@@ -101,5 +102,18 @@
     </article>
   </div>
 </main>
+<dialog class="gc-command cw-command" id="cw-command-dialog" aria-labelledby="cw-command-title" aria-describedby="cw-command-hint">
+  <div class="gc-command__header">
+    <h2 class="gc-heading" id="cw-command-title">Commands</h2>
+    <button type="button" class="gc-button gc-button--quiet" id="cw-command-close">Close</button>
+  </div>
+  <label class="gc-label" for="cw-command-search">Find an action</label>
+  <input type="search" class="gc-input gc-command__search" id="cw-command-search" placeholder="Search workspace actions" autocomplete="off">
+  <p class="gc-support" id="cw-command-hint">Local workspace actions only. No message content is searched.</p>
+  <p data-gc-command-status role="status"></p>
+  <ul class="gc-command__list" id="cw-command-list"></ul>
+  <p data-gc-command-empty hidden>No matching commands. Try another word.</p>
+  <div class="gc-command__footer"><span>↑ ↓ Navigate</span><span>Enter Select · Esc Close</span></div>
+</dialog>
 </body>
 </html>

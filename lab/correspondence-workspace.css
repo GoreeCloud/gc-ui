@@ -96,3 +96,21 @@
   .cw-reader-toolbar #cw-back:not([hidden]) { flex-basis:100%; text-align:start; }
   .cw-message-actions { gap:0; }
 }
+
+/* The existing command dialog owns search, keyboard navigation and modal semantics. */
+.cw-command .gc-command__header h2 { margin:0; }
+.cw-command #cw-command-close { min-block-size:var(--gc-touch-min); }
+.cw-command .gc-command__item { overflow-wrap:anywhere; min-inline-size:0; }
+.cw-command .gc-command__item[aria-disabled="true"] { color:var(--gc-text-soft); cursor:default; }
+.cw-command .gc-command__meta { flex-shrink:0; }
+@media(max-width:24rem) {
+  .cw-command .gc-command__item { padding-inline:var(--gc-space-2); flex-wrap:wrap; }
+  #cw-command-trigger .gc-kbd { display:none; }
+}
+
+/* Keep the search and dismissal controls visible while results scroll. */
+.cw-command[open] { display:flex; flex-direction:column; max-block-size:min(80vh,720px); overflow:hidden; }
+.cw-command .gc-command__header,.cw-command .gc-command__search,.cw-command .gc-command__footer { flex-shrink:0; }
+.cw-command .gc-command__list { min-block-size:0; overflow:auto; overscroll-behavior:contain; padding:var(--gc-space-1); }
+.cw-command .gc-command__footer { margin-block-start:var(--gc-space-2); padding-block-start:var(--gc-space-2); }
+@media(max-height:440px) { .cw-command[open] { display:block; overflow:auto; } }

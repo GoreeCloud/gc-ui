@@ -147,7 +147,31 @@ export async function verifyCorrespondence({browser,base}) {
   await click("cw-next");assert.equal(await subject(),"Photo selection");
   await click("cw-back");assert.equal(await browser.evaluate('document.activeElement.dataset.message'),"photos");
   assert.ok((await layout()).scroll<=391);
-  console.log("Correspondence: 12 layout cases, density, contextual actions, resizing, modes, inspector and focus passed");
+  // Local command discovery uses the existing GC UI controller and current context.
+  await browser.setViewport(1440,900);await browser.navigate(url);
+  const commandOpen=()=>browser.evaluate('document.getElementById("cw-command-dialog").open');
+  const search=value=>change("cw-command-search",value,"input");
+  const command=id=>browser.evaluate(`document.querySelector('[data-gc-command="${id}"]').click()`);
+  await click("cw-command-trigger");assert.equal(await commandOpen(),true);assert.equal(await state(),"cw-command-search");
+  assert.equal(await browser.evaluate('(()=>{const d=document.getElementById("cw-command-dialog"),l=document.getElementById("cw-command-list"),f=d.querySelector(".gc-command__footer");return l.scrollHeight>l.clientHeight&&f.getBoundingClientRect().bottom<=d.getBoundingClientRect().bottom})()'),true);
+
+  await search("unknown-action");assert.equal(await browser.evaluate('document.querySelector("[data-gc-command-empty]").hidden'),false);
+  await key("cw-command-search","Enter");assert.equal(await commandOpen(),true);
+  await search("previous message");
+  await command("previous");assert.equal(await commandOpen(),true);assert.equal(await subject(),"Garden journal");
+  await search("next message");await key("cw-command-search","Enter");await settle();
+  assert.equal(await commandOpen(),false);assert.equal(await subject(),"Library visit");assert.equal(await state(),"cw-subject");
+  await click("cw-command-trigger");await search("compact list");await key("cw-command-search","Enter");await settle();
+  assert.equal(await browser.evaluate('document.getElementById("cw-density").value'),"compact");assert.equal(await state(),"cw-density");
+  await click("cw-command-trigger");await search("focus reading");await key("cw-command-search","Enter");await settle();
+  assert.deepEqual((await layout()).panes,[false,false,true]);assert.equal(await state(),"cw-subject");
+  await click("cw-command-trigger");await search("next message");await command("next");assert.equal(await commandOpen(),true);assert.equal(await subject(),"Library visit");
+  await click("cw-command-close");await settle();assert.deepEqual((await layout()).panes,[false,false,true]);
+  await click("cw-command-trigger");await search("exit focus");await key("cw-command-search","Enter");await settle();assert.deepEqual((await layout()).panes,[true,true,true]);
+  await browser.setViewport(320,900);await settle();await click("cw-command-trigger");
+  assert.equal(await commandOpen(),true);assert.ok((await layout()).scroll<=321);
+  await search("dark appearance");await key("cw-command-search","Enter");await settle();assert.equal(await browser.evaluate('document.documentElement.dataset.gcTheme'),"dark");
+  console.log("Correspondence: 12 layout cases, context-aware commands, density, actions, resizing, modes, inspector and focus passed");
 }
 
 // Real browser input; the CDP adapter is supplied by browser-smoke.mjs.
