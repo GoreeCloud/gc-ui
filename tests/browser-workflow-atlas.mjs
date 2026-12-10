@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const profiles=JSON.parse(readFileSync(new URL("../registry/content-architecture-profiles.v1.json",import.meta.url),"utf8")).profiles;
 import {inspectComposition} from "../lab/content-layout-audit.js";
 
 // Reusable with the existing loopback-only browser smoke harness.
@@ -45,6 +47,34 @@ export async function verifyWorkflowAtlas({browser, base}) {
   assert.equal(flagged.acceptance,"not-assessed");
   assert.equal(await browser.evaluate(`(${inspectComposition.toString()})(document.querySelector(".atlas-content"),{maxElements:1}).truncated`),true);
   await browser.evaluate('document.getElementById("audit-fixture").remove()');
+  const calibration=await browser.evaluate(`(() => {
+    const root=document.createElement("div");
+    root.id="calibration-fixture";
+    const nav=document.createElement("nav");nav.className="gc-card";nav.append(document.createElement("p"));root.append(nav);
+    const hidden=document.createElement("div");hidden.hidden=true;hidden.className="gc-card";root.append(hidden);
+    const transparent=document.createElement("div");transparent.style.opacity="0";const hiddenCard=document.createElement("div");hiddenCard.className="gc-card";transparent.append(hiddenCard);root.append(transparent);
+    const controls=document.createElement("div");
+    for(let i=0;i<3;i++){const button=document.createElement("button");button.className="gc-button";button.append(document.createElement("span"));controls.append(button);}
+    root.append(controls);
+    const surface=document.createElement("div");surface.setAttribute("data-gc-functional-surface","synthetic-purpose");surface.textContent="PRIVATE SYNTHETIC";root.append(surface);
+    document.querySelector(".atlas-content").append(root);
+    const result=(${inspectComposition.toString()})(root);
+    root.remove();return result;
+  })()`);
+  assert.deepEqual(calibration.findings,{explicitCards:1,nestedCards:0,repeatedBoundedGroups:0,boxedNavigation:1,declaredFunctionalSurfaces:1});
+  assert.equal(calibration.acceptance,"not-assessed");
+  assert.ok(!JSON.stringify(calibration).includes("PRIVATE SYNTHETIC"));
+  await browser.evaluate('document.getElementById("architecture-guidance").open=true');
+  const actualProfiles=await browser.evaluate(`[...document.getElementById("profile-product").options].map(o=>({id:o.value,name:o.textContent,workflow:o.dataset.workflowLabel,primary:o.dataset.primary,secondary:o.dataset.secondary.split(","),compact:o.dataset.compact}))`);
+  assert.deepEqual(actualProfiles,profiles.map(({status,...profile})=>profile));
+  await change("profile-product","mail");
+  assert.equal(await browser.evaluate('document.getElementById("profile-layout").value'),"split-workspace");
+  await change("profile-layout","document");
+  await browser.evaluate('document.getElementById("profile-preview").click()');
+  assert.equal(await browser.evaluate('document.activeElement.id'),"document-title");
+  await browser.evaluate('document.getElementById("audit-workflow").click()');
+  assert.match(await browser.evaluate('document.getElementById("audit-result").textContent'),/0 explicit cards.*Visual acceptance is not assessed/);
+  await browser.evaluate('document.getElementById("architecture-guidance").open=false');
   // Confirm the shared stylesheet, rather than duplicate specimen CSS, supplies the layout.
   await change("workflow","split-workspace");
   const shared=await browser.evaluate(`(() => {
