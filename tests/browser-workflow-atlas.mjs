@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {inspectComposition} from "../lab/content-layout-audit.js";
 
 // Reusable with the existing loopback-only browser smoke harness.
 export async function verifyWorkflowAtlas({browser, base}) {
@@ -21,6 +22,29 @@ export async function verifyWorkflowAtlas({browser, base}) {
       }
     }
   }
+  await change("workflow","document");
+  const audit=async()=>browser.evaluate(`(${inspectComposition.toString()})(document.querySelector(".atlas-content"))`);
+  const initialAudit=await audit();
+  assert.equal(initialAudit.acceptance,"not-assessed");
+  assert.equal(initialAudit.findings.explicitCards,0);
+  const fixture=await browser.evaluate(`(() => {
+    const root=document.createElement("div"); root.id="audit-fixture";
+    for(let i=0;i<3;i++){const item=document.createElement("div");item.className="gc-card";
+      const text=document.createElement("p");text.textContent="Synthetic fixture";item.append(text);root.append(item);}
+    const nested=document.createElement("div");nested.className="gc-card";nested.textContent="Nested";
+    root.firstElementChild.append(nested);root.firstElementChild.setAttribute("data-gc-functional-surface","");
+    document.querySelector(".atlas-content").append(root);return root.children.length;
+  })()`);
+  assert.equal(fixture,3);
+  const flagged=await audit();
+  assert.equal(flagged.findings.explicitCards,4);
+  assert.equal(flagged.findings.nestedCards,1);
+  assert.equal(flagged.findings.repeatedBoundedGroups,1);
+  assert.equal(flagged.findings.declaredFunctionalSurfaces,1);
+  assert.equal(flagged.reviewRequired,true);
+  assert.equal(flagged.acceptance,"not-assessed");
+  assert.equal(await browser.evaluate(`(${inspectComposition.toString()})(document.querySelector(".atlas-content"),{maxElements:1}).truncated`),true);
+  await browser.evaluate('document.getElementById("audit-fixture").remove()');
   // Confirm the shared stylesheet, rather than duplicate specimen CSS, supplies the layout.
   await change("workflow","split-workspace");
   const shared=await browser.evaluate(`(() => {
