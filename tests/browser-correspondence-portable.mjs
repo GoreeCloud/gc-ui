@@ -1,3 +1,4 @@
+import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
 import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 import assert from "node:assert/strict";
 import {verifyTaskWorkspace} from "./browser-task-workspace.mjs";
@@ -16,7 +17,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator(url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -39,6 +40,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     await page.locator("#tw-back").focus();await page.keyboard.press("Space");
     assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
     await verifyEditorialLibrary({browser:adapter,base});
+    await verifySpatialWorkspace({browser:adapter,base});
     assert.deepEqual(errors,[],engine+" uncaught workspace errors");
     console.log(engine+" correspondence: portable suite and actual pointer/keyboard cancellation passed");
   } finally {await ctx.close();}

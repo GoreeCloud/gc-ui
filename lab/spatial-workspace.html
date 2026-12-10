@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Park explorer — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="../src/compositions.css"><link rel="stylesheet" href="./spatial-workspace.css"><script type="module" src="./spatial-workspace.js"></script></head>
+<body class="gc-app gc-composition">
+<header class="sp-top"><a href="./workflow-atlas.html">Workflow Atlas</a><label>Appearance <select id="sp-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="sp-main">
+<h1 class="gc-title">Park explorer</h1><p class="gc-support">Fictional site plan · not a real map or navigation service</p>
+<div class="sp-workspace">
+<section class="sp-map" aria-labelledby="sp-map-title"><h2 class="gc-heading" id="sp-map-title">Explore the park</h2>
+<div class="sp-stage" id="sp-stage">
+<svg id="sp-drawing" viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<rect width="600" height="360" fill="#e7ecdf"/><path d="M0 0H600V66Q500 100 390 42T0 70Z" fill="#cbdcc6"/><path d="M0 280Q140 220 240 300T600 260V360H0Z" fill="#d4e2cd"/>
+<path d="M0 135Q90 165 120 115T310 90Q430 65 600 140" fill="none" stroke="#8db4c5" stroke-width="34"/><path d="M20 318Q120 214 250 240T580 45M116 100Q175 180 250 240Q340 310 485 285" fill="none" stroke="#fdfaf0" stroke-width="15" stroke-linecap="round"/><path d="M20 318Q120 214 250 240T580 45M116 100Q175 180 250 240Q340 310 485 285" fill="none" stroke="#c3bca3" stroke-width="1.5" stroke-dasharray="5 6"/>
+<g fill="#84a287"><circle cx="60" cy="53" r="15"/><circle cx="85" cy="65" r="12"/><circle cx="350" cy="304" r="16"/><circle cx="380" cy="318" r="12"/><circle cx="532" cy="208" r="18"/><circle cx="548" cy="233" r="11"/></g>
+</svg>
+<div id="sp-markers" class="sp-markers"></div>
+</div>
+<div class="sp-controls" role="group" aria-label="Map controls"><button type="button" class="gc-button gc-button--quiet" id="sp-out" aria-label="Zoom out">−</button><output id="sp-zoom">100%</output><button type="button" class="gc-button gc-button--quiet" id="sp-in" aria-label="Zoom in">+</button><button type="button" class="gc-button gc-button--quiet" id="sp-reset">Reset view</button></div>
+<details id="sp-pan"><summary>Pan and center</summary><div class="sp-controls" role="group" aria-label="Pan map"><button type="button" class="gc-button gc-button--quiet" data-pan="left" aria-label="Pan west">←</button><button type="button" class="gc-button gc-button--quiet" data-pan="up" aria-label="Pan north">↑</button><button type="button" class="gc-button gc-button--quiet" data-pan="down" aria-label="Pan south">↓</button><button type="button" class="gc-button gc-button--quiet" data-pan="right" aria-label="Pan east">→</button><button type="button" class="gc-button gc-button--quiet" id="sp-center">Center selected</button></div></details>
+<p class="gc-support" id="sp-view-status" role="status"></p>
+</section>
+<section class="sp-places" aria-labelledby="sp-places-title"><h2 class="gc-section-title" id="sp-places-title">Places</h2><label for="sp-filter">Type of place</label><select id="sp-filter" class="gc-select"><option value="all">All places</option><option value="nature">Nature</option><option value="rest">Rest areas</option></select>
+<ul class="gc-compose-rows" id="sp-list"></ul>
+<div class="sp-detail" aria-labelledby="sp-detail-title"><h3 class="gc-heading" id="sp-detail-title"></h3><p id="sp-description"></p><p class="gc-support" id="sp-meta"></p></div></section>
+</div></main></body></html>

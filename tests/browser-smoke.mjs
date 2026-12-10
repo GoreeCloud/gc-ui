@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
 import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 /**
  * Dependency-free Chromium browser verification with exact CSS viewport emulation.
@@ -2408,6 +2409,7 @@ try {
   await verifyCorrespondencePointer({browser,base});
   await verifyTaskWorkspace({browser,base});
   await verifyEditorialLibrary({browser,base});
+ await verifySpatialWorkspace({browser,base});
   await verifyKeylineAtlas({browser,base,join});
 
 } finally {
