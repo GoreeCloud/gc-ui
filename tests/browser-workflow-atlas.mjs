@@ -82,6 +82,11 @@ export async function verifyWorkflowAtlas({browser, base}) {
   assert.equal(await browser.evaluate('document.activeElement.id'),"document-title");
   await browser.evaluate('document.getElementById("audit-workflow").click()');
   assert.match(await browser.evaluate('document.getElementById("audit-result").textContent'),/0 explicit cards.*Visual acceptance is not assessed/);
+  await browser.setViewport(390,900);
+  await browser.evaluate('document.getElementById("profile-preview").click()');
+  assert.equal(await browser.evaluate('document.getElementById("architecture-guidance").open'),false);
+  assert.equal(await browser.evaluate('document.activeElement.id'),"document-title");
+  await browser.setViewport(1440,900);
   await browser.evaluate('document.getElementById("architecture-guidance").open=false');
   // Confirm the shared stylesheet, rather than duplicate specimen CSS, supplies the layout.
   await change("workflow","split-workspace");
