@@ -34,7 +34,7 @@ if(container&&status){
     const reference=mountApplicationReference(document,container);
     status.textContent="Reference ready. Reports remain local.";
     document.documentElement.dataset.referenceState="pass";
-    window.addEventListener("pagehide",()=>reference.dispose(),{once:true});
+    window.addEventListener("pagehide",event=>{if(!event.persisted)reference.dispose();});
   }catch{
     status.textContent="Reference initialization failed.";
     document.documentElement.dataset.referenceState="fail";
