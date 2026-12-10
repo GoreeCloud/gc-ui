@@ -105,7 +105,8 @@
 #tool-reset { margin-block-start:var(--gc-space-3); }
 @media(max-width:48rem) {
   .atlas-controls button { flex:1 1 auto; }
-  .atlas-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .atlas-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .atlas-thumb span { padding-inline:var(--gc-space-1); overflow-wrap:anywhere; }
 }
 @media(forced-colors:active) {
   #atlas-graph .atlas-selected circle,.atlas-zone.atlas-selected { stroke:Highlight; }
