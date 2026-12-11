@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-gc-theme="auto" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoreeCloud UI — Interaction feedback</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./interaction-feedback.css">
+<script type="module" src="./interaction-feedback.js"></script>
+</head>
+<body class="gc-app">
+<main class="feedback-lab">
+<header><p><a href="./index.html">UI Studio</a> / Source preview</p><h1>Interaction &amp; feedback</h1><p>Purpose-specific controls. Local specimen data only.</p>
+<label>Appearance <select id="appearance" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
+<section><h2>Native scrolling</h2><div class="specimens" id="scroll-examples"></div>
+<h3>Horizontal timeline</h3><div class="gc-feedback-scroll gc-feedback-scroll--horizontal sample-horizontal" tabindex="0" role="region" aria-label="Sample timeline"><span>January</span><span>February</span><span>March</span><span>April</span><span>May</span><span>June</span><span>July</span><span>August</span><span>September</span><span>October</span><span>November</span><span>December</span></div></section>
+<section><h2>Notifications &amp; pop-ups</h2><div class="actions">
+<button type="button" class="gc-button" id="toast-trigger">Show local notice</button>
+<button type="button" class="gc-button" popovertarget="details-popup">Show details</button>
+<button type="button" class="gc-button" id="dialog-trigger">Review confirmation</button></div>
+<div class="notice"><strong>Persistent notice</strong><p>Sample workspace review is local and is not sent to a service.</p></div>
+<div id="details-popup" popover class="sample-popover"><strong>Preview details</strong><p>Local-only interaction specimen.</p><button type="button" class="gc-button" popovertarget="details-popup" popovertargetaction="hide">Close details</button></div>
+<dialog id="confirm-dialog" class="sample-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">Clear sample selections?</h2><p>This only resets the review checkboxes on this page.</p><form method="dialog" class="actions"><button class="gc-button" value="cancel" autofocus>Keep selections</button><button class="gc-button" value="clear">Clear selections</button></form></dialog>
+</section>
+<section><h2>Badges &amp; indicators</h2><p>Illustrative states, not live service health.</p><div class="actions" id="semantic-examples"></div></section>
+<section><h2>Alerts</h2><p class="warning-banner"><strong>Sample warning:</strong> External delivery is unavailable in this preview.</p><div class="gc-alert" data-kind="info">Local specimen data is not persisted.</div></section>
+<section><h2>Measured progress</h2><p>Mark reviewed sample items to update actual local completion.</p>
+<div class="review-list" id="reviews"><label><input type="checkbox"> Scrolling</label><label><input type="checkbox"> Notifications</label><label><input type="checkbox"> Accessibility</label></div>
+<label for="review-progress">Review items</label><progress id="review-progress" class="gc-progress" max="3" value="0"></progress>
+<label for="compact-progress">Compact review progress</label><progress id="compact-progress" class="gc-progress gc-feedback-progress--compact" max="3" value="0"></progress><p id="review-summary" role="status">0 of 3 reviewed</p></section>
+<section><h2>Loading specimens</h2><p>Static examples of unknown-duration work; no operation is running.</p><div class="specimens"><div><h3>Inline busy</h3><span class="gc-feedback-busy"><span class="gc-feedback-busy__mark" aria-hidden="true"></span>Loading example</span></div><div><h3>Indeterminate</h3><progress class="gc-progress" aria-label="Indeterminate specimen"></progress></div><div><h3>Skeleton</h3><div id="skeleton"></div></div></div></section>
+</main><div class="gc-toast-region" data-gc-toasts></div>
+</body></html>
