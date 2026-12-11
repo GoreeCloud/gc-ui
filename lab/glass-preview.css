@@ -19,7 +19,8 @@
 }
 /* A solid fourth treatment uses the existing .gc-glass-solid class. */
 .gc-glass-preview-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:var(--gc-space-4,16px); }
-.gc-glass-preview-grid > section { padding:1.25rem; min-inline-size:0; }
+/* Material preferences apply in one paint, including reduced motion. */
+.gc-glass-preview-grid > section { padding:1.25rem; min-inline-size:0; transition-property:none; }
 .gc-glass-preview-stage { padding:1rem; border-radius:var(--gc-radius-lg); background:repeating-linear-gradient(135deg,var(--gc-surface-tonal) 0 24px,var(--gc-canvas) 24px 48px); }
 .gc-glass-preview-actions { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (prefers-reduced-data: reduce), (forced-colors: active) {
