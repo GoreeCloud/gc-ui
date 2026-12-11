@@ -63,7 +63,9 @@ Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and
 - [Design language and semantic roles](docs/DESIGN_LANGUAGE.md)
 - [Component patterns](docs/COMPONENTS.md)
 - [Mandatory component diversity](docs/COMPONENT_DIVERSITY.md) — [interactive family laboratory](lab/component-families.html).
+- [Atlas integrated workspace reference](docs/INTEGRATED_WORKSPACE.md) — [local workspace preview](lab/workspace-preview.html).
 - [Adaptive collapsible navigation rail](docs/NAVIGATION_RAIL.md)
+- [Multiple navigation bar types](docs/NAVIGATION_VARIANTS.md) — mandatory design direction and [source preview](lab/navigation.html).
 - [Accessibility and validation](docs/ACCESSIBILITY.md)
 - [Native and OS integration roadmap](docs/PLATFORM_ADAPTERS.md)
 - [Native color-resource bridge](docs/PLATFORM_BRIDGE.md)

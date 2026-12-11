@@ -18,7 +18,19 @@ const familyViewports=Object.fromEntries(
  [[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-families-"+family+"-"+w+".png",[w,h]]))
 );
 const stressFrames=Object.fromEntries(["buttons","composers","search","menus","styles","toolbars"].map(f=>["gc-ui-families-rtl-"+f+".png",[390,844]]));
+const navigationViewports=Object.fromEntries(
+  ["top","segmented","inline","stacked","path","rail","viewport","window"].flatMap(pattern=>
+    [[1440,900],[390,844],[320,760]].map(([width,height])=>["gc-ui-nav-"+pattern+"-"+width+".png",[width,height]]))
+);
+const navigationStressViewports=Object.fromEntries(
+  ["top","segmented","inline","stacked","path","rail","viewport","window"].map(pattern=>
+    ["gc-ui-nav-rtl-text-"+pattern+".png",[pattern==="rail"?820:390,900]])
+);
+const workspaceFrames=Object.fromEntries([[1440,900],[390,844],[320,760]].flatMap(([w,h])=>[["gc-ui-workspace-"+w+".png",[w,h]],["gc-ui-workspace-selected-"+w+".png",[w,h]]]));workspaceFrames["gc-ui-workspace-rtl.png"]=[390,844];
 const important=Object.freeze({
+ ...workspaceFrames,
+ ...navigationViewports,
+ ...navigationStressViewports,
  ...stressFrames,
  ...familyViewports,
   "gc-ui-light-desktop.png":[1440,900],

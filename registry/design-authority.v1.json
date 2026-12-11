@@ -383,6 +383,33 @@
     "previewStyles": "src/component-families.css",
     "lab": "lab/component-families.html",
     "implementationStatus": "development-preview",
-    "consumerAcceptance": "unverified"
+    "consumerAcceptance": "unverified",
+    "integratedReference": {
+      "name": "Atlas",
+      "path": "lab/workspace-preview.html",
+      "docs": "docs/INTEGRATED_WORKSPACE.md",
+      "status": "development-preview",
+      "consumerAcceptance": "unverified"
+    }
+  },
+  "navigationBarFamily": {
+    "effective": "2026-12-10",
+    "requirement": "mandatory-purpose-specific-floating-navigation",
+    "docs": "docs/NAVIGATION_VARIANTS.md",
+    "previewStyles": "src/navigation-variants.css",
+    "lab": "lab/navigation.html",
+    "patterns": [
+      "floating-top",
+      "inline-compact-dock",
+      "stacked-dock",
+      "segmented-route",
+      "contextual-path",
+      "inset-collapsible-rail",
+      "viewport-bottom-dock",
+      "window-owned-dock"
+    ],
+    "onePrimarySetPerViewport": true,
+    "implementationStatus": "development-preview",
+    "nativeAndConsumerAcceptance": "unverified"
   }
 }

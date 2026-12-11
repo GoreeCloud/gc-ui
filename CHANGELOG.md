@@ -4,7 +4,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 ## Unreleased — exact-version 1.1.0 stabilization candidate
 
+- Integration preview: combine navigation and component families with a local document workspace; independent release gates unchanged.
+
 - Component-diversity source preview: purpose-led button, composer, search, context-menu and material treatments; no Stable API promotion.
+- Navigation-family development preview: purpose-specific floating top, segmented, path, inline/stacked docks and inset rail; existing viewport/window dock contracts preserved. Not a Stable promotion.
 
 - Opt-in content-first toolbar, continuous workspace, flat list/table and immersive media compositions; permanent non-waivable VQ-11. Existing window geometry, tokens, JS, icons and public exports preserved.
 - Independent 1.1 release evidence and fail-closed publication gate. Candidate version is not a release; review #193 and exact-source acceptance before promotion.

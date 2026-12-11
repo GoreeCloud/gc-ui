@@ -1,0 +1,104 @@
+/* Preview navigation family. Load after canonical tokens and components. */
+.gc-nav-family {
+  display:flex; align-items:center; gap:var(--gc-space-1);
+  inline-size:fit-content; max-inline-size:100%; min-inline-size:0;
+  margin-block:var(--gc-space-2); margin-inline:auto;
+  padding:var(--gc-space-1); border:1px solid var(--gc-outline-soft);
+  border-radius:var(--gc-radius-lg); background:var(--gc-surface);
+  color:var(--gc-text); box-shadow:var(--gc-shadow-1);
+  overflow-x:auto; overscroll-behavior-inline:contain;
+}
+.gc-app .gc-nav-family > a {
+  display:flex; flex:0 0 auto; align-items:center; justify-content:center;
+  gap:var(--gc-space-2); min-block-size:var(--gc-touch-min);
+  min-inline-size:var(--gc-touch-min); max-inline-size:100%;
+  padding:var(--gc-space-2) var(--gc-space-3);
+  border-radius:var(--gc-radius-md); text-decoration:none; color:var(--gc-text);
+  font-size:var(--gc-type-support); font-weight:650; line-height:1.25;
+  overflow-wrap:anywhere;
+  transition:background-color var(--gc-motion-fast) var(--gc-ease);
+}
+.gc-nav-family > a > gc-icon { flex:none; }
+.gc-nav-family > a > span { min-inline-size:0; }
+.gc-app .gc-nav-family > a:hover { background:var(--gc-surface-tonal); }
+.gc-app .gc-nav-family > a[aria-current="page"] {
+  color:var(--gc-on-brand-container); background:var(--gc-brand-container);
+  text-decoration:underline; text-underline-offset:.24em; text-decoration-thickness:2px;
+}
+.gc-app .gc-nav-family > a:focus-visible { outline-offset:-3px; }
+.gc-nav-family--top { margin-inline:0 auto; }
+.gc-nav-family--segmented { border-radius:var(--gc-radius-full); }
+.gc-app .gc-nav-family--segmented > a { border-radius:var(--gc-radius-full); }
+.gc-nav-family--segmented > a > gc-icon { display:none; }
+.gc-nav-family--path { margin-inline:0 auto; flex-wrap:wrap; box-shadow:none; }
+.gc-nav-family--path > span { min-inline-size:0; max-inline-size:100%; padding-inline:var(--gc-space-2); overflow-wrap:anywhere; }
+.gc-nav-family--path > [aria-current="page"] { font-weight:700; }
+.gc-nav-family--path > [aria-hidden="true"] { padding:0; color:var(--gc-text-soft); }
+.gc-nav-family--dock { border-radius:var(--gc-radius-full); margin-block:var(--gc-space-3); }
+.gc-app .gc-nav-family--dock > a { border-radius:var(--gc-radius-full); }
+.gc-app .gc-nav-family--stacked > a { flex-direction:column; gap:var(--gc-space-1); }
+.gc-nav-family--lens { background:var(--gc-lens-solid); }
+@supports (backdrop-filter:blur(1px)) {
+  .gc-nav-family--lens { background:var(--gc-lens-fill); backdrop-filter:blur(var(--gc-blur-lens)); }
+}
+/* Inset rail leaves the canonical 248/76px grid and toggle controller intact.
+   Its shell must provide external edge spacing; no fixed overlay is introduced. */
+.gc-navigation-rail.gc-nav-family--rail {
+  border:1px solid var(--gc-outline-soft); border-radius:var(--gc-radius-lg);
+  padding:var(--gc-space-1); margin:var(--gc-space-2);
+  box-shadow:var(--gc-shadow-1); align-self:start;
+}
+@media(prefers-reduced-motion:reduce) {
+  .gc-app .gc-nav-family > a { transition:none; }
+}
+@media(prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+  .gc-nav-family--lens { background:var(--gc-lens-solid); backdrop-filter:none; }
+}
+:is(:root,.gc-app[data-gc-theme]):is([data-gc-transparency="reduce"],[data-gc-contrast="more"]) .gc-nav-family--lens {
+  background:var(--gc-lens-solid); backdrop-filter:none;
+}
+@media(forced-colors:active) {
+  .gc-nav-family,.gc-navigation-rail.gc-nav-family--rail { background:Canvas; border:1px solid CanvasText; box-shadow:none; backdrop-filter:none; }
+  .gc-app .gc-nav-family > a[aria-current="page"] { outline:2px solid Highlight; outline-offset:-2px; }
+  .gc-app .gc-nav-family > a:focus-visible { outline:3px dashed CanvasText; outline-offset:-3px; }
+}
+
+
+@media(max-width:600px) {
+  .gc-nav-family--top,.gc-nav-family--dock:not(.gc-nav-family--stacked) { flex-wrap:wrap; justify-content:center; }
+  .gc-nav-family--top > a > gc-icon,.gc-nav-family--dock:not(.gc-nav-family--stacked) > a > gc-icon { display:none; }
+  .gc-nav-family--stacked { inline-size:max-content; }
+  .gc-app .gc-nav-family--stacked > a { padding-inline:var(--gc-space-2); flex:0 0 auto; }
+}
+
+@media(max-width:360px) {
+  .gc-app .gc-nav-family--top > a,
+  .gc-app .gc-nav-family--dock:not(.gc-nav-family--stacked) > a {
+    padding-inline:var(--gc-space-2);
+  }
+}
+
+/* Allow label-driven wrapping rather than hiding a focused destination.
+   Compact single-row bars keep their normal geometry when content fits. */
+.gc-nav-family--segmented,.gc-nav-family--stacked {
+  flex-wrap:wrap;
+  justify-content:center;
+  border-radius:var(--gc-radius-lg);
+}
+.gc-nav-family > a { scroll-margin-inline:var(--gc-space-1); }
+
+/* Keep the 44px hit area inside the inset 76px rail; the outer inset
+   already supplies the spacing normally provided by .gc-nav. */
+.gc-nav-family--rail[data-gc-collapsed="true"] .gc-navigation-rail__links {
+  padding-inline:0;
+}
+.gc-nav-family--rail[data-gc-collapsed="true"] .gc-navigation-rail__links a {
+  min-inline-size:var(--gc-touch-min);
+}
+
+/* A multi-line compact dock must not clip a focus ring at its curved ends. */
+@media(max-width:600px) {
+  .gc-nav-family--dock:not(.gc-nav-family--stacked) {
+    border-radius:var(--gc-radius-lg);
+  }
+}
