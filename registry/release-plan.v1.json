@@ -53,7 +53,8 @@
       "./keyline-license",
       "./navigation-variants.css",
       "./component-families.css",
-      "./attachment-selection"
+      "./attachment-selection",
+      "./adaptive-pane"
     ],
     "requiringClassification": [],
     "releaseLimitations": [

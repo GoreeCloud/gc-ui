@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 export async function verifyAdaptivePaneLifecycle({browser}){
  const result=await browser.evaluate(`(async()=>{
- const {initAdaptivePane}=await import("/lab/adaptive-pane.js");
+ const {initAdaptivePane}=await import("/src/adaptive-pane.js");
  const host=document.createElement("div");host.innerHTML='<section><button>First</button><button>Fallback</button></section><section hidden><button hidden>Back</button><h2 tabindex="-1">Detail</h2><input></section>';
  document.body.append(host);
  const [primary,detail]=host.children,[first,fallback]=primary.children,[back,heading,input]=detail.children;

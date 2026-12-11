@@ -90,6 +90,10 @@
     "./attachment-selection": {
       "types": "./src/attachment-selection.d.ts",
       "default": "./src/attachment-selection.js"
+    },
+    "./adaptive-pane": {
+      "types": "./src/adaptive-pane.d.ts",
+      "default": "./src/adaptive-pane.js"
     }
   },
   "files": [

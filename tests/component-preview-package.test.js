@@ -5,7 +5,7 @@ import {auditTypeGraph} from "../scripts/audit-type-graph.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
 test("diversity assets and attachment helper resolve through explicit deferred preview imports",async()=>{
  const pkg=JSON.parse(read("package.json")),plan=JSON.parse(read("registry/release-plan.v1.json"));
- const names=["./navigation-variants.css","./component-families.css","./attachment-selection"];
+ const names=["./navigation-variants.css","./component-families.css","./attachment-selection","./adaptive-pane"];
  for(const name of names){
   assert.ok(plan.webFoundations.deferredPreviewExports.includes(name));
   assert.ok(!plan.webFoundations.candidateStableExports.includes(name));
@@ -21,4 +21,9 @@ test("diversity assets and attachment helper resolve through explicit deferred p
  const graph=auditTypeGraph(pkg,files,read);
  assert.deepEqual(graph.entries.find(x=>x.path==="./attachment-selection"),{path:"./attachment-selection",values:1});
  assert.ok(!Object.keys(await import("@goreecloud/ui/foundation")).includes("createAttachmentSelection"));
+ const pane=await import("@goreecloud/ui/adaptive-pane");
+ assert.deepEqual(Object.keys(pane),["initAdaptivePane"]);
+ assert.deepEqual(graph.entries.find(x=>x.path==="./adaptive-pane"),{path:"./adaptive-pane",values:1});
+ assert.ok(!Object.keys(await import("@goreecloud/ui/foundation")).includes("initAdaptivePane"));
+ assert.ok(!Object.keys(await import("@goreecloud/ui")).includes("initAdaptivePane"));
 });

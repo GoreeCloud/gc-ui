@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="/lib/src/navigation-variants.css">
   <link rel="stylesheet" href="/lib/src/component-families.css">
   <script type="importmap">
-    { "imports": { "@goreecloud/ui/foundation": "/lib/src/foundation.js", "@goreecloud/ui/attachment-selection": "/lib/src/attachment-selection.js" } }
+    { "imports": { "@goreecloud/ui/foundation": "/lib/src/foundation.js", "@goreecloud/ui/attachment-selection": "/lib/src/attachment-selection.js", "@goreecloud/ui/adaptive-pane": "/lib/src/adaptive-pane.js" } }
   </script>
 </head>
 <body>
@@ -27,10 +27,15 @@
   <section class="gc-app" id="sample-two" aria-label="Independent secondary app">
     <p>Second application scope</p>
   </section>
+  <section id="packed-panes" aria-label="Adaptive workspace fixture">
+    <section id="packed-primary"><button type="button" id="packed-row">Open sample document</button></section>
+    <section id="packed-detail"><button type="button" id="packed-back" hidden>Back to sample collection</button><h2 id="packed-heading" tabindex="-1">Sample detail</h2></section>
+  </section>
   <output id="result" role="status">pending</output>
   <script type="module">
     import { applyTheme, initToggleGroup, ICON_NAMES } from "@goreecloud/ui/foundation";
     import {createAttachmentSelection} from "@goreecloud/ui/attachment-selection";
+    import {initAdaptivePane} from "@goreecloud/ui/adaptive-pane";
     try {
       const one=document.getElementById("sample-one");
       const two=document.getElementById("sample-two");
@@ -60,6 +65,22 @@
       const result=selection.add([first,first,new File(["too long"],"other.txt")]);
       if(result.rejected!==2 || result.items.length!==1 || selection.files()[0]!==first)throw Error("Installed attachment selection contract invalid");
       if(!selection.remove(result.items[0].id)||selection.snapshot().length!==0)throw Error("Installed attachment removal failed");
+      const get=id=>document.getElementById("packed-"+id);
+      const primary=get("primary"),detail=get("detail"),back=get("back"),heading=get("heading"),row=get("row");
+      const media=Object.assign(new EventTarget(),{matches:true});
+      const options={primary,detail,back,heading,returnTarget:()=>row,fallback:row,media};
+      const controller=initAdaptivePane(options);
+      if(!detail.hidden||controller.showDetail())throw Error("Installed adaptive initial state invalid");
+      row.focus();controller.setAvailable(true);controller.showDetail();
+      if(!primary.hidden||detail.hidden||document.activeElement!==heading)throw Error("Installed adaptive detail invalid");
+      media.matches=false;media.dispatchEvent(new Event("change"));
+      if(primary.hidden||detail.hidden||!back.hidden)throw Error("Installed adaptive wide state invalid");
+      media.matches=true;media.dispatchEvent(new Event("change"));
+      back.click();
+      if(primary.hidden||!detail.hidden||document.activeElement!==row)throw Error("Installed adaptive return invalid");
+      controller.destroy();
+      if(primary.hidden||detail.hidden||!back.hidden)throw Error("Installed adaptive teardown invalid");
+      initAdaptivePane(options).destroy();
       document.getElementById("result").textContent="pass";
       document.documentElement.dataset.gcPacked="pass";
     } catch(error) {

@@ -393,7 +393,8 @@
     },
     "previewPackageExports": [
       "./component-families.css",
-      "./attachment-selection"
+      "./attachment-selection",
+      "./adaptive-pane"
     ]
   },
   "navigationBarFamily": {

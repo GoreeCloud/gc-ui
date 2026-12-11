@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {initAdaptivePane} from "../lab/adaptive-pane.js";
+import {initAdaptivePane} from "../src/adaptive-pane.js";
 function fixture(compact=true){
  class HTMLElement{}
  const doc={activeElement:null,defaultView:{HTMLElement}};

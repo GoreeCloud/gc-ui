@@ -33,3 +33,7 @@ The following additive package paths are explicitly deferred preview, not part o
 Import the styles after tokens and base components. The attachment helper is in-memory selection only; it does not read file contents, upload, persist, or validate file safety. Consumers own service authorization and validation. Existing entry points and version remain unchanged. No npm publication is authorized by this addition.
 
 The development package identity is now `1.2.0-dev.1`. Preview imports remain deferred; the existing Stable 1.1.0 GitHub artifact is unchanged. The development publication gate is unconditional until a separately reviewed exact Stable version contract is implemented.
+
+### Adaptive pane preview
+
+`@goreecloud/ui/adaptive-pane` exposes `initAdaptivePane(options)` and its declaration interfaces. It owns only visibility and focus for connected same-document primary/detail panes. Consumers supply the detail heading, Back button, current return target, reachable primary fallback, and optional media query and pre-hide callback. Call setAvailable when selection changes, showDetail or showPrimary when navigating, and destroy before removing or remounting the workspace. Callbacks must be nonthrowing in normal operation. Use the preview for local web integration only; selection, routing, data, authorization and persistence remain consumer responsibilities. This is not part of the frozen foundation or root entry.

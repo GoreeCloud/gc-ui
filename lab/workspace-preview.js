@@ -1,5 +1,5 @@
 import {defineCustomElements,initActionMenu,initToggleGroup} from "../src/index.js";
-import {initAdaptivePane} from "./adaptive-pane.js";
+import {initAdaptivePane} from "../src/adaptive-pane.js";
 defineCustomElements();
 const params=new URLSearchParams(location.search);
 let theme=document.documentElement.dataset.gcTheme;
