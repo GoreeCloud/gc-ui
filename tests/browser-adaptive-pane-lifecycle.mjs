@@ -18,6 +18,9 @@ export async function verifyAdaptivePaneLifecycle({browser}){
   const before=returns;back.click();check(returns===before+1&&document.activeElement===first,"exactly one restore");
   pane.showDetail();first.remove();back.click();check(document.activeElement===fallback,"detached return fallback");
   target=detail.querySelector("input");pane.showDetail();pane.showPrimary({focus:true});check(document.activeElement===fallback,"foreign target fallback");
+  const blocked=document.createElement("button");blocked.textContent="Unavailable target";primary.append(blocked);target=blocked;
+  for(const attr of ["hidden","inert","disabled"]){blocked.setAttribute(attr,"");pane.showDetail();pane.showPrimary({focus:true});check(document.activeElement===fallback,attr+" return fallback");blocked.removeAttribute(attr);}
+  blocked.remove();target=first;
   pane.showDetail();input.focus();resize(false);check(!primary.hidden&&!detail.hidden&&document.activeElement===input,"wide preserve detail focus");
   resize(true);check(primary.hidden&&document.activeElement===input,"compact preserve detail focus");
   pane.setAvailable(false);check(detail.hidden&&!primary.hidden&&document.activeElement===fallback,"invalidated selection");
@@ -31,6 +34,12 @@ export async function verifyAdaptivePaneLifecycle({browser}){
   detail.hidden=false;try{initAdaptivePane({...options,beforeHideDetail:()=>{throw Error("hook")},media:Object.assign(new EventTarget(),{matches:true})})}catch(e){failed=e.message==="hook"}
   check(failed&&!detail.hidden,"failed init rollback");
   pane=initAdaptivePane(options);pane.destroy();
+  // Preserve exact attribute values and release ownership even if a teardown hook fails.
+  detail.setAttribute("hidden","until-found");let failDestroy=false;
+  pane=initAdaptivePane({...options,beforeHideDetail:()=>{if(failDestroy)throw Error("teardown")}});
+  failDestroy=true;let disposed=false;try{pane.destroy()}catch(e){disposed=e.message==="teardown"}
+  check(disposed&&detail.getAttribute("hidden")==="until-found","teardown rollback");
+  pane=initAdaptivePane(options);pane.destroy();check(detail.getAttribute("hidden")==="until-found","exact hidden restoration");
   return "passed";
  }finally{pane?.destroy();host.remove()}
  })()`);

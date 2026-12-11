@@ -100,3 +100,7 @@ The cross-engine-lab check is now required on protected main, pinned to the veri
 Local quality suite passed 359/359. The complete portable workspace matrix passed four Firefox and four WebKit viewport scenarios plus reciprocal breakpoint and nested-menu keyboard tests, with exit 0, zero page errors and zero blocked requests. All eighteen local reference screenshots reviewed; enlarged RTL still requires vertical scrolling and synthetic English text is not translation acceptance. Latest hosted exact-head result remains separate.
 
 Concurrent commit 2822e29 independently introduced a more complete same-document adaptive pane owner, including a validated returnTarget/fallback and browser-level lifecycle fixture. Preserved that implementation during ordinary merge, adapted the three dedicated source tests to its interface, and retained all release-control improvements. Reconciled 359 source tests and both complete portable browser matrices (eight viewport cases plus lifecycle/resize/keyboard checks) passed with exit 0. No force push or release tag changes.
+
+Additional lifecycle regression coverage verifies hidden, inert and disabled
+return-target fallback, exact hidden-attribute restoration, and ownership
+release even when the teardown hook throws.
