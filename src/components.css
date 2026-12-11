@@ -133,7 +133,11 @@
   .gc-progress::-webkit-progress-bar { background:Canvas; }
   .gc-progress::-webkit-progress-value { background:CanvasText; }
   .gc-progress::-moz-progress-bar { background:CanvasText; }
-  .gc-progress:indeterminate,
+  /* Keep the standard selector separate: an unknown vendor pseudo-element
+   * in a selector list can invalidate the entire rule in another engine. */
+  .gc-progress:indeterminate {
+    background:repeating-linear-gradient(135deg,Canvas 0 4px,CanvasText 4px 6px,Canvas 6px 10px);
+  }
   .gc-progress:indeterminate::-webkit-progress-bar {
     background:repeating-linear-gradient(135deg,Canvas 0 4px,CanvasText 4px 6px,Canvas 6px 10px);
   }

@@ -153,6 +153,30 @@ export async function verifySemanticFeedbackLab({ browser, base, directory, join
       const progressInView=await browser.evaluate('Array.from(document.querySelectorAll("#progress-examples progress")).every(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight;})');
       assert.equal(progressInView,true,"Both forced-colors progress controls must be visible for review");
       await browser.screenshot(join(directory,"gc-ui-feedback-progress-forced-colors.png"));
+      // Exercise all measured boundaries and the unknown state without changing
+      // the normal lab fixtures or claiming completion from invented metrics.
+      const matrix=await browser.evaluate(`(async()=>{
+        const {createTaskProgress}=await import("/src/feedback.js");
+        const region=document.querySelector("#progress-examples");
+        const original=[...region.children];window.__gcProgressOriginal=original;
+        const cases=[{label:"Empty measurement",done:0,total:10},{label:"Partial measurement",done:3,total:10},{label:"Confirmed complete",done:10,total:10,phase:"complete",confirmed:true},{label:"Unknown measurement"}];
+        region.replaceChildren(...cases.map(c=>createTaskProgress(c)));
+        region.scrollIntoView({block:"center",behavior:"instant"});
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())));
+        return [...region.querySelectorAll("progress")].map(p=>{
+          const c=getComputedStyle(p),r=p.getBoundingClientRect();
+          return {name:p.getAttribute("aria-label"),position:p.position,value:p.getAttribute("value"),pattern:c.backgroundImage.includes("repeating-linear-gradient"),outlined:c.borderTopWidth==="1px"&&c.borderTopStyle==="solid",visible:r.width>0&&r.height>0&&r.top>=0&&r.bottom<=innerHeight};
+        });
+      })()`);
+      assert.deepEqual(matrix.map(x=>x.position),[0,.3,1,-1]);
+      assert.deepEqual(matrix.map(x=>x.value),["0","3","10",null]);
+      assert.deepEqual(matrix.map(x=>x.pattern),[false,false,false,true]);
+      assert.ok(matrix.every(x=>x.outlined&&x.visible));
+      const ax=await browser.accessibilityTree();
+      assert.ok(matrix.every(x=>ax.some(n=>n.role==="progressbar"&&n.name===x.name)),"Native progress roles and names must survive forced-colors styling");
+      await browser.screenshot(join(directory,"gc-ui-feedback-progress-states-forced-colors.png"));
+      await browser.evaluate('document.querySelector("#progress-examples").replaceChildren(...window.__gcProgressOriginal);delete window.__gcProgressOriginal');
+
     }
     await browser.evaluate('window.scrollTo({top:0,behavior:"instant"})');
     // Screenshots support human inspection; they do not certify real-device,
