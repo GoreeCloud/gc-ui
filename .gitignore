@@ -19,3 +19,5 @@ qa/package-evidence.json
 
 # Local portable workspace browser captures (not committed release evidence)
 qa/workspace-portable/
+
+qa/packed-cross-engine.json

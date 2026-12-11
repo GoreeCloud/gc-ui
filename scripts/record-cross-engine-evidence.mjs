@@ -5,6 +5,7 @@
  * production API calls. Runs after the isolated source-lab acceptance succeeds.
  */
 import assert from "node:assert/strict";
+import {validatePackedCrossEngineReceipt} from "./packed-cross-engine-receipt.mjs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {readFileSync,writeFileSync} from "node:fs";
@@ -58,11 +59,14 @@ for(const browser of ["firefox","webkit"])for(const scenario of workspaceSpecs){
 }
 assert.deepEqual([...runtime.workspaceCases].sort(),requiredWorkspaceCases.sort());
 assert.equal(outputs.length,20);
+const pkg=JSON.parse(readFileSync(join(root,"package.json"),"utf8"));
+const packedReceipt=JSON.parse(readFileSync(join(root,"qa/packed-cross-engine.json"),"utf8"));
+validatePackedCrossEngineReceipt(packedReceipt,{sourceCommit:sha,pkg,runtime});
 const evidence={schemaVersion:1,sourceCommit:sha,playwrightCoreVersion:coreMeta.version,
   browserVersions:runtime.engines,operatingSystemScope:"Linux x86_64",
   onlySyntheticLab:true,officialSafariQualified:false,
   humanScreenReaderQualified:false,fullSupportedVersionsQualified:false,
-  workspaceCases:runtime.workspaceCases,screenshots:outputs};
+  workspaceCases:runtime.workspaceCases,installedPackage:packedReceipt,screenshots:outputs};
 writeFileSync(join(root,"qa/cross-engine-evidence.json"),JSON.stringify(evidence,null,2)+"\n");
 console.log(JSON.stringify({sourceCommit:sha,engineVersions:runtime.engines,
   verifiedPngCount:outputs.length,allBytesAndHashesRecorded:true},null,2));
