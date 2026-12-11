@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { verifySupportDraftBrowser } from "./browser-support-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -236,6 +237,7 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  await verifySupportDraftBrowser({browser,base});
   // Capture exact content-first evidence before the wider design-lab matrix.
   const contentFirstShots=join(root,"qa/screenshots");
   await mkdir(contentFirstShots,{recursive:true});
