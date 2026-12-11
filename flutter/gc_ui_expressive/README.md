@@ -1,5 +1,11 @@
 # GoreeCloud UI Flutter Material 3 expressive-equivalent
 
+| Document control | Value |
+| --- | --- |
+| Internal document revision | rev.1 (first explicitly numbered baseline) |
+| External document version | Not assigned — prior edition unnumbered |
+| Last edited | 2026-12-11T23:18:55+00:00 |
+
 This Flutter package is a **source-level, unpublished** adapter for the
 founder-approved Flutter Android stack (and its shared Linux/iOS targets).
 
@@ -34,6 +40,19 @@ navigation for tablets/foldables and test keyboard focus, RTL and screen readers
 GoreeCloudMotion.reduced(context) reports the OS animation preference.
 **Consumers must apply the preference** to their own animated workflows:
 the theme alone does not disable all Flutter animations.
+
+## Visible unfinished features (development candidate)
+
+Use the shared availability action for a planned, in-development or unavailable native control. It remains focusable and uses a real Material button to reveal local-only inline feedback. No operational callback is accepted.
+
+    GoreeCloudUnavailableAction(
+      state: GoreeUnavailableState.inDevelopment,
+      label: 'Backup automation',
+      status: 'In Development',
+      message: 'Backup automation is in development.',
+    )
+
+Localize the label, status and explanation consistently. Use the existing operational controls for functioning beta, setup and implemented actions, and enforce authorization separately. The widget is not a permission gate or proof of a working feature. The source-level widget tests exercise tap, keyboard, semantics, repeat activation, status changes, RTL and enlarged text. Android/Linux physical-device and assistive-technology acceptance, real consumer integration and platform packaging remain separate obligations.
 
 ## Token authority and testing
 
