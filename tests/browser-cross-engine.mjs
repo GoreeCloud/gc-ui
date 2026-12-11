@@ -5,6 +5,7 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import { opticalState, verifyOpticalState } from "./browser-glass-optical-acceptance.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -220,6 +221,20 @@ try{
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
           }
+          // Exercise the optical preview on the same isolated browser origin.
+          await page.goto(base+"/lab/glass-preview.html",{waitUntil:"load"});
+          verifyOpticalState(await page.evaluate(opticalState));
+          await page.locator("#dark").check();
+          verifyOpticalState(await page.evaluate(opticalState),{theme:"dark"});
+          await page.locator("#reduce").check();
+          verifyOpticalState(await page.evaluate(opticalState),{solid:true,theme:"dark"});
+          await page.locator("#conserve").check();
+          await page.locator("#reduce").uncheck();
+          verifyOpticalState(await page.evaluate(opticalState),{solid:true,theme:"dark"});
+          await page.locator("#conserve").uncheck();
+          verifyOpticalState(await page.evaluate(opticalState),{theme:"dark"});
+          assert.deepEqual(errors,[],engine+" uncaught optical preview errors");
+          console.log(engine+" "+scenario.name+": optical preview and solid preference restoration passed");
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }
