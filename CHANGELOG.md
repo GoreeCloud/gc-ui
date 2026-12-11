@@ -2,7 +2,7 @@
 
 Changes are grouped by released versions only when their corresponding artifact is actually published or otherwise explicitly designated Stable. This is not an npm publication record.
 
-## Unreleased — exact-version 1.1.0 stabilization candidate
+## Unreleased — 1.2.0-dev.1 development preview
 
 - Integration preview: combine navigation and component families with a local document workspace; independent release gates unchanged.
 
@@ -10,8 +10,12 @@ Changes are grouped by released versions only when their corresponding artifact 
 - Navigation-family development preview: purpose-specific floating top, segmented, path, inline/stacked docks and inset rail; existing viewport/window dock contracts preserved. Not a Stable promotion.
 
 - Opt-in content-first toolbar, continuous workspace, flat list/table and immersive media compositions; permanent non-waivable VQ-11. Existing window geometry, tokens, JS, icons and public exports preserved.
-- Independent 1.1 release evidence and fail-closed publication gate. Candidate version is not a release; review #193 and exact-source acceptance before promotion.
+- Distinct prerelease identity and fail-closed publication lock. Historical 1.1 acceptance does not qualify newer source.
 - No native certification, new dependencies, preview-controller promotion or experimental branch integration.
+
+## 1.1.0 — Published Stable (December 4, 2026 UTC)
+
+[Published GitHub artifact](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), source `62ba36999a7adde2636e69a6492d129012029a38`. The release contains the package archive and SHA256/SHA512 receipts. This entry records publication identity, not new independent acceptance.
 
 ## 1.0.0 — Stable web foundation (December 1, 2026 Eastern)
 

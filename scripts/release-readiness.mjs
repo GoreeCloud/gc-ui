@@ -52,11 +52,11 @@ if(process.env.GC_UI_RELEASE_EVIDENCE_FILE){
   }
 }
 const pkg=read("package.json");
-const targetVersion=nextStatus||pkg.version==="1.1.0"?"1.1.0":"1.0.0";
+const targetVersion=nextStatus?"1.1.0":pkg.version;
 const result=evaluateReleaseReadiness(read("registry/release-plan.v1.json"),pkg,{
   sourceSha:sha,cleanTree:clean,externalEvidence,targetVersion
 });
-if(targetVersion==="1.1.0"){
+if(targetVersion!=="1.0.0"){
   try{
     const input=process.env.GC_UI_VFS_REPORT_FILE;
     if(!input||!isAbsolute(input))throw new Error("Private absolute VFS report path required");

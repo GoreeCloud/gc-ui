@@ -9,9 +9,9 @@ const pkg = load("package.json");
 const plan = load("registry/release-plan.v1.json");
 const candidate = load("registry/release-candidate.v1.json");
 
-test("Historical 1.0 candidate record remains intact; exact 1.1 source stays blocked", () => {
+test("Historical 1.0 candidate record remains intact; next development source stays blocked", () => {
   assert.equal(pkg.name, "@goreecloud/ui");
-  assert.equal(pkg.version, "1.1.0");
+  assert.equal(pkg.version, "1.2.0-dev.1");
   assert.equal(candidate.targetVersion, "1.0.0");
   assert.equal(plan.currentPackageVersion, pkg.version);
   assert.equal(plan.status, "candidate-verified");

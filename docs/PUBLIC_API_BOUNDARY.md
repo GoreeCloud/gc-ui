@@ -31,3 +31,5 @@ The following additive package paths are explicitly deferred preview, not part o
 - `@goreecloud/ui/attachment-selection` (typed local File selection helper).
 
 Import the styles after tokens and base components. The attachment helper is in-memory selection only; it does not read file contents, upload, persist, or validate file safety. Consumers own service authorization and validation. Existing entry points and version remain unchanged. No npm publication is authorized by this addition.
+
+The development package identity is now `1.2.0-dev.1`. Preview imports remain deferred; the existing Stable 1.1.0 GitHub artifact is unchanged. The development publication gate is unconditional until a separately reviewed exact Stable version contract is implemented.

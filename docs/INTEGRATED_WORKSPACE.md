@@ -104,3 +104,7 @@ Concurrent commit 2822e29 independently introduced a more complete same-document
 Additional lifecycle regression coverage verifies hidden, inert and disabled
 return-target fallback, exact hidden-attribute restoration, and ownership
 release even when the teardown hook throws.
+
+### Distinct development identity — December 11, 2026
+
+The synchronized dc0c2c4 baseline passed all six hosted checks. Advanced the local package and release-plan version to 1.2.0-dev.1, a development preview, not an RC or Stable release. The proposed next minor scope is additive web component diversity and adaptive workspace; native adapters remain separate future qualification. Preserved the original historical 1.0/1.1 verifier paths and records, and recorded published v1.1.0 as the rollback baseline. New development gate inventory retains all eight mandatory gates, with unconditional publication denial for unsupported/prerelease version identities even if a complete synthetic external approval is provided. A future exact 1.2.0 Stable verifier requires explicit scope review; merely editing the version cannot enable publication. No tag, release asset, published package, foundation export, runtime dependency or native support claim was changed. Updated README and changelog to distinguish development source from the published artifact.
