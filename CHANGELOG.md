@@ -4,6 +4,8 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 ## Unreleased — exact-version 1.1.0 stabilization candidate
 
+- Navigation-family development preview: purpose-specific floating top, segmented, path, inline/stacked docks and inset rail; existing viewport/window dock contracts preserved. Not a Stable promotion.
+
 - Opt-in content-first toolbar, continuous workspace, flat list/table and immersive media compositions; permanent non-waivable VQ-11. Existing window geometry, tokens, JS, icons and public exports preserved.
 - Independent 1.1 release evidence and fail-closed publication gate. Candidate version is not a release; review #193 and exact-source acceptance before promotion.
 - No native certification, new dependencies, preview-controller promotion or experimental branch integration.
