@@ -9,10 +9,17 @@
 </head>
 <body class="gc-app">
 <main class="feedback-lab">
-<header><p><a href="./index.html">UI Studio</a> / Source preview</p><h1>Interaction &amp; feedback</h1><p>Purpose-specific controls. Local specimen data only.</p>
+<header><div class="feedback-header-line"><p><a href="./index.html">UI Studio</a> / Source preview</p><button class="gc-button gc-button--quiet feedback-center-trigger" id="center-trigger" popovertarget="notification-center" type="button"><gc-icon name="bell" aria-hidden="true"></gc-icon> Activity <span id="center-count"></span></button></div>
+<div id="notification-center" popover="auto" class="sample-popover feedback-center" role="region" aria-labelledby="center-title"><div class="feedback-header-line"><h2 id="center-title">Activity center</h2><button class="gc-button gc-button--quiet" popovertarget="notification-center" popovertargetaction="hide" type="button" aria-label="Close activity center">Close</button></div><p id="center-summary"></p><ul id="center-list"></ul><button class="gc-button" id="center-inbox" type="button">Open notification inbox</button></div><h1>Interaction &amp; feedback</h1><p>Purpose-specific controls. Local specimen data only.</p>
 <label>Appearance <select id="appearance" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
 <section><h2>Native scrolling</h2><div class="specimens" id="scroll-examples"></div>
-<h3>Horizontal timeline</h3><div class="gc-feedback-scroll gc-feedback-scroll--horizontal sample-horizontal" tabindex="0" role="region" aria-label="Sample timeline"><span>January</span><span>February</span><span>March</span><span>April</span><span>May</span><span>June</span><span>July</span><span>August</span><span>September</span><span>October</span><span>November</span><span>December</span></div></section>
+<h3>Horizontal timeline</h3><div class="gc-feedback-scroll gc-feedback-scroll--horizontal sample-horizontal" tabindex="0" role="region" aria-label="Sample timeline"><span>January</span><span>February</span><span>March</span><span>April</span><span>May</span><span>June</span><span>July</span><span>August</span><span>September</span><span>October</span><span>November</span><span>December</span></div>
+<h3>Document position</h3><div class="feedback-header-line"><span id="position-label">Scroll position</span><span id="position-value">0%</span></div><meter id="position-meter" min="0" max="100" value="0" aria-labelledby="position-label"></meter>
+<div class="actions"><button type="button" class="gc-button gc-button--quiet" data-jump="overview">Overview</button><button type="button" class="gc-button gc-button--quiet" data-jump="details">Details</button><button type="button" class="gc-button gc-button--quiet" data-jump="summary">Summary</button></div>
+<div class="feedback-document gc-feedback-scroll gc-feedback-scroll--reserved" id="sample-document" tabindex="0" role="region" aria-label="Sample document">
+<article id="overview"><h4>Overview</h4><p>Native document scrolling preserves keyboard, pointer and touch behavior. The position meter reports the actual distance through this local sample.</p><p>Use the section controls to navigate without replacing the operating system scrollbar.</p></article>
+<article id="details"><h4>Details</h4><p>Supplementary regions may use compact scrolling where appropriate. The scrollbar remains available according to the browser and operating system settings.</p><p>Long documents should retain context, visible focus and appropriate reading width.</p></article>
+<article id="summary"><h4>Summary</h4><p>Position is separate from task completion. Reaching the bottom does not prove that the document was read or reviewed.</p><p>End of the local reference.</p></article></div></section>
 <section><h2>Notifications &amp; pop-ups</h2><div class="actions">
 <button type="button" class="gc-button" id="toast-trigger">Show local notice</button>
 <button type="button" class="gc-button" popovertarget="details-popup">Show details</button>
@@ -21,7 +28,7 @@
 <div id="details-popup" popover class="sample-popover"><strong>Preview details</strong><p>Local-only interaction specimen.</p><button type="button" class="gc-button" popovertarget="details-popup" popovertargetaction="hide">Close details</button></div>
 <dialog id="confirm-dialog" class="sample-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">Clear sample selections?</h2><p>This only resets the review checkboxes on this page.</p><form method="dialog" class="actions"><button class="gc-button" value="cancel" autofocus>Keep selections</button><button class="gc-button" value="clear">Clear selections</button></form></dialog>
 </section>
-<section id="inbox-section"><h2>Notification activity</h2><p>Local inbox · grouped by purpose. Archive any item and undo the last archive here.</p>
+<section id="inbox-section"><h2 id="inbox-heading" tabindex="-1">Notification activity</h2><p>Local inbox · grouped by purpose. Archive any item and undo the last archive here.</p>
 <div class="feedback-inbox-header"><strong>Workspace activity</strong><span id="inbox-count"></span></div>
 <div id="inbox-list"></div>
 <div class="feedback-action-strip"><span id="inbox-status" role="status">No changes yet.</span><button class="gc-button gc-button--quiet" id="undo-archive" type="button" disabled>Undo archive</button></div>
@@ -42,6 +49,12 @@
 <section><h2>Recoverable loading</h2><p>Load a bundled local specimen. Cancel or retry without losing the surrounding workspace.</p>
 <div class="actions"><button type="button" class="gc-button" id="load-sample">Load sample</button><button type="button" class="gc-button gc-button--quiet" id="cancel-sample" disabled>Cancel</button><button type="button" class="gc-button gc-button--quiet" id="fail-sample">Load missing sample</button></div>
 <div id="load-region" class="feedback-load-region" aria-busy="false"><p id="load-content">No sample loaded.</p><div id="load-placeholder" hidden></div></div><p id="load-status" role="status"></p>
+</section>
+<section id="transfer-section"><h2>Streaming &amp; transfer activity</h2><p>Read two bundled text resources sequentially. Bytes reflect actual response chunks, not a simulated percentage.</p>
+<div class="actions"><button type="button" class="gc-button" id="start-transfer">Read local resources</button><button type="button" class="gc-button gc-button--quiet" id="cancel-transfer" disabled>Cancel transfer</button></div>
+<label for="transfer-progress">Resources read</label><progress class="gc-progress" id="transfer-progress" max="2" value="0"></progress>
+<div id="transfer-list"></div><p role="status" id="transfer-status">Ready.</p>
+<div class="feedback-stream" id="stream-region" aria-busy="false"><h3>Streamed text</h3><p>Scroll within the text to read the entire output.</p><pre id="stream-output" tabindex="0" aria-label="Streamed local text">No resources read.</pre></div>
 </section>
 </main><div class="gc-toast-region" data-gc-toasts></div>
 </body></html>

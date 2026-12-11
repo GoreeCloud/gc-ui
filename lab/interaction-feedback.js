@@ -1,6 +1,7 @@
 import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback } from "../src/feedback.js";
 import { defineCustomElements, openDialog, toast } from "../src/index.js";
 import { createLocalInbox, reviewProgress } from "./feedback-lifecycle.js";
+import { readTextStream, scrollPercent } from "./feedback-stream.js";
 defineCustomElements();
 const byId = id => document.getElementById(id);
 byId("appearance").addEventListener("change", event => { document.documentElement.dataset.gcTheme = event.target.value; });
@@ -75,6 +76,22 @@ function renderInbox(focusId) {
   byId("inbox-count").replaceChildren(...(count ? [count] : []));
   byId("undo-archive").disabled = !inbox.canUndo;
   byId("sheet-summary").textContent = entries.length + " active local notices.";
+  const unread = entries.filter(item => !item.read).length;
+  const centerCount = createCountBadge({count:unread,scope:"unread local notices"});
+  byId("center-count").replaceChildren(...(centerCount ? [centerCount] : []));
+  byId("center-summary").textContent = unread + " unread · " + entries.length + " active";
+  const centerList = byId("center-list");
+  centerList.replaceChildren();
+  for (const item of entries) {
+    const li = document.createElement("li");
+    li.textContent = item.title + " — " + (item.read ? "Read" : "Unread");
+    centerList.append(li);
+  }
+  if (!entries.length) {
+    const li = document.createElement("li");
+    li.textContent = "No active notices.";
+    centerList.append(li);
+  }
   for (const group of [...new Set(entries.map(item => item.group))]) {
     const title = document.createElement("h3");
     title.textContent = group;
@@ -172,4 +189,110 @@ byId("cancel-sample").addEventListener("click",() => {
   controller.abort();
   finishLoad(controller,"Sample loading cancelled. You can retry.","Loading cancelled.");
   byId("load-sample").focus();
+});
+
+const center = byId("notification-center");
+const centerTrigger = byId("center-trigger");
+function placeCenter() {
+  if (!center.matches(":popover-open")) return;
+  const rect = centerTrigger.getBoundingClientRect();
+  const width = center.offsetWidth;
+  const height = center.offsetHeight;
+  const left = getComputedStyle(centerTrigger).direction === "rtl" ? rect.left : rect.right - width;
+  center.style.left = Math.max(8,Math.min(left,innerWidth-width-8)) + "px";
+  const below = rect.bottom + 8;
+  center.style.top = Math.max(8,Math.min(below + height <= innerHeight - 8 ? below : rect.top-height-8,innerHeight-height-8)) + "px";
+}
+center.addEventListener("toggle",placeCenter);
+window.addEventListener("resize",placeCenter);
+window.addEventListener("scroll",placeCenter,{passive:true});
+byId("center-inbox").addEventListener("click",() => {
+  center.hidePopover();
+  byId("inbox-heading").focus();
+});
+
+const sampleDocument = byId("sample-document");
+function updatePosition() {
+  const value = scrollPercent(sampleDocument.scrollTop,sampleDocument.scrollHeight,sampleDocument.clientHeight);
+  byId("position-meter").value = value;
+  byId("position-value").textContent = value + "%";
+}
+sampleDocument.addEventListener("scroll",updatePosition,{passive:true});
+new ResizeObserver(updatePosition).observe(sampleDocument);
+for(const button of document.querySelectorAll("[data-jump]")) {
+  button.addEventListener("click",() => {
+    const article = byId(button.dataset.jump);
+    sampleDocument.scrollTop += article.getBoundingClientRect().top - sampleDocument.getBoundingClientRect().top - sampleDocument.clientTop;
+    sampleDocument.focus({preventScroll:true});
+    updatePosition();
+  });
+}
+
+const resources = [{name:"Interaction guide",path:"./feedback-stream-guide.txt"},{name:"Accessibility notes",path:"./feedback-stream-accessibility.txt"}];
+const transferRows = resources.map(resource => {
+  const row = document.createElement("div");
+  row.className = "feedback-transfer-row";
+  const title = document.createElement("strong");
+  title.textContent = resource.name;
+  const state = document.createElement("span");
+  state.textContent = "Ready";
+  row.append(title,state);
+  byId("transfer-list").append(row);
+  return state;
+});
+let transfer = null;
+function finishTransfer(controller,message) {
+  if (transfer !== controller) return;
+  transfer = null;
+  byId("stream-region").setAttribute("aria-busy","false");
+  byId("transfer-status").textContent = message;
+  byId("cancel-transfer").disabled = true;
+  byId("start-transfer").disabled = false;
+}
+byId("start-transfer").addEventListener("click",async () => {
+  if (transfer) return;
+  const controller = new AbortController();
+  transfer = controller;
+  const output = byId("stream-output");
+  output.textContent = "";
+  byId("transfer-progress").value = 0;
+  byId("start-transfer").disabled = true;
+  byId("cancel-transfer").disabled = false;
+  byId("stream-region").setAttribute("aria-busy","true");
+  byId("transfer-status").textContent = "Reading local resources.";
+  transferRows.forEach(row => row.textContent = "Queued");
+  let index = 0;
+  try {
+    for (;index<resources.length;index++) {
+      transferRows[index].textContent = "Reading · 0 bytes";
+      output.append(document.createTextNode(resources[index].name + "\n"));
+      const response = await fetch(resources[index].path,{signal:controller.signal});
+      const result = await readTextStream(response,{signal:controller.signal,onChunk(chunk,bytes) {
+        if (transfer !== controller) return;
+        output.append(document.createTextNode(chunk));
+        transferRows[index].textContent = "Reading · " + bytes + " bytes";
+      }});
+      if (transfer !== controller) return;
+      transferRows[index].textContent = "Read · " + result.bytes + " bytes";
+      output.append(document.createTextNode("\n\n"));
+      byId("transfer-progress").value = index+1;
+    }
+    finishTransfer(controller,"Both resources read.");
+  } catch {
+    if (transfer !== controller) return;
+    transferRows[index].textContent = "Failed · partial text may remain";
+    for(let i=index+1;i<resources.length;i++) transferRows[i].textContent = "Not started";
+    finishTransfer(controller,"Transfer failed. Read local resources to retry.");
+  }
+});
+byId("cancel-transfer").addEventListener("click",() => {
+  if (!transfer) return;
+  const controller = transfer;
+  controller.abort();
+  for(const row of transferRows) {
+    if (row.textContent.startsWith("Reading")) row.textContent = "Cancelled · partial text may remain";
+    else if(row.textContent === "Queued") row.textContent = "Not started";
+  }
+  finishTransfer(controller,"Transfer cancelled.");
+  byId("start-transfer").focus();
 });
