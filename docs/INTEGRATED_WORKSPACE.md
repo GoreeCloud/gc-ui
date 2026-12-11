@@ -28,7 +28,7 @@ Combined commit 04797f3 passed all six hosted jobs in run 48729254684, including
 
 The deferred reference controller in `lab/adaptive-pane.js` accepts distinct
 primary/detail elements, a Back control, a focusable heading, a dynamic
-return-focus callback and a MediaQueryList. It owns only visibility and focus;
+return-target callback and explicit primary fallback and a MediaQueryList. It owns only visibility and focus;
 selection, search, document drafts, archive/undo and browser history remain
 owned by the consumer. `setAvailable`, `showPrimary`, `showDetail` and
 `destroy` provide the local lifecycle. In compact mode only one pane is
@@ -66,3 +66,25 @@ and full hosted exact-head qualification remain separate.
 Package integration commit 42847c0 passed all six hosted checks (run 48729897746). Added required Atlas workflows in the existing Linux Firefox/WebKit job; the previous original lab checks are retained. Local eight new cases and eight original cases passed, with revised search alignment and eight workspace screenshots inspected. The consolidated branch contains both earlier PR heads as ancestors; #248 is the canonical integration review, while #246 and #247 can be closed as superseded without deleting their branches or evidence. GitHub CLI readback confirms main is protected with strict five required checks, PR enforcement, enforced administrators and disabled force pushes/deletion. Cross-engine-lab is not one of those five mandatory branch contexts. The separate release-controls script lacked authentication and a negative merge test remains unverified; no policy settings changed. Stable publication remains blocked and the consolidated branch remains draft pending new hosted CI and acceptance.
 
 Concurrent remote commit 6ba16fa arrived during this increment. Preserved its adaptive pane and portable checks through a normal merge, resolving only the overlapping documentation and adapting the cross-engine assertions to hidden-pane semantics. Reconciled source passed 356/356 source tests and all sixteen Linux cross-engine scenarios with exit 0; eight revised Atlas frames reviewed. Local precommit results remain development evidence, not new hosted acceptance.
+
+### Adaptive pane lifecycle hardening — December 11, 2026
+
+The lab-only controller now validates connected same-document HTML elements,
+callback types and the media-query contract. A pane has one owner; duplicate
+initialization is rejected. The consumer supplies a return-target function
+and a reachable primary fallback rather than performing focus itself. The
+controller rejects detached, foreign, hidden or inert return targets and
+verifies actual focus before accepting a target. Explicit return invokes the
+callback once. Initialization failure restores original hidden attributes and
+releases ownership. Destroy is idempotent, removes listeners, restores
+original visibility, and permits remounting. The consumer must provide valid
+focusable heading/fallback elements and nonthrowing callbacks during normal
+operation; nested controller ownership is not qualified.
+
+The shared browser lifecycle fixture checks duplicate ownership, unavailable
+selection, exactly-once return, detached/foreign targets, resize preservation,
+selection invalidation, modified Escape, cleanup, remount and failed-init
+rollback. The existing four Atlas scenarios and this lifecycle fixture passed
+in Chromium, Firefox and WebKit using the local portable harness. Existing
+mandatory hosted evidence remains unchanged. No new public API, dependency,
+package release, consumer migration or production change.

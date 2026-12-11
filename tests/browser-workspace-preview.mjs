@@ -1,3 +1,4 @@
+import {verifyAdaptivePaneLifecycle} from "./browser-adaptive-pane-lifecycle.mjs";
 import assert from "node:assert/strict";
 export async function verifyWorkspacePreview({browser,base,directory,join}){
  for(const [w,h,theme,forcedColors,rtl] of [[1440,900,"light",false,false],[390,844,"dark",false,false],[320,760,"light",true,false],[390,844,"dark",false,true]]){
@@ -95,4 +96,5 @@ export async function verifyWorkspacePreview({browser,base,directory,join}){
  assert.equal(historyReady,true);
  assert.equal(await browser.evaluate('document.querySelector(".atlas-inspector").hidden&&document.activeElement.id==="query"'),true);
  console.log("Adaptive pane: reciprocal resize, keyboard entry, nested menu Escape and focus recovery passed");
+ await verifyAdaptivePaneLifecycle({browser});
 }
