@@ -201,31 +201,37 @@ export async function readTextStream(response, {signal, onChunk = () => {}, limi
   }
 }
 
-/** Observe native vertical scroll position without altering the scroll surface. */
-export function initScrollPosition(region, {onChange} = {}) {
+/** Observe native scroll position without altering the scroll surface. */
+export function initScrollPosition(region, {onChange, axis = "vertical"} = {}) {
   const view = region?.ownerDocument?.defaultView;
   if (!view || typeof region.addEventListener !== "function" || typeof onChange !== "function") {
     throw new TypeError("Expected scroll region and onChange callback");
   }
+  if (!["vertical","horizontal"].includes(axis)) throw new RangeError("Invalid scroll axis");
   let disposed = false;
   let previous;
   const refresh = () => {
     if (disposed) return;
-    const value = scrollPercent(region.scrollTop, region.scrollHeight, region.clientHeight);
+    const value = axis === "vertical"
+      ? scrollPercent(region.scrollTop, region.scrollHeight, region.clientHeight)
+      : scrollPercent(view.getComputedStyle(region).direction === "rtl" ? -region.scrollLeft : region.scrollLeft, region.scrollWidth, region.clientWidth);
     if (value !== previous) { previous = value; onChange(value); }
   };
   const observer = typeof view.ResizeObserver === "function" ? new view.ResizeObserver(refresh) : null;
+  const directionObserver = axis === "horizontal" && typeof view.MutationObserver === "function" ? new view.MutationObserver(refresh) : null;
   // Observe the region and direct content boxes; refresh explicitly after other layout changes.
   try {
     region.addEventListener("scroll", refresh, {passive:true});
     view.addEventListener("resize", refresh);
     observer?.observe(region);
+    directionObserver?.observe(region,{attributes:true,attributeFilter:["dir","class","style"]});
     for (const child of region.children) observer?.observe(child);
     refresh();
   } catch (error) {
     region.removeEventListener("scroll", refresh);
     view.removeEventListener("resize", refresh);
     observer?.disconnect();
+    directionObserver?.disconnect();
     throw error;
   }
   return Object.freeze({
@@ -236,6 +242,7 @@ export function initScrollPosition(region, {onChange} = {}) {
       region.removeEventListener("scroll", refresh);
       view.removeEventListener("resize", refresh);
       observer?.disconnect();
+    directionObserver?.disconnect();
     }
   });
 }
@@ -300,4 +307,71 @@ export function initAnchoredPopover(trigger, popup, {gap = 8, inset = 8} = {}) {
     refresh();
   } catch (error) { dispose(); throw error; }
   return Object.freeze({refresh,dispose});
+}
+
+/** Bounded, local notification state. Owning product supplies authorized, redacted content.
+ * No transport, persistence, permission checks, or operating-system delivery.
+ */
+export function createNotificationInbox(items = [], {capacity = 100} = {}) {
+  if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 1000) throw new RangeError("Invalid inbox capacity");
+  if (!Array.isArray(items) || items.length > capacity) throw new RangeError("Invalid initial inbox");
+  const entries = new Map();
+  let undoId = null;
+  let disposed = false;
+  function normalize(item) {
+    const {id,title,group,read = false} = item ?? {};
+    if (![id,title,group].every(value => typeof value === "string" && value.trim() && value.length <= 512) ||
+        typeof read !== "boolean") throw new TypeError("Invalid notification");
+    return {id,title,group,read};
+  }
+  for (const item of items) {
+    const entry = normalize(item);
+    if (entries.has(entry.id)) throw new RangeError("Duplicate notification");
+    entries.set(entry.id,entry);
+  }
+  // The single undo slot retains its original position without retaining an archive history.
+  const active = id => !disposed && id !== undoId ? entries.get(id) : undefined;
+  return Object.freeze({
+    snapshot() { return [...entries.values()].filter(item=>item.id!==undoId).map(item=>({...item})); },
+    get unreadCount() { return [...entries.values()].filter(item=>item.id!==undoId && !item.read).length; },
+    get canUndo() { return !disposed && undoId !== null; },
+    add(item) {
+      if (disposed) return false;
+      const entry = normalize(item);
+      if (entries.has(entry.id) || entries.size >= capacity) return false;
+      entries.set(entry.id,entry);
+      return true;
+    },
+    read(id) {
+      const entry = active(id);
+      if (!entry || entry.read) return false;
+      entry.read = true;
+      return true;
+    },
+    markAllRead() {
+      if (disposed) return 0;
+      let changed = 0;
+      for (const entry of entries.values()) {
+        if (entry.id !== undoId && !entry.read) { entry.read = true; changed++; }
+      }
+      return changed;
+    },
+    archive(id) {
+      if (!active(id)) return false;
+      if (undoId !== null) entries.delete(undoId);
+      undoId = id;
+      return true;
+    },
+    undo() {
+      if (disposed || undoId === null) return false;
+      undoId = null;
+      return true;
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      undoId = null;
+      entries.clear();
+    }
+  });
 }

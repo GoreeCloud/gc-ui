@@ -15,6 +15,15 @@
 <label>Appearance <select id="appearance" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label> <label class="feedback-material-option"><input type="checkbox" id="solid-overlays"> Reduce transparency</label></header>
 <section><h2>Native scrolling</h2><div class="specimens" id="scroll-examples"></div>
 <h3>Horizontal timeline</h3><div class="gc-feedback-scroll gc-feedback-scroll--horizontal sample-horizontal" tabindex="0" role="region" aria-label="Sample timeline"><span>January</span><span>February</span><span>March</span><span>April</span><span>May</span><span>June</span><span>July</span><span>August</span><span>September</span><span>October</span><span>November</span><span>December</span></div>
+<h3>Bidirectional workspace</h3><p>Scroll this local sheet horizontally and vertically. Position is measured separately on each axis.</p>
+<div class="feedback-axis-readouts"><label>Horizontal <meter id="axis-x" min="0" max="100" value="0"></meter><span id="axis-x-value">0%</span></label><label>Vertical <meter id="axis-y" min="0" max="100" value="0"></meter><span id="axis-y-value">0%</span></label></div>
+<div id="axis-workspace" class="gc-feedback-scroll feedback-axis-workspace" tabindex="0" role="region" aria-label="Two-axis sample workspace"><table class="feedback-axis-table"><caption>Sample review schedule</caption><thead><tr><th scope="col">Area</th><th scope="col">Monday</th><th scope="col">Tuesday</th><th scope="col">Wednesday</th><th scope="col">Thursday</th><th scope="col">Friday</th></tr></thead><tbody>
+<tr><th scope="row">Documents</th><td>Review</td><td>Draft</td><td>Review</td><td>Revise</td><td>Archive</td></tr>
+<tr><th scope="row">Photos</th><td>Sort</td><td>Review</td><td>Organize</td><td>Review</td><td>Archive</td></tr>
+<tr><th scope="row">Workspace</th><td>Plan</td><td>Review</td><td>Draft</td><td>Revise</td><td>Review</td></tr>
+<tr><th scope="row">Accessibility</th><td>Inspect</td><td>Review</td><td>Test</td><td>Revise</td><td>Review</td></tr>
+<tr><th scope="row">Reference</th><td>Collect</td><td>Review</td><td>Draft</td><td>Revise</td><td>Archive</td></tr>
+</tbody></table></div>
 <h3>Document position</h3><div class="feedback-header-line"><span id="position-label">Scroll position</span><span id="position-value">0%</span></div><meter id="position-meter" min="0" max="100" value="0" aria-labelledby="position-label"></meter>
 <div class="actions"><button type="button" class="gc-button gc-button--quiet" data-jump="overview">Overview</button><button type="button" class="gc-button gc-button--quiet" data-jump="details">Details</button><button type="button" class="gc-button gc-button--quiet" data-jump="summary">Summary</button></div>
 <div class="feedback-document gc-feedback-scroll gc-feedback-scroll--reserved" id="sample-document" tabindex="0" role="region" aria-label="Sample document">
@@ -30,7 +39,7 @@
 <dialog id="confirm-dialog" class="sample-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">Clear sample selections?</h2><p>This only resets the review checkboxes on this page.</p><form method="dialog" class="actions"><button class="gc-button" value="cancel" autofocus>Keep selections</button><button class="gc-button" value="clear">Clear selections</button></form></dialog>
 </section>
 <section id="inbox-section"><h2 id="inbox-heading" tabindex="-1">Notification activity</h2><p>Local inbox · grouped by purpose. Archive any item and undo the last archive here.</p>
-<div class="feedback-inbox-header"><strong>Workspace activity</strong><span id="inbox-count"></span></div>
+<div class="feedback-inbox-header"><strong>Workspace activity</strong><span id="inbox-count"></span><button type="button" class="gc-button gc-button--quiet" id="mark-all-read">Mark all read</button></div>
 <div id="inbox-list"></div>
 <div class="feedback-action-strip"><span id="inbox-status" role="status">No changes yet.</span><button class="gc-button gc-button--quiet" id="undo-archive" type="button" disabled>Undo archive</button></div>
 <button class="gc-button gc-button--quiet" id="sheet-trigger" type="button">Notification details</button>

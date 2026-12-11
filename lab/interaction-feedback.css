@@ -116,3 +116,11 @@
     -webkit-backdrop-filter:none;
   }
 }
+.feedback-axis-readouts { display:flex; flex-wrap:wrap; gap:var(--gc-space-3); margin-block:var(--gc-space-2); }
+.feedback-axis-readouts label { display:flex; flex:1 1 12rem; align-items:center; gap:var(--gc-space-2); font-variant-numeric:tabular-nums; }
+.feedback-axis-readouts meter { flex:1; min-inline-size:3rem; }
+.feedback-axis-workspace { block-size:10rem; border-block:1px solid var(--gc-outline-soft); margin-block:var(--gc-space-3); }
+.feedback-axis-table { border-collapse:collapse; min-inline-size:72rem; text-align:start; }
+.feedback-axis-table caption { text-align:start; padding:var(--gc-space-2); }
+.feedback-axis-table th,.feedback-axis-table td { text-align:start; padding:var(--gc-space-3); border-block-end:1px solid var(--gc-outline-soft); }
+.feedback-axis-table thead th { position:sticky; inset-block-start:0; background:var(--gc-surface); }

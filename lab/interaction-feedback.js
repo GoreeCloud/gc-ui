@@ -1,6 +1,6 @@
-import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback, readTextStream, initScrollPosition, initAnchoredPopover } from "../src/feedback.js";
+import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback, readTextStream, initScrollPosition, initAnchoredPopover, createNotificationInbox } from "../src/feedback.js";
 import { defineCustomElements, openDialog, toast } from "../src/index.js";
-import { createLocalInbox, reviewProgress } from "./feedback-lifecycle.js";
+import { reviewProgress } from "./feedback-lifecycle.js";
 defineCustomElements();
 const byId = id => document.getElementById(id);
 byId("appearance").addEventListener("change", event => { document.documentElement.dataset.gcTheme = event.target.value; });
@@ -63,7 +63,7 @@ trigger.addEventListener("click",() => {
   currentNotice.querySelector("button").addEventListener("click",() => trigger.focus());
 });
 
-const inbox = createLocalInbox([
+const inbox = createNotificationInbox([
   {id:"review", title:"Review checklist available", group:"Workspace"},
   {id:"notes", title:"Reference notes available", group:"Workspace"},
   {id:"privacy", title:"Local preview only", group:"System"}
@@ -76,7 +76,8 @@ function renderInbox(focusId) {
   byId("inbox-count").replaceChildren(...(count ? [count] : []));
   byId("undo-archive").disabled = !inbox.canUndo;
   byId("sheet-summary").textContent = entries.length + " active local notices.";
-  const unread = entries.filter(item => !item.read).length;
+  const unread = inbox.unreadCount;
+  byId("mark-all-read").disabled = unread === 0;
   const centerCount = createCountBadge({count:unread,scope:"unread local notices"});
   byId("center-count").replaceChildren(...(centerCount ? [centerCount] : []));
   byId("center-summary").textContent = unread + " unread · " + entries.length + " active";
@@ -139,6 +140,12 @@ function renderInbox(focusId) {
   }
 }
 renderInbox();
+byId("mark-all-read").addEventListener("click",()=>{
+  const changed = inbox.markAllRead();
+  byId("inbox-status").textContent = changed + " notices marked read.";
+  renderInbox();
+  (byId("inbox-list").querySelector("button:not(:disabled)") || byId("sheet-trigger")).focus();
+});
 byId("undo-archive").addEventListener("click", () => {
   if (inbox.undo()) {
     byId("inbox-status").textContent = "Last archived notice restored.";
@@ -199,6 +206,11 @@ byId("center-inbox").addEventListener("click",() => {
   byId("inbox-heading").focus();
 });
 
+const axisWorkspace = byId("axis-workspace");
+const axisControllers = [["horizontal","x"],["vertical","y"]].map(([axis,key])=>initScrollPosition(axisWorkspace,{axis,onChange(value){
+  byId("axis-"+key).value = value;
+  byId("axis-"+key+"-value").textContent = value+"%";
+}}));
 const sampleDocument = byId("sample-document");
 const positionController = initScrollPosition(sampleDocument,{onChange(value) {
   byId("position-meter").value = value;
@@ -287,6 +299,8 @@ window.addEventListener("pagehide",event=>{
   if(event.persisted) return;
   centerController.dispose();
   positionController.dispose();
+  axisControllers.forEach(controller=>controller.dispose());
+  inbox.dispose();
   activeLoad?.abort();
   transfer?.abort();
 });

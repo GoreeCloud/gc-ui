@@ -64,6 +64,15 @@ for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['deskt
  await page.waitForTimeout(550);
  assert.match(await page.locator('#load-content').textContent(),/Local workspace reference/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const axis=page.locator('#axis-workspace');
+ await axis.evaluate(el=>{el.scrollLeft=el.scrollWidth;el.scrollTop=el.scrollHeight;});
+ await page.waitForFunction(()=>document.querySelector('#axis-x').value===100 && document.querySelector('#axis-y').value===100);
+ await axis.evaluate(el=>{el.dir='rtl';el.scrollLeft=0;el.scrollTop=0;});
+ await page.waitForFunction(()=>document.querySelector('#axis-x').value===0 && document.querySelector('#axis-y').value===0);
+ await axis.evaluate(el=>{el.scrollLeft=-el.scrollWidth;});
+ await page.waitForFunction(()=>document.querySelector('#axis-x').value===100);
+ await axis.evaluate(el=>{el.dir='ltr';el.scrollLeft=0;});
+ await page.waitForFunction(()=>document.querySelector('#axis-x').value===0);
  await page.getByRole('button',{name:'Summary',exact:true}).click();
  await page.waitForFunction(()=>Number(document.querySelector('#position-meter').value)>0);
  assert.equal(await page.evaluate(()=>document.activeElement.id),'sample-document');
@@ -89,6 +98,11 @@ for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['deskt
  await page.locator('#center-trigger').click();
  await page.locator('#center-inbox').click();
  assert.equal(await page.evaluate(()=>document.activeElement.id),'inbox-heading');
+ await page.locator('#mark-all-read').click();
+ assert.equal(await page.locator('#inbox-count .gc-count-badge').count(),0);
+ assert.equal(await page.locator('#center-count .gc-count-badge').count(),0);
+ assert.equal(await page.locator('#mark-all-read').isDisabled(),true);
+ assert.match(await page.locator('#center-summary').textContent(),/0 unread/);
  await page.route('**/feedback-stream-guide.txt',route=>{setTimeout(()=>route.fulfill({body:'Delayed specimen'}).catch(()=>{}),500);});
  await page.locator('#start-transfer').click();
  await page.locator('#cancel-transfer').click();

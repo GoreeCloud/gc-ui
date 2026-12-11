@@ -44,3 +44,14 @@ test("setup failure rolls back scroll observation",()=>{
   assert.throws(()=>initScrollPosition(region,{onChange(){throw Error("callback failure");}}),/callback failure/);
   assert.equal(observers[0].disconnected,true);
 });
+test("horizontal observation normalizes RTL scroll origin and overscroll",()=>{
+  const {view,region}=fixture(), values=[];
+  Object.assign(region,{scrollLeft:0,scrollWidth:500,clientWidth:100});
+  view.getComputedStyle=()=>({direction:"rtl"});
+  const controller=initScrollPosition(region,{axis:"horizontal",onChange:v=>values.push(v)});
+  region.scrollLeft=-200;controller.refresh();
+  region.scrollLeft=-500;controller.refresh();
+  assert.deepEqual(values,[0,50,100]);
+  controller.dispose();
+  assert.throws(()=>initScrollPosition(region,{axis:"diagonal",onChange(){}}));
+});

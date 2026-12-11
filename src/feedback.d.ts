@@ -58,6 +58,7 @@ export interface GcFeedbackController {
 }
 export declare function initScrollPosition(region: HTMLElement, options: {
   onChange: (percent: number) => void;
+  axis?: "vertical" | "horizontal";
 }): GcFeedbackController;
 export declare function anchoredPopoverPosition(anchor: Pick<DOMRect, "left" | "right" | "top" | "bottom">,
   popup: {width: number; height: number}, viewport: {width: number; height: number},
@@ -65,3 +66,24 @@ export declare function anchoredPopoverPosition(anchor: Pick<DOMRect, "left" | "
 export declare function initAnchoredPopover(trigger: HTMLElement, popup: HTMLElement, options?: {
   gap?: number; inset?: number;
 }): GcFeedbackController;
+export interface GcNotificationItem {
+  id: string;
+  title: string;
+  group: string;
+  read?: boolean;
+}
+export interface GcNotificationInbox {
+  snapshot(): Array<Required<GcNotificationItem>>;
+  readonly unreadCount: number;
+  readonly canUndo: boolean;
+  add(item: GcNotificationItem): boolean;
+  read(id: string): boolean;
+  markAllRead(): number;
+  archive(id: string): boolean;
+  undo(): boolean;
+  dispose(): void;
+}
+/** In-memory, bounded advanced preview; caller owns authorization, persistence and delivery. */
+export declare function createNotificationInbox(items?: GcNotificationItem[], options?: {
+  capacity?: number;
+}): GcNotificationInbox;
