@@ -89,3 +89,27 @@ manifest, debug signature and SHA-256 checks and uploads short-lived
 source-bound debug evidence for explicitly authorized emulator QA. Local
 mock and source-contract tests are not evidence that the new APK has run.
 The previous November runtime record remains historical evidence only.
+
+### Verified emulator receipt — initial PR #254 source
+
+- PR head: 6258d802f224fa6218179d66af9d32106c755f39.
+- Hosted source-interop run: 48859243817; artifact 16562157238.
+- Recorded synthetic checkout: dbbf06ed9200e25ec9f7d0c35deed47b4fc469a1.
+  Its Git tree was independently matched to the PR head tree.
+- APK SHA-256: 34658cf6d626dcf7e90a825ac3b0ce55a031890921e03c98c270126014bd163c.
+- Independently checked SHA-256, debug signature, exact dev package and
+  version, allowed AndroidX permission; the hosted job also verified its
+  signature protection. Fresh install only on verified QEMU API 36
+  emulator-5554 (GoreeCloud_AndroidPreview_API36), 1080x2340, density 440,
+  light mode. No existing fixture was replaced.
+- Actual smoke exit 0: 0→1→2→3→0, visible measured counts and task
+  status, enabled fixture-owned buttons, completion and reset.
+- Reset screenshot inspected: content was readable and unclipped, but
+  system status-bar icons had low contrast against the light background,
+  and the enclosing generic panel was visually oversized. This is NOT
+  independent premium visual acceptance.
+- Follow-up source correction: Activity enableEdgeToEdge before setContent,
+  retained safeDrawingPadding, divider-separated content without the panel.
+  This requires a new hosted build and runtime screenshot audit.
+- Evidence is for the original APK only; no physical device, TalkBack,
+  production consumer, iOS runtime or Stable release claim.
