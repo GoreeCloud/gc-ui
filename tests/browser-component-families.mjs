@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 export async function verifyComponentFamilies({browser,base,directory,join}){
  for(const [width,height,theme,forcedColors] of [[1440,900,"light",false],[390,844,"dark",false],[320,760,"light",true]]){
   await browser.setViewport(width,height,{dark:theme==="dark",forcedColors,reducedMotion:true});
-  for(const family of ["buttons","composers","search","menus","styles"]){
+  for(const family of ["buttons","composers","search","menus","styles","toolbars"]){
    await browser.navigate(base+"/lab/component-families.html?family="+family+"&theme="+theme);
    assert.equal(await browser.evaluate(`(async()=>{for(let i=0;i<60;i++){if(document.body.dataset.familyReady)return true;await new Promise(r=>setTimeout(r,50));}return false})()`),true);
    const state=JSON.parse(await browser.evaluate(`JSON.stringify({width:document.documentElement.scrollWidth,viewport:innerWidth,examples:document.querySelectorAll(".example").length,cards:document.querySelectorAll(".gc-card").length,targets:[...document.querySelectorAll("#work button")].filter(b=>b.getBoundingClientRect().width>0).map(b=>[b.getBoundingClientRect().width,b.getBoundingClientRect().height])})`));
@@ -66,6 +66,15 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
     assert.equal(await browser.evaluate('document.activeElement.dataset.action'),"Restore");
     await browser.pressFamilyKey("Enter");
     assert.equal(await browser.evaluate('document.querySelector(".gc-context-target").textContent.includes("Active")'),true);
+   }else if(family==="toolbars"){
+    assert.equal(await browser.evaluate(`(()=>{const b=document.querySelector(".gc-family-toolbar--inline"),t=document.querySelector('[aria-label="Toolbar sample document"]');b.querySelector("button").click();const added=t.value.includes("New section");b.querySelectorAll("button")[1].click();return added&&t.value==="Project brief"})()`),true);
+    await browser.evaluate('document.querySelector(".gc-family-toolbar--floating button").focus()');
+    await browser.pressFamilyKey("ArrowRight");
+    assert.equal(await browser.evaluate('document.querySelector(".local-view").dataset.view'),"grid");
+    assert.equal(await browser.evaluate(`(()=>{const list=document.querySelector(".gc-toolbar-selection"),bar=document.querySelector(".gc-family-toolbar--contextual");list.querySelector("input").click();return bar.textContent.includes("1 selected")&&!bar.querySelector("button").disabled})()`),true);
+    await browser.evaluate('document.querySelector(".gc-family-toolbar--contextual").scrollIntoView({block:"center",behavior:"instant"})');
+    await browser.screenshot(join(directory,"gc-ui-families-toolbar-selection-"+width+".png"));
+    assert.equal(await browser.evaluate(`(()=>{const bar=document.querySelector(".gc-family-toolbar--contextual");bar.querySelector("button").click();return document.querySelector(".gc-toolbar-selection").textContent.includes("Archived")&&bar.querySelector("button").disabled})()`),true);
    }else {
     await browser.evaluate('document.querySelector(".gc-family-material--lens").scrollIntoView({block:"center",behavior:"instant"})');
     await browser.screenshot(join(directory,"gc-ui-families-style-lens-"+width+".png"));
@@ -75,13 +84,13 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
  }
  // Direction and enlarged text stress; native controls stay reachable.
  await browser.setViewport(390,844,{dark:true,reducedMotion:true});
- for(const family of ["buttons","composers","search","menus","styles"]){
+ for(const family of ["buttons","composers","search","menus","styles","toolbars"]){
   await browser.navigate(base+"/lab/component-families.html?family="+family+"&theme=dark");
   assert.equal(await browser.evaluate(`(async()=>{for(let i=0;i<60;i++){if(document.body.dataset.familyReady)return true;await new Promise(r=>setTimeout(r,50));}return false})()`),true);
   const result=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const root=document.documentElement;root.dir="rtl";root.style.fontSize="200%";root.dataset.gcTransparency="reduce";const buttons=[...document.querySelectorAll("#work button")].filter(b=>b.getBoundingClientRect().width>0);return {width:root.scrollWidth,viewport:root.clientWidth,targets:buttons.map(b=>{const r=b.getBoundingClientRect();return [r.width,r.height,r.left,r.right]}),direction:getComputedStyle(document.querySelector("#work")).direction}})())`));
   assert.equal(result.direction,"rtl");
   assert.ok(result.width<=391&&result.targets.every(([w,h,l,r])=>w>=44&&h>=44&&l>=-1&&r<=391),JSON.stringify({family,result}));
-  const selector={buttons:".gc-split-action",composers:".gc-composer-family--note",search:".gc-search-family--scoped",menus:".gc-context-target",styles:".gc-family-material--lens"}[family];
+  const selector={buttons:".gc-split-action",composers:".gc-composer-family--note",search:".gc-search-family--scoped",menus:".gc-context-target",styles:".gc-family-material--lens",toolbars:".gc-family-toolbar--floating"}[family];
   await new Promise(r=>setTimeout(r,300));
   await browser.evaluate('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"start",behavior:"instant"})');
   await new Promise(r=>setTimeout(r,250));

@@ -74,3 +74,14 @@
 .gc-composer-format > button:first-child { font-weight:750; }
 .gc-composer-format > button:nth-child(2) { font-style:italic; }
 .gc-composer-format > button:nth-child(3) { font-family:monospace; }
+
+/* Purpose-specific toolbar surfaces, separate from destination navigation. */
+.gc-family-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-1); max-inline-size:100%; min-inline-size:0; padding:var(--gc-space-1); border-radius:var(--gc-radius-md); }
+.gc-family-toolbar--inline { border-block-end:1px solid var(--gc-outline-soft); }
+.gc-family-toolbar--floating { inline-size:fit-content; background:var(--gc-surface); border:1px solid var(--gc-outline-soft); box-shadow:var(--gc-shadow-1); border-radius:var(--gc-radius-lg); }
+.gc-family-toolbar--contextual { background:var(--gc-surface-tonal); }
+.gc-family-toolbar--contextual > span { padding-inline:var(--gc-space-2); overflow-wrap:anywhere; }
+.gc-toolbar-selection { inline-size:100%; }
+.gc-toolbar-selection__row { display:flex; align-items:center; gap:var(--gc-space-2); min-block-size:44px; padding:var(--gc-space-1); border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; cursor:pointer; }
+.gc-toolbar-selection__row input { inline-size:22px; block-size:22px; flex:none; }
+@media(forced-colors:active){.gc-family-toolbar { border:1px solid CanvasText; box-shadow:none; }}

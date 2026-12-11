@@ -29,3 +29,5 @@ header h1 { margin-block:var(--gc-space-1) var(--gc-space-2); } header p { margi
 .gc-composer-family--prompt textarea { min-block-size:6rem; }
 .gc-composer-family--note textarea { background:var(--gc-surface); }
 .gc-search-family input::placeholder { color:var(--gc-text-soft); opacity:1; }
+
+.local-action-stack > textarea { inline-size:100%; min-inline-size:0; }

@@ -1,9 +1,9 @@
-import { defineCustomElements } from "../src/index.js";
+import { defineCustomElements, initToggleGroup } from "../src/index.js";
 import { createAttachmentSelection } from "../src/attachment-selection.js";
 import { initActionMenu } from "../src/menu.js";
 defineCustomElements();
 const params=new URLSearchParams(location.search);
-const families=["buttons","composers","search","menus","styles"];
+const families=["buttons","composers","search","menus","styles","toolbars"];
 const family=families.includes(params.get("family"))?params.get("family"):"buttons";
 document.querySelector("#family").value=family;
 document.querySelector("#theme").value=document.documentElement.dataset.gcTheme;
@@ -13,7 +13,7 @@ const icon=name=>{const n=el("gc-icon");n.setAttribute("name",name);n.setAttribu
 const button=(label,classes="",glyph)=>{const b=el("button","gc-button gc-family-button "+classes);b.type="button";if(glyph)b.append(icon(glyph));if(label)b.append(el("span","",label));return b};
 const announce=text=>{status.textContent=text};
 function example(title,desc,control){const section=el("section","example");const label=el("div");label.append(el("h3","gc-heading",title),el("p","gc-support",desc));section.append(label,control);work.append(section)}
-const titles={buttons:"Action hierarchy",composers:"Writing and creation",search:"Find and filter",menus:"Contextual actions",styles:"Semantic materials"};
+const titles={buttons:"Action hierarchy",composers:"Writing and creation",search:"Find and filter",menus:"Contextual actions",styles:"Semantic materials",toolbars:"Workspace toolbars"};
 document.querySelector("#section-title").textContent=titles[family];
 function actionMenu(trigger,menu,onSelect){
  if(typeof menu.showPopover==="function")return initActionMenu(trigger,menu,{onSelect});
@@ -152,5 +152,32 @@ if(family==="styles"){
  for(const [kind,title,desc] of [["solid","Solid","Primary readable surface"],["tonal","Tonal","Secondary emphasis"],["outline","Outline","Boundaries without added elevation"],["quiet","Quiet","Low emphasis on the canvas"],["lens","Lens","Selective translucent depth with opaque fallback"]]){
   const control=el("div","gc-family-material gc-family-material--"+kind);const b=button("Inspect material","gc-button--quiet","info");b.onclick=()=>{const computed=getComputedStyle(control);announce(title+" material selected: "+computed.backgroundColor+"; backdrop "+computed.backdropFilter+".")};control.append(b);example(title,desc,control);
  }
+}
+if(family==="toolbars"){
+ const inline=el("div","local-action-stack"),bar=el("div","gc-family-toolbar gc-family-toolbar--inline");
+ bar.setAttribute("role","group");bar.setAttribute("aria-label","Document tools");
+ const editor=el("textarea","gc-textarea");editor.setAttribute("aria-label","Toolbar sample document");editor.rows=3;editor.value="Project brief";
+ const undo=button("Undo","gc-button--quiet","arrowLeft"),append=button("Add line","gc-button--quiet","plus");
+ let history=[];undo.disabled=true;
+ append.onclick=()=>{history.push(editor.value);editor.value+="\nNew section";undo.disabled=false;editor.focus();announce("Section added locally.")};
+ undo.onclick=()=>{if(!history.length)return;editor.value=history.pop();undo.disabled=!history.length;editor.focus();announce("Last addition undone.")};
+ editor.addEventListener("input",()=>{history=[];undo.disabled=true});
+ bar.append(append,undo);inline.append(bar,editor);example("Inline document toolbar","Document editing without a separate floating surface.",inline);
+ const float=el("div","local-action-stack"),dock=el("div","gc-family-toolbar gc-family-toolbar--floating");
+ dock.setAttribute("role","toolbar");dock.setAttribute("aria-label","Workspace view");
+ const items=el("ul","local-view");for(const name of ["Project brief","Design notes","Release checklist"])items.append(el("li","",name));
+ for(const [name,glyph] of [["List","list"],["Grid","grid"]]){const b=button(name,"gc-button--quiet gc-family-button--pill",glyph);b.setAttribute("aria-pressed",String(name==="List"));dock.append(b)}
+ initToggleGroup(dock,{onChange:b=>{items.dataset.view=b.textContent.toLowerCase();announce(b.textContent+" workspace view selected.")}});
+ float.append(dock,items);example("Floating view toolbar","Compact, inset toolbar with roving keyboard focus.",float);
+ const context=el("div","local-action-stack"),selection=el("div","gc-family-toolbar gc-family-toolbar--contextual"),list=el("div","gc-toolbar-selection");
+ selection.setAttribute("role","group");selection.setAttribute("aria-label","Selection actions");
+ const count=el("span","gc-support","0 selected"),archive=button("Archive selected","gc-family-button--pill","folder"),clear=button("Clear","gc-button--quiet","close");
+ selection.append(count,archive,clear);
+ for(const name of ["Release notes","Design reference","Project brief"]){const label=el("label","gc-toolbar-selection__row");const check=el("input");check.type="checkbox";check.setAttribute("aria-label","Select "+name);label.append(check,el("span","",name));list.append(label)}
+ const update=()=>{const checked=list.querySelectorAll("input:checked");count.textContent=checked.length+" selected";archive.disabled=clear.disabled=!checked.length};
+ list.addEventListener("change",update);
+ clear.onclick=()=>{for(const c of list.querySelectorAll("input"))c.checked=false;update();list.querySelector("input:not(:disabled)")?.focus()};
+ archive.onclick=()=>{const checked=[...list.querySelectorAll("input:checked")];for(const c of checked){c.checked=false;c.disabled=true;c.parentElement.querySelector("span").textContent+=" · Archived"}update();list.querySelector("input:not(:disabled)")?.focus();announce(checked.length+" sample items archived locally.")};
+ update();context.append(selection,list);example("Contextual selection toolbar","Batch actions reflect the current selection; no external changes.",context);
 }
 document.body.dataset.familyReady="true";

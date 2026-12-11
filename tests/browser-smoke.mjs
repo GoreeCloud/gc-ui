@@ -206,10 +206,10 @@ async function startBrowser() {
     };
     return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
       pressFamilyKey: async key => {
-        const keys={ArrowDown:40,Escape:27,Enter:13};
+        const keys={ArrowDown:40,ArrowRight:39,ArrowLeft:37,Escape:27,Enter:13};
         if(!Object.hasOwn(keys,key))throw new Error("Unsupported family key");
         const event={key,code:key,windowsVirtualKeyCode:keys[key],nativeVirtualKeyCode:keys[key]};
-        await command("Input.dispatchKeyEvent",{type:"rawKeyDown",...event});
+        await command("Input.dispatchKeyEvent",{type:key==="Enter"?"keyDown":"rawKeyDown",...event,...(key==="Enter"?{text:"\r",unmodifiedText:"\r"}:{})});
         await command("Input.dispatchKeyEvent",{type:"keyUp",...event});
       },
       dispatchHorizontalWheel:async(x,y,deltaX)=>{

@@ -14,10 +14,10 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const shaPattern=/^[a-f0-9]{40}$/;
 const signature=Buffer.from("89504e470d0a1a0a","hex");
 const familyViewports=Object.fromEntries(
- ["buttons","composers","search","menus","styles","menu-open","composer-email","composer-note","search-scoped","menu-descriptive","menu-grouped","style-lens","split-open","composer-media","composer-reply","context-open"].flatMap(family=>
+ ["buttons","composers","search","menus","styles","menu-open","composer-email","composer-note","search-scoped","menu-descriptive","menu-grouped","style-lens","split-open","composer-media","composer-reply","context-open","toolbars","toolbar-selection"].flatMap(family=>
  [[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-families-"+family+"-"+w+".png",[w,h]]))
 );
-const stressFrames=Object.fromEntries(["buttons","composers","search","menus","styles"].map(f=>["gc-ui-families-rtl-"+f+".png",[390,844]]));
+const stressFrames=Object.fromEntries(["buttons","composers","search","menus","styles","toolbars"].map(f=>["gc-ui-families-rtl-"+f+".png",[390,844]]));
 const important=Object.freeze({
  ...stressFrames,
  ...familyViewports,
