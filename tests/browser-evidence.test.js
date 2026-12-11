@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { pngReceipt,verifyScreenshotManifest } from "../scripts/record-browser-evidence.mjs";
+import { pngReceipt,verifyScreenshotManifest,MAX_SCREENSHOTS,MAX_SCREENSHOT_BYTES,MAX_ARCHIVE_BYTES } from "../scripts/record-browser-evidence.mjs";
 const signature=Buffer.from("89504e470d0a1a0a","hex");
 const png=(width,height)=>{const b=Buffer.alloc(10200);signature.copy(b,0);b.writeUInt32BE(13,8);b.write("IHDR",12,"ascii");b.writeUInt32BE(width,16);b.writeUInt32BE(height,20);return b;};
 const sha="540c3e049048e08edc7aec316b059cf02534f342";
@@ -9,7 +9,7 @@ const familyFrames=Object.fromEntries(["buttons","composers","search","menus","s
 Object.assign(familyFrames,Object.fromEntries(["buttons","composers","search","menus","styles","toolbars"].map(f=>["gc-ui-families-rtl-"+f+".png",[390,844]])));
 const navFrames=Object.fromEntries(["top","segmented","inline","stacked","path","rail","viewport","window"].flatMap(p=>[[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-nav-"+p+"-"+w+".png",[w,h]])));
 Object.assign(navFrames,Object.fromEntries(["top","segmented","inline","stacked","path","rail","viewport","window"].map(p=>["gc-ui-nav-rtl-text-"+p+".png",[p==="rail"?820:390,900]])));
-const workspaceFrames=Object.fromEntries([[1440,900],[390,844],[320,760]].flatMap(([w,h])=>[["gc-ui-workspace-"+w+".png",[w,h]],["gc-ui-workspace-selected-"+w+".png",[w,h]]]));workspaceFrames["gc-ui-workspace-rtl.png"]=[390,844];
+const workspaceFrames=Object.fromEntries([[1440,900],[390,844],[320,760]].flatMap(([w,h])=>[["gc-ui-workspace-"+w+".png",[w,h]],["gc-ui-workspace-selected-"+w+".png",[w,h]]]));workspaceFrames["gc-ui-workspace-rtl.png"]=[390,844];workspaceFrames["gc-ui-workspace-empty-390.png"]=[390,844];workspaceFrames["gc-ui-workspace-selected-rtl.png"]=[390,844];
 const contentFirst={"gc-ui-content-first-320-light-browse.png":[320,844],"gc-ui-content-first-320-light-selected.png":[320,844],"gc-ui-content-first-390-light-browse.png":[390,844],"gc-ui-content-first-390-light-selected.png":[390,844],"gc-ui-content-first-390-dark-browse.png":[390,844],"gc-ui-content-first-390-dark-selected.png":[390,844],"gc-ui-content-first-900-dark-browse.png":[900,844],"gc-ui-content-first-900-dark-selected.png":[900,844],"gc-ui-content-first-1440-light-browse.png":[1440,844],"gc-ui-content-first-1440-light-selected.png":[1440,844],"gc-ui-content-first-1440-dark-browse.png":[1440,844],"gc-ui-content-first-1440-dark-selected.png":[1440,844]};
 test("browser QA screenshot receipts hash real PNG bytes and validate reference pixel dimensions",()=>{
  const x=pngReceipt("gc-ui-light-desktop.png",png(1440,900));
@@ -28,6 +28,14 @@ test("manifest requires exact source, actual Chromium version, baseline frames a
  const files=names.map((name,i)=>pngReceipt(name,i===0?png(1440,900):i===1?png(390,844):i===2?png(320,760):png(...(contentFirst[name]??familyFrames[name]??navFrames[name]??workspaceFrames[name]??[390,844]))));
  const scope={sourceSha:sha,browserVersion:"Chromium 141.0.7000.0",files};
  assert.equal(verifyScreenshotManifest(scope),true);
+ const expanded=[...files,...Array.from({length:MAX_SCREENSHOTS-files.length},(_,i)=>({...files[0],name:"gc-ui-expanded-"+i+".png"}))];
+ assert.equal(expanded.length,320);
+ assert.equal(verifyScreenshotManifest({...scope,files:expanded}),true);
+ assert.throws(()=>verifyScreenshotManifest({...scope,files:[...expanded,{...files[0],name:"gc-ui-over-limit.png"}]}),/bounded limit/);
+ assert.throws(()=>verifyScreenshotManifest({...scope,files:files.map(f=>({...f,bytes:MAX_SCREENSHOT_BYTES}))}),/byte budget/);
+ assert.throws(()=>verifyScreenshotManifest({...scope,files:files.map((f,i)=>i?f:{...f,bytes:MAX_SCREENSHOT_BYTES+1})}),/size metadata/);
+ assert.throws(()=>verifyScreenshotManifest({...scope,files:files.map((f,i)=>i?f:{...f,width:100})}),/viewport/);
+ assert.equal(MAX_ARCHIVE_BYTES,256*1024*1024);
  assert.throws(()=>verifyScreenshotManifest({...scope,sourceSha:"wrong"}),/Source commit/);
  assert.throws(()=>verifyScreenshotManifest({...scope,browserVersion:"unknown"}),/Browser version/);
  assert.throws(()=>verifyScreenshotManifest({...scope,files:files.slice(0,3)}),/coverage floor/);

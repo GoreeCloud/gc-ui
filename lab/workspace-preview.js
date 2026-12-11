@@ -1,13 +1,23 @@
 import {defineCustomElements,initActionMenu,initToggleGroup} from "../src/index.js";
 defineCustomElements();
-const params=new URLSearchParams(location.search),theme=document.documentElement.dataset.gcTheme;
+const params=new URLSearchParams(location.search);
+let theme=document.documentElement.dataset.gcTheme;
 const routes=[["files","Files","folder"],["recent","Recent","clock"],["archive","Archive","folder"]];
 let current=routes.find(r=>r[0]===params.get("view"))??routes[0];
 const $=s=>document.querySelector(s),make=(tag,cls="",text="")=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n};
 const glyph=name=>{const n=make("gc-icon");n.setAttribute("name",name);n.setAttribute("aria-hidden","true");return n};
 const url=view=>"?"+new URLSearchParams({view,theme});
 for(const [id,label,icon] of routes){const a=make("a");a.href=url(id);a.dataset.view=id;if(id===current[0])a.setAttribute("aria-current","page");a.append(glyph(icon),make("span","",label));$("#destinations").append(a)}
-$("#destination").textContent=current[1];$("#appearance").href="?"+new URLSearchParams({view:current[0],theme:theme==="dark"?"light":"dark"});$("#appearance").textContent=theme==="dark"?"Light appearance":"Dark appearance";
+$("#destination").textContent=current[1];
+function setAppearance(mode,writeHistory=true){
+ theme=mode==="dark"?"dark":"light";
+ document.documentElement.dataset.gcTheme=theme;
+ $("#appearance").textContent=theme==="dark"?"Light appearance":"Dark appearance";
+ for(const a of $("#destinations").querySelectorAll("a"))a.href=url(a.dataset.view);
+ if(writeHistory)history.replaceState(null,"",url(current[0]));
+}
+setAppearance(theme,false);
+$("#appearance").onclick=()=>setAppearance(theme==="dark"?"light":"dark");
 const records=[
  {id:"brief",name:"Project brief",type:"Planning document",description:"Objectives and constraints for the next workspace increment.",recent:true,archived:false,note:""},
  {id:"design",name:"Design reference",type:"Design document",description:"Interaction requirements and component selection.",recent:true,archived:false,note:""},
@@ -18,10 +28,15 @@ let selected=null,last=null,composing=false;
 const list=$("#documents"),query=$("#query"),draft=$("#draft"),status=$("#status"),details=$("#details"),undo=$("#undo");
 const visible=()=>records.filter(r=>(current[0]==="archive"?r.archived:!r.archived&&(current[0]!=="recent"||r.recent))&&r.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()));
 const announce=t=>status.textContent=t;
+const mobile=matchMedia("(max-width:760px)");
+const back=$("#back-results");
+const focusResults=()=>{(selected&&list.querySelector('[data-id="'+selected.id+'"]')||query).focus()};
+back.onclick=focusResults;
+mobile.addEventListener("change",()=>{if(!mobile.matches&&document.activeElement===back)focusResults()});
 function selectRoute(id,writeHistory=true){
  const route=routes.find(r=>r[0]===id);if(!route)return;
  if(writeHistory&&current!==route)history.pushState(null,"",url(id));
- current=route;$("#destination").textContent=route[1];$("#appearance").href="?"+new URLSearchParams({view:id,theme:theme==="dark"?"light":"dark"});
+ current=route;$("#destination").textContent=route[1];
  for(const a of $("#destinations").querySelectorAll("a")){if(a.dataset.view===id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
  query.value="";composing=false;inspect(visible()[0]);render();announce(route[1]+" · local workspace");
 }
@@ -29,9 +44,13 @@ $("#destinations").addEventListener("click",e=>{
  const a=e.target.closest("a[data-view]");if(!a||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();selectRoute(a.dataset.view);
 });
-addEventListener("popstate",()=>selectRoute(new URLSearchParams(location.search).get("view")??"files",false));
+addEventListener("popstate",()=>{
+ const route=new URLSearchParams(location.search);
+ setAppearance(route.get("theme"),false);
+ selectRoute(route.get("view")??"files",false);
+});
 function inspect(r){
- selected=r??null;details.hidden=!r;
+ selected=r??null;details.hidden=!r;back.hidden=!r;
  $("#document-name").textContent=r?.name??"Select a document";
  $("#description").textContent=r?.description??"Choose a row to inspect it.";
  draft.value=r?.draft??r?.note??"";$("#characters").textContent=draft.value.length+" characters";
@@ -44,9 +63,11 @@ function render(focusId){
   const li=make("li"),b=make("button","gc-button gc-button--quiet gc-family-button atlas-row");
   b.type="button";b.dataset.id=r.id;b.setAttribute("aria-pressed",String(r===selected));
   const label=make("span");label.append(make("strong","",r.name),make("small","gc-support",r.type));b.append(glyph("file"),label);
-  b.onclick=()=>{inspect(r);for(const x of list.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b))};li.append(b);return li;
+  b.onclick=()=>{inspect(r);for(const x of list.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b));if(mobile.matches)$("#document-name").focus()};li.append(b);return li;
  }));
  $("#result-count").textContent=rows.length+(rows.length===1?" document":" documents");
+ const empty=$("#empty-results");empty.hidden=rows.length>0;
+ empty.textContent=query.value.trim()?"No matching documents. Clear or change the search.":"No documents in this view.";
  if(focusId)list.querySelector('[data-id="'+focusId+'"]')?.focus();
  undo.hidden=!last;
 }

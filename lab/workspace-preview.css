@@ -36,3 +36,13 @@ body{margin:0;padding:clamp(12px,3vw,36px)}
  .atlas-brand>gc-icon{inline-size:24px;block-size:24px}
  .atlas-library,.atlas-inspector{padding-block:var(--gc-space-3)}
 }
+
+/* Explicit return affordance on phones; no extra desktop navigation. */
+#back-results{display:none;align-self:flex-start}
+@media(max-width:760px){
+ #back-results:not([hidden]){display:inline-flex}
+ [dir=rtl] #back-results gc-icon{transform:scaleX(-1)}
+ .atlas-header #appearance{padding-inline:var(--gc-space-3)}
+}
+#empty-results{padding-block:var(--gc-space-4);border-block-end:1px solid var(--gc-outline-soft)}
+#document-name:focus-visible{outline:2px solid var(--gc-focus-ring);outline-offset:3px;border-radius:var(--gc-radius-sm)}
