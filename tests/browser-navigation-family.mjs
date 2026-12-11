@@ -2,19 +2,23 @@ import assert from "node:assert/strict";
 export async function verifyNavigationFamily({browser,base,directory,join}) {
   for(const [width,height,theme,forcedColors] of [[1440,900,"light",false],[390,844,"dark",false],[320,760,"light",true]]){
     await browser.setViewport(width,height,{dark:theme==="dark",forcedColors,reducedMotion:true});
-    for(const pattern of ["top","segmented","inline","stacked","path","rail","viewport"]){
+    for(const pattern of ["top","segmented","inline","stacked","path","rail","viewport","window"]){
       await browser.navigate(base+"/lab/navigation.html?pattern="+pattern+"&theme="+theme+"&destination=recent");
       const ready=await browser.evaluate(`(async()=>{for(let i=0;i<60;i++){if(document.body.dataset.navigationReady)return true;await new Promise(r=>setTimeout(r,50));}return false})()`);
       assert.equal(ready,true,pattern);
-      const state=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const navs=[...document.querySelectorAll("nav")].filter(n=>n.getBoundingClientRect().width>0);const nav=navs[0], rect=nav.getBoundingClientRect();return {count:navs.length, current:nav.querySelector('[aria-current="page"]')?.textContent, width:document.documentElement.scrollWidth, left:rect.left,right:rect.right,radius:parseFloat(getComputedStyle(nav).borderRadius),targets:[...nav.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height),heading:document.querySelector('#destination').textContent};})())`));
+      const state=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const navs=[...document.querySelectorAll("nav")].filter(n=>n.getBoundingClientRect().width>0);const nav=navs[0], rect=nav.getBoundingClientRect();return {count:navs.length, current:nav.querySelector('[aria-current="page"]')?.textContent, width:document.documentElement.scrollWidth, left:rect.left,right:rect.right,radius:parseFloat(getComputedStyle(nav).borderRadius),targets:[...nav.querySelectorAll('a')].map(a=>a.getBoundingClientRect().height),heading:document.querySelector('#destination').textContent,selected:nav.querySelectorAll('[aria-current="page"]').length,position:getComputedStyle(nav).position,focusable:[...nav.querySelectorAll("a")].every(a=>a.tabIndex===0&&a.textContent.trim()),targetWidths:[...nav.querySelectorAll("a")].map(a=>a.getBoundingClientRect().width)};})())`));
       assert.equal(state.count,1,pattern);
       assert.equal(state.current,"Recent",pattern);
       assert.equal(state.heading,"Recent",pattern);
+      assert.equal(state.selected,1,pattern);
+      assert.equal(state.focusable,true,pattern);
+      assert.ok(state.targetWidths.every(w=>w>=44),JSON.stringify({pattern,width,state}));
+      if(pattern==="window")assert.equal(state.position,"relative");
       assert.ok(state.width<=width+1 && state.left>=0 && state.right<=width+1,JSON.stringify({pattern,width,state}));
       assert.ok(state.targets.every(h=>h>=44),JSON.stringify({pattern,width,state}));
       if(pattern!=="rail")assert.ok(state.radius>0,pattern);
       await new Promise(r=>setTimeout(r,250));
-      if(!forcedColors)await browser.screenshot(join(directory,"gc-nav-"+pattern+"-"+width+".png"));
+      await browser.screenshot(join(directory,"gc-ui-nav-"+pattern+"-"+width+".png"));
       await browser.evaluate(`[...document.querySelectorAll("nav a")].find(a=>a.getBoundingClientRect().width>0&&a.textContent==="Files").click()`);
       let changed=false;
       for(let i=0;i<60&&!changed;i++){
@@ -24,4 +28,19 @@ export async function verifyNavigationFamily({browser,base,directory,join}) {
       assert.equal(changed,true,pattern+" link should navigate");
     }
   }
+  // Resize a focused destination rather than leaving focus on a hidden rail.
+  await browser.setViewport(1440,900,{reducedMotion:true});
+  await browser.navigate(base+"/lab/navigation.html?pattern=rail&theme=light&destination=recent");
+  assert.equal(await browser.evaluate(`(async()=>{for(let i=0;i<60;i++){if(document.body.dataset.navigationReady)return true;await new Promise(r=>setTimeout(r,50));}return false})()`),true);
+  await browser.evaluate('document.querySelector("#rail-links a[aria-current]").focus()');
+  await browser.setViewport(390,844,{reducedMotion:true});
+  const focusOn=async selector=>browser.evaluate(`(async()=>{for(let i=0;i<30;i++){if(document.activeElement.matches(${JSON.stringify(selector)}))return true;await new Promise(r=>setTimeout(r,50));}return false})()`);
+  assert.equal(await focusOn("#mobile-fallback a[aria-current]"),true,"Rail to dock focus handoff");
+  await browser.setViewport(820,900,{reducedMotion:true});
+  assert.equal(await focusOn("#rail-links a[aria-current]"),true,"Dock to rail focus handoff");
+  const tablet=JSON.parse(await browser.evaluate('JSON.stringify({collapsed:document.querySelector(".gc-navigation-rail").dataset.gcCollapsed,visible:document.querySelector("#mobile-fallback").getBoundingClientRect().width===0})'));
+  assert.deepEqual(tablet,{collapsed:"true",visible:true});
+  await browser.evaluate('document.querySelector("[data-gc-rail-toggle]").click()');
+  assert.equal(await browser.evaluate('document.querySelector(".gc-navigation-rail").dataset.gcCollapsed'),"false");
+
 }
