@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keyline Icons, MIT. See keyline-license.txt. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+  <path android:pathData="M2 3L22 3C22.5523 3 23 3.4477 23 4L23 20C23 20.5523 22.5523 21 22 21L2 21C1.4477 21 1 20.5523 1 20L1 4C1 3.4477 1.4477 3 2 3Z" android:fillColor="#FF000000" android:fillAlpha=".4" android:fillType="nonZero" android:strokeColor="#00000000" android:strokeAlpha="1" android:strokeWidth="2" android:strokeLineCap="butt" android:strokeLineJoin="round" android:strokeMiterLimit="4" />
+  <path android:pathData="M3 9L21 9" android:fillColor="#00000000" android:fillAlpha="1" android:fillType="nonZero" android:strokeColor="#FF000000" android:strokeAlpha="1" android:strokeWidth="2" android:strokeLineCap="butt" android:strokeLineJoin="round" android:strokeMiterLimit="4" />
+</vector>
