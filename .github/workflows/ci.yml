@@ -165,6 +165,8 @@ jobs:
           NODE
       - name: Run read-only native engine acceptance of the real UI source lab
         run: npm run browser:cross-engine
+      - name: Exercise offline-installed package in pinned Firefox and WebKit
+        run: npm run browser:packed:cross-engine
       - name: Verify source SHA, browser versions and every saved screenshot
         run: node scripts/record-cross-engine-evidence.mjs
       - name: Preserve source-bound browser artifact and hashes (nonpublishing)
@@ -175,6 +177,7 @@ jobs:
           path: |
             qa/cross-engine-evidence.json
             qa/cross-engine-runtimes.json
+            qa/packed-cross-engine.json
             qa/screenshots/gc-ui-firefox-*.png
             qa/screenshots/gc-ui-webkit-*.png
           if-no-files-found: warn

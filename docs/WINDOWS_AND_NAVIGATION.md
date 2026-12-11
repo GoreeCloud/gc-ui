@@ -97,3 +97,7 @@ App-shell layout intentionally does not prescribe window width or height: a cons
 ## Adaptive collapsible tablet, desktop and web app navigation rail
 
 **Founder requirement (November 11, 2026):** A sidebar/navigation rail is mandatory in tablet, desktop and browser-based applications when they have primary destinations; the user must be able to collapse the full labeled sidebar to icon-only destinations. The web alpha implementation uses `gc-navigation-shell`, `gc-navigation-rail` and the `initNavigationRail()` controller. Tablet initializes icon-only; desktop initializes labeled; the user can override either. Phone hides the rail in favor of the existing bottom dock where appropriate. Never show two competing primary navs. Use native links, accessible icon labels, a named expand/collapse button with `aria-expanded`, responsive layout space, reduced-motion and forced-colors fallbacks. Server/router authorization remains independent. See [NAVIGATION_RAIL.md](NAVIGATION_RAIL.md) for markup, responsive defaults, tests and outstanding native/manual acceptance.
+
+## Multiple navigation bar types — December 10, 2026
+
+The mandatory [navigation bar family](NAVIGATION_VARIANTS.md) expands the existing floating-navigation standard with purpose-specific options. Existing rail and bottom-dock behavior remains intact.

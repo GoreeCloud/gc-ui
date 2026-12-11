@@ -11,7 +11,9 @@ test("web-first release targets preserve the mandatory 1.0 scope and subsequent 
   assert.equal(plan.schemaVersion,1);
   assert.equal(plan.strategy,"web-first-incremental-stable");
   assert.equal(plan.currentPackageVersion,pkg.version);
-  assert.equal(pkg.version,"1.1.0","Exact version is an unpublished 1.1 candidate");
+  assert.equal(pkg.version,"1.2.0-dev.1","Development identity must not collide with published Stable");
+  assert.equal(plan.developmentCandidate.version,pkg.version);
+  assert.equal(plan.developmentCandidate.publicationAllowed,false);
   assert.equal(plan.followOnReleases[0].status,"candidate-verified","Qualified scope is not publication approval");
   assert.equal(plan.targetStableVersion,"1.0.0");
   assert.equal(plan.status,"candidate-verified","Approved foundation scope is qualified; external gates still block publication");
@@ -30,7 +32,7 @@ test("every actual package export is classified while root review remains open",
   assert.deepEqual(p.requiringClassification,[]);
   assert.ok(!p.candidateStableExports.includes("./signal-board"));
 });
-test("Historical 1.0 and current 1.1 gates remain open without misrepresenting Stable",()=>{
+test("Historical and development gates remain open without misrepresenting Stable",()=>{
   const gates=plan.gates;
   assert.ok(gates.length>=7);
   assert.equal(new Set(gates.map(g=>g.id)).size,gates.length);
@@ -47,7 +49,7 @@ test("Historical 1.0 and current 1.1 gates remain open without misrepresenting S
   assert.ok(report.blockers.includes("Open gate: release-record"));
   const strict=spawnSync(process.execPath,["scripts/release-readiness.mjs","--require-ready"],{cwd:root,encoding:"utf8"});
   assert.equal(strict.status,1);
-  assert.match(strict.stderr,/Stable 1\.1\.0 blocked/);
+  assert.match(strict.stderr,/Stable 1\.2\.0-dev\.1 blocked/);
   assert.match(strict.stderr,/Open gate: public-api-contract/);
 });
 

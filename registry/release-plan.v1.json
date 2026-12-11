@@ -3,7 +3,7 @@
   "authority": "GoreeCloud UI",
   "strategy": "web-first-incremental-stable",
   "status": "candidate-verified",
-  "currentPackageVersion": "1.1.0",
+  "currentPackageVersion": "1.2.0-dev.1",
   "targetStableVersion": "1.0.0",
   "versioning": {
     "scheme": "Semantic Versioning",
@@ -50,7 +50,11 @@
       "./keyline-sharp-duotone",
       "./keyline-sharp-fill",
       "./keyline-registry",
-      "./keyline-license"
+      "./keyline-license",
+      "./navigation-variants.css",
+      "./component-families.css",
+      "./attachment-selection",
+      "./adaptive-pane"
     ],
     "requiringClassification": [],
     "releaseLimitations": [
@@ -248,7 +252,7 @@
     {
       "version": "1.2.0",
       "status": "candidate-scope",
-      "scope": "First independently compiled, exercised and documented native adapter (Android Compose is a candidate); ship only validated platform capability and keep other platforms explicitly unsupported"
+      "scope": "Component diversity and adaptive web workspace candidate; native adapter scope remains deferred until independently qualified."
     },
     {
       "version": "1.3.0",
@@ -272,5 +276,146 @@
     "Do not publish, tag or change the package version to 1.0.0 merely because this roadmap is merged",
     "Before any Stable release confirm the exact release revision and publish independently verifiable artifacts"
   ],
-  "qualificationNote": "Approved 21a9656 web foundation scope: Chromium and protected checks passed; candidate source qualification is not release readiness. All eight mandatory source gates stay open until independent, exact-revision external evidence is verified. Additional Firefox/Linux WebKit runs are supplementary and tracked without claiming Safari certification."
+  "qualificationNote": "Approved 21a9656 web foundation scope: Chromium and protected checks passed; candidate source qualification is not release readiness. All eight mandatory source gates stay open until independent, exact-revision external evidence is verified. Additional Firefox/Linux WebKit runs are supplementary and tracked without claiming Safari certification.",
+  "developmentCandidate": {
+    "version": "1.2.0-dev.1",
+    "targetVersion": "1.2.0",
+    "status": "development",
+    "scopeId": "component-diversity-web-preview",
+    "baselineTag": "v1.1.0",
+    "baselineSourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+    "published": false,
+    "publicationAllowed": false,
+    "gates": [
+      {
+        "id": "public-api-contract",
+        "requirement": "Preserve frozen foundation; verify additive preview export contracts.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "reproducible-package",
+        "requirement": "Verify exact next-version tarball and installed consumer across supported Node versions.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "candidate-ci",
+        "requirement": "All six protected exact-head CI jobs must pass.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "real-web-acceptance",
+        "requirement": "Independent screenshot-backed representative workflow acceptance.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "source-security-privacy",
+        "requirement": "Review source and asset provenance, licenses, privacy and security.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "quality-and-recovery",
+        "requirement": "Verify VQ-11, interaction/accessibility, upgrade and rollback to published v1.1.0.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "repository-release-controls",
+        "requirement": "Verify protected main, required checks and negative merge enforcement.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "release-record",
+        "requirement": "Record exact release version and source, artifact digests, rollback and explicit maintainer acceptance.",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      }
+    ]
+  },
+  "publishedBaselines": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "sourceSha": "31513cd3fd72c760b4540cd864fd0e0d87446d95"
+    },
+    {
+      "version": "1.1.0",
+      "tag": "v1.1.0",
+      "sourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+      "publishedAt": "2026-12-04T17:02:31Z",
+      "url": "https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0"
+    }
+  ],
+  "maintenanceCandidate": {
+    "version": "1.1.1",
+    "status": "planning-only",
+    "baselineTag": "v1.1.0",
+    "baselineSourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+    "backlogUrl": "https://github.com/GoreeCloud/gc-ui/issues/202",
+    "scopeId": "deferred-stable-foundation-maintenance",
+    "publicationAllowed": false,
+    "gates": [
+      {
+        "id": "public-api-contract",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "reproducible-package",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "candidate-ci",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "real-web-acceptance",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "source-security-privacy",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "quality-and-recovery",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "repository-release-controls",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "release-record",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      }
+    ]
+  }
 }

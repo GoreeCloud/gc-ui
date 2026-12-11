@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, lstatSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { pngReceipt, verifyScreenshotManifest } from "./record-browser-evidence.mjs";
+import { pngReceipt, verifyScreenshotManifest, MAX_SCREENSHOTS, MAX_SCREENSHOT_BYTES, MAX_ARCHIVE_BYTES } from "./record-browser-evidence.mjs";
 
 export function verifyBrowserEvidence(manifest, assets, sourceSha) {
   if (!manifest || typeof manifest!=="object" || Array.isArray(manifest))
@@ -71,12 +71,17 @@ if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
     const directory=resolve(args[5]);
     if(!lstatSync(directory).isDirectory())throw new Error("Screenshot source is not a directory");
     const files=new Map();
-    for(const name of readdirSync(directory)){
+    const names=readdirSync(directory);
+    if(names.length>MAX_SCREENSHOTS)throw new Error("Screenshot inventory exceeds bounded limit of "+MAX_SCREENSHOTS);
+    let totalBytes=0;
+    for(const name of names){
       if(!/^gc-ui-[a-z0-9-]+\.png$/.test(name))
         throw new Error("Unexpected screenshot artifact entry: "+name);
       const path=join(directory,name),stat=lstatSync(path);
-      if(!stat.isFile()||stat.size>16*1024*1024)
+      if(!stat.isFile()||stat.size>MAX_SCREENSHOT_BYTES)
         throw new Error("Screenshot not a bounded regular file: "+name);
+      totalBytes+=stat.size;
+      if(totalBytes>MAX_ARCHIVE_BYTES)throw new Error("Screenshot archive exceeds byte budget");
       files.set(name,readFileSync(path));
     }
     console.log(JSON.stringify(verifyBrowserEvidence(manifest,files,args[1]),null,2));

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="../src/tokens.css">
   <link rel="stylesheet" href="../src/components.css">
   <link rel="stylesheet" href="../src/glass.css">
+  <link rel="stylesheet" href="../src/navigation-variants.css">
   <link rel="stylesheet" href="./lab.css">
   <link rel="stylesheet" href="./studio.css">
   <script type="module" src="./app.js"></script>
@@ -45,7 +46,7 @@
       <a href="#forms"><gc-icon name="edit"></gc-icon><span class="gc-navigation-rail__label">Forms</span></a>
       <a href="#iconography"><gc-icon name="shield"></gc-icon><span class="gc-navigation-rail__label">Iconography</span></a>
     </nav>
-    <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>Design lab</strong><small>1.1.0 candidate · Local preview</small></div></div>
+    <div class="gc-lab-rail-note gc-navigation-rail__secondary"><span class="gc-lab-rail-status-dot" aria-hidden="true"></span><div><strong>Design lab</strong><small dir="ltr">1.2.0-dev.1 · Local preview</small></div></div>
   </aside>
   <div class="gc-lab-body">
     <header class="gc-lab-toolbar gc-lens">
@@ -72,7 +73,7 @@
       <section id="overview" class="gc-lab-hero" aria-labelledby="gc-lab-hero-title">
         <div class="gc-lab-hero-copy">
           
-          <div class="gc-cluster gc-lab-status-cluster"><span class="gc-badge gc-badge--brand">1.1.0 · UNPUBLISHED CANDIDATE</span></div>
+          <div class="gc-cluster gc-lab-status-cluster"><span class="gc-badge gc-badge--brand" dir="ltr">1.2.0-dev.1 · DEVELOPMENT PREVIEW</span></div>
           <h1 class="gc-title" id="gc-lab-hero-title">GoreeCloud UI Studio</h1>
           <p class="gc-lab-lead">Browse the working interface examples.</p>
           <button class="gc-button gc-button--quiet gc-lab-command-entry" type="button" id="open-command"><gc-icon name="search"></gc-icon> Quick commands <span class="gc-kbd">Ctrl K</span></button>
@@ -496,11 +497,11 @@
           <div id="icon-grid" class="gc-studio-icon-groups" aria-label="GoreeCloud icon catalogue"></div>
         </div>
       </section>
-      <footer class="gc-lab-footer"><span>GoreeCloud UI · 1.1.0 candidate</span></footer>
+      <footer class="gc-lab-footer"><span dir="ltr">GoreeCloud UI · 1.2.0-dev.1</span></footer>
     </main>
   </div>
 </div>
-<nav id="demo-bottom-nav" class="gc-bottom-nav" aria-label="Primary application destinations">
+<nav id="demo-bottom-nav" class="gc-bottom-nav gc-bottom-nav--compact-preview" aria-label="Primary application destinations">
   <a class="gc-bottom-nav__link" href="#overview" aria-current="page"><gc-icon name="home"></gc-icon><span>Home</span></a>
   <a class="gc-bottom-nav__link" href="#premium"><gc-icon name="sparkle"></gc-icon><span>Design</span></a>
   <a class="gc-bottom-nav__link" href="#components"><gc-icon name="grid"></gc-icon><span>Library</span></a>

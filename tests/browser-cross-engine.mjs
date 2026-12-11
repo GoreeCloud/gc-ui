@@ -5,6 +5,7 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import {verifyCrossEngineWorkspace} from "./cross-engine-workspace.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -51,6 +52,8 @@ const base="http://127.0.0.1:"+server.address().port;
 const shots=join(root,"qa/screenshots");
 await mkdir(shots,{recursive:true});
 const observedVersions={};
+const workspaceCases=[];
+const dockStressCases=[];
 const cases=[
   {name:"desktop-light",width:900,height:800,appearance:"light",accent:"iris"},
   {name:"mobile-dark",width:390,height:844,appearance:"dark",accent:"lagoon",
@@ -129,6 +132,29 @@ try{
           if(scenario.width<=390) {
             assert.equal(info.navDisplayed,true,engine+" compact navigation not shown");
             const nav=page.locator("#demo-bottom-nav");
+            const initialDock=await nav.evaluate(n=>{
+              const frame=n.getBoundingClientRect();
+              const links=[...n.querySelectorAll("a[href]")].map(a=>{
+                const r=a.getBoundingClientRect(),label=a.querySelector("span"),l=label.getBoundingClientRect();
+                return {width:r.width,height:r.height,inside:r.left>=frame.left-1&&r.right<=frame.right+1,labelFits:label.scrollWidth<=label.clientWidth+1&&l.width<=r.width};
+              });
+              const badge=document.querySelector(".gc-lab-status-cluster .gc-badge");
+              const surface=getComputedStyle(n).backgroundColor;
+              return {links,scroll:n.scrollWidth,client:n.clientWidth,direction:getComputedStyle(badge).direction,version:badge.textContent.trim(),surface};
+            });
+            assert.equal(initialDock.links.length,4);
+            assert.ok(initialDock.links.every(x=>x.width>=44&&x.height>=44&&x.labelFits),engine+" dock target/label fit "+JSON.stringify(initialDock));
+            // At normal text the four short labels fit; at enlarged text
+            // fallback fonts may need scrolling. Full-size text wins over fit.
+            if(!scenario.rootFontScale)assert.ok(initialDock.scroll<=initialDock.client+1&&initialDock.links.every(x=>x.inside),engine+" ordinary dock must fit "+JSON.stringify(initialDock));
+            else if(initialDock.scroll<=initialDock.client+1)assert.ok(initialDock.links.every(x=>x.inside),engine+" non-overflowing dock has clipped items");
+            for(const item of await nav.locator("a[href]").all()){
+              await item.focus();
+              await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement},await item.elementHandle());
+            }
+            assert.match(initialDock.surface,/^rgb\(/,engine+" dock must have a readable solid surface");
+            assert.equal(initialDock.direction,"ltr",engine+" English release label must be directionally isolated");
+            assert.match(initialDock.version,/^1\.2\.0-dev\.1 · DEVELOPMENT PREVIEW$/);
             const link=nav.locator("a[href]").last();
             await link.focus();
             // Browser-native scrolling can be animated, especially for RTL.
@@ -216,12 +242,56 @@ try{
           await toast.locator('button[aria-label="Dismiss notification"]').click();
           assert.equal(await tracked.count(),0,
             engine+" persistent synthetic notification could not be dismissed by an actual pointer click");
+          // The earlier planned form notice can still be present. Dismiss
+          // remaining notices through their real controls before clean captures.
+          const remaining=page.locator('.gc-toast button[aria-label="Dismiss notification"]');
+          for(let i=0;i<4&&await remaining.count();i++){
+            await remaining.last().click({timeout:3000}).catch(async error=>{if(await remaining.count())throw error});
+          }
+          assert.equal(await page.locator(".gc-toast").count(),0);
           if(scenario.name!=="compact-light") {
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
           }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
+          if(scenario.rtl){
+            const nav=page.locator("#demo-bottom-nav");
+            // Real labels in two scripts, deliberately wide fallback font.
+            // This is a targeted fixture, not a translated product.
+            for(const [dir,lang,labels,scale] of [
+              ["ltr","de",["Startseite","Gestaltung","Bibliothek","Formulare"],2],
+              ["rtl","ar",["الصفحة الرئيسية","التصميم","المكتبة","النماذج"],2],
+              ["rtl","en",["Home","Design","Library","Forms"],4]
+            ]){
+              await page.evaluate(({dir,lang,labels,scale})=>{
+                document.documentElement.dir=dir;
+                document.documentElement.style.fontSize=scale*100+"%";
+                const nav=document.querySelector("#demo-bottom-nav");
+                nav.lang=lang;nav.style.fontFamily="monospace";
+                [...nav.querySelectorAll("a span")].forEach((e,i)=>e.textContent=labels[i]);
+              },{dir,lang,labels,scale});
+              const state=await nav.evaluate(n=>({overflow:n.scrollWidth>n.clientWidth, pageFits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,full:[...n.querySelectorAll("a")].every(a=>{const e=a.querySelector("span"),r=a.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).textOverflow==="clip"})}));
+              assert.ok(state.pageFits&&state.full,engine+" localized dock "+JSON.stringify(state));
+              if(lang==="de"||scale===4)assert.equal(state.overflow,true,engine+" deliberate overflow fixture must exercise scroll");
+              const items=await nav.locator("a[href]").all();
+              await items[0].focus();
+              const current=await nav.locator("[aria-current=page]").getAttribute("href");
+              for(let i=0;i<items.length;i++){
+                if(i)await page.keyboard.press(dir==="rtl"?"ArrowLeft":"ArrowRight");
+                await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},await items[i].elementHandle(),{timeout:3000}).catch(async error=>{console.log("DOCK DEBUG",lang,scale,i,await nav.evaluate(n=>({left:n.scrollLeft,active:document.activeElement.textContent,frame:n.getBoundingClientRect().toJSON(),links:[...n.querySelectorAll("a")].map(a=>({text:a.textContent,rect:a.getBoundingClientRect().toJSON()}))})));throw error});
+              }
+              await page.screenshot({path:join(shots,"gc-ui-"+engine+"-dock-stress-"+lang+"-"+scale*100+".png"),animations:"disabled"});
+              dockStressCases.push(engine+"/"+lang+"-"+scale*100);
+              await page.keyboard.press("Home");
+              assert.equal(await items[0].evaluate(e=>e===document.activeElement),true);
+              assert.equal(await nav.locator("[aria-current=page]").getAttribute("href"),current);
+              console.log(engine+" compact dock "+lang+" "+scale*100+"%: full labels and real keyboard reachability passed");
+            }
+          }
+          await verifyCrossEngineWorkspace({page,base,scenario,engine,shots});
+          assert.deepEqual(errors,[],engine+" uncaught workspace errors");
+          workspaceCases.push(engine+"/"+scenario.name);
         } finally { await ctx.close(); }
       }
     } finally { await browser.close(); }
@@ -230,6 +300,6 @@ try{
   await new Promise(done=>server.close(done));
 }
 await writeFile(join(root,"qa/cross-engine-runtimes.json"),
-  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,
+  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,workspaceCases,dockStressCases,
     scope:"Linux Playwright Firefox/WebKit only; not official Apple Safari or global browser support"},
   null,2)+"\n");

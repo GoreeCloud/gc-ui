@@ -355,3 +355,13 @@ test("native beforetoggle synchronously aborts pending work before delayed toggl
   f.menu.emit("beforetoggle",{newState:"closed"});
   assert.equal(f.isOpen(),false);
 });
+
+test("pointer menu clamps to viewport, resets on normal opening, and permits internal scrolling",()=>{
+ const f=fixture(),api=initActionMenu(f.trigger,f.menu,{onSelect(){}});
+ api.openAt(18,25);assert.equal(f.menu.style.left,"18px");assert.equal(f.menu.style.top,"25px");
+ f.doc.emit("scroll",{target:f.menu});assert.equal(f.isOpen(),true);
+ api.openAt(900,900);assert.equal(f.menu.style.left,"162px");assert.equal(f.menu.style.top,"612px");
+ api.close();api.open();assert.equal(f.menu.style.top,"80px");
+ assert.throws(()=>api.openAt(NaN,0),TypeError);
+ f.doc.emit("scroll");assert.equal(f.isOpen(),false);api.dispose();
+});

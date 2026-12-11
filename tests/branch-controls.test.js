@@ -14,7 +14,7 @@ test("observed protection is only a prerequisite to an owner negative-merge test
  assert.equal(status.readyForOwnerNegativeTest,true,status.blockers.join("\n"));
  assert.equal(status.status,"configuration-observed-owner-negative-test-required");
  assert.equal(status.approvalForStableRelease,false);
- assert.equal(REQUIRED_UI_CHECKS.length,5);
+ assert.equal(REQUIRED_UI_CHECKS.length,6);
 });
 test("actual currently unprotected state is rejected even with successful CI runs",()=>{
  const summary=assessBranchProtection({branch:{name:"main",protected:false,
@@ -27,6 +27,7 @@ test("actual currently unprotected state is rejected even with successful CI run
 test("each missing required check or policy guard fails closed",()=>{
  const cases=[
   c=>c.required_status_checks.checks.pop(),
+  c=>{c.required_status_checks.checks=c.required_status_checks.checks.filter(x=>x.context!=="cross-engine-lab")},
   c=>{c.required_status_checks.strict=false},
   c=>{c.required_pull_request_reviews=null},
   c=>{c.allow_force_pushes.enabled=true},

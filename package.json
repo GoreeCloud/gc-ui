@@ -1,6 +1,6 @@
 {
   "name": "@goreecloud/ui",
-  "version": "1.1.0",
+  "version": "1.2.0-dev.1",
   "description": "GoreeCloud UI foundations, semantic tokens and accessible progressive web components",
   "type": "module",
   "private": false,
@@ -84,7 +84,17 @@
     "./keyline-sharp-duotone": "./assets/keyline-sharp-duotone.svg",
     "./keyline-sharp-fill": "./assets/keyline-sharp-fill.svg",
     "./keyline-registry": "./assets/keyline-registry.json",
-    "./keyline-license": "./assets/keyline-license.txt"
+    "./keyline-license": "./assets/keyline-license.txt",
+    "./navigation-variants.css": "./src/navigation-variants.css",
+    "./component-families.css": "./src/component-families.css",
+    "./attachment-selection": {
+      "types": "./src/attachment-selection.d.ts",
+      "default": "./src/attachment-selection.js"
+    },
+    "./adaptive-pane": {
+      "types": "./src/adaptive-pane.d.ts",
+      "default": "./src/adaptive-pane.js"
+    }
   },
   "files": [
     "src/",
@@ -121,6 +131,7 @@
     "browser:smoke": "node tests/browser-smoke.mjs",
     "browser:cross-engine": "node tests/browser-cross-engine.mjs",
     "browser:packed": "node tests/packed-foundation-browser.mjs",
+    "browser:packed:cross-engine": "node tests/packed-cross-engine.mjs",
     "android:emulator:smoke": "node scripts/verify-android-emulator.mjs",
     "android:physical:smoke": "node scripts/physical-android-acceptance.mjs",
     "verify:package": "node scripts/verify-package.mjs",

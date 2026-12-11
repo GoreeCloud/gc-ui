@@ -9,7 +9,7 @@
 
 GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled applications, websites, dashboards and future operating-system interfaces. It synthesizes ergonomic layout, adaptive semantic color and purposeful translucent depth into an original visual system.
 
-> **Published Stable 1.0.0:** [GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0), source `31513cd3fd72c760b4540cd864fd0e0d87446d95`. The narrow web foundation is Stable; this branch is the unpublished exact-version 1.1.0 stabilization candidate. No npm registry publication is implied.
+> **Published Stable baseline: [1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0)** (source `62ba36999a7adde2636e69a6492d129012029a38`). This branch is the unreleased `1.2.0-dev.1` web development preview; its artifact is distinct from the published baseline and publication is blocked. No npm registry publication is implied.
 
 ## Targeted release strategy — web-first Stable 1.1
 
@@ -62,7 +62,10 @@ Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and
 
 - [Design language and semantic roles](docs/DESIGN_LANGUAGE.md)
 - [Component patterns](docs/COMPONENTS.md)
+- [Mandatory component diversity](docs/COMPONENT_DIVERSITY.md) — [interactive family laboratory](lab/component-families.html).
+- [Atlas integrated workspace reference](docs/INTEGRATED_WORKSPACE.md) — [local workspace preview](lab/workspace-preview.html).
 - [Adaptive collapsible navigation rail](docs/NAVIGATION_RAIL.md)
+- [Multiple navigation bar types](docs/NAVIGATION_VARIANTS.md) — mandatory design direction and [source preview](lab/navigation.html).
 - [Accessibility and validation](docs/ACCESSIBILITY.md)
 - [Native and OS integration roadmap](docs/PLATFORM_ADAPTERS.md)
 - [Native color-resource bridge](docs/PLATFORM_BRIDGE.md)
@@ -165,3 +168,17 @@ Apps embedded in one document can choose light/dark/auto appearance, accents and
 ## Flutter Android Material 3 expressive-equivalent adapter
 
 The source-level [Flutter adapter](flutter/gc_ui_expressive/README.md) now shares canonical GC UI light/dark palettes and the four accent families with Android Compose, using rounded Material 3 widgets and inset floating navigation. This is an **expressive-equivalent Flutter baseline**, not the full native Jetpack Compose Expressive component/motion library, a published package or verified device adoption.
+
+### Component diversity previews
+
+For a compatible development checkout or locally packed candidate (not a published Stable promise), import the opt-in styles after the foundation CSS:
+
+```js
+import "@goreecloud/ui/tokens.css";
+import "@goreecloud/ui/components.css";
+import "@goreecloud/ui/navigation-variants.css";
+import "@goreecloud/ui/component-families.css";
+import { createAttachmentSelection } from "@goreecloud/ui/attachment-selection";
+```
+
+These three additional paths are deferred preview APIs. See [the component diversity standard](docs/COMPONENT_DIVERSITY.md), [navigation variants](docs/NAVIGATION_VARIANTS.md), and [Atlas workspace reference](docs/INTEGRATED_WORKSPACE.md) for usage and scope.

@@ -5,6 +5,7 @@
  * production API calls. Runs after the isolated source-lab acceptance succeeds.
  */
 import assert from "node:assert/strict";
+import {validatePackedCrossEngineReceipt} from "./packed-cross-engine-receipt.mjs";
 import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {readFileSync,writeFileSync} from "node:fs";
@@ -44,11 +45,41 @@ for(const browser of ["firefox","webkit"])for(const scenario of specs)for(const 
     width:scenario.width,height:scenario.height});
 }
 assert.equal(outputs.length,12);
+const workspaceSpecs=[...specs,{name:"compact-light",width:320,height:760}];
+const requiredWorkspaceCases=[];
+for(const browser of ["firefox","webkit"])for(const scenario of workspaceSpecs){
+  requiredWorkspaceCases.push(browser+"/"+scenario.name);
+  const filename="gc-ui-"+browser+"-workspace-"+scenario.name+".png";
+  const bytes=readFileSync(join(screenshots,filename));
+  assert.ok(bytes.length>1000&&bytes.length<5_000_000,filename+" abnormal screenshot size");
+  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a",filename+" not PNG");
+  assert.equal(bytes.readUInt32BE(16),scenario.width,filename+" width mismatch");
+  assert.equal(bytes.readUInt32BE(20),scenario.height,filename+" height mismatch");
+  outputs.push({file:filename,bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex"),width:scenario.width,height:scenario.height});
+}
+assert.deepEqual([...runtime.workspaceCases].sort(),requiredWorkspaceCases.sort());
+assert.equal(outputs.length,20);
+const dockStressCases=[];
+for(const browser of ["firefox","webkit"])for(const stress of ["de-200","ar-200","en-400"]){
+  dockStressCases.push(browser+"/"+stress);
+  const filename="gc-ui-"+browser+"-dock-stress-"+stress+".png";
+  const bytes=readFileSync(join(screenshots,filename));
+  assert.ok(bytes.length>1000&&bytes.length<5_000_000,filename+" abnormal screenshot size");
+  assert.equal(bytes.subarray(0,8).toString("hex"),"89504e470d0a1a0a",filename+" not PNG");
+  assert.equal(bytes.readUInt32BE(16),390,filename+" width mismatch");
+  assert.equal(bytes.readUInt32BE(20),844,filename+" height mismatch");
+  outputs.push({file:filename,bytes:bytes.length,sha256:createHash("sha256").update(bytes).digest("hex"),width:390,height:844});
+}
+assert.deepEqual([...runtime.dockStressCases].sort(),dockStressCases.sort());
+assert.equal(outputs.length,26);
+const pkg=JSON.parse(readFileSync(join(root,"package.json"),"utf8"));
+const packedReceipt=JSON.parse(readFileSync(join(root,"qa/packed-cross-engine.json"),"utf8"));
+validatePackedCrossEngineReceipt(packedReceipt,{sourceCommit:sha,pkg,runtime});
 const evidence={schemaVersion:1,sourceCommit:sha,playwrightCoreVersion:coreMeta.version,
   browserVersions:runtime.engines,operatingSystemScope:"Linux x86_64",
   onlySyntheticLab:true,officialSafariQualified:false,
   humanScreenReaderQualified:false,fullSupportedVersionsQualified:false,
-  screenshots:outputs};
+  workspaceCases:runtime.workspaceCases,dockStressCases:runtime.dockStressCases,installedPackage:packedReceipt,screenshots:outputs};
 writeFileSync(join(root,"qa/cross-engine-evidence.json"),JSON.stringify(evidence,null,2)+"\n");
 console.log(JSON.stringify({sourceCommit:sha,engineVersions:runtime.engines,
   verifiedPngCount:outputs.length,allBytesAndHashesRecorded:true},null,2));

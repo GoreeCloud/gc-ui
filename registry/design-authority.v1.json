@@ -366,5 +366,58 @@
     "webController": "src/window-command-nodes.js",
     "webControllerStatus": "implemented-alpha",
     "nativeAdapterStatus": "not-implemented"
+  },
+  "componentDiversity": {
+    "effective": "2026-12-10",
+    "mandatory": true,
+    "families": [
+      "buttons",
+      "composers",
+      "components",
+      "search",
+      "navigation",
+      "context-menus",
+      "styles"
+    ],
+    "docs": "docs/COMPONENT_DIVERSITY.md",
+    "previewStyles": "src/component-families.css",
+    "lab": "lab/component-families.html",
+    "implementationStatus": "development-preview",
+    "consumerAcceptance": "unverified",
+    "integratedReference": {
+      "name": "Atlas",
+      "path": "lab/workspace-preview.html",
+      "docs": "docs/INTEGRATED_WORKSPACE.md",
+      "status": "development-preview",
+      "consumerAcceptance": "unverified"
+    },
+    "previewPackageExports": [
+      "./component-families.css",
+      "./attachment-selection",
+      "./adaptive-pane"
+    ]
+  },
+  "navigationBarFamily": {
+    "effective": "2026-12-10",
+    "requirement": "mandatory-purpose-specific-floating-navigation",
+    "docs": "docs/NAVIGATION_VARIANTS.md",
+    "previewStyles": "src/navigation-variants.css",
+    "lab": "lab/navigation.html",
+    "patterns": [
+      "floating-top",
+      "inline-compact-dock",
+      "stacked-dock",
+      "segmented-route",
+      "contextual-path",
+      "inset-collapsible-rail",
+      "viewport-bottom-dock",
+      "window-owned-dock"
+    ],
+    "onePrimarySetPerViewport": true,
+    "implementationStatus": "development-preview",
+    "nativeAndConsumerAcceptance": "unverified",
+    "previewPackageExports": [
+      "./navigation-variants.css"
+    ]
   }
 }

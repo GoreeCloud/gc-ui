@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="lagoon">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navigation family · GoreeCloud UI lab</title>
+<script>document.documentElement.dataset.gcTheme=new URLSearchParams(location.search).get("theme")==="dark"?"dark":"light";</script>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="../src/navigation-variants.css">
+<style>
+body { padding:clamp(12px,3vw,32px); }
+main { max-width:960px; margin-inline:auto; }
+header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; border-block-end:1px solid var(--gc-outline-soft); padding-block-end:16px; }
+header p { margin:0; }
+header h1 { margin-block:4px 8px; }
+#primary { padding-block:16px 0; }
+form { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+form label { display:grid; gap:4px; font-size:var(--gc-type-support); }
+select { min-block-size:44px; max-width:100%; color:var(--gc-text); background:var(--gc-surface); border:1px solid var(--gc-outline); border-radius:var(--gc-radius-sm); padding:8px; }
+section { min-inline-size:0; padding-block:24px; }
+#workspace { min-height:210px; }
+#workspace h2 { margin-bottom:8px; }
+#workspace ul { padding:0; list-style:none; }
+#workspace li { display:flex; gap:12px; align-items:center; padding:12px 0; border-block-end:1px solid var(--gc-outline-soft); }
+#primary:empty { display:none; }
+#bottom { margin-block:12px; }
+@media(min-width:601px){ #mobile-fallback { display:none; } }
+#shell .gc-window--app-shell { min-inline-size:0; min-block-size:0; }
+#shell .gc-window__body { padding:var(--gc-space-4); max-block-size:20rem; }
+#shell .gc-window__titlebar { padding:var(--gc-space-3) var(--gc-space-4); }
+#shell .gc-window__body #workspace { padding:0; }
+#workspace li > span { min-inline-size:0; overflow-wrap:anywhere; }
+@media(max-width:600px){ #shell .gc-window__body { padding:var(--gc-space-3); } }
+</style></head>
+<body class="gc-app"><main>
+<header><div><p class="gc-support">GoreeCloud UI / Navigation laboratory</p><h1 class="gc-title">Navigation family</h1><p class="gc-support">Source preview · choose a pattern, then navigate.</p></div>
+<form method="get"><input type="hidden" name="destination" id="route-value"><label>Pattern<select name="pattern" id="pattern"><option value="top">Floating top</option><option value="segmented">Segmented routes</option><option value="inline">Compact dock</option><option value="stacked">Stacked dock</option><option value="path">Contextual path</option><option value="rail">Collapsible rail</option><option value="viewport">Viewport dock</option><option value="window">Window-owned dock</option></select></label><label>Appearance<select name="theme" id="theme"><option>light</option><option>dark</option></select></label><button class="gc-button" type="submit">Apply</button></form></header>
+<section id="primary"></section><div id="shell"><section id="workspace"><h2 id="destination"></h2><p id="description" class="gc-support"></p><ul id="items"></ul></section></div><div id="bottom"></div>
+<p class="gc-support">Local demonstration routes. No account data, storage, or network service.</p>
+</main><script type="module" src="./navigation.js"></script></body></html>

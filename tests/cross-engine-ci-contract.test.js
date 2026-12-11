@@ -42,3 +42,15 @@ test("RTL focus and large text add four provenance-verified PNGs without weakeni
  assert.match(manifest,/outputs\.length,12/);
  assert.match(read("docs/CROSS_ENGINE_BROWSER_QA.md"),/twelve SHA-256-validated CI screenshot files/);
 });
+
+test("Atlas cross-engine acceptance is required in addition to the original twelve frames",()=>{
+ const runner=read("tests/browser-cross-engine.mjs"),helper=read("tests/cross-engine-workspace.mjs"),manifest=read("scripts/record-cross-engine-evidence.mjs");
+ assert.match(runner,/await verifyCrossEngineWorkspace/);
+ assert.match(helper,/page\.keyboard\.press\("Enter"\)/);
+ assert.match(helper,/data-gc-theme/);
+ assert.match(helper,/scrollIntoView/);
+ assert.match(manifest,/outputs\.length,20/);
+ assert.match(manifest,/outputs\.length,26/);
+ assert.match(manifest,/runtime\.dockStressCases/);
+ assert.match(manifest,/runtime\.workspaceCases/);
+});

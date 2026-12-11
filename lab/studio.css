@@ -742,3 +742,6 @@
 .gc-app .gc-lab-interaction-examples { border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-2); }
 .gc-app .gc-lab-interaction-examples .gc-button { min-block-size:44px; white-space:normal; overflow-wrap:anywhere; max-inline-size:100%; }
 @media (forced-colors:active) { .gc-app .gc-lab-hero .gc-badge--brand { color:CanvasText; } .gc-app .gc-lab-interaction-examples { border-color:CanvasText; } }
+
+/* Keep compact accessibility labels readable on the themed Lens. */
+.gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span { color:var(--gc-text); }
