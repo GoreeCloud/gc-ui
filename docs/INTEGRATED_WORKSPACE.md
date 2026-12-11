@@ -3,7 +3,7 @@
 Atlas is a fictional local document workspace, not a new GoreeCloud product or a service deployment. It demonstrates the component-diversity and navigation-family requirements in a coherent task-oriented interface.
 
 - A single floating primary navigation surface with native hrefs and route-aware current state, same-document navigation and browser history.
-- Flat document list and adjoining inspector, responsive to a stacked reading order on phones. No generic dashboard card grid.
+- Flat document list and adjoining desktop inspector; a dedicated collection or detail destination on compact screens. No generic dashboard card grid.
 - Pill search, IME-aware filtering, compact/comfortable floating view toolbar using the existing toggle controller, state-aware action menu, and local note composer.
 - Document selection, archive/restore, undo of the last archive change, note/draft state retained across in-page routes, keyboard action activation, and focus returned to a reachable target after destructive state change.
 - Lagoon accent in this reference; the independent Ember component laboratory remains distinct. No new dependency or Stable public export.
@@ -23,3 +23,40 @@ The Atlas mobile inspector now focuses the selected document heading and provide
 ### Consumer package boundary — December 11, 2026
 
 Combined commit 04797f3 passed all six hosted jobs in run 48729254684, including screenshot integrity and cross-Node package reproducibility. The integration candidate adds three opt-in deferred preview package paths for the two family stylesheets and typed local attachment selection. The installed-package browser fixture now checks actual layout styles and a local File selection/removal workflow from an offline tarball. The existing foundation entry, exact package version and mandatory release gates are unchanged. No publication or Stable designation.
+
+### Adaptive pane controller — December 11, 2026
+
+The deferred reference controller in `lab/adaptive-pane.js` accepts distinct
+primary/detail elements, a Back control, a focusable heading, a dynamic
+return-focus callback and a MediaQueryList. It owns only visibility and focus;
+selection, search, document drafts, archive/undo and browser history remain
+owned by the consumer. `setAvailable`, `showPrimary`, `showDetail` and
+`destroy` provide the local lifecycle. In compact mode only one pane is
+visible; the hidden pane is excluded from normal keyboard navigation and
+accessibility exposure. Wide mode retains both. Resize follows the focused
+pane, and focus on the hidden Back control recovers to the detail heading.
+Escape dismisses the current compact detail only after a nested popover is
+closed; modified and composing events are ignored. A pre-hide hook closes
+transient detail UI. Archive/restore returns to the library and Undo; history
+changes from a pane recover to the search field rather than a removed row.
+
+The existing Chromium workspace matrix and nine required evidence filenames
+remain intact. Added reciprocal 760/761 CSS px resize, actual Enter and Escape,
+mutually exclusive pane visibility, nested action-menu dismissal, undo and
+history focus assertions. The opt-in `node tests/browser-workspace-portable.mjs`
+uses the same workspace test with inspected absolute GC_PLAYWRIGHT_CORE_MODULE,
+GC_FIREFOX_BIN and GC_WEBKIT_BIN paths, a loopback GET-only server and external
+request blocking; additional local captures go to qa/workspace-portable, not
+the mandatory Chromium evidence inventory. The script installs nothing.
+Chromium, Firefox 159.0 and WebKit 27.2 passed four workspace scenarios each
+plus breakpoint/keyboard/history tests. A WebKit programmatic scroll/popover
+race in the test was corrected by settling scroll and asserting menu focus
+before keyboard activation. The normal npm test lifecycle passed all 354
+source tests; direct invocation without pretest generation lacked generated
+platform resources, so the supported lifecycle was rerun. Nine Chromium
+workspace renders inspected, with all eighteen additional Firefox/WebKit
+frames reviewed in contact sheets. No new dependency, public export, package
+release, real data, consumer migration or production deployment. Forced-color
+emulation is not physical-device acceptance; RTL and 200% root-font stress
+are not translated UI or native zoom. Independent visual/AT/native acceptance
+and full hosted exact-head qualification remain separate.

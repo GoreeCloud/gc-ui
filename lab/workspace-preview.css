@@ -26,7 +26,7 @@ body{margin:0;padding:clamp(12px,3vw,36px)}
 .atlas-note{white-space:pre-wrap}
 .atlas footer{display:flex;flex-wrap:wrap;gap:var(--gc-space-4);margin-block-start:var(--gc-space-4);border-block-start:1px solid var(--gc-outline-soft);padding-block:var(--gc-space-3)}
 .atlas footer a{display:inline-flex;align-items:center;min-block-size:44px}
-@media(max-width:760px){.atlas-split{grid-template-columns:minmax(0,1fr)}.atlas-library{padding-inline-end:0}.atlas-inspector{border-inline-start:0;border-block-start:1px solid var(--gc-outline-soft);padding-inline-start:0}}
+@media(max-width:760px){.atlas-split{grid-template-columns:minmax(0,1fr)}.atlas-library{padding-inline-end:0}.atlas-inspector{border:0;padding-inline-start:0}}
 @media(forced-colors:active){.atlas-row[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
 
 .atlas-tools input::placeholder{color:var(--gc-text-soft);opacity:1}
@@ -38,9 +38,9 @@ body{margin:0;padding:clamp(12px,3vw,36px)}
 }
 
 /* Explicit return affordance on phones; no extra desktop navigation. */
-#back-results{display:none;align-self:flex-start}
+.atlas [hidden]{display:none}
+#back-results{align-self:flex-start}
 @media(max-width:760px){
- #back-results:not([hidden]){display:inline-flex}
  [dir=rtl] #back-results gc-icon{transform:scaleX(-1)}
  .atlas-header #appearance{padding-inline:var(--gc-space-3)}
 }
