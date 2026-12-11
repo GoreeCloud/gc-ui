@@ -6,7 +6,7 @@ This isolated Gradle composite build integrates both canonical GoreeCloud UI sou
 
 - `compose-multiplatform/gc-ui-compose`: shared Kotlin semantic colors, panel, action and task-feedback controls.
 - `android/material3-expressive/gc-ui-compose`: outer Android Material 3 Expressive theme.
-- `app`: Android Activity displaying a themed common panel and a bounded, measured in-memory tap task.
+- `app`: Android Activity displaying a themed content-first surface and a bounded, measured in-memory tap task.
 
 The fixture pins Gradle 9.4.1, AGP 9.2.0, Kotlin Compose compiler 2.4.21, AndroidX Activity Compose 1.13.0 and SDK 37.1. Composite dependency substitutions use source; both included builds retain their separately governed toolchains, which should be harmonized only after tested compatibility.
 
@@ -18,7 +18,7 @@ gradle :app:assembleDebug --no-daemon
 
 ## Opt-in emulator runtime smoke
 
-The fixture's shared Kotlin panel and native Android Expressive host can also be
+The fixture's shared Kotlin controls and native Android Expressive host can also be
 exercised on an **already-running disposable Android emulator**. This step is
 strictly local, never auto-installs, rejects physical-device serials and checks
 the installed development app's package/version/permission contract before
@@ -60,3 +60,12 @@ confirmed completion, and reset. It refuses missing permission evidence and
 disabled or foreign accessibility nodes before tapping. Source/mock tests
 do not establish emulator execution; an exact verified APK must be explicitly
 installed on a disposable emulator before running the test.
+
+
+Runtime audit, December 11, 2026: the prior PR #254 APK ran on the
+GoreeCloud_AndroidPreview_API36 emulator and passed the full 0→3→0
+touch/feedback workflow. Its reset-state screenshot exposed low-contrast
+system status-bar icons and an oversized enclosing panel. The follow-up
+source uses Activity edge-to-edge setup, safe drawing insets and continuous
+divider-separated content instead. The revised visual state is not yet
+runtime-qualified; the earlier receipt must not be reused for it.

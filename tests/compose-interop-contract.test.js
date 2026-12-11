@@ -22,10 +22,13 @@ test("Android sample composes both in-repo source projects without fictional Mav
 test("Sample Android Activity actually uses common controls under Android expressive host", () => {
   const kotlin=read(sample+"app/src/main/java/com/goreecloud/ui/samples/interop/IntegrationActivity.kt");
   assert.match(kotlin,/import com\.goreecloud\.ui\.material3\.GoreeCloudExpressiveTheme/);
-  for (const use of ["GoreeCloudTokens","GoreeCloudPanel","GoreeCloudAction","GoreeCloudTaskFeedback","GoreeTaskFeedback","GoreeFeedbackPhase"]) {
+  for (const use of ["GoreeCloudTokens","GoreeCloudAction","GoreeCloudTaskFeedback","GoreeTaskFeedback","GoreeFeedbackPhase"]) {
     assert.match(kotlin,new RegExp("import com\\.goreecloud\\.ui\\.multiplatform\\."+use));
   }
-  assert.match(kotlin,/GoreeCloudExpressiveTheme\([\s\S]+?GoreeCloudPanel\(/);
+  assert.match(kotlin,/GoreeCloudExpressiveTheme\([\s\S]+?GoreeCloudTaskFeedback\(/);
+  assert.match(kotlin,/enableEdgeToEdge\(\)[\s\S]*?setContent/);
+  assert.match(kotlin,/HorizontalDivider\(/);
+  assert.doesNotMatch(kotlin,/GoreeCloudPanel\(|\bCard\(/);
   assert.match(kotlin,/onClick\s*=\s*\{\s*if \(tapCount < total\) tapCount\+\+\s*\}/);
   assert.match(kotlin,/enabled = tapCount < total/);
   assert.match(kotlin,/done = tapCount.toLong\(\)/);
