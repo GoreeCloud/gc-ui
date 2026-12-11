@@ -50,5 +50,7 @@ test("Atlas cross-engine acceptance is required in addition to the original twel
  assert.match(helper,/data-gc-theme/);
  assert.match(helper,/scrollIntoView/);
  assert.match(manifest,/outputs\.length,20/);
+ assert.match(manifest,/outputs\.length,26/);
+ assert.match(manifest,/runtime\.dockStressCases/);
  assert.match(manifest,/runtime\.workspaceCases/);
 });

@@ -745,13 +745,3 @@
 
 /* Keep compact accessibility labels readable on the themed Lens. */
 .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span { color:var(--gc-text); }
-
-/* Studio's four short destinations fit at normal and enlarged text sizes.
-   Keep intrinsic overflow for exceptionally large text/longer translations;
-   native focus scrolling, safe areas and the short-height layout remain. */
-@media (max-width:600px) {
- .gc-app #demo-bottom-nav { gap:3px; padding-inline:var(--gc-space-1); background:var(--gc-lens-solid); }
- .gc-app #demo-bottom-nav .gc-bottom-nav__link { min-inline-size:44px; padding-inline:1px; font-weight:600; border-radius:var(--gc-radius-lg); }
-}
-
-@media (forced-colors:active) { .gc-app #demo-bottom-nav { background:Canvas; color:CanvasText; } }
