@@ -84,7 +84,13 @@
     "./keyline-sharp-duotone": "./assets/keyline-sharp-duotone.svg",
     "./keyline-sharp-fill": "./assets/keyline-sharp-fill.svg",
     "./keyline-registry": "./assets/keyline-registry.json",
-    "./keyline-license": "./assets/keyline-license.txt"
+    "./keyline-license": "./assets/keyline-license.txt",
+    "./navigation-variants.css": "./src/navigation-variants.css",
+    "./component-families.css": "./src/component-families.css",
+    "./attachment-selection": {
+      "types": "./src/attachment-selection.d.ts",
+      "default": "./src/attachment-selection.js"
+    }
   },
   "files": [
     "src/",

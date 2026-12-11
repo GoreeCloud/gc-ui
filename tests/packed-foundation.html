@@ -7,14 +7,18 @@
   <link rel="stylesheet" href="/lib/src/tokens.css">
   <link rel="stylesheet" href="/lib/src/components.css">
   <link rel="stylesheet" href="/lib/src/glass.css">
+  <link rel="stylesheet" href="/lib/src/navigation-variants.css">
+  <link rel="stylesheet" href="/lib/src/component-families.css">
   <script type="importmap">
-    { "imports": { "@goreecloud/ui/foundation": "/lib/src/foundation.js" } }
+    { "imports": { "@goreecloud/ui/foundation": "/lib/src/foundation.js", "@goreecloud/ui/attachment-selection": "/lib/src/attachment-selection.js" } }
   </script>
 </head>
 <body>
   <main class="gc-app" id="sample-one">
     <h1 class="gc-title">Packed GoreeCloud UI fixture</h1>
     <nav class="gc-glass-base" data-gc-translucent="true" aria-label="Sample navigation">Navigation</nav>
+    <nav id="preview-nav" class="gc-nav-family gc-nav-family--top" aria-label="Preview destinations"><a href="#files" aria-current="page">Files</a><a href="#recent">Recent</a></nav>
+    <form id="preview-search" class="gc-search-family gc-search-family--pill" role="search"><input type="search" aria-label="Filter preview files"><button class="gc-button gc-family-button" type="button">Clear</button></form>
     <div class="gc-toolbar" role="group" aria-label="Display mode" id="toggle">
       <button type="button" id="grid" aria-pressed="true">Grid</button>
       <button type="button" id="list" aria-pressed="false">List</button>
@@ -26,6 +30,7 @@
   <output id="result" role="status">pending</output>
   <script type="module">
     import { applyTheme, initToggleGroup, ICON_NAMES } from "@goreecloud/ui/foundation";
+    import {createAttachmentSelection} from "@goreecloud/ui/attachment-selection";
     try {
       const one=document.getElementById("sample-one");
       const two=document.getElementById("sample-two");
@@ -45,6 +50,16 @@
         document.getElementById("grid").getAttribute("aria-pressed")!=="false")
         throw Error("Interactive group did not update ARIA state");
       dispose();
+      const nav=document.getElementById("preview-nav"), search=document.getElementById("preview-search");
+      if(getComputedStyle(nav).display!=="flex" || parseFloat(getComputedStyle(nav).borderRadius)<=0 || nav.querySelector("a").getBoundingClientRect().height<44)
+        throw Error("Installed navigation preview CSS missing or invalid");
+      if(getComputedStyle(search).display!=="flex" || parseFloat(getComputedStyle(search).borderRadius)<=0 || search.querySelector("input").getBoundingClientRect().height<44)
+        throw Error("Installed component preview CSS missing or invalid");
+      const selection=createAttachmentSelection({maxFiles:2,maxBytes:10});
+      const first=new File(["sample"],"local.txt",{type:"text/plain",lastModified:1});
+      const result=selection.add([first,first,new File(["too long"],"other.txt")]);
+      if(result.rejected!==2 || result.items.length!==1 || selection.files()[0]!==first)throw Error("Installed attachment selection contract invalid");
+      if(!selection.remove(result.items[0].id)||selection.snapshot().length!==0)throw Error("Installed attachment removal failed");
       document.getElementById("result").textContent="pass";
       document.documentElement.dataset.gcPacked="pass";
     } catch(error) {

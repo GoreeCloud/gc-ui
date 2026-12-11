@@ -21,3 +21,13 @@ No signature brand hue exists. The default web foundation is neutral light; each
 **Alpha semantic feedback:** `@goreecloud/ui/feedback` and the corresponding root re-exports are explicitly **advanced preview**, not part of the Stable 1.0 foundation. This contains passive badge, status, count, progress and skeleton primitives only; see [Semantic feedback](SEMANTIC_BADGES_INDICATORS.md).
 
 The ten explicit Keyline sprite, registry and license subpaths are preview additions pending independent exact-source qualification; they do not change the frozen Stable API.
+
+### Component family preview imports — December 11, 2026
+
+The following additive package paths are explicitly deferred preview, not part of the frozen foundation or approved Stable 1.1 scope:
+
+- `@goreecloud/ui/navigation-variants.css`
+- `@goreecloud/ui/component-families.css`
+- `@goreecloud/ui/attachment-selection` (typed local File selection helper).
+
+Import the styles after tokens and base components. The attachment helper is in-memory selection only; it does not read file contents, upload, persist, or validate file safety. Consumers own service authorization and validation. Existing entry points and version remain unchanged. No npm publication is authorized by this addition.

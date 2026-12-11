@@ -390,7 +390,11 @@
       "docs": "docs/INTEGRATED_WORKSPACE.md",
       "status": "development-preview",
       "consumerAcceptance": "unverified"
-    }
+    },
+    "previewPackageExports": [
+      "./component-families.css",
+      "./attachment-selection"
+    ]
   },
   "navigationBarFamily": {
     "effective": "2026-12-10",
@@ -410,6 +414,9 @@
     ],
     "onePrimarySetPerViewport": true,
     "implementationStatus": "development-preview",
-    "nativeAndConsumerAcceptance": "unverified"
+    "nativeAndConsumerAcceptance": "unverified",
+    "previewPackageExports": [
+      "./navigation-variants.css"
+    ]
   }
 }

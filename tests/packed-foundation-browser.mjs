@@ -42,7 +42,7 @@ try{
   const lib=resolve(consumer,"node_modules","@goreecloud","ui");
   const publicPaths=new Set(packed[0].files.map(f=>f.path));
   for(const path of ["src/foundation.js","src/theme.js","src/patterns.js","src/icons.js",
-      "src/tokens.css","src/components.css","src/glass.css"]){
+      "src/tokens.css","src/components.css","src/glass.css","src/navigation-variants.css","src/component-families.css","src/attachment-selection.js","src/attachment-selection.d.ts"]){
     assert.ok(publicPaths.has(path),"Missing installed foundation resource "+path);
   }
   const contentTypes={".js":"text/javascript; charset=utf-8",
