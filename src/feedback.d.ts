@@ -43,3 +43,49 @@ export declare function createAsyncFeedback(options: {
   label: string;
   rows?: number;
 }, doc?: Document): HTMLElement;
+/** Vertical layout position, not reading or task completion. */
+export declare function scrollPercent(top: number, height: number, viewport: number): number;
+/** Decode an already-authorized response. Byte count is decoded-body bytes, not wire size. Cancellation rejects promptly; underlying source cleanup may settle later. */
+export declare function readTextStream(response: Response, options?: {
+  signal?: AbortSignal;
+  onChunk?: (text: string, bytes: number) => void;
+  /** Defaults to 65536; hard maximum 16777216. */
+  limit?: number;
+}): Promise<{bytes: number; text: string}>;
+export interface GcFeedbackController {
+  refresh(): void;
+  dispose(): void;
+}
+export declare function initScrollPosition(region: HTMLElement, options: {
+  onChange: (percent: number) => void;
+  axis?: "vertical" | "horizontal";
+}): GcFeedbackController;
+export declare function anchoredPopoverPosition(anchor: Pick<DOMRect, "left" | "right" | "top" | "bottom">,
+  popup: {width: number; height: number}, viewport: {width: number; height: number},
+  options?: {gap?: number; inset?: number; direction?: "ltr" | "rtl"}): {left: number; top: number};
+export declare function initAnchoredPopover(trigger: HTMLElement, popup: HTMLElement, options?: {
+  gap?: number; inset?: number;
+}): GcFeedbackController;
+export interface GcNotificationItem {
+  id: string;
+  title: string;
+  group: string;
+  read?: boolean;
+}
+export interface GcNotificationInbox {
+  snapshot(): Array<Required<GcNotificationItem>>;
+  readonly unreadCount: number;
+  readonly canUndo: boolean;
+  add(item: GcNotificationItem): boolean;
+  read(id: string): boolean;
+  markAllRead(): number;
+  archive(id: string): boolean;
+  undo(): boolean;
+  dispose(): void;
+}
+/** In-memory, bounded advanced preview; caller owns authorization, persistence and delivery. */
+export declare function createNotificationInbox(items?: GcNotificationItem[], options?: {
+  capacity?: number;
+}): GcNotificationInbox;
+/** Descriptive, text-only tooltip; essential information must also be available without hover. */
+export declare function initFeedbackTooltip(trigger: HTMLElement, tooltip: HTMLElement): GcFeedbackController;

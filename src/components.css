@@ -1365,3 +1365,29 @@
   .gc-count-badge--dot { background:CanvasText; }
   .gc-task-feedback__phase,.gc-async-feedback__message { color:CanvasText !important; }
 }
+
+/* Opt-in interaction feedback roles. Existing drawer and tooltip classes retain
+ * their behavior; callers supply native dialog semantics and described triggers. */
+.gc-tooltip.gc-tooltip--anchored {
+  position:fixed;
+  inset:8px auto auto 8px;
+  margin:0;
+  max-inline-size:min(20rem,calc(100vw - 16px));
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+.gc-tooltip--anchored[hidden] { display:none !important; }
+@media (max-width:600px) {
+  .gc-drawer.gc-drawer--adaptive {
+    inset-block:auto var(--gc-space-3);
+    inset-inline:var(--gc-space-3);
+    inline-size:auto;
+    block-size:auto;
+    max-block-size:calc(85dvh - var(--gc-space-3));
+    padding-block-end:max(var(--gc-space-5),env(safe-area-inset-bottom));
+    border-radius:var(--gc-radius-xl);
+  }
+}
+@media (forced-colors:active) {
+  .gc-tooltip.gc-tooltip--anchored { color:CanvasText; background:Canvas; border:1px solid CanvasText; box-shadow:none; }
+}
