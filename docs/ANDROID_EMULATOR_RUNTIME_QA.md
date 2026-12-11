@@ -54,7 +54,7 @@ or unrelated merged permissions. It never discovers devices, installs an APK,
 mutates user data, toggles system colors, launches network services or saves
 telemetry. It restarts only its known synthetic test Activity, reads the native
 accessibility hierarchy, touches the visible Compose button and verifies the
-counter changed 0→1. Its uniquely named temporary Android XML file is removed
+counter changed 0→1 in the original fixture. Its uniquely named temporary Android XML file is removed
 after use. Source-only contract tests use a fake ADB executable so ordinary
 Node CI cannot touch a real device.
 
@@ -71,3 +71,21 @@ rotation/insets across device manufacturers, screen zoom and font magnification,
 user-facing onboarding/navigation and real consumer route/data behavior,
 battery/performance, and founder visual approval. The source CI and emulator
 smoke do not themselves satisfy Stable 1.0 release controls or app adoption.
+
+
+## December 11, 2026 feedback integration increment (draft)
+
+The fixture now consumes the shared Compose feedback API under the Android
+Expressive outer theme. Three bounded local tap actions update the measured
+count from 0 through 3; only the third confirms completion. The recovery
+action resets the local session. Safe-area padding and native vertical
+scrolling keep the fixture usable on smaller displays. No network, storage,
+new permissions, or published app are introduced.
+
+The updated smoke runner rejects unparseable permission evidence and refuses
+disabled or foreign-package button nodes. It checks the actual count/status
+at each step and after reset. The native CI job retains the existing merged
+manifest, debug signature and SHA-256 checks and uploads short-lived
+source-bound debug evidence for explicitly authorized emulator QA. Local
+mock and source-contract tests are not evidence that the new APK has run.
+The previous November runtime record remains historical evidence only.
