@@ -8,7 +8,7 @@ export async function verifyCrossEngineWorkspace({page,base,scenario,engine,shot
  await page.waitForFunction(()=>document.body.dataset.workspaceReady==="true");
  if(scenario.rtl)await page.evaluate(()=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize="200%";document.documentElement.dataset.gcTransparency="reduce"});
  const checkBounds=async()=>{
-  const state=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,nav:document.querySelectorAll("nav").length,current:document.querySelectorAll("nav [aria-current=page]").length,targets:[...document.querySelectorAll(".atlas-row,nav a")].map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}})}));
+  const state=await page.evaluate(()=>({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,nav:document.querySelectorAll("nav").length,current:document.querySelectorAll("nav [aria-current=page]").length,targets:[...document.querySelectorAll(".atlas-row,nav a")].filter(e=>e.getBoundingClientRect().width>0).map(e=>{const r=e.getBoundingClientRect();return {w:r.width,h:r.height,left:r.left,right:r.right}})}));
   assert.ok(state.scroll<=state.width+1&&state.nav===1&&state.current===1&&state.targets.every(r=>r.w>=44&&r.h>=44&&r.left>=-1&&r.right<=state.width+1),engine+" "+scenario.name+" "+JSON.stringify(state));
  };
  await checkBounds();
@@ -24,8 +24,12 @@ export async function verifyCrossEngineWorkspace({page,base,scenario,engine,shot
  assert.equal(await page.locator(".atlas-row").count(),1);
  await page.locator("[data-id=design]").click();
  if(scenario.width<=760){
+  assert.equal(await page.locator(".atlas-library").isVisible(),false);
+  assert.equal(await page.locator(".atlas-inspector").isVisible(),true);
   assert.equal(await page.locator("#document-name").evaluate(e=>e===document.activeElement),true);
   await page.locator("#back-results").click();
+  assert.equal(await page.locator(".atlas-library").isVisible(),true);
+  assert.equal(await page.locator(".atlas-inspector").isVisible(),false);
   assert.equal(await page.locator("[data-id=design]").evaluate(e=>e===document.activeElement),true);
   await page.locator("[data-id=design]").click();
  }
