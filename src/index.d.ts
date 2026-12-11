@@ -39,7 +39,7 @@ export declare function initCommandPalette(dialog: HTMLDialogElement, options: {
 
 export declare function initActionMenu(trigger: HTMLElement, menu: HTMLElement, options: {
   onSelect: (item: HTMLButtonElement, context: { signal: AbortSignal }) => void | Promise<void>;
-}): { open: (last?: boolean) => void; close: (returnFocus?: boolean) => void; dispose: () => void };
+}): { open: (last?: boolean) => void; openAt: (x: number, y: number) => void; close: (returnFocus?: boolean) => void; dispose: () => void };
 
 export declare function initSortableTable(table: HTMLTableElement, options?: {
   locale?: string;

@@ -23,7 +23,7 @@ function actionMenu(trigger,menu,onSelect){
  const open=()=>{menu.hidden=false;trigger.setAttribute("aria-expanded","true");menu.querySelector("button")?.focus()};
  trigger.onclick=()=>menu.hidden?open():close();
  for(const item of menu.querySelectorAll("button")){item.removeAttribute("role");item.onclick=()=>{onSelect(item);close()}}
- return {open,close};
+ return {open,openAt:open,close};
 }
 function makeMenu(name,items){
  const menu=el("div","gc-menu gc-family-menu gc-family-menu--compact");menu.setAttribute("popover","auto");menu.setAttribute("role","menu");menu.setAttribute("aria-label",name);
@@ -56,6 +56,18 @@ if(family==="composers"){
   if(kind==="email")for(const [label,type] of [["Recipient","email"],["Subject","text"]]){const l=el("label","",label);const i=el("input");i.type=type;i.required=true;l.append(i);form.append(l)}
   if(kind==="reply"){const quote=el("div","gc-reply-context");quote.append(el("strong","","Design team"),el("p","gc-support","Can you review the navigation proposal?"));form.append(quote)}
   const l=el("label","",kind==="email"?"Body":title);const input=el("textarea");input.required=true;input.rows=kind==="chat"?2:3;input.maxLength=4000;l.append(input);form.append(l);
+  if(kind==="note"){
+   const tools=el("div","gc-composer-format");tools.setAttribute("role","group");tools.setAttribute("aria-label","Markdown formatting");
+   for(const [label,prefix,suffix] of [["Bold","**","**"],["Italic","_","_"],["Code","`","`"]]){
+    const b=button(label,"gc-button--quiet");b.onclick=()=>{
+     const start=input.selectionStart,end=input.selectionEnd,selected=input.value.slice(start,end);
+     if(input.value.length+prefix.length+suffix.length>input.maxLength){announce("Formatting exceeds draft limit.");return}
+     input.setRangeText(prefix+selected+suffix,start,end,"select");input.focus();input.setSelectionRange(start+prefix.length,end+prefix.length);
+     input.dispatchEvent(new Event("input",{bubbles:true}));
+    };tools.append(b);
+   }
+   form.append(tools,el("p","gc-support","Markdown source editing; preview remains plain text."));
+  }
   let attachments;
   if(kind==="media"){
    attachments=createAttachmentSelection();
@@ -106,7 +118,7 @@ if(family==="menus"){
  const context=el("div","local-action-stack"),row=el("div","gc-context-target"),label=el("span","","Release checklist · Active"),trigger=button("Actions","gc-button--outline gc-family-button--pill","more"),menu=makeMenu("Release checklist actions",[["Archive","folder"],["Restore","sync"]]);menu.id="selection-context-menu";
  row.append(icon("file"),label,trigger);context.append(row,menu);example("Selection context menu","Right-click the item or use its visible Actions button.",context);
  const controller=actionMenu(trigger,menu,item=>{label.textContent="Release checklist · "+(item.dataset.action==="Archive"?"Archived":"Active");announce(label.textContent)});
- row.addEventListener("contextmenu",event=>{event.preventDefault();controller.open()});
+ row.addEventListener("contextmenu",event=>{event.preventDefault();if(event.button===2)controller.openAt(event.clientX,event.clientY);else controller.open()});
  trigger.addEventListener("keydown",event=>{if(event.key==="ContextMenu"||(event.shiftKey&&event.key==="F10")){event.preventDefault();controller.open()}});
 }
 if(family==="styles"){

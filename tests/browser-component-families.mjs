@@ -27,6 +27,7 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
    }else if(family==="composers"){
     assert.equal(await browser.evaluate(`(()=>{return [...document.querySelectorAll(".gc-composer-family")].every(f=>{for(const i of f.querySelectorAll("input:not([type=file])"))i.value=i.type==="email"?"sample@example.invalid":"Sample subject";const t=f.querySelector("textarea");t.value="Local draft";t.dispatchEvent(new Event("input",{bubbles:true}));f.requestSubmit();const output=f.querySelector(".local-preview");return t.value==="Local draft"&&!output.hidden&&output.textContent.includes("Local draft")&&document.querySelector("#status").textContent.includes("Nothing sent")})})()`),true);
     assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media"),p=f.querySelector('[type=file]'),d=new DataTransfer();d.items.add(new File(["hello"],"sample.txt",{type:"text/plain"}));p.files=d.files;p.dispatchEvent(new Event("change"));f.requestSubmit();return f.querySelector(".gc-attachment-list li").textContent.includes("sample.txt")&&f.querySelector(".local-preview").textContent.includes("Local attachment: sample.txt")})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--note"),t=f.querySelector("textarea");t.value="draft";t.setSelectionRange(0,5);f.querySelector(".gc-composer-format button").click();return t.value==="**draft**"&&t.selectionStart===2&&t.selectionEnd===7&&document.activeElement===t})()`),true);
     for(const kind of ["email","note","media","reply"]){
      await browser.evaluate('document.querySelector(".gc-composer-family--'+kind+'").scrollIntoView({block:"center",behavior:"instant"})');
      await browser.screenshot(join(directory,"gc-ui-families-composer-"+kind+"-"+width+".png"));
@@ -50,7 +51,9 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
     }
     await browser.evaluate('document.querySelector(".gc-context-target").scrollIntoView({block:"center",behavior:"instant"})');
     await new Promise(r=>setTimeout(r,100));
-    assert.equal(await browser.evaluate(`(()=>{document.querySelector(".gc-context-target").dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,button:2}));return document.querySelector("#selection-context-menu").matches(":popover-open")})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{document.querySelector(".gc-context-target").dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,button:2,clientX:innerWidth-2,clientY:innerHeight-2}));return document.querySelector("#selection-context-menu").matches(":popover-open")})()`),true);
+    const bounds=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const r=document.querySelector("#selection-context-menu").getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom}})())`));
+    assert.ok(bounds.left>=0&&bounds.top>=0&&bounds.right<=width+1&&bounds.bottom<=height+1,JSON.stringify(bounds));
     await browser.screenshot(join(directory,"gc-ui-families-context-open-"+width+".png"));
     assert.equal(await browser.evaluate(`(()=>{document.querySelector("#selection-context-menu button").click();return document.querySelector(".gc-context-target").textContent.includes("Archived")})()`),true);
    }else {
@@ -60,4 +63,22 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
    }
   }
  }
+ // Direction and enlarged text stress; native controls stay reachable.
+ await browser.setViewport(390,844,{dark:true,reducedMotion:true});
+ for(const family of ["buttons","composers","search","menus","styles"]){
+  await browser.navigate(base+"/lab/component-families.html?family="+family+"&theme=dark");
+  assert.equal(await browser.evaluate(`(async()=>{for(let i=0;i<60;i++){if(document.body.dataset.familyReady)return true;await new Promise(r=>setTimeout(r,50));}return false})()`),true);
+  const result=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const root=document.documentElement;root.dir="rtl";root.style.fontSize="200%";root.dataset.gcTransparency="reduce";const buttons=[...document.querySelectorAll("#work button")].filter(b=>b.getBoundingClientRect().width>0);return {width:root.scrollWidth,viewport:root.clientWidth,targets:buttons.map(b=>{const r=b.getBoundingClientRect();return [r.width,r.height,r.left,r.right]}),direction:getComputedStyle(document.querySelector("#work")).direction}})())`));
+  assert.equal(result.direction,"rtl");
+  assert.ok(result.width<=391&&result.targets.every(([w,h,l,r])=>w>=44&&h>=44&&l>=-1&&r<=391),JSON.stringify({family,result}));
+  const selector={buttons:".gc-split-action",composers:".gc-composer-family--note",search:".gc-search-family--scoped",menus:".gc-context-target",styles:".gc-family-material--lens"}[family];
+  await new Promise(r=>setTimeout(r,300));
+  await browser.evaluate('document.querySelector('+JSON.stringify(selector)+').scrollIntoView({block:"start",behavior:"instant"})');
+  await new Promise(r=>setTimeout(r,250));
+  const visible=JSON.parse(await browser.evaluate('JSON.stringify((()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {top:r.top,bottom:r.bottom}})())'));
+  assert.ok(visible.top>=-1&&visible.top<844&&visible.bottom>0,JSON.stringify({family,visible}));
+  if(family==="styles")assert.equal(await browser.evaluate('getComputedStyle(document.querySelector(".gc-family-material--lens")).backdropFilter'),"none");
+  await browser.screenshot(join(directory,"gc-ui-families-rtl-"+family+".png"));
+ }
+
 }

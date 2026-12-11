@@ -31,6 +31,7 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
   // A late asynchronous action must not reclaim focus or announce errors after
   // the person dismissed this popover or opened a fresh session.
   let session = 0;
+  let pointerAnchor = null;
   const isOpen = () => menu.matches(":popover-open");
   const enabledItems = () => items.filter(item => !item.disabled && !item.hidden &&
     item.getAttribute("aria-disabled") !== "true");
@@ -50,18 +51,20 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
     const inset = 8;
     const viewportWidth = doc.documentElement.clientWidth || view.innerWidth;
     const viewportHeight = view.innerHeight;
-    const left = Math.max(inset, Math.min(rect.left, viewportWidth - width - inset));
+    const left = Math.max(inset, Math.min(pointerAnchor?.x ?? rect.left, viewportWidth - width - inset));
     const below = rect.bottom + inset;
     const above = rect.top - height - inset;
-    const top = below + height <= viewportHeight - inset
-      ? below : Math.max(inset, above);
+    const top = pointerAnchor
+      ? Math.max(inset, Math.min(pointerAnchor.y, viewportHeight - height - inset))
+      : below + height <= viewportHeight - inset ? below : Math.max(inset, above);
     menu.style.left = Math.round(left) + "px";
     menu.style.top = Math.round(top) + "px";
     menu.style.right = "auto";
     menu.style.bottom = "auto";
   };
-  const open = (last = false) => {
+  const openInternal = (last = false, anchor = null) => {
     if (disposed) throw new Error("Action menu has been disposed");
+    pointerAnchor = anchor;
     if (!isOpen()) {
       session += 1;
       menu.removeAttribute("aria-busy");
@@ -72,7 +75,13 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
     const choices = enabledItems();
     (last ? choices[choices.length - 1] : choices[0])?.focus();
   };
+  const open = (last = false) => openInternal(last);
+  const openAt = (x, y) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new TypeError("Menu coordinates must be finite");
+    openInternal(false, { x, y });
+  };
   const close = (returnFocus = true) => {
+    pointerAnchor = null;
     if (isOpen()) {
       abortPending(); // Consumers must honor the cooperative cancellation signal.
       session += 1;
@@ -190,6 +199,7 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
   const onToggle = () => {
     const showing = isOpen();
     if (!showing) {
+      pointerAnchor = null;
       abortPending(); // Native Escape/light-dismiss invalidates this action.
       session += 1;
       typeahead = "";
@@ -200,7 +210,7 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
     // Outside click should preserve where the person moved focus.
     if (!showing && !disposed && menu.contains(doc.activeElement)) trigger.focus();
   };
-  const onScroll = () => { if (isOpen()) close(false); };
+  const onScroll = event => { if (isOpen() && !menu.contains(event.target)) close(false); };
   trigger.setAttribute("aria-haspopup", "menu");
   trigger.setAttribute("aria-expanded", "false");
   if (menu.id) trigger.setAttribute("aria-controls", menu.id);
@@ -215,7 +225,7 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
   view.addEventListener("resize", position);
   doc.addEventListener("scroll", onScroll, true);
   return Object.freeze({
-    open, close,
+    open, openAt, close,
     dispose() {
       if (disposed) return;
       // Stop the UI owner first; native hide still closes the top-layer popup.

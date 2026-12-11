@@ -17,7 +17,9 @@ const familyViewports=Object.fromEntries(
  ["buttons","composers","search","menus","styles","menu-open","composer-email","composer-note","search-scoped","menu-descriptive","menu-grouped","style-lens","split-open","composer-media","composer-reply","context-open"].flatMap(family=>
  [[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-families-"+family+"-"+w+".png",[w,h]]))
 );
+const stressFrames=Object.fromEntries(["buttons","composers","search","menus","styles"].map(f=>["gc-ui-families-rtl-"+f+".png",[390,844]]));
 const important=Object.freeze({
+ ...stressFrames,
  ...familyViewports,
   "gc-ui-light-desktop.png":[1440,900],
   "gc-ui-dark-mobile.png":[390,844],

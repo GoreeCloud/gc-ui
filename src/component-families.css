@@ -68,3 +68,9 @@
 .gc-context-target { display:flex; align-items:center; gap:var(--gc-space-2); flex-wrap:wrap; border-block-end:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-2); }
 .gc-context-target > span { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
 @media(forced-colors:active){ .gc-split-action,.gc-reply-context,.gc-attachment-list li { border:1px solid CanvasText; } }
+
+.gc-composer-format { display:flex; flex-wrap:wrap; gap:var(--gc-space-1); align-items:center; border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-1); }
+.gc-composer-format > button { padding-inline:var(--gc-space-2); }
+.gc-composer-format > button:first-child { font-weight:750; }
+.gc-composer-format > button:nth-child(2) { font-style:italic; }
+.gc-composer-format > button:nth-child(3) { font-family:monospace; }
