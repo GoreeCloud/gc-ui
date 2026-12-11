@@ -43,4 +43,58 @@ export async function verifyNavigationFamily({browser,base,directory,join}) {
   await browser.evaluate('document.querySelector("[data-gc-rail-toggle]").click()');
   assert.equal(await browser.evaluate('document.querySelector(".gc-navigation-rail").dataset.gcCollapsed'),"false");
 
+  // Layout-direction and enlarged-text stress: synthetic long destination labels,
+  // true browser keyboard events and focus visibility inside local overflow.
+  for(const pattern of ["top","segmented","inline","stacked","path","rail","viewport","window"]){
+    const width=pattern==="rail"?820:390;
+    const height=900;
+    await browser.setViewport(width,height,{dark:true,reducedMotion:true});
+    await browser.navigate(base+"/lab/navigation.html?pattern="+pattern+"&theme=dark&destination=recent");
+    assert.equal(await browser.evaluate(`(async()=>{for(let i=0;i<60;i++){if(document.body.dataset.navigationReady)return true;await new Promise(r=>setTimeout(r,50));}return false})()`),true);
+    const stress=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{
+      const root=document.documentElement;
+      root.dir="rtl";root.style.fontSize="200%";root.dataset.gcTransparency="reduce";
+      const nav=[...document.querySelectorAll("nav")].find(n=>n.getBoundingClientRect().width>0);
+      const links=[...nav.querySelectorAll("a")];
+      for(const a of links){const label=a.querySelector("span")??a;label.textContent=label.textContent+" workspace";}
+      const current=nav.querySelector('[aria-current="page"]');
+      if(current&&!current.matches("a"))current.textContent+=" workspace";
+      const r=nav.getBoundingClientRect();
+      return {page:root.scrollWidth,viewport:root.clientWidth,left:r.left,right:r.right,
+        dir:getComputedStyle(nav).direction,labels:links.map(a=>a.textContent),
+        blur:getComputedStyle(nav).backdropFilter,selected:nav.querySelectorAll('[aria-current="page"]').length};
+    })())`));
+    assert.equal(stress.dir,"rtl");assert.equal(stress.selected,1);
+    assert.ok(stress.page<=width+1&&stress.left>=-1&&stress.right<=width+1,JSON.stringify({pattern,stress}));
+    await new Promise(r=>setTimeout(r,250));
+    const blur=await browser.evaluate('[...document.querySelectorAll("nav")].filter(n=>n.getBoundingClientRect().width>0).map(n=>getComputedStyle(n).backdropFilter)');
+    assert.deepEqual(blur,["none"],pattern+" reduced transparency");
+    // Start on the first destination; Tab must reach each subsequent link.
+    await browser.evaluate(`[...document.querySelectorAll("nav")].find(n=>n.getBoundingClientRect().width>0).querySelector("a").focus()`);
+    const count=stress.labels.length;
+    for(let i=0;i<count;i++){
+      if(i)await browser.pressNavigationKey("Tab");
+      const focus=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{
+        const nav=[...document.querySelectorAll("nav")].find(n=>n.getBoundingClientRect().width>0);
+        const a=document.activeElement,r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();
+        return {label:a.textContent,inside:nav.contains(a),visible:a.matches(":focus-visible"),
+          left:r.left,right:r.right,navLeft:n.left,navRight:n.right,
+          top:r.top,bottom:r.bottom,viewportHeight:innerHeight,
+          width:r.width,height:r.height};
+      })())`));
+      assert.equal(focus.label,stress.labels[i],pattern+" Tab order");
+      assert.ok(focus.inside&&focus.visible&&focus.width>=44&&focus.height>=44&&focus.left>=focus.navLeft-2&&focus.right<=focus.navRight+2&&focus.top>=-1&&focus.bottom<=focus.viewportHeight+1,JSON.stringify({pattern,focus}));
+    }
+    await browser.screenshot(join(directory,"gc-ui-nav-rtl-text-"+pattern+".png"));
+    // Native Enter follows the focused real route (no synthetic click).
+    const target=await browser.evaluate('document.activeElement.href');
+    await browser.pressNavigationKey("Enter");
+    let reached=false;
+    for(let i=0;i<60&&!reached;i++){
+      try {reached=await browser.evaluate("location.href==="+JSON.stringify(target)+" && document.body?.dataset.navigationReady===\"true\"");}catch{}
+      if(!reached)await new Promise(r=>setTimeout(r,100));
+    }
+    assert.equal(reached,true,pattern+" Enter navigation");
+  }
+
 }

@@ -77,3 +77,28 @@
     padding-inline:var(--gc-space-2);
   }
 }
+
+/* Allow label-driven wrapping rather than hiding a focused destination.
+   Compact single-row bars keep their normal geometry when content fits. */
+.gc-nav-family--segmented,.gc-nav-family--stacked {
+  flex-wrap:wrap;
+  justify-content:center;
+  border-radius:var(--gc-radius-lg);
+}
+.gc-nav-family > a { scroll-margin-inline:var(--gc-space-1); }
+
+/* Keep the 44px hit area inside the inset 76px rail; the outer inset
+   already supplies the spacing normally provided by .gc-nav. */
+.gc-nav-family--rail[data-gc-collapsed="true"] .gc-navigation-rail__links {
+  padding-inline:0;
+}
+.gc-nav-family--rail[data-gc-collapsed="true"] .gc-navigation-rail__links a {
+  min-inline-size:var(--gc-touch-min);
+}
+
+/* A multi-line compact dock must not clip a focus ring at its curved ends. */
+@media(max-width:600px) {
+  .gc-nav-family--dock:not(.gc-nav-family--stacked) {
+    border-radius:var(--gc-radius-lg);
+  }
+}

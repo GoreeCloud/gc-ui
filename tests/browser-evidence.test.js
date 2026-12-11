@@ -6,6 +6,7 @@ const signature=Buffer.from("89504e470d0a1a0a","hex");
 const png=(width,height)=>{const b=Buffer.alloc(10200);signature.copy(b,0);b.writeUInt32BE(13,8);b.write("IHDR",12,"ascii");b.writeUInt32BE(width,16);b.writeUInt32BE(height,20);return b;};
 const sha="540c3e049048e08edc7aec316b059cf02534f342";
 const navFrames=Object.fromEntries(["top","segmented","inline","stacked","path","rail","viewport","window"].flatMap(p=>[[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-nav-"+p+"-"+w+".png",[w,h]])));
+Object.assign(navFrames,Object.fromEntries(["top","segmented","inline","stacked","path","rail","viewport","window"].map(p=>["gc-ui-nav-rtl-text-"+p+".png",[p==="rail"?820:390,900]])));
 const contentFirst={"gc-ui-content-first-320-light-browse.png":[320,844],"gc-ui-content-first-320-light-selected.png":[320,844],"gc-ui-content-first-390-light-browse.png":[390,844],"gc-ui-content-first-390-light-selected.png":[390,844],"gc-ui-content-first-390-dark-browse.png":[390,844],"gc-ui-content-first-390-dark-selected.png":[390,844],"gc-ui-content-first-900-dark-browse.png":[900,844],"gc-ui-content-first-900-dark-selected.png":[900,844],"gc-ui-content-first-1440-light-browse.png":[1440,844],"gc-ui-content-first-1440-light-selected.png":[1440,844],"gc-ui-content-first-1440-dark-browse.png":[1440,844],"gc-ui-content-first-1440-dark-selected.png":[1440,844]};
 test("browser QA screenshot receipts hash real PNG bytes and validate reference pixel dimensions",()=>{
  const x=pngReceipt("gc-ui-light-desktop.png",png(1440,900));

@@ -205,6 +205,13 @@ async function startBrowser() {
       }));
     };
     return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
+      pressNavigationKey: async (key) => {
+        const codes={Tab:9,Enter:13,ArrowLeft:37,ArrowRight:39};
+        if(!Object.hasOwn(codes,key))throw new Error("Unsupported navigation key");
+        const event={key,code:key,windowsVirtualKeyCode:codes[key],nativeVirtualKeyCode:codes[key]};
+        await command("Input.dispatchKeyEvent",{type:"rawKeyDown",...event});
+        await command("Input.dispatchKeyEvent",{type:"keyUp",...event});
+      },
       dispatchHorizontalWheel:async(x,y,deltaX)=>{
         // CDP mouse-wheel delivery can race viewport emulation until a real
         // pointer-move has established the hit-test target.

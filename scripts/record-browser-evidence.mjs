@@ -17,7 +17,12 @@ const navigationViewports=Object.fromEntries(
   ["top","segmented","inline","stacked","path","rail","viewport","window"].flatMap(pattern=>
     [[1440,900],[390,844],[320,760]].map(([width,height])=>["gc-ui-nav-"+pattern+"-"+width+".png",[width,height]]))
 );
+const navigationStressViewports=Object.fromEntries(
+  ["top","segmented","inline","stacked","path","rail","viewport","window"].map(pattern=>
+    ["gc-ui-nav-rtl-text-"+pattern+".png",[pattern==="rail"?820:390,900]])
+);
 const important=Object.freeze({
+  ...navigationStressViewports,
   ...navigationViewports,
   "gc-ui-light-desktop.png":[1440,900],
   "gc-ui-dark-mobile.png":[390,844],
