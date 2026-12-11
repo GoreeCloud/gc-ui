@@ -26,5 +26,6 @@ test("UI Studio labels identify the actual development package, not the publishe
  assert.ok(html.includes(pkg.version+" · DEVELOPMENT PREVIEW"));
  assert.ok(html.includes(pkg.version+" · Local preview"));
  assert.ok(html.includes("GoreeCloud UI · "+pkg.version));
+ assert.match(html,/class="gc-badge gc-badge--brand" dir="ltr"/);
  assert.doesNotMatch(html,/1\.1\.0 (?:candidate|· UNPUBLISHED CANDIDATE)/);
 });

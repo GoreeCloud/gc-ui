@@ -131,6 +131,22 @@ try{
           if(scenario.width<=390) {
             assert.equal(info.navDisplayed,true,engine+" compact navigation not shown");
             const nav=page.locator("#demo-bottom-nav");
+            const initialDock=await nav.evaluate(n=>{
+              const frame=n.getBoundingClientRect();
+              const links=[...n.querySelectorAll("a[href]")].map(a=>{
+                const r=a.getBoundingClientRect(),label=a.querySelector("span"),l=label.getBoundingClientRect();
+                return {width:r.width,height:r.height,inside:r.left>=frame.left-1&&r.right<=frame.right+1,labelFits:label.scrollWidth<=label.clientWidth+1&&l.width<=r.width};
+              });
+              const badge=document.querySelector(".gc-lab-status-cluster .gc-badge");
+              const surface=getComputedStyle(n).backgroundColor;
+              return {links,scroll:n.scrollWidth,client:n.clientWidth,direction:getComputedStyle(badge).direction,version:badge.textContent.trim(),surface};
+            });
+            assert.equal(initialDock.links.length,4);
+            assert.ok(initialDock.links.every(x=>x.width>=44&&x.height>=44&&x.labelFits),engine+" dock target/label fit "+JSON.stringify(initialDock));
+            assert.ok(initialDock.scroll<=initialDock.client+1&&initialDock.links.every(x=>x.inside),engine+" four short dock destinations must fit together at "+scenario.name+" "+JSON.stringify(initialDock));
+            assert.match(initialDock.surface,/^rgb\(/,engine+" dock must have a readable solid surface");
+            assert.equal(initialDock.direction,"ltr",engine+" English release label must be directionally isolated");
+            assert.match(initialDock.version,/^1\.2\.0-dev\.1 · DEVELOPMENT PREVIEW$/);
             const link=nav.locator("a[href]").last();
             await link.focus();
             // Browser-native scrolling can be animated, especially for RTL.
