@@ -15,6 +15,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
+import {verifyRailDivider} from "./browser-rail-divider.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -680,6 +681,8 @@ try {
   assert.deepEqual(railUnknown,{cold:0,known:["#forms"],missing:0},
     "Chromium optional rail synchronization announced an unknown destination");
   console.log("Chromium optional rail: unmatched routes clear, recognized routes restore");
+
+  await verifyRailDivider({browser,base,directory,join});
 
   // Navigation rail: real Chromium geometry, native focus/links, and tablet behavior.
   for (const [width,height,expectCollapsed] of [[1440,900,false],[820,900,true],[390,844,null]]) {

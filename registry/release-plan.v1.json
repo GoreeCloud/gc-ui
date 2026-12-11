@@ -3,7 +3,7 @@
   "authority": "GoreeCloud UI",
   "strategy": "web-first-incremental-stable",
   "status": "candidate-verified",
-  "currentPackageVersion": "1.1.0",
+  "currentPackageVersion": "1.1.1-dev.1",
   "targetStableVersion": "1.0.0",
   "versioning": {
     "scheme": "Semantic Versioning",
@@ -262,5 +262,69 @@
     "Do not publish, tag or change the package version to 1.0.0 merely because this roadmap is merged",
     "Before any Stable release confirm the exact release revision and publish independently verifiable artifacts"
   ],
-  "qualificationNote": "Approved 21a9656 web foundation scope: Chromium and protected checks passed; candidate source qualification is not release readiness. All eight mandatory source gates stay open until independent, exact-revision external evidence is verified. Additional Firefox/Linux WebKit runs are supplementary and tracked without claiming Safari certification."
+  "qualificationNote": "Approved 21a9656 web foundation scope: Chromium and protected checks passed; candidate source qualification is not release readiness. All eight mandatory source gates stay open until independent, exact-revision external evidence is verified. Additional Firefox/Linux WebKit runs are supplementary and tracked without claiming Safari certification.",
+  "maintenanceCandidate": {
+    "version": "1.1.1",
+    "developmentVersion": "1.1.1-dev.1",
+    "status": "development-only",
+    "publicationAllowed": false,
+    "baselineTag": "v1.1.0",
+    "baselineSourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+    "baselineArchiveSha256": "aa23b330e90803de16d9432a776991b99269197cca62e8f0fe51f5b11dc3d732",
+    "sourceCorrections": [
+      "https://github.com/GoreeCloud/gc-ui/pull/201",
+      "https://github.com/GoreeCloud/gc-ui/pull/249"
+    ],
+    "backlogUrl": "https://github.com/GoreeCloud/gc-ui/issues/202",
+    "gates": [
+      {
+        "id": "public-api-contract",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "reproducible-package",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "candidate-ci",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "real-web-acceptance",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "source-security-privacy",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "quality-and-recovery",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "repository-release-controls",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "release-record",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      }
+    ]
+  }
 }

@@ -11,6 +11,8 @@
   --gc-studio-ink-tonal: #292929; /* canonical semantic.dark.surface-tonal */
   --gc-studio-ink-text: #F4F4F4;  /* canonical semantic.dark.text */
   --gc-studio-ink-muted: #D5D5D5; /* canonical semantic.dark.text-soft */
+  --gc-studio-ink-outline: #A8A8A8; /* canonical semantic.dark.outline */
+  --gc-studio-ink-outline-soft: #595959; /* canonical semantic.dark.outline-soft */
   --gc-studio-paper: #FFFFFF;     /* canonical semantic.light.surface */
   --gc-studio-paper-ink: #202020; /* canonical semantic.light.text */
   --gc-studio-diffuse: #EEEEEE;   /* canonical semantic.light.surface-tonal */
@@ -20,7 +22,7 @@
 .gc-lab-rail.gc-navigation-rail {
   display:flex; flex-direction:column; gap:0;
   padding:22px 14px 18px; overflow:hidden;
-  border:0; border-inline-end:1px solid rgba(242,244,251,.15);
+  border:0; border-inline-end:1px solid var(--gc-studio-ink-outline-soft);
   border-radius:0; background:var(--gc-studio-ink);
   color:var(--gc-studio-ink-text);
   box-shadow:inset -1px 0 rgba(255,255,255,.04);
@@ -109,6 +111,12 @@
 .gc-lab-rail[data-gc-collapsed="true"] .gc-navigation-rail__links { inline-size:100%; padding-inline:0; }
 .gc-lab-rail[data-gc-collapsed="true"] .gc-navigation-rail__links a { padding-inline:10px; }
 .gc-lab-rail[data-gc-collapsed="true"] .gc-navigation-rail__links a[aria-current="page"]::before { inset-inline-start:3px; }
+
+/* The always-dark rail uses its own semantic material outline. */
+@media (prefers-contrast:more) {
+  .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }
+}
+:root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }
 
 /* The section finder is a real filter, not a fake search field. */
 .gc-lab-rail .gc-lab-rail-search {
@@ -459,6 +467,7 @@
   .gc-lab-rail.gc-navigation-rail,.gc-app .gc-lab-hero {
     background:Canvas; color:CanvasText; border:1px solid CanvasText; box-shadow:none;
   }
+  :root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:CanvasText; }
   .gc-lab-rail :is(.gc-navigation-rail__links a,.gc-lab-logo strong,.gc-lab-logo small,.gc-lab-rail-note strong,.gc-lab-rail-note small),
   .gc-lab-hero :is(h1,.gc-lab-highlight,.gc-lab-lead,.gc-lab-preview-note,.gc-lab-status-cluster .gc-support) { color:CanvasText; }
   .gc-lab-rail .gc-navigation-rail__links a[aria-current="page"] { outline:2px solid Highlight; color:CanvasText; }

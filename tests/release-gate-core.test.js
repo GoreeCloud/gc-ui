@@ -120,7 +120,7 @@ test("cannot silently promote preview exports or omit root API classification",(
   assert.equal(check(missing).ready,false);
 });
 test("current exact-version draft remains blocked without fabricated acceptance",()=>{
-  const result=evaluateReleaseReadiness(currentPlan,pkg,{sourceSha:sha,cleanTree:true});
+  const result=evaluateReleaseReadiness(currentPlan,pkg,{sourceSha:sha,cleanTree:true,targetVersion:"1.1.0"});
   assert.equal(result.target,"1.1.0");
   assert.equal(result.ready,false);
   assert.ok(result.blockers.includes("Open gate: public-api-contract"));
