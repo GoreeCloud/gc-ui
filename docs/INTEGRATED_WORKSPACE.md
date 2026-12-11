@@ -110,3 +110,18 @@ release even when the teardown hook throws.
 The synchronized dc0c2c4 baseline passed all six hosted checks. Advanced the local package and release-plan version to 1.2.0-dev.1, a development preview, not an RC or Stable release. The proposed next minor scope is additive web component diversity and adaptive workspace; native adapters remain separate future qualification. Preserved the original historical 1.0/1.1 verifier paths and records, and recorded published v1.1.0 as the rollback baseline. New development gate inventory retains all eight mandatory gates, with unconditional publication denial for unsupported/prerelease version identities even if a complete synthetic external approval is provided. A future exact 1.2.0 Stable verifier requires explicit scope review; merely editing the version cannot enable publication. No tag, release asset, published package, foundation export, runtime dependency or native support claim was changed. Updated README and changelog to distinguish development source from the published artifact.
 
 The targeted release tests passed 17/17. Initial full quality run exposed one remaining historical version assertion in the publish-guard test; updated it to require the current package version and explicit development publication denial. Final full quality run passed 360/360. Offline installation verified 34 public specifiers, 55 packed files and SHA512 integrity; strict release verification exited nonzero with the development publication lock, all eight open gates and missing independent VFS evidence. The actual published artifact and tags are unchanged. New hosted checks must qualify the distinct version before integration.
+
+### Maintenance lane and immutable publication identities — December 11, 2026
+
+The concurrent 1.2.0-dev.1 package identity is preserved. The deferred 1.1.1
+maintenance backlog (#202) has a separate planning-only record in the release
+plan with all eight gates open and the exact published v1.1.0 baseline pinned.
+It is not a version bump, release branch, qualification or permission to publish.
+Use `npm run release:status -- --target 1.1.1` for its blocked status;
+`--target 1.2.0` reports the distinct minor target. The operational release
+command rejects both already-published identities even if historical metadata
+would otherwise validate; the pure historical evaluator is retained for
+regression tests. Published baseline inventory is checked against pinned tags
+and source commits. The local guard cannot prevent deliberately bypassing npm
+lifecycle scripts or direct GitHub release administration. Independent review,
+protected-main enforcement and exact-version qualification remain mandatory.
