@@ -27,14 +27,19 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
    }else if(family==="composers"){
     assert.equal(await browser.evaluate(`(()=>{return [...document.querySelectorAll(".gc-composer-family")].every(f=>{for(const i of f.querySelectorAll("input:not([type=file])"))i.value=i.type==="email"?"sample@example.invalid":"Sample subject";const t=f.querySelector("textarea");t.value="Local draft";t.dispatchEvent(new Event("input",{bubbles:true}));f.requestSubmit();const output=f.querySelector(".local-preview");return t.value==="Local draft"&&!output.hidden&&output.textContent.includes("Local draft")&&document.querySelector("#status").textContent.includes("Nothing sent")})})()`),true);
     assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media"),p=f.querySelector('[type=file]'),d=new DataTransfer();d.items.add(new File(["hello"],"sample.txt",{type:"text/plain"}));p.files=d.files;p.dispatchEvent(new Event("change"));f.requestSubmit();return f.querySelector(".gc-attachment-list li").textContent.includes("sample.txt")&&f.querySelector(".local-preview").textContent.includes("Local attachment: sample.txt")})()`),true);
-    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--note"),t=f.querySelector("textarea");t.value="draft";t.setSelectionRange(0,5);f.querySelector(".gc-composer-format button").click();return t.value==="**draft**"&&t.selectionStart===2&&t.selectionEnd===7&&document.activeElement===t})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--note"),t=f.querySelector("textarea");t.value="draft";t.setSelectionRange(0,5);f.querySelector(".gc-composer-format button").click();return t.value==="**draft**"&&t.selectionStart===2&&t.selectionEnd===7&&document.activeElement===t&&f.querySelector(".local-preview").hidden})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--note");f.requestSubmit();return f.querySelector(".local-preview").textContent==="**draft**"})()`),true);
     for(const kind of ["email","note","media","reply"]){
      await browser.evaluate('document.querySelector(".gc-composer-family--'+kind+'").scrollIntoView({block:"center",behavior:"instant"})');
      await browser.screenshot(join(directory,"gc-ui-families-composer-"+kind+"-"+width+".png"));
     }
-    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media");f.querySelector(".gc-attachment-list button").click();f.requestSubmit();return !f.querySelector(".gc-attachment-list li")&&!f.querySelector(".local-preview").textContent.includes("sample.txt")})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media");f.querySelector(".gc-attachment-list button").click();return !f.querySelector(".gc-attachment-list li")&&f.querySelector(".local-preview").hidden&&f.querySelector(".local-preview").textContent===""&&document.activeElement===f.querySelector('[type=file]')})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media"),p=f.querySelector('[type=file]'),d=new DataTransfer();d.items.add(new File(["a"],"a.txt"));d.items.add(new File(["b"],"b.txt"));p.files=d.files;p.dispatchEvent(new Event("change"));f.requestSubmit();f.querySelector(".gc-attachment-list button").click();return document.activeElement.getAttribute("aria-label")==="Remove b.txt"&&f.querySelector(".local-preview").hidden})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media");[...f.querySelectorAll("button")].find(b=>b.textContent==="Remove all attachments").click();return !f.querySelector(".gc-attachment-list li")&&document.activeElement===f.querySelector('[type=file]')})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--email"),i=f.querySelector("input");i.value="new@example.invalid";i.dispatchEvent(new Event("input",{bubbles:true}));return f.querySelector(".local-preview").hidden&&f.querySelector(".local-preview").textContent===""})()`),true);
    }else if(family==="search"){
     assert.equal(await browser.evaluate(`(()=>{const s=document.querySelector(".gc-search-family--scoped");const i=s.querySelector("input");i.value="album";i.dispatchEvent(new Event("input",{bubbles:true}));const scope=s.querySelector("select");scope.value="Media";scope.dispatchEvent(new Event("change",{bubbles:true}));return s.parentElement.querySelectorAll("li").length===1&&s.parentElement.querySelector("li").textContent.includes("Family album")})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const s=document.querySelector(".gc-search-family--scoped"),i=s.querySelector("input"),n=()=>s.parentElement.querySelectorAll("li").length;i.dispatchEvent(new CompositionEvent("compositionstart"));i.value="no match";i.dispatchEvent(new InputEvent("input",{isComposing:true}));const deferred=n()===1;i.dispatchEvent(new CompositionEvent("compositionend"));const applied=n()===0;i.value="album";i.dispatchEvent(new Event("input"));return deferred&&applied&&n()===1})()`),true);
     await browser.evaluate('document.querySelector(".gc-search-family--scoped").scrollIntoView({block:"center",behavior:"instant"})');
     await browser.screenshot(join(directory,"gc-ui-families-search-scoped-"+width+".png"));
    }else if(family==="menus"){
@@ -56,6 +61,11 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
     assert.ok(bounds.left>=0&&bounds.top>=0&&bounds.right<=width+1&&bounds.bottom<=height+1,JSON.stringify(bounds));
     await browser.screenshot(join(directory,"gc-ui-families-context-open-"+width+".png"));
     assert.equal(await browser.evaluate(`(()=>{document.querySelector("#selection-context-menu button").click();return document.querySelector(".gc-context-target").textContent.includes("Archived")})()`),true);
+    await browser.evaluate('document.querySelector(".gc-context-target button").focus()');
+    await browser.pressFamilyKey("ArrowDown");
+    assert.equal(await browser.evaluate('document.activeElement.dataset.action'),"Restore");
+    await browser.pressFamilyKey("Enter");
+    assert.equal(await browser.evaluate('document.querySelector(".gc-context-target").textContent.includes("Active")'),true);
    }else {
     await browser.evaluate('document.querySelector(".gc-family-material--lens").scrollIntoView({block:"center",behavior:"instant"})');
     await browser.screenshot(join(directory,"gc-ui-families-style-lens-"+width+".png"));

@@ -68,18 +68,35 @@ if(family==="composers"){
    }
    form.append(tools,el("p","gc-support","Markdown source editing; preview remains plain text."));
   }
+  const draftOutput=el("div","local-preview");draftOutput.hidden=true;draftOutput.setAttribute("aria-label",title+" preview");
+  const invalidatePreview=()=>{if(!draftOutput.hidden){draftOutput.hidden=true;draftOutput.textContent="";announce(title+" changed. Preview again to see the current draft.")}};
   let attachments;
   if(kind==="media"){
    attachments=createAttachmentSelection();
    const fileLabel=el("label","","Add local attachments");const picker=el("input");picker.type="file";picker.multiple=true;fileLabel.append(picker);
    const list=el("ul","gc-attachment-list"),feedback=el("p","gc-support","Up to five files, 10 MiB total. Added files appear below. No upload.");feedback.setAttribute("role","status");
-   const render=()=>{list.replaceChildren(...attachments.snapshot().map(item=>{const row=el("li");const remove=button("","gc-button--quiet gc-family-button--icon","close");remove.setAttribute("aria-label","Remove "+item.name);remove.onclick=()=>{attachments.remove(item.id);render();picker.focus();feedback.textContent="Attachment removed."};row.append(icon("file"),el("span","",item.name+" · "+item.size+" bytes"),remove);return row}))};
-   picker.onchange=()=>{const result=attachments.add(picker.files);picker.value="";render();feedback.textContent=result.items.length+" retained below; "+result.rejected+" skipped (duplicate or limit)."};
-   form.append(fileLabel,feedback,list);
+   const clear=button("Remove all attachments","gc-button--quiet gc-family-button--pill","trash");clear.hidden=true;
+   const render=()=>{
+    const selected=attachments.snapshot();
+    clear.hidden=selected.length===0;
+    list.replaceChildren(...selected.map((item,index)=>{
+     const row=el("li"),remove=button("","gc-button--quiet gc-family-button--icon","close");
+     remove.setAttribute("aria-label","Remove "+item.name);
+     remove.onclick=()=>{
+      attachments.remove(item.id);invalidatePreview();render();
+      const remaining=[...list.querySelectorAll("button")];(remaining[Math.min(index,remaining.length-1)]??picker).focus();
+      feedback.textContent="Attachment removed. "+attachments.snapshot().length+" remaining.";
+     };
+     row.append(icon("file"),el("span","",item.name+" · "+item.size+" bytes"),remove);return row;
+    }));
+   };
+   clear.onclick=()=>{attachments.clear();invalidatePreview();render();picker.focus();feedback.textContent="All attachments removed."};
+   picker.onchange=()=>{const before=attachments.snapshot().length,result=attachments.add(picker.files);picker.value="";if(result.items.length!==before)invalidatePreview();render();feedback.textContent=result.items.length+" retained below; "+result.rejected+" skipped (duplicate or limit)."};
+   form.append(fileLabel,feedback,list,clear);
   }
-  const draftOutput=el("div","local-preview");draftOutput.hidden=true;draftOutput.setAttribute("aria-label",title+" preview");
   const actions=el("div","gc-composer-family__actions"),count=el("span","","0 characters");const submit=button(action,"gc-family-button--pill",kind==="note"?"check":"eye");submit.type="submit";actions.append(count,submit);form.append(actions,draftOutput);
   input.addEventListener("input",()=>count.textContent=input.value.length+" characters");
+  form.addEventListener("input",event=>{if(event.target.type!=="file")invalidatePreview()});
   form.addEventListener("submit",e=>{e.preventDefault();if(!input.value.trim()){input.focus();announce("Enter a draft first.");return}draftOutput.hidden=false;const headers=[...form.querySelectorAll("input:not([type=file])")].map(i=>i.value);draftOutput.textContent=[...headers,input.value,...(attachments?.snapshot().map(a=>"Local attachment: "+a.name)??[])].join("\n");announce(title+" retained in this page only; "+input.value.length+" characters. Nothing sent.");});
   example(title,hint,form);
  }
@@ -94,7 +111,14 @@ if(family==="search"){
   const clear=button("","gc-button--quiet gc-family-button--icon","close");clear.setAttribute("aria-label","Clear "+title.toLowerCase());form.append(clear);
   const list=el("ul","local-results"),result=el("p","gc-support");result.setAttribute("role","status");
   const update=()=>{const query=input.value.trim().toLowerCase();const matches=entries.filter(([name,category])=>name.toLowerCase().includes(query)&&(!scope||scope.value==="All"||scope.value===category));list.replaceChildren(...matches.map(([name,category])=>el("li","",name+" · "+category)));result.textContent=matches.length+" matching items";};
-  input.addEventListener("input",update);scope?.addEventListener("change",update);clear.onclick=()=>{input.value="";update();input.focus()};form.onsubmit=e=>{e.preventDefault();update()};block.append(form,result,list);update();example(title,desc,block);
+  let composing=false;
+  input.addEventListener("compositionstart",()=>composing=true);
+  input.addEventListener("compositionend",()=>{composing=false;update()});
+  input.addEventListener("input",event=>{if(!composing&&!event.isComposing)update()});
+  scope?.addEventListener("change",()=>{if(!composing)update()});
+  clear.onclick=()=>{input.value="";composing=false;update();input.focus()};
+  form.onsubmit=e=>{e.preventDefault();if(!composing)update()};
+  block.append(form,result,list);update();example(title,desc,block);
  }
 }
 if(family==="menus"){
@@ -117,7 +141,10 @@ if(family==="menus"){
  }
  const context=el("div","local-action-stack"),row=el("div","gc-context-target"),label=el("span","","Release checklist · Active"),trigger=button("Actions","gc-button--outline gc-family-button--pill","more"),menu=makeMenu("Release checklist actions",[["Archive","folder"],["Restore","sync"]]);menu.id="selection-context-menu";
  row.append(icon("file"),label,trigger);context.append(row,menu);example("Selection context menu","Right-click the item or use its visible Actions button.",context);
- const controller=actionMenu(trigger,menu,item=>{label.textContent="Release checklist · "+(item.dataset.action==="Archive"?"Archived":"Active");announce(label.textContent)});
+ let archived=false;
+ const refreshContext=()=>{label.textContent="Release checklist · "+(archived?"Archived":"Active");for(const item of menu.querySelectorAll("button"))item.disabled=(item.dataset.action==="Archive")===archived};
+ refreshContext();
+ const controller=actionMenu(trigger,menu,item=>{archived=item.dataset.action==="Archive";refreshContext();announce(label.textContent)});
  row.addEventListener("contextmenu",event=>{event.preventDefault();if(event.button===2)controller.openAt(event.clientX,event.clientY);else controller.open()});
  trigger.addEventListener("keydown",event=>{if(event.key==="ContextMenu"||(event.shiftKey&&event.key==="F10")){event.preventDefault();controller.open()}});
 }
