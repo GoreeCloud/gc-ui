@@ -111,6 +111,21 @@ The synchronized dc0c2c4 baseline passed all six hosted checks. Advanced the loc
 
 The targeted release tests passed 17/17. Initial full quality run exposed one remaining historical version assertion in the publish-guard test; updated it to require the current package version and explicit development publication denial. Final full quality run passed 360/360. Offline installation verified 34 public specifiers, 55 packed files and SHA512 integrity; strict release verification exited nonzero with the development publication lock, all eight open gates and missing independent VFS evidence. The actual published artifact and tags are unchanged. New hosted checks must qualify the distinct version before integration.
 
+### Maintenance lane and immutable publication identities — December 11, 2026
+
+The concurrent 1.2.0-dev.1 package identity is preserved. The deferred 1.1.1
+maintenance backlog (#202) has a separate planning-only record in the release
+plan with all eight gates open and the exact published v1.1.0 baseline pinned.
+It is not a version bump, release branch, qualification or permission to publish.
+Use `npm run release:status -- --target 1.1.1` for its blocked status;
+`--target 1.2.0` reports the distinct minor target. The operational release
+command rejects both already-published identities even if historical metadata
+would otherwise validate; the pure historical evaluator is retained for
+regression tests. Published baseline inventory is checked against pinned tags
+and source commits. The local guard cannot prevent deliberately bypassing npm
+lifecycle scripts or direct GitHub release administration. Independent review,
+protected-main enforcement and exact-version qualification remain mandatory.
+
 ### Reusable adaptive pane package boundary — December 11, 2026
 
 The ef1f272 development-version baseline passed all six hosted checks (run 48732812340). Moved the existing controller into src/adaptive-pane.js without changing its behavior, with a compatibility re-export for the old lab path. Added a typed direct deferred preview export, registered it in the source security inventory without closing the review gate, and pointed Atlas and lifecycle tests at the canonical implementation. No root/foundation export, version or dependency change. The installed offline package fixture now tests actual controller initialization, availability, focus, reciprocal compact/wide state, return, teardown and remount. Local Chromium installed-tarball fixture passed; the extra unpinned Firefox package launch failed because its matching binary was absent. The pinned portable source harness independently passed all eight Firefox/WebKit viewport scenarios and lifecycle/breakpoint checks with exit 0, no page errors or blocked requests. Reviewed all eighteen regenerated Atlas frames and the functional Chromium fixture capture (not a visual acceptance artifact; scrolled to focus in the unstyled test fixture). The 360 source tests passed. No independent device/AT, product adoption, public distribution or Stable promotion. New exact-head CI is required.

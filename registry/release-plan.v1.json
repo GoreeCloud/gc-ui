@@ -358,5 +358,64 @@
       "publishedAt": "2026-12-04T17:02:31Z",
       "url": "https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0"
     }
-  ]
+  ],
+  "maintenanceCandidate": {
+    "version": "1.1.1",
+    "status": "planning-only",
+    "baselineTag": "v1.1.0",
+    "baselineSourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+    "backlogUrl": "https://github.com/GoreeCloud/gc-ui/issues/202",
+    "scopeId": "deferred-stable-foundation-maintenance",
+    "publicationAllowed": false,
+    "gates": [
+      {
+        "id": "public-api-contract",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "reproducible-package",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "candidate-ci",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "real-web-acceptance",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "source-security-privacy",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "quality-and-recovery",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "repository-release-controls",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      },
+      {
+        "id": "release-record",
+        "blocking": true,
+        "status": "open",
+        "evidence": []
+      }
+    ]
+  }
 }
