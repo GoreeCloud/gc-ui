@@ -1,5 +1,11 @@
 # GoreeCloud Material 3 Expressive — Android source adapter
 
+| Document control | Value |
+| --- | --- |
+| Internal document revision | rev.1 (first explicitly numbered baseline) |
+| External document version | Not assigned — prior edition unnumbered |
+| Last edited | 2026-12-11T23:26:26+00:00 |
+
 This is an alpha Kotlin / Jetpack Compose library source module, **not** a released
 binary, SDK, signed APK or proof that consuming applications have adopted it.
 
@@ -30,6 +36,21 @@ selectedId must identify an existing destination. A tap on the already-selected
 destination does not emit another navigation event. The host still enforces
 route authorization and pending-action availability; this UI does not grant access.
 Changing the destination list requires selecting a valid ID before composition.
+
+## Visible unfinished features (development candidate)
+
+Use the shared native control for intended functionality that is not yet implemented:
+
+    GoreeCloudUnavailableAction(
+        feature = GoreeUnavailableFeature(
+            state = GoreeUnavailableState.InDevelopment,
+            label = "Backup automation",
+            status = "In Development",
+            message = "Backup automation is in development."
+        )
+    )
+
+Localize all copy together. The Material button reveals a persistent polite live-region explanation and has no operational callback. The state is not a permission boundary. Keep real setup and beta controls on their operational paths with separate authorization. Unit tests check the data contract; compile and device/TalkBack acceptance are separate, and consumer integration is not implied.
 
 ## Contracts
 
