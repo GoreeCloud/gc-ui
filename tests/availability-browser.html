@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Availability acceptance fixture</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css">
+</head>
+<body class="gc-app">
+<main class="gc-stack" aria-label="Synthetic planned features">
+<h1>Feature availability</h1>
+<button class="gc-button gc-button--outline" type="button" data-feature-id="sync" data-gc-availability="planned" data-gc-feature="Sync">Sync · <span data-status-label>Coming Soon</span></button>
+<button class="gc-button gc-button--outline" type="button" data-feature-id="backup" data-gc-availability="in-development" data-gc-feature="Backup automation">Backup automation · <span data-status-label>In Development</span></button>
+<button class="gc-button gc-button--outline" type="button" data-feature-id="export" data-gc-availability="unavailable" data-gc-feature="Export">Export · <span data-status-label>Unavailable</span></button>
+<button class="gc-button" type="button" id="working-action">Working action</button>
+<div class="gc-toast-region" data-gc-toasts aria-live="polite"></div>
+<output id="effect-count">0</output>
+</main>
+<script type="module" src="./availability-browser.mjs"></script>
+</body></html>

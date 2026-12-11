@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.1 (first explicitly numbered baseline) |
+| Internal document revision | rev.2 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-11T23:11:25+00:00 |
+| Last edited | 2026-12-11T23:16:46+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -52,3 +52,8 @@ For a **planned form**, mark the `<form data-gc-availability="planned" data-gc-f
 **Safety and scope:** Do **not** attach side-effectful handlers, submit real forms, or attach sensitive destinations to planned actions. Capture interception is UX feedback, not a security boundary: earlier capture handlers, programmatic invocation, server endpoints and other event types still require independent protection. Prefer explicit backend authorization, fail-closed feature flags and removal of real writes before marking something planned. The feature name is passed to the shared toast as text, never HTML. This utility neither authenticates users nor stores/transmits data.
 
 **Acceptance still pending:** human screen-reader and physical-device testing, full browser zoom and multitheme reviews, native OS adapters, and all consumer migrations. Node contract tests cover interception, safe input boundaries, notification coalescing, and teardown; Chromium lab coverage must be checked separately. Do not represent this alpha utility as Stable or universally adopted.
+
+
+### Planned-feature completeness acceptance (synthetic web fixture)
+
+The test-only inventory helper in `tests/availability-inventory.mjs` compares an independently declared list of expected planned native buttons with observations from the rendered UI. Missing, duplicate, unexpected, hidden, incorrectly labelled, non-focusable and non-native controls fail the comparison. The dedicated fixture runs through the existing Chromium and Firefox/WebKit runners and checks blocked activation, status feedback and normal working-action behavior. The inventory is deliberately limited to the three synthetic feature controls; use a reviewed product-specific inventory and verify real user workflows before claiming application compliance. DOM inspection does not prove screen-reader behavior, backend permission enforcement, absence of arbitrary JavaScript handlers or actual product adoption.

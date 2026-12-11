@@ -5,6 +5,7 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailabilityFixture} from "./availability-inventory.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -26,7 +27,7 @@ for(const engine of ["firefox","webkit"]) {
     "Supplied Playwright Core does not expose "+engine);
 }
 
-const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",
+const mime={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8", ".mjs":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8",".svg":"image/svg+xml",
   ".json":"application/json; charset=utf-8"};
 const server=createServer(async(req,res)=>{
@@ -173,6 +174,30 @@ try{
           assert.equal(submit.samePath,true,engine+" planned form navigated");
           assert.match(submit.status,/Mesh connection setup is not available yet/,
             engine+" planned form did not explain unavailability");
+          // Separate page: preserve the existing lab's interaction and screenshot evidence.
+          const availabilityPage=await page.context().newPage();
+          try {
+            await availabilityPage.goto(base+"/tests/availability-browser.html");
+            await availabilityPage.waitForFunction(()=>document.documentElement.dataset.availabilityReady==="true");
+            await availabilityPage.evaluate(({appearance,rtl,rootFontScale})=>{
+              const root=document.documentElement;
+              root.dataset.gcTheme=appearance;
+              if(rtl)root.dir="rtl";
+              if(rootFontScale)root.style.fontSize=(rootFontScale*100)+"%";
+            },scenario);
+            assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
+              await availabilityPage.evaluate(observeAvailabilityFixture)),[]);
+            const action=availabilityPage.getByRole("button",{name:/Backup automation.*In Development/});
+            await action.focus();
+            await action.press("Enter");
+            await availabilityPage.getByRole("status").filter({hasText:"Backup automation is in development."}).waitFor();
+            assert.equal(await availabilityPage.locator("#effect-count").textContent(),"0");
+            await availabilityPage.getByRole("button",{name:/Export.*Unavailable/}).click();
+            await availabilityPage.getByRole("status").filter({hasText:"Export is not available yet."}).waitFor();
+            assert.equal(await availabilityPage.locator("#effect-count").textContent(),"0");
+            await availabilityPage.getByRole("button",{name:"Working action"}).click();
+            assert.equal(await availabilityPage.locator("#effect-count").textContent(),"1");
+          } finally {await availabilityPage.close();}
           // The planned-form notice is correctly auto-expiring. Create a second,
           // explicit local-only notice with no timer so actual pointer behavior
           // can be validated independently of screen-capture/CI latency.
