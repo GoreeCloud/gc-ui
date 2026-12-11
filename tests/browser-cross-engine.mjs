@@ -242,6 +242,13 @@ try{
           await toast.locator('button[aria-label="Dismiss notification"]').click();
           assert.equal(await tracked.count(),0,
             engine+" persistent synthetic notification could not be dismissed by an actual pointer click");
+          // The earlier planned form notice can still be present. Dismiss
+          // remaining notices through their real controls before clean captures.
+          const remaining=page.locator('.gc-toast button[aria-label="Dismiss notification"]');
+          for(let i=0;i<4&&await remaining.count();i++){
+            await remaining.last().click({timeout:3000}).catch(async error=>{if(await remaining.count())throw error});
+          }
+          assert.equal(await page.locator(".gc-toast").count(),0);
           if(scenario.name!=="compact-light") {
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
@@ -272,7 +279,7 @@ try{
               const current=await nav.locator("[aria-current=page]").getAttribute("href");
               for(let i=0;i<items.length;i++){
                 if(i)await page.keyboard.press(dir==="rtl"?"ArrowLeft":"ArrowRight");
-                await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement},await items[i].elementHandle(),{timeout:3000}).catch(async error=>{console.log("DOCK DEBUG",lang,scale,i,await nav.evaluate(n=>({left:n.scrollLeft,active:document.activeElement.textContent,frame:n.getBoundingClientRect().toJSON(),links:[...n.querySelectorAll("a")].map(a=>({text:a.textContent,rect:a.getBoundingClientRect().toJSON()}))})));throw error});
+                await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},await items[i].elementHandle(),{timeout:3000}).catch(async error=>{console.log("DOCK DEBUG",lang,scale,i,await nav.evaluate(n=>({left:n.scrollLeft,active:document.activeElement.textContent,frame:n.getBoundingClientRect().toJSON(),links:[...n.querySelectorAll("a")].map(a=>({text:a.textContent,rect:a.getBoundingClientRect().toJSON()}))})));throw error});
               }
               await page.screenshot({path:join(shots,"gc-ui-"+engine+"-dock-stress-"+lang+"-"+scale*100+".png"),animations:"disabled"});
               dockStressCases.push(engine+"/"+lang+"-"+scale*100);
