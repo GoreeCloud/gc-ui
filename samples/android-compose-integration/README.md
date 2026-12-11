@@ -4,9 +4,9 @@
 
 This isolated Gradle composite build integrates both canonical GoreeCloud UI source modules without inventing Maven publication coordinates:
 
-- `compose-multiplatform/gc-ui-compose`: shared Kotlin semantic colors, panel and action controls.
+- `compose-multiplatform/gc-ui-compose`: shared Kotlin semantic colors, panel, action and task-feedback controls.
 - `android/material3-expressive/gc-ui-compose`: outer Android Material 3 Expressive theme.
-- `app`: Android Activity displaying a themed common panel and a real in-memory tap count.
+- `app`: Android Activity displaying a themed common panel and a bounded, measured in-memory tap task.
 
 The fixture pins Gradle 9.4.1, AGP 9.2.0, Kotlin Compose compiler 2.4.21, AndroidX Activity Compose 1.13.0 and SDK 37.1. Composite dependency substitutions use source; both included builds retain their separately governed toolchains, which should be harmonized only after tested compatibility.
 
@@ -24,7 +24,7 @@ strictly local, never auto-installs, rejects physical-device serials and checks
 the installed development app's package/version/permission contract before
 touching anything. It restarts **only the synthetic fixture**, checks actual
 Android UIAutomator accessibility labels, taps the real Compose button through
-its on-screen bounds, and verifies the local counter changes from zero to one.
+its on-screen bounds, and verifies the local task progresses from zero to three confirmed taps and resets to zero.
 
 From repository root, first build and **explicitly install only on your own test
 emulator** (not a user phone), then run:
@@ -40,6 +40,23 @@ devices, never alters system theme/density, and removes its temporary accessibil
 XML. The owner should separately verify dark/light, phone/tablet geometry,
 touch targets and screenshots; see [runtime QA boundaries](../../docs/ANDROID_EMULATOR_RUNTIME_QA.md).
 
-No network, login, persistence, secret handling or telemetry. The manifest requests no INTERNET permission, disables backup and cleartext traffic, and the sole action updates a local count rather than pretending to save to a service. CI additionally inspects the **merged APK manifest**. It permits only the app-scoped, signature-protected AndroidX dynamic-receiver guard when present, and rejects every other requested permission—including networking or data access—even when injected by a transitive library. CI also verifies debug signing and logs a SHA-256 receipt. Do not ship this demo or treat it as a production application.
+No network, login, persistence, secret handling or telemetry. The manifest requests no INTERNET permission, disables backup and cleartext traffic, and the fixture actions only update or reset a local count rather than pretending to save to a service. CI additionally inspects the **merged APK manifest**. It permits only the app-scoped, signature-protected AndroidX dynamic-receiver guard when present, and rejects every other requested permission—including networking or data access—even when injected by a transitive library. CI also verifies debug signing and logs a SHA-256 receipt. Do not ship this demo or treat it as a production application.
 
 **Evidence boundary:** successful CI compilation proves Android source linkage of the two adapters at the pinned versions. A **separate local emulator test** can now verify one real touch interaction and exposed accessibility names for this exact synthetic fixture, but CI compilation alone does not establish runtime. Neither check proves physical-device operation, human TalkBack, production-quality motion/accessibility, consumer migration, release signing or publishing.
+
+
+## Source-bound debug build evidence (development only)
+
+The source-interop workflow retains a verified debug APK, SHA256SUMS and
+SOURCE_COMMIT in the short-lived gc-ui-android-interop-debug artifact.
+For a particular PR/run, verify the recorded checkout commit against the
+intended source revision and run sha256sum -c SHA256SUMS in the extracted
+artifact directory before using the APK. Pull-request runs may use a synthetic
+merge commit; do not confuse the checkout SHA with a PR head SHA.
+Never install the debug artifact on a physical or production device.
+
+The expanded smoke script checks three actual local taps, measured counts,
+confirmed completion, and reset. It refuses missing permission evidence and
+disabled or foreign accessibility nodes before tapping. Source/mock tests
+do not establish emulator execution; an exact verified APK must be explicitly
+installed on a disposable emulator before running the test.
