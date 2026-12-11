@@ -45,7 +45,7 @@ export declare function createAsyncFeedback(options: {
 }, doc?: Document): HTMLElement;
 /** Vertical layout position, not reading or task completion. */
 export declare function scrollPercent(top: number, height: number, viewport: number): number;
-/** Decode an already-authorized response. Byte count is decoded-body bytes, not wire size. */
+/** Decode an already-authorized response. Byte count is decoded-body bytes, not wire size. Cancellation rejects promptly; underlying source cleanup may settle later. */
 export declare function readTextStream(response: Response, options?: {
   signal?: AbortSignal;
   onChunk?: (text: string, bytes: number) => void;

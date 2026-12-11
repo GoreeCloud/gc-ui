@@ -29,3 +29,48 @@ test("abort cancels an in-flight read",async()=>{
   await assert.rejects(promise,{name:"AbortError"});
   assert.equal(cancelled,true);
 });
+
+async function promptlyRejects(promise, expected) {
+  let timer;
+  try {
+    await assert.rejects(Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(new Error("Cancellation stalled")),500);
+    })]),expected);
+  } finally { clearTimeout(timer); }
+}
+
+test("abort rejects promptly even if the underlying cancellation never settles",async()=>{
+  const controller=new AbortController();
+  let cancellations=0, reason;
+  const response=new Response(new ReadableStream({cancel(value){
+    cancellations++;reason=value;return new Promise(()=>{});
+  }}));
+  const promise=readTextStream(response,{signal:controller.signal});
+  const error=new Error("Caller cancelled");
+  controller.abort(error);
+  await promptlyRejects(promise,error);
+  assert.equal(cancellations,1);
+  assert.equal(reason,error);
+  assert.equal(response.body.locked,false);
+});
+
+test("oversize and callback failures release reader even when cancellation stalls",async()=>{
+  for(const kind of ["oversize","callback"]) {
+    let cancellations=0;
+    const response=new Response(new ReadableStream({
+      start(c){c.enqueue(new TextEncoder().encode("content"));},
+      cancel(){cancellations++;return new Promise(()=>{});}
+    }));
+    const options=kind==="oversize"?{limit:1}:{onChunk(){throw new Error("Render failed");}};
+    await promptlyRejects(readTextStream(response,options),kind==="oversize"?/exceeds configured limit/:/Render failed/);
+    assert.equal(cancellations,1);
+    assert.equal(response.body.locked,false);
+  }
+});
+
+test("callback-triggered cancellation cannot return successful completion",async()=>{
+  const controller=new AbortController();
+  const response=new Response("complete");
+  await assert.rejects(readTextStream(response,{signal:controller.signal,onChunk(){controller.abort();}}),{name:"AbortError"});
+  assert.equal(response.body.locked,false);
+});

@@ -174,7 +174,15 @@ export async function readTextStream(response, {signal, onChunk = () => {}, limi
   const decoder = new TextDecoder("utf-8",{fatal:true});
   let bytes = 0;
   let text = "";
-  const abort = () => { void reader.cancel().catch(()=>{}); };
+  // Cancellation must unblock the caller even if an underlying source never
+  // settles its cancel hook. Cancelling the reader closes pending reads.
+  let cancellationRequested = false;
+  const cancel = reason => {
+    if (cancellationRequested) return;
+    cancellationRequested = true;
+    void reader.cancel(reason).catch(()=>{});
+  };
+  const abort = () => cancel(signal.reason);
   signal?.addEventListener("abort",abort,{once:true});
   try {
     signal?.throwIfAborted();
@@ -187,13 +195,15 @@ export async function readTextStream(response, {signal, onChunk = () => {}, limi
       const chunk = decoder.decode(result.value,{stream:true});
       text += chunk;
       onChunk(chunk,bytes);
+      signal?.throwIfAborted();
     }
     const tail = decoder.decode();
     text += tail;
     if (tail) onChunk(tail,bytes);
+    signal?.throwIfAborted();
     return {bytes,text};
   } catch (error) {
-    await reader.cancel().catch(()=>{});
+    cancel(error);
     throw error;
   } finally {
     signal?.removeEventListener("abort",abort);
@@ -242,7 +252,7 @@ export function initScrollPosition(region, {onChange, axis = "vertical"} = {}) {
       region.removeEventListener("scroll", refresh);
       view.removeEventListener("resize", refresh);
       observer?.disconnect();
-    directionObserver?.disconnect();
+      directionObserver?.disconnect();
     }
   });
 }
@@ -386,7 +396,7 @@ export function initFeedbackTooltip(trigger, tooltip) {
   if (!view || tooltip?.ownerDocument !== doc || !tooltip.id ||
       tooltip.getAttribute("role") !== "tooltip" ||
       !(trigger.getAttribute("aria-describedby") || "").split(/\s+/).includes(tooltip.id) ||
-      tooltip.querySelector("a,button,input,select,textarea,[tabindex],[contenteditable]")) {
+      tooltip.querySelector("a,area,button,input,select,textarea,summary,iframe,object,embed,audio[controls],video[controls],[tabindex],[contenteditable]")) {
     throw new TypeError("Expected described trigger and noninteractive tooltip");
   }
   const initial = {hidden:tooltip.hidden,left:tooltip.style.left,top:tooltip.style.top};
@@ -396,6 +406,12 @@ export function initFeedbackTooltip(trigger, tooltip) {
   const refresh = () => {
     if (disposed || tooltip.hidden) return;
     const rect = trigger.getBoundingClientRect();
+    // Do not leave a viewport-clamped tooltip floating after its anchor scrolls away.
+    if (!trigger.isConnected || rect.bottom<=0 || rect.top>=view.innerHeight ||
+        rect.right<=0 || rect.left>=view.innerWidth) {
+      dismissed=true; pinned=false; triggerHover=false; tooltipHover=false;
+      hide(); return;
+    }
     const position = anchoredPopoverPosition(rect,
       {width:tooltip.offsetWidth,height:tooltip.offsetHeight},
       {width:view.innerWidth,height:view.innerHeight},
@@ -439,7 +455,12 @@ export function initFeedbackTooltip(trigger, tooltip) {
     dismissed = true; hide();
   };
   const escape = event => {
-    if (event.key !== "Escape" || tooltip.hidden) return;
+    if (event.key !== "Escape" || event.defaultPrevented || tooltip.hidden) return;
+    const modal=event.target?.closest?.("dialog:modal");
+    if (modal && !modal.contains(trigger)) {
+      // A separate native modal owns Escape; never consume its dismissal.
+      dismissed=true; pinned=false; tooltipHover=false; hide(); return;
+    }
     dismissed = true; pinned = false; tooltipHover = false; hide();
     // Dismiss this supplemental surface before an ancestor handles Escape.
     event.preventDefault(); event.stopPropagation();

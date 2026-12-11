@@ -74,6 +74,20 @@ for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['deskt
  if(process.env.GC_FEEDBACK_SCREENSHOT_DIR) await page.screenshot({path:resolve(process.env.GC_FEEDBACK_SCREENSHOT_DIR,'interaction-drawer-'+name+'.png')});
  await page.keyboard.press('Escape');
  await page.waitForFunction(()=>!document.querySelector('#feedback-drawer').open && document.activeElement.id==='drawer-trigger');
+ // A tooltip left visible when another native modal opens must not intercept its Escape.
+ await tipTrigger.hover();
+ await tip.waitFor({state:'visible'});
+ await page.locator('#feedback-drawer').evaluate(el=>el.showModal());
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>!document.querySelector('#feedback-drawer').open);
+ // Native modal dismissal can restore pointer hover over the original trigger.
+ await page.mouse.move(0,0);
+ await tip.waitFor({state:'hidden'});
+ // Explicitly reactivate after Escape, which suppresses the same hover session.
+ await tipTrigger.click();
+ await tip.waitFor({state:'visible'});
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await tip.waitFor({state:'hidden'});
  await page.locator('#drawer-trigger').click();
  await page.locator('#drawer-close').click();
  await page.waitForFunction(()=>!document.querySelector('#feedback-drawer').open && document.activeElement.id==='drawer-trigger');
