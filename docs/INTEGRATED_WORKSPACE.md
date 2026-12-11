@@ -28,7 +28,7 @@ Combined commit 04797f3 passed all six hosted jobs in run 48729254684, including
 
 The deferred reference controller in `lab/adaptive-pane.js` accepts distinct
 primary/detail elements, a Back control, a focusable heading, a dynamic
-return-focus callback and a MediaQueryList. It owns only visibility and focus;
+return-target callback and explicit primary fallback and a MediaQueryList. It owns only visibility and focus;
 selection, search, document drafts, archive/undo and browser history remain
 owned by the consumer. `setAvailable`, `showPrimary`, `showDetail` and
 `destroy` provide the local lifecycle. In compact mode only one pane is
@@ -67,6 +67,28 @@ Package integration commit 42847c0 passed all six hosted checks (run 48729897746
 
 Concurrent remote commit 6ba16fa arrived during this increment. Preserved its adaptive pane and portable checks through a normal merge, resolving only the overlapping documentation and adapting the cross-engine assertions to hidden-pane semantics. Reconciled source passed 356/356 source tests and all sixteen Linux cross-engine scenarios with exit 0; eight revised Atlas frames reviewed. Local precommit results remain development evidence, not new hosted acceptance.
 
+### Adaptive pane lifecycle hardening — December 11, 2026
+
+The lab-only controller now validates connected same-document HTML elements,
+callback types and the media-query contract. A pane has one owner; duplicate
+initialization is rejected. The consumer supplies a return-target function
+and a reachable primary fallback rather than performing focus itself. The
+controller rejects detached, foreign, hidden or inert return targets and
+verifies actual focus before accepting a target. Explicit return invokes the
+callback once. Initialization failure restores original hidden attributes and
+releases ownership. Destroy is idempotent, removes listeners, restores
+original visibility, and permits remounting. The consumer must provide valid
+focusable heading/fallback elements and nonthrowing callbacks during normal
+operation; nested controller ownership is not qualified.
+
+The shared browser lifecycle fixture checks duplicate ownership, unavailable
+selection, exactly-once return, detached/foreign targets, resize preservation,
+selection invalidation, modified Escape, cleanup, remount and failed-init
+rollback. The existing four Atlas scenarios and this lifecycle fixture passed
+in Chromium, Firefox and WebKit using the local portable harness. Existing
+mandatory hosted evidence remains unchanged. No new public API, dependency,
+package release, consumer migration or production change.
+
 ### Adaptive lifecycle and release identity — December 11, 2026
 
 The integrated baseline ff81123 passed all six hosted jobs (run 48731126002). The reference pane controller now rejects simultaneous ownership of the same pane, validates same-document elements and media lifecycle, rolls back partial initialization after a throwing hook, and reliably releases listeners and original visibility on teardown even if a consumer hook throws. Three dedicated source tests cover exclusive ownership, breakpoint focus, unavailable detail, idempotent disposal, nested overlays, modified/composing Escape and error cleanup. Portable local captures are ignored rather than mixed into release evidence. No public export or runtime dependency change.
@@ -76,3 +98,5 @@ GitHub's existing v1.1.0 Stable release was published 2026-12-04T17:02:31Z at 62
 The cross-engine-lab check is now required on protected main, pinned to the verified GitHub Actions app and preserving all five earlier contexts and other protection settings. Authenticated release-controls readback has zero configuration blockers; the actual negative merge test remains outstanding. No release acceptance or publication is implied.
 
 Local quality suite passed 359/359. The complete portable workspace matrix passed four Firefox and four WebKit viewport scenarios plus reciprocal breakpoint and nested-menu keyboard tests, with exit 0, zero page errors and zero blocked requests. All eighteen local reference screenshots reviewed; enlarged RTL still requires vertical scrolling and synthetic English text is not translation acceptance. Latest hosted exact-head result remains separate.
+
+Concurrent commit 2822e29 independently introduced a more complete same-document adaptive pane owner, including a validated returnTarget/fallback and browser-level lifecycle fixture. Preserved that implementation during ordinary merge, adapted the three dedicated source tests to its interface, and retained all release-control improvements. Reconciled 359 source tests and both complete portable browser matrices (eight viewport cases plus lifecycle/resize/keyboard checks) passed with exit 0. No force push or release tag changes.

@@ -1,35 +1,46 @@
-// Deferred reference controller. Owns visibility, not selection, history or data.
-const ownedPanes=new WeakSet();
-export function initAdaptivePane({primary,detail,back,heading,restoreFocus,
- media=primary?.ownerDocument?.defaultView?.matchMedia("(max-width:760px)"),beforeHideDetail=()=>{}}={}){
- if(!primary||!detail||!back||!heading||primary===detail||primary.contains(detail)||detail.contains(primary)||!detail.contains(back)||!detail.contains(heading)||typeof restoreFocus!=="function")throw new TypeError("Invalid adaptive pane elements");
- if(!primary.ownerDocument||[detail,back,heading].some(el=>el.ownerDocument!==primary.ownerDocument)||back===heading||
-    typeof heading.focus!=="function"||typeof beforeHideDetail!=="function"||
-    typeof media?.matches!=="boolean"||typeof media.addEventListener!=="function"||typeof media.removeEventListener!=="function")
-  throw new TypeError("Invalid adaptive pane lifecycle");
- if(ownedPanes.has(primary)||ownedPanes.has(detail))throw new Error("Adaptive pane already initialized");
+// Deferred lab controller: one owner per pane, no business or routing state.
+const owners=new WeakMap();
+export function initAdaptivePane({primary,detail,back,heading,returnTarget,fallback,
+ media,beforeHideDetail=()=>{}}={}){
+ const doc=primary?.ownerDocument;
+ const view=doc?.defaultView;
+ const elements=[primary,detail,back,heading,fallback];
+ if(!view||elements.some(el=>!(el instanceof view.HTMLElement)||!el.isConnected||el.ownerDocument!==doc)||
+  primary===detail||primary.contains(detail)||detail.contains(primary)||back===heading||
+  !detail.contains(back)||!detail.contains(heading)||!primary.contains(fallback)||
+  typeof returnTarget!=="function"||typeof beforeHideDetail!=="function")
+  throw new TypeError("Invalid adaptive pane elements or callbacks");
+ media??=view.matchMedia("(max-width:760px)");
+ if(typeof media.matches!=="boolean"||typeof media.addEventListener!=="function"||typeof media.removeEventListener!=="function")
+  throw new TypeError("Invalid adaptive pane media query");
+ if(owners.has(primary)||owners.has(detail))throw new Error("Adaptive pane already has an owner");
+ const original=[primary,detail,back].map(el=>[el,el.getAttribute("hidden")]);
  let available=false,destination="primary",destroyed=false;
- const doc=primary.ownerDocument;
- const original=[primary,detail,back].map(el=>[el,el.hidden]);
- function render(){
+ function focus(el,within){
+  if(!(el instanceof view.HTMLElement)||!el.isConnected||!within.contains(el)||el.closest("[hidden],[inert]")||!el.getClientRects().length)return false;
+  el.focus();return doc.activeElement===el;
+ }
+ function restore(){return focus(returnTarget(),primary)||focus(fallback,primary);}
+ function render(forceReturn=false){
   if(destroyed)return;
   const active=doc.activeElement,compact=media.matches;
   const hidePrimary=compact&&available&&destination==="detail";
   const hideDetail=compact&&!hidePrimary;
   if(hideDetail&&!detail.hidden)beforeHideDetail();
   primary.hidden=hidePrimary;detail.hidden=hideDetail;back.hidden=!hidePrimary;
-  // Move focus only when its current destination becomes unavailable.
-  if(hidePrimary&&primary.contains(active))heading.focus();
-  else if(hideDetail&&detail.contains(active))restoreFocus();
-  else if(!compact&&active===back)heading.focus();
+  if(hidePrimary&&primary.contains(active))focus(heading,detail);
+  else if(!hidePrimary&&(forceReturn||(hideDetail&&detail.contains(active))))restore();
+  else if(!compact&&active===back)focus(heading,detail);
  }
  function showPrimary({focus=false}={}){
   if(destroyed)return;
-  destination="primary";render();if(focus)restoreFocus();
+  destination="primary";render(focus);
  }
  function showDetail(){
   if(destroyed||!available)return false;
-  destination="detail";render();if(media.matches&&doc.activeElement!==heading)heading.focus();return true;
+  destination="detail";render();
+  if(media.matches&&doc.activeElement!==heading)focus(heading,detail);
+  return true;
  }
  function setAvailable(value){
   if(destroyed)return;
@@ -39,23 +50,29 @@ export function initAdaptivePane({primary,detail,back,heading,restoreFocus,
   if(media.matches)destination=available&&detail.contains(doc.activeElement)?"detail":"primary";
   render();
  }
- function onBack(){showPrimary({focus:true});}
+ function onBack(){if(!back.hidden)showPrimary({focus:true});}
  function onKey(event){
-  if(!media.matches||destination!=="detail"||event.key!=="Escape"||event.defaultPrevented||event.isComposing||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||detail.querySelector(":popover-open,dialog[open]"))return;
+  if(!media.matches||destination!=="detail"||event.key!=="Escape"||event.defaultPrevented||event.isComposing||event.keyCode===229||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||detail.querySelector(":popover-open,dialog[open]"))return;
   event.preventDefault();showPrimary({focus:true});
  }
  function detach(){
   back.removeEventListener("click",onBack);detail.removeEventListener("keydown",onKey);media.removeEventListener("change",onResize);
-  ownedPanes.delete(primary);ownedPanes.delete(detail);
+  owners.delete(primary);owners.delete(detail);
+  for(const [el,hidden] of original)if(hidden===null)el.removeAttribute("hidden");else el.setAttribute("hidden",hidden);
  }
- ownedPanes.add(primary);ownedPanes.add(detail);
- try{
-  back.addEventListener("click",onBack);detail.addEventListener("keydown",onKey);media.addEventListener("change",onResize);
-  render();
- }catch(error){detach();for(const [el,hidden] of original)el.hidden=hidden;throw error}
- return Object.freeze({showPrimary,showDetail,setAvailable,destroy(){
+ function destroy(){
   if(destroyed)return;
-  destroyed=true;detach();
-  try{beforeHideDetail()}finally{for(const [el,hidden] of original)el.hidden=hidden}
- }});
+  destroyed=true;
+  const active=doc.activeElement;
+  try{beforeHideDetail();}finally{
+   detach();
+   if(detail.contains(active)&&active.closest("[hidden],[inert]"))restore();
+   else if(primary.contains(active)&&active.closest("[hidden],[inert]"))focus(heading,detail);
+  }
+ }
+ owners.set(primary,true);owners.set(detail,true);
+ try{
+  back.addEventListener("click",onBack);detail.addEventListener("keydown",onKey);media.addEventListener("change",onResize);render();
+ }catch(error){destroyed=true;detach();throw error;}
+ return Object.freeze({showPrimary,showDetail,setAvailable,destroy});
 }

@@ -2,10 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {initAdaptivePane} from "../lab/adaptive-pane.js";
 function fixture(compact=true){
- const doc={activeElement:null};
+ class HTMLElement{}
+ const doc={activeElement:null,defaultView:{HTMLElement}};
  function element(parent=null){
   const listeners=new Map();
-  const e={ownerDocument:doc,parent,hidden:false,
+  const e=Object.assign(new HTMLElement(),{ownerDocument:doc,parent,hidden:false,isConnected:true,
+   getAttribute(k){return k==="hidden"&&this.hidden?"":null},
+   setAttribute(k){if(k==="hidden")this.hidden=true},
+   removeAttribute(k){if(k==="hidden")this.hidden=false},
+   closest(){for(let n=this;n;n=n.parent)if(n.hidden)return n;return null},
+   getClientRects(){return this.closest()?[]:[{}]},
    contains(other){for(let n=other;n;n=n.parent)if(n===this)return true;return false},
    focus(){doc.activeElement=this},
    querySelector(){return this.overlay??null},
@@ -13,13 +19,13 @@ function fixture(compact=true){
    removeEventListener(k,f){listeners.get(k)?.delete(f)},
    emit(k,event={}){for(const f of listeners.get(k)??[])f(event)},
    count(){return [...listeners.values()].reduce((n,s)=>n+s.size,0)}
-  };return e
+  });return e
  }
  const primary=element(),detail=element(),back=element(detail),heading=element(detail),row=element(primary),field=element(detail),media=element();
  media.matches=compact;media.resize=value=>{media.matches=value;media.emit("change")};
  back.hidden=true;row.focus();
  let hides=0;
- const options={primary,detail,back,heading,media,restoreFocus:()=>row.focus(),beforeHideDetail:()=>hides++};
+ const options={primary,detail,back,heading,media,returnTarget:()=>row,fallback:row,beforeHideDetail:()=>hides++};
  return {doc,primary,detail,back,heading,row,field,media,options,hides:()=>hides};
 }
 test("adaptive pane lifecycle is exclusive, focus-safe and idempotent",()=>{
@@ -31,7 +37,7 @@ test("adaptive pane lifecycle is exclusive, focus-safe and idempotent",()=>{
  f.media.resize(true);assert.equal(f.primary.hidden,true);
  f.back.emit("click");assert.equal(f.detail.hidden,true);assert.equal(f.doc.activeElement,f.row);
  p.showDetail();p.setAvailable(false);assert.equal(f.doc.activeElement,f.row);assert.equal(f.detail.hidden,true);
- assert.throws(()=>initAdaptivePane(f.options),/already initialized/);
+ assert.throws(()=>initAdaptivePane(f.options),/already has an owner/);
  p.destroy();p.destroy();assert.equal(f.detail.hidden,false);assert.equal(f.back.hidden,true);
  assert.equal(f.media.count()+f.detail.count()+f.back.count(),0);
  assert.equal(p.showDetail(),false);p.setAvailable(true);assert.equal(f.detail.hidden,false);

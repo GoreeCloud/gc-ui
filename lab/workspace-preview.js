@@ -29,8 +29,8 @@ let selected=null,last=null,composing=false;
 const list=$("#documents"),query=$("#query"),draft=$("#draft"),status=$("#status"),details=$("#details"),undo=$("#undo");
 const visible=()=>records.filter(r=>(current[0]==="archive"?r.archived:!r.archived&&(current[0]!=="recent"||r.recent))&&r.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()));
 const announce=t=>status.textContent=t;
-const focusResults=()=>{(selected&&list.querySelector('[data-id="'+selected.id+'"]')||query).focus()};
-const pane=initAdaptivePane({primary:$(".atlas-library"),detail:$(".atlas-inspector"),back:$("#back-results"),heading:$("#document-name"),restoreFocus:focusResults,beforeHideDetail:()=>{if($("#document-menu").matches(":popover-open"))$("#document-menu").hidePopover();}});
+const returnTarget=()=>selected&&list.querySelector('[data-id="'+selected.id+'"]');
+const pane=initAdaptivePane({primary:$(".atlas-library"),detail:$(".atlas-inspector"),back:$("#back-results"),heading:$("#document-name"),returnTarget,fallback:query,beforeHideDetail:()=>{if($("#document-menu").matches(":popover-open"))$("#document-menu").hidePopover();}});
 function selectRoute(id,writeHistory=true){
  const route=routes.find(r=>r[0]===id);if(!route)return;
  if(writeHistory&&current!==route)history.pushState(null,"",url(id));
