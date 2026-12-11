@@ -20,3 +20,11 @@ test("protected cross-engine workflow runs offline-installed package and records
  assert.match(recorder,/validatePackedCrossEngineReceipt\(packedReceipt/);
  assert.match(recorder,/installedPackage:packedReceipt/);
 });
+
+test("UI Studio labels identify the actual development package, not the published baseline",()=>{
+ const pkg=JSON.parse(read("package.json")),html=read("lab/index.html");
+ assert.ok(html.includes(pkg.version+" · DEVELOPMENT PREVIEW"));
+ assert.ok(html.includes(pkg.version+" · Local preview"));
+ assert.ok(html.includes("GoreeCloud UI · "+pkg.version));
+ assert.doesNotMatch(html,/1\.1\.0 (?:candidate|· UNPUBLISHED CANDIDATE)/);
+});
