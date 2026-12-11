@@ -54,7 +54,7 @@ or unrelated merged permissions. It never discovers devices, installs an APK,
 mutates user data, toggles system colors, launches network services or saves
 telemetry. It restarts only its known synthetic test Activity, reads the native
 accessibility hierarchy, touches the visible Compose button and verifies the
-counter changed 0→1. Its uniquely named temporary Android XML file is removed
+counter changed 0→1 in the original fixture. Its uniquely named temporary Android XML file is removed
 after use. Source-only contract tests use a fake ADB executable so ordinary
 Node CI cannot touch a real device.
 
@@ -71,3 +71,45 @@ rotation/insets across device manufacturers, screen zoom and font magnification,
 user-facing onboarding/navigation and real consumer route/data behavior,
 battery/performance, and founder visual approval. The source CI and emulator
 smoke do not themselves satisfy Stable 1.0 release controls or app adoption.
+
+
+## December 11, 2026 feedback integration increment (draft)
+
+The fixture now consumes the shared Compose feedback API under the Android
+Expressive outer theme. Three bounded local tap actions update the measured
+count from 0 through 3; only the third confirms completion. The recovery
+action resets the local session. Safe-area padding and native vertical
+scrolling keep the fixture usable on smaller displays. No network, storage,
+new permissions, or published app are introduced.
+
+The updated smoke runner rejects unparseable permission evidence and refuses
+disabled or foreign-package button nodes. It checks the actual count/status
+at each step and after reset. The native CI job retains the existing merged
+manifest, debug signature and SHA-256 checks and uploads short-lived
+source-bound debug evidence for explicitly authorized emulator QA. Local
+mock and source-contract tests are not evidence that the new APK has run.
+The previous November runtime record remains historical evidence only.
+
+### Verified emulator receipt — initial PR #254 source
+
+- PR head: 6258d802f224fa6218179d66af9d32106c755f39.
+- Hosted source-interop run: 48859243817; artifact 16562157238.
+- Recorded synthetic checkout: dbbf06ed9200e25ec9f7d0c35deed47b4fc469a1.
+  Its Git tree was independently matched to the PR head tree.
+- APK SHA-256: 34658cf6d626dcf7e90a825ac3b0ce55a031890921e03c98c270126014bd163c.
+- Independently checked SHA-256, debug signature, exact dev package and
+  version, allowed AndroidX permission; the hosted job also verified its
+  signature protection. Fresh install only on verified QEMU API 36
+  emulator-5554 (GoreeCloud_AndroidPreview_API36), 1080x2340, density 440,
+  light mode. No existing fixture was replaced.
+- Actual smoke exit 0: 0→1→2→3→0, visible measured counts and task
+  status, enabled fixture-owned buttons, completion and reset.
+- Reset screenshot inspected: content was readable and unclipped, but
+  system status-bar icons had low contrast against the light background,
+  and the enclosing generic panel was visually oversized. This is NOT
+  independent premium visual acceptance.
+- Follow-up source correction: Activity enableEdgeToEdge before setContent,
+  retained safeDrawingPadding, divider-separated content without the panel.
+  This requires a new hosted build and runtime screenshot audit.
+- Evidence is for the original APK only; no physical device, TalkBack,
+  production consumer, iOS runtime or Stable release claim.

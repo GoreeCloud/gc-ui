@@ -22,11 +22,20 @@ test("Android sample composes both in-repo source projects without fictional Mav
 test("Sample Android Activity actually uses common controls under Android expressive host", () => {
   const kotlin=read(sample+"app/src/main/java/com/goreecloud/ui/samples/interop/IntegrationActivity.kt");
   assert.match(kotlin,/import com\.goreecloud\.ui\.material3\.GoreeCloudExpressiveTheme/);
-  for (const use of ["GoreeCloudTokens","GoreeCloudPanel","GoreeCloudAction"]) {
+  for (const use of ["GoreeCloudTokens","GoreeCloudAction","GoreeCloudTaskFeedback","GoreeTaskFeedback","GoreeFeedbackPhase"]) {
     assert.match(kotlin,new RegExp("import com\\.goreecloud\\.ui\\.multiplatform\\."+use));
   }
-  assert.match(kotlin,/GoreeCloudExpressiveTheme\([\s\S]+?GoreeCloudPanel\(/);
-  assert.match(kotlin,/onClick\s*=\s*\{\s*tapCount\+\+\s*\}/);
+  assert.match(kotlin,/GoreeCloudExpressiveTheme\([\s\S]+?GoreeCloudTaskFeedback\(/);
+  assert.match(kotlin,/enableEdgeToEdge\(\)[\s\S]*?setContent/);
+  assert.match(kotlin,/HorizontalDivider\(/);
+  assert.doesNotMatch(kotlin,/GoreeCloudPanel\(|\bCard\(/);
+  assert.match(kotlin,/onClick\s*=\s*\{\s*if \(tapCount < total\) tapCount\+\+\s*\}/);
+  assert.match(kotlin,/enabled = tapCount < total/);
+  assert.match(kotlin,/done = tapCount.toLong\(\)/);
+  assert.match(kotlin,/confirmed = tapCount == total/);
+  assert.match(kotlin,/GoreeFeedbackPhase.Complete/);
+  assert.match(kotlin,/tapCount = 0/);
+  assert.match(kotlin,/safeDrawingPadding\(\).verticalScroll/);
   assert.doesNotMatch(kotlin,/GoreeCloudMultiplatformTheme\(/);
   assert.doesNotMatch(kotlin,/https?:\/\/|fetch\(|Retrofit|HttpClient|SharedPreferences|DataStore/);
 });
@@ -49,6 +58,9 @@ test("native CI checks the final merged APK permissions and debug signature", ()
   assert.match(workflow,/name apksigner/);
   assert.match(workflow,/verify "\$apk"/);
   assert.match(workflow,/sha256sum "\$apk"/);
+  assert.match(workflow,/git rev-parse HEAD > qa\/android-interop\/SOURCE_COMMIT/);
+  assert.match(workflow,/sha256sum app-debug.apk > SHA256SUMS/);
+  assert.match(workflow,/name: gc-ui-android-interop-debug/);
   assert.match(workflow,/source-interop-compile/);
   assert.match(workflow,/DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION/);
   assert.match(workflow,/dump xmltree/);
