@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {readTextStream,scrollPercent} from "../lab/feedback-stream.js";
+import {readTextStream,scrollPercent} from "../src/feedback.js";
 test("scroll position clamps overscroll and avoids divide by zero",()=>{
   assert.equal(scrollPercent(50,200,100),50);
   assert.equal(scrollPercent(-5,200,100),0);

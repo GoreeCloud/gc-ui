@@ -1,10 +1,10 @@
-import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback } from "../src/feedback.js";
+import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback, readTextStream, initScrollPosition, initAnchoredPopover } from "../src/feedback.js";
 import { defineCustomElements, openDialog, toast } from "../src/index.js";
 import { createLocalInbox, reviewProgress } from "./feedback-lifecycle.js";
-import { readTextStream, scrollPercent } from "./feedback-stream.js";
 defineCustomElements();
 const byId = id => document.getElementById(id);
 byId("appearance").addEventListener("change", event => { document.documentElement.dataset.gcTheme = event.target.value; });
+byId("solid-overlays").addEventListener("change",event=>{ document.documentElement.dataset.gcTransparency = event.target.checked ? "reduce" : "auto"; });
 for (const [variant, label] of [["default","System default"],["compact","Compact supplementary"],["reserved","Reserved gutter"]]) {
   const specimen = document.createElement("div");
   specimen.className = "specimen";
@@ -193,38 +193,23 @@ byId("cancel-sample").addEventListener("click",() => {
 
 const center = byId("notification-center");
 const centerTrigger = byId("center-trigger");
-function placeCenter() {
-  if (!center.matches(":popover-open")) return;
-  const rect = centerTrigger.getBoundingClientRect();
-  const width = center.offsetWidth;
-  const height = center.offsetHeight;
-  const left = getComputedStyle(centerTrigger).direction === "rtl" ? rect.left : rect.right - width;
-  center.style.left = Math.max(8,Math.min(left,innerWidth-width-8)) + "px";
-  const below = rect.bottom + 8;
-  center.style.top = Math.max(8,Math.min(below + height <= innerHeight - 8 ? below : rect.top-height-8,innerHeight-height-8)) + "px";
-}
-center.addEventListener("toggle",placeCenter);
-window.addEventListener("resize",placeCenter);
-window.addEventListener("scroll",placeCenter,{passive:true});
+const centerController = initAnchoredPopover(centerTrigger,center);
 byId("center-inbox").addEventListener("click",() => {
   center.hidePopover();
   byId("inbox-heading").focus();
 });
 
 const sampleDocument = byId("sample-document");
-function updatePosition() {
-  const value = scrollPercent(sampleDocument.scrollTop,sampleDocument.scrollHeight,sampleDocument.clientHeight);
+const positionController = initScrollPosition(sampleDocument,{onChange(value) {
   byId("position-meter").value = value;
   byId("position-value").textContent = value + "%";
-}
-sampleDocument.addEventListener("scroll",updatePosition,{passive:true});
-new ResizeObserver(updatePosition).observe(sampleDocument);
+}});
 for(const button of document.querySelectorAll("[data-jump]")) {
   button.addEventListener("click",() => {
     const article = byId(button.dataset.jump);
     sampleDocument.scrollTop += article.getBoundingClientRect().top - sampleDocument.getBoundingClientRect().top - sampleDocument.clientTop;
     sampleDocument.focus({preventScroll:true});
-    updatePosition();
+    positionController.refresh();
   });
 }
 
@@ -295,4 +280,13 @@ byId("cancel-transfer").addEventListener("click",() => {
   }
   finishTransfer(controller,"Transfer cancelled.");
   byId("start-transfer").focus();
+});
+
+// Keep bfcache restores functional; clean up only when the page is discarded.
+window.addEventListener("pagehide",event=>{
+  if(event.persisted) return;
+  centerController.dispose();
+  positionController.dispose();
+  activeLoad?.abort();
+  transfer?.abort();
 });

@@ -87,7 +87,7 @@
 .feedback-inbox-row .actions { gap:var(--gc-space-1); }
 .feedback-header-line { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--gc-space-2); }
 .feedback-center-trigger { min-block-size:44px; }
-.feedback-lab .feedback-center { position:fixed; inset:8px auto auto 8px; margin:0; inline-size:min(24rem,calc(100vw - 16px)); max-inline-size:calc(100vw - 16px); max-block-size:calc(100dvh - 16px); overflow:auto; box-shadow:var(--gc-shadow-3); }
+.feedback-lab .feedback-center { position:fixed; inset:8px auto auto 8px; margin:0; inline-size:min(24rem,calc(100vw - 16px)); max-inline-size:calc(100vw - 16px); max-block-size:calc(100dvh - 16px); overflow:auto; padding:var(--gc-space-5); }
 .feedback-center h2 { margin:0; }
 .feedback-center ul { list-style:none; padding:0; margin-block:var(--gc-space-3); }
 .feedback-center li { padding-block:var(--gc-space-3); border-block-start:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
@@ -102,4 +102,17 @@
 @media (forced-colors:active) {
   .feedback-center { box-shadow:none; border:1px solid CanvasText; }
   #position-meter { forced-color-adjust:auto; }
+}
+
+.feedback-material-option { display:inline-flex; min-block-size:44px; align-items:center; gap:var(--gc-space-2); margin-inline-start:var(--gc-space-3); }
+.feedback-material-option input { inline-size:20px; block-size:20px; accent-color:var(--gc-brand); }
+@media (max-width:480px) { .feedback-material-option { margin-inline-start:0; } }
+/* Mobile top-layer compositing differs across engines. Keep reading surfaces
+   opaque on narrow viewports; desktop can retain the opt-in Cloud Lens. */
+@media (max-width:480px) and (forced-colors:none) {
+  .feedback-lab .feedback-center[data-gc-translucent="true"] {
+    background:var(--gc-lens-solid,var(--gc-surface));
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
 }

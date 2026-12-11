@@ -21,3 +21,5 @@ No signature brand hue exists. The default web foundation is neutral light; each
 **Alpha semantic feedback:** `@goreecloud/ui/feedback` and the corresponding root re-exports are explicitly **advanced preview**, not part of the Stable 1.0 foundation. This contains passive badge, status, count, progress and skeleton primitives only; see [Semantic feedback](SEMANTIC_BADGES_INDICATORS.md).
 
 The ten explicit Keyline sprite, registry and license subpaths are preview additions pending independent exact-source qualification; they do not change the frozen Stable API.
+
+**December 11 interaction feedback increment (draft):** five additional typed helpers are available only through the existing advanced-preview `/feedback` direct entry. See [interaction repertoire](INTERACTION_FEEDBACK_REPERTOIRE.md). The root and `/foundation` exports are unchanged. No Stable API or release identity change is asserted.

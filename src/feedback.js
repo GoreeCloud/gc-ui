@@ -157,3 +157,147 @@ export function createAsyncFeedback({ state = "loading", label, rows = 3 } = {},
   }
   return region;
 }
+
+// Advanced preview helpers; caller owns transport and content policy.
+export function scrollPercent(top, height, viewport) {
+  if (![top,height,viewport].every(Number.isFinite) || height < 0 || viewport < 0) throw new TypeError("Invalid scroll geometry");
+  const max = height - viewport;
+  return max <= 0 ? 0 : Math.round(100 * Math.min(max,Math.max(0,top))/max);
+}
+
+export async function readTextStream(response, {signal, onChunk = () => {}, limit = 65536} = {}) {
+  if (!response?.ok || !response.body) throw new Error("Resource unavailable");
+  if (!Number.isSafeInteger(limit) || limit <= 0 || limit > 16777216) throw new RangeError("Invalid limit");
+  if (typeof onChunk !== "function") throw new TypeError("Expected chunk callback");
+  signal?.throwIfAborted();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8",{fatal:true});
+  let bytes = 0;
+  let text = "";
+  const abort = () => { void reader.cancel().catch(()=>{}); };
+  signal?.addEventListener("abort",abort,{once:true});
+  try {
+    signal?.throwIfAborted();
+    while (true) {
+      const result = await reader.read();
+      signal?.throwIfAborted();
+      if (result.done) break;
+      bytes += result.value.byteLength;
+      if (bytes > limit) throw new RangeError("Resource exceeds configured limit");
+      const chunk = decoder.decode(result.value,{stream:true});
+      text += chunk;
+      onChunk(chunk,bytes);
+    }
+    const tail = decoder.decode();
+    text += tail;
+    if (tail) onChunk(tail,bytes);
+    return {bytes,text};
+  } catch (error) {
+    await reader.cancel().catch(()=>{});
+    throw error;
+  } finally {
+    signal?.removeEventListener("abort",abort);
+    reader.releaseLock();
+  }
+}
+
+/** Observe native vertical scroll position without altering the scroll surface. */
+export function initScrollPosition(region, {onChange} = {}) {
+  const view = region?.ownerDocument?.defaultView;
+  if (!view || typeof region.addEventListener !== "function" || typeof onChange !== "function") {
+    throw new TypeError("Expected scroll region and onChange callback");
+  }
+  let disposed = false;
+  let previous;
+  const refresh = () => {
+    if (disposed) return;
+    const value = scrollPercent(region.scrollTop, region.scrollHeight, region.clientHeight);
+    if (value !== previous) { previous = value; onChange(value); }
+  };
+  const observer = typeof view.ResizeObserver === "function" ? new view.ResizeObserver(refresh) : null;
+  // Observe the region and direct content boxes; refresh explicitly after other layout changes.
+  try {
+    region.addEventListener("scroll", refresh, {passive:true});
+    view.addEventListener("resize", refresh);
+    observer?.observe(region);
+    for (const child of region.children) observer?.observe(child);
+    refresh();
+  } catch (error) {
+    region.removeEventListener("scroll", refresh);
+    view.removeEventListener("resize", refresh);
+    observer?.disconnect();
+    throw error;
+  }
+  return Object.freeze({
+    refresh,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      region.removeEventListener("scroll", refresh);
+      view.removeEventListener("resize", refresh);
+      observer?.disconnect();
+    }
+  });
+}
+
+/** Pure layout-viewport positioning, aligned to the inline end of a trigger. */
+export function anchoredPopoverPosition(anchor, popup, viewport, {gap = 8, inset = 8, direction = "ltr"} = {}) {
+  const numbers = [anchor?.left, anchor?.right, anchor?.top, anchor?.bottom,
+    popup?.width, popup?.height, viewport?.width, viewport?.height, gap, inset];
+  if (!numbers.every(Number.isFinite) || anchor.right < anchor.left || anchor.bottom < anchor.top ||
+      [popup.width,popup.height,viewport.width,viewport.height,gap,inset].some(value=>value<0) ||
+      !["ltr","rtl"].includes(direction)) throw new RangeError("Invalid anchor geometry");
+  const clamp = (value, size, available) => Math.max(0,Math.min(Math.max(inset,value),Math.max(0,available-size-inset)));
+  const below = anchor.bottom+gap;
+  const above = anchor.top-gap-popup.height;
+  const preferred = below+popup.height <= viewport.height-inset || above<inset ? below : above;
+  return {
+    left:clamp(direction==="rtl"?anchor.left:anchor.right-popup.width,popup.width,viewport.width),
+    top:clamp(preferred,popup.height,viewport.height)
+  };
+}
+
+/** Position a native auto popover; the browser retains activation, light dismiss and focus semantics.
+ * Caller supplies fixed-position, viewport-bounded CSS and owns showing/hiding.
+ */
+export function initAnchoredPopover(trigger, popup, {gap = 8, inset = 8} = {}) {
+  const view = trigger?.ownerDocument?.defaultView;
+  if (!view || popup?.ownerDocument !== trigger.ownerDocument ||
+      popup.getAttribute?.("popover") !== "auto" || typeof popup.matches !== "function" ||
+      typeof trigger.getBoundingClientRect !== "function" || trigger.getAttribute("popovertarget") !== popup.id || !popup.id) {
+    throw new TypeError("Expected native trigger and matching auto popover");
+  }
+  if (![gap,inset].every(value=>Number.isFinite(value)&&value>=0)) throw new RangeError("Invalid spacing");
+  const initial = {left:popup.style.left,top:popup.style.top};
+  let disposed = false;
+  const refresh = () => {
+    if (disposed || !popup.matches(":popover-open")) return;
+    const position = anchoredPopoverPosition(trigger.getBoundingClientRect(),
+      {width:popup.offsetWidth,height:popup.offsetHeight},
+      {width:view.innerWidth,height:view.innerHeight},
+      {gap,inset,direction:view.getComputedStyle(trigger).direction === "rtl" ? "rtl" : "ltr"});
+    popup.style.left = position.left+"px";
+    popup.style.top = position.top+"px";
+  };
+  const onScroll = event => { if (!event.target?.nodeType || !popup.contains(event.target)) refresh(); };
+  const observer = typeof view.ResizeObserver === "function" ? new view.ResizeObserver(refresh) : null;
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    popup.removeEventListener("toggle",refresh);
+    view.removeEventListener("resize",refresh);
+    view.removeEventListener("scroll",onScroll,true);
+    observer?.disconnect();
+    popup.style.left=initial.left;
+    popup.style.top=initial.top;
+  };
+  try {
+    popup.addEventListener("toggle",refresh);
+    view.addEventListener("resize",refresh);
+    view.addEventListener("scroll",onScroll,{passive:true,capture:true});
+    observer?.observe(trigger);
+    observer?.observe(popup);
+    refresh();
+  } catch (error) { dispose(); throw error; }
+  return Object.freeze({refresh,dispose});
+}

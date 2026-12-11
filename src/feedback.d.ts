@@ -43,3 +43,25 @@ export declare function createAsyncFeedback(options: {
   label: string;
   rows?: number;
 }, doc?: Document): HTMLElement;
+/** Vertical layout position, not reading or task completion. */
+export declare function scrollPercent(top: number, height: number, viewport: number): number;
+/** Decode an already-authorized response. Byte count is decoded-body bytes, not wire size. */
+export declare function readTextStream(response: Response, options?: {
+  signal?: AbortSignal;
+  onChunk?: (text: string, bytes: number) => void;
+  /** Defaults to 65536; hard maximum 16777216. */
+  limit?: number;
+}): Promise<{bytes: number; text: string}>;
+export interface GcFeedbackController {
+  refresh(): void;
+  dispose(): void;
+}
+export declare function initScrollPosition(region: HTMLElement, options: {
+  onChange: (percent: number) => void;
+}): GcFeedbackController;
+export declare function anchoredPopoverPosition(anchor: Pick<DOMRect, "left" | "right" | "top" | "bottom">,
+  popup: {width: number; height: number}, viewport: {width: number; height: number},
+  options?: {gap?: number; inset?: number; direction?: "ltr" | "rtl"}): {left: number; top: number};
+export declare function initAnchoredPopover(trigger: HTMLElement, popup: HTMLElement, options?: {
+  gap?: number; inset?: number;
+}): GcFeedbackController;

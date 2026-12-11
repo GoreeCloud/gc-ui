@@ -1,5 +1,7 @@
 // Optional local browser qualification; provide an installed Playwright module via GC_PLAYWRIGHT_MODULE.
-const { chromium } = await import(process.env.GC_PLAYWRIGHT_MODULE || 'playwright');
+const engines = await import(process.env.GC_PLAYWRIGHT_MODULE || 'playwright');
+const engine = process.env.GC_FEEDBACK_ENGINE || 'chromium';
+if (!['chromium','firefox','webkit'].includes(engine)) throw Error('Unknown browser engine');
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -9,8 +11,9 @@ const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+new U
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
 try {
-browser=await chromium.launch({headless:true});
+browser=await engines[engine].launch({headless:true});
 for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['desktop',1440,1000,'light','none','no-preference'],['phone',390,844,'dark','none','reduce'],['forced',320,800,'light','active','reduce']]){
+ if(engine==='webkit' && forcedColors==='active') continue; // WebKit Playwright lacks forced-colors emulation.
  const page=await browser.newPage({viewport:{width,height},colorScheme,forcedColors,reducedMotion});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/lab/interaction-feedback.html');
@@ -71,9 +74,18 @@ for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['deskt
  const bounds=await page.locator('#notification-center').boundingBox();
  assert.ok(bounds.x>=0 && bounds.y>=0 && bounds.x+bounds.width<=width+1 && bounds.y+bounds.height<=height+1);
  assert.match(await page.locator('#center-summary').textContent(),/2 unread/);
+ if(width<=480) assert.equal(await page.locator('#notification-center').evaluate(el=>getComputedStyle(el).backdropFilter),'none');
  if(process.env.GC_FEEDBACK_SCREENSHOT_DIR) await page.screenshot({path:resolve(process.env.GC_FEEDBACK_SCREENSHOT_DIR,'interaction-center-'+name+'.png')});
  await page.keyboard.press('Escape');
  await page.waitForFunction(()=>!document.querySelector('#notification-center').matches(':popover-open'));
+ await page.locator('#solid-overlays').check();
+ await page.locator('#center-trigger').click();
+ await page.waitForFunction(()=>document.querySelector('#notification-center').matches(':popover-open'));
+ assert.equal(await page.locator('#notification-center').evaluate(el=>getComputedStyle(el).backdropFilter),'none');
+ if(process.env.GC_FEEDBACK_SCREENSHOT_DIR) await page.screenshot({path:resolve(process.env.GC_FEEDBACK_SCREENSHOT_DIR,'interaction-solid-'+name+'.png')});
+ await page.keyboard.press('Escape');
+ await page.waitForFunction(()=>!document.querySelector('#notification-center').matches(':popover-open'));
+ await page.locator('#solid-overlays').uncheck();
  await page.locator('#center-trigger').click();
  await page.locator('#center-inbox').click();
  assert.equal(await page.evaluate(()=>document.activeElement.id),'inbox-heading');
@@ -96,6 +108,6 @@ for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['deskt
  assert.equal(await page.locator('#stream-region').getAttribute('aria-busy'),'false');
  assert.deepEqual(errors,[]);
  await page.evaluate(()=>scrollTo(0,0));if(process.env.GC_FEEDBACK_SCREENSHOT_DIR) await page.screenshot({path:resolve(process.env.GC_FEEDBACK_SCREENSHOT_DIR,'interaction-feedback-'+name+'.png'),fullPage:true});
- console.log('PASS '+name);await page.close();
+ console.log('PASS '+engine+' '+name);await page.close();
 }
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
