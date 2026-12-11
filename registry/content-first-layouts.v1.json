@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "authority": "GoreeCloud UI",
+  "status": "development-guidance-not-consumer-acceptance",
+  "principle": "content-first",
+  "criterion": "VQ-11",
+  "genericCardLayout": "prohibited",
+  "waivable": false,
+  "isolatedSurface": "documented-functional-purpose-only",
+  "layouts": [
+    {
+      "id": "document",
+      "purpose": "Reading and authoring",
+      "composition": "Continuous readable document, contextual outline and editing tools",
+      "compact": "Single reading column; optional outline on wide screens",
+      "examples": [
+        "notes",
+        "documents"
+      ]
+    },
+    {
+      "id": "list",
+      "purpose": "Browsing and triage",
+      "composition": "Flat semantic rows, dividers, selection and inline metadata",
+      "compact": "Full-width rows; compact controls preserve touch targets",
+      "examples": [
+        "vault",
+        "bookmarks",
+        "tasks"
+      ]
+    },
+    {
+      "id": "split-workspace",
+      "purpose": "Selection and inspection",
+      "composition": "Connected navigation, collection and detail surfaces",
+      "compact": "Collection to detail with back navigation; preserve selection",
+      "examples": [
+        "drive",
+        "mail",
+        "keyring"
+      ]
+    },
+    {
+      "id": "data",
+      "purpose": "Compare and manage structured records",
+      "composition": "Semantic tables, sorting, filters and contextual actions",
+      "compact": "Prioritized columns or equivalent accessible record list",
+      "examples": [
+        "database",
+        "finance",
+        "projects",
+        "backup"
+      ]
+    },
+    {
+      "id": "canvas",
+      "purpose": "Spatial creation and relationships",
+      "composition": "Direct manipulation, connected objects, contextual tools",
+      "compact": "Pan and zoom with accessible alternative list and commands",
+      "examples": [
+        "mesh"
+      ]
+    },
+    {
+      "id": "timeline",
+      "purpose": "Time-ordered events",
+      "composition": "Chronological groups with clear dates, states and navigation",
+      "compact": "Readable vertical sequence",
+      "examples": [
+        "health",
+        "open-sync"
+      ]
+    },
+    {
+      "id": "conversation",
+      "purpose": "Threaded communication",
+      "composition": "Continuous messages, composer, history and context",
+      "compact": "Thread-first with navigation as separate destination",
+      "examples": [
+        "teams"
+      ]
+    },
+    {
+      "id": "gallery",
+      "purpose": "Visual browsing",
+      "composition": "Media thumbnails or artwork as content rather than decorative containers",
+      "compact": "Responsive media grid with selection and accessible detail",
+      "examples": [
+        "photos",
+        "movies"
+      ]
+    },
+    {
+      "id": "immersive",
+      "purpose": "Capture, playback and direct content",
+      "composition": "Dominant viewing or capture surface, purposeful contextual controls",
+      "compact": "Safe-area-aware content and reachable controls",
+      "examples": [
+        "camera",
+        "movies"
+      ]
+    },
+    {
+      "id": "monitoring",
+      "purpose": "Status and incident response",
+      "composition": "Aligned metrics, charts, incidents and evidence on continuous surfaces",
+      "compact": "Prioritize incidents and readable summaries",
+      "examples": [
+        "wardveil",
+        "gateway",
+        "home"
+      ]
+    },
+    {
+      "id": "command",
+      "purpose": "Find and execute actions",
+      "composition": "Search, results and meaningful action feedback",
+      "compact": "Accessible search and keyboard/touch action sequence",
+      "examples": [
+        "terminal",
+        "browser"
+      ]
+    },
+    {
+      "id": "editorial",
+      "purpose": "Narrative and discovery",
+      "composition": "Typographic hierarchy, meaningful media and reading rhythm",
+      "compact": "Natural reading order and fluid content",
+      "examples": []
+    },
+    {
+      "id": "calendar",
+      "purpose": "Time planning",
+      "composition": "Actual day/week/month/agenda and event interactions",
+      "compact": "Agenda or suitable compact time grid",
+      "examples": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "spatial",
+      "purpose": "Geographic or physical relationships",
+      "composition": "Map or spatial visualization with accessible equivalent",
+      "compact": "Prioritize spatial content and accessible object list",
+      "examples": [
+        "home"
+      ]
+    },
+    {
+      "id": "tool-workspace",
+      "purpose": "Editing and specialist tools",
+      "composition": "Central artifact with purposeful toolbar and inspector",
+      "compact": "Primary artifact with contextual tools and optional sheet",
+      "examples": [
+        "pdf",
+        "code",
+        "terminal"
+      ]
+    }
+  ],
+  "review": [
+    "task-fit",
+    "semantic-structure",
+    "responsive-continuity",
+    "keyboard-and-touch",
+    "accessibility-and-reduced-effects",
+    "privacy-and-authorization",
+    "rendered-whole-workflow",
+    "source-bound-visual-fidelity"
+  ]
+}
