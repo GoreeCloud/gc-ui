@@ -21,12 +21,27 @@
 <div id="details-popup" popover class="sample-popover"><strong>Preview details</strong><p>Local-only interaction specimen.</p><button type="button" class="gc-button" popovertarget="details-popup" popovertargetaction="hide">Close details</button></div>
 <dialog id="confirm-dialog" class="sample-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">Clear sample selections?</h2><p>This only resets the review checkboxes on this page.</p><form method="dialog" class="actions"><button class="gc-button" value="cancel" autofocus>Keep selections</button><button class="gc-button" value="clear">Clear selections</button></form></dialog>
 </section>
+<section id="inbox-section"><h2>Notification activity</h2><p>Local inbox · grouped by purpose. Archive any item and undo the last archive here.</p>
+<div class="feedback-inbox-header"><strong>Workspace activity</strong><span id="inbox-count"></span></div>
+<div id="inbox-list"></div>
+<div class="feedback-action-strip"><span id="inbox-status" role="status">No changes yet.</span><button class="gc-button gc-button--quiet" id="undo-archive" type="button" disabled>Undo archive</button></div>
+<button class="gc-button gc-button--quiet" id="sheet-trigger" type="button">Notification details</button>
+<dialog id="inbox-sheet" class="sample-dialog feedback-sheet" aria-labelledby="sheet-title"><h2 id="sheet-title">Notification details</h2><p>These items exist only in this preview. No account or system notification service is connected.</p><p id="sheet-summary"></p><form method="dialog"><button class="gc-button" autofocus>Done</button></form></dialog>
+</section>
 <section><h2>Badges &amp; indicators</h2><p>Illustrative states, not live service health.</p><div class="actions" id="semantic-examples"></div></section>
 <section><h2>Alerts</h2><p class="warning-banner"><strong>Sample warning:</strong> External delivery is unavailable in this preview.</p><div class="gc-alert" data-kind="info">Local specimen data is not persisted.</div></section>
 <section><h2>Measured progress</h2><p>Mark reviewed sample items to update actual local completion.</p>
 <div class="review-list" id="reviews"><label><input type="checkbox"> Scrolling</label><label><input type="checkbox"> Notifications</label><label><input type="checkbox"> Accessibility</label></div>
 <label for="review-progress">Review items</label><progress id="review-progress" class="gc-progress" max="3" value="0"></progress>
-<label for="compact-progress">Compact review progress</label><progress id="compact-progress" class="gc-progress gc-feedback-progress--compact" max="3" value="0"></progress><p id="review-summary" role="status">0 of 3 reviewed</p></section>
+<label for="compact-progress">Compact review progress</label><progress id="compact-progress" class="gc-progress gc-feedback-progress--compact" max="3" value="0"></progress><p id="review-summary" role="status">0 of 3 reviewed</p>
+<div class="feedback-progress-layout">
+<div class="feedback-ring-wrap"><div class="feedback-ring" id="review-ring" aria-hidden="true"><span id="ring-number">0%</span></div><span>Circular progress</span></div>
+<div><h3>Review stages</h3><ol id="review-stages" class="feedback-stages"><li>Scrolling <span>Pending</span></li><li>Notifications <span>Pending</span></li><li>Accessibility <span>Pending</span></li></ol></div>
+</div></section>
 <section><h2>Loading specimens</h2><p>Static examples of unknown-duration work; no operation is running.</p><div class="specimens"><div><h3>Inline busy</h3><span class="gc-feedback-busy"><span class="gc-feedback-busy__mark" aria-hidden="true"></span>Loading example</span></div><div><h3>Indeterminate</h3><progress class="gc-progress" aria-label="Indeterminate specimen"></progress></div><div><h3>Skeleton</h3><div id="skeleton"></div></div></div></section>
+<section><h2>Recoverable loading</h2><p>Load a bundled local specimen. Cancel or retry without losing the surrounding workspace.</p>
+<div class="actions"><button type="button" class="gc-button" id="load-sample">Load sample</button><button type="button" class="gc-button gc-button--quiet" id="cancel-sample" disabled>Cancel</button><button type="button" class="gc-button gc-button--quiet" id="fail-sample">Load missing sample</button></div>
+<div id="load-region" class="feedback-load-region" aria-busy="false"><p id="load-content">No sample loaded.</p><div id="load-placeholder" hidden></div></div><p id="load-status" role="status"></p>
+</section>
 </main><div class="gc-toast-region" data-gc-toasts></div>
 </body></html>
