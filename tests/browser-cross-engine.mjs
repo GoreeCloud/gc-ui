@@ -5,6 +5,7 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import {verifyCrossEngineWorkspace} from "./cross-engine-workspace.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {existsSync,statSync} from "node:fs";
@@ -51,6 +52,7 @@ const base="http://127.0.0.1:"+server.address().port;
 const shots=join(root,"qa/screenshots");
 await mkdir(shots,{recursive:true});
 const observedVersions={};
+const workspaceCases=[];
 const cases=[
   {name:"desktop-light",width:900,height:800,appearance:"light",accent:"iris"},
   {name:"mobile-dark",width:390,height:844,appearance:"dark",accent:"lagoon",
@@ -222,6 +224,9 @@ try{
           }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
+          await verifyCrossEngineWorkspace({page,base,scenario,engine,shots});
+          assert.deepEqual(errors,[],engine+" uncaught workspace errors");
+          workspaceCases.push(engine+"/"+scenario.name);
         } finally { await ctx.close(); }
       }
     } finally { await browser.close(); }
@@ -230,6 +235,6 @@ try{
   await new Promise(done=>server.close(done));
 }
 await writeFile(join(root,"qa/cross-engine-runtimes.json"),
-  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,
+  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,workspaceCases,
     scope:"Linux Playwright Firefox/WebKit only; not official Apple Safari or global browser support"},
   null,2)+"\n");

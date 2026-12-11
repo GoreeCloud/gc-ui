@@ -12,7 +12,8 @@ body{margin:0;padding:clamp(12px,3vw,36px)}
 .atlas-library{padding-inline-end:var(--gc-space-5)}
 .atlas-inspector{border-inline-start:1px solid var(--gc-outline-soft);padding-inline-start:var(--gc-space-5)}
 .atlas-tools{display:flex;align-items:center;flex-wrap:wrap;gap:var(--gc-space-2)}
-.atlas-tools>form{flex:1 1 12rem}
+.atlas-tools>form{flex:1 1 16rem}
+.atlas-tools>form>input{flex:1 1 6rem}
 .atlas-tools>.gc-family-toolbar{flex:0 1 auto}
 .atlas-documents{padding:0;margin:0;list-style:none}
 .atlas-documents li{border-block-end:1px solid var(--gc-outline-soft)}
