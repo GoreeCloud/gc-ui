@@ -1,6 +1,6 @@
 import { toast } from './elements.js';
 
-const AVAILABLE_STATES = new Set(['planned', 'unavailable']);
+const BLOCKED_STATES = new Set(['planned', 'unavailable', 'in-development']);
 
 /**
  * Progressive enhancement for visible, not-yet-implemented native actions.
@@ -25,7 +25,10 @@ export function initAvailabilityFeedback(root, { region, notify } = {}) {
     event.preventDefault();
     event.stopImmediatePropagation();
     const feature = (element.getAttribute('data-gc-feature') || '').trim().slice(0, 80);
-    const message = feature ? feature + ' is not available yet.' : 'Not available yet.';
+    const developing = element.getAttribute('data-gc-availability') === 'in-development';
+    const message = developing
+      ? (feature ? feature + ' is in development.' : 'In development.')
+      : (feature ? feature + ' is not available yet.' : 'Not available yet.');
     const now = Date.now();
     if (message !== lastMessage || now - lastTime >= 1200) {
       lastMessage = message;
@@ -48,7 +51,7 @@ export function initAvailabilityFeedback(root, { region, notify } = {}) {
         const tag = element.tagName?.toUpperCase();
         const eligible = tag === 'BUTTON' || tag === 'A' ||
           (tag === 'INPUT' && ['button', 'submit', 'reset'].includes(element.type));
-        if (AVAILABLE_STATES.has(state) && eligible) {
+        if (BLOCKED_STATES.has(state) && eligible) {
           blockAndAnnounce(event, element);
           return;
         }
@@ -65,7 +68,7 @@ export function initAvailabilityFeedback(root, { region, notify } = {}) {
     const submitter = event.submitter;
     const planned = [submitter, form].find(element =>
       element && typeof element.getAttribute === 'function' &&
-      AVAILABLE_STATES.has(element.getAttribute('data-gc-availability')));
+      BLOCKED_STATES.has(element.getAttribute('data-gc-availability')));
     if (planned) blockAndAnnounce(event, planned);
   };
   // Register as a transaction. A custom event target may attach a listener

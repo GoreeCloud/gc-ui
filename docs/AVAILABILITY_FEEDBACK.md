@@ -1,5 +1,11 @@
 # Planned action availability feedback (alpha)
 
+| Document control | Value |
+| --- | --- |
+| Internal document revision | rev.1 (first explicitly numbered baseline) |
+| External document version | Not assigned — prior edition unnumbered |
+| Last edited | 2026-12-11T23:11:25+00:00 |
+
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
 Import the GC UI stylesheet and controller:
@@ -24,7 +30,22 @@ Author a **native** keyboard-operable action and identify its state:
 <div class="gc-toast-region" data-gc-toasts aria-live="polite"></div>
 ~~~
 
-The controller intercepts clicks on buttons, links and button-like input elements marked **planned** or **unavailable** during capture, prevents their default click/navigation behavior, and announces a concise informational toast with an accessible status role. Native button and link keyboard activation generates clicks automatically. Rapid identical announcements are coalesced for 1.2 seconds. Unmarked implemented actions are untouched. A host-specific native implementation can inject a trusted notifier through the optional notify callback.
+The controller intercepts clicks on buttons, links and button-like input elements marked **planned**, **unavailable**, or **in-development** during capture, prevents their default click/navigation behavior, and announces a concise informational toast with an accessible status role. Native button and link keyboard activation generates clicks automatically. Rapid identical announcements are coalesced for 1.2 seconds. Unmarked implemented actions are untouched. A host-specific native implementation can inject a trusted notifier through the optional notify callback.
+
+### Visible feature lifecycle
+
+Use a visible text label (not color alone) before activation; keep the native control in its intended location. A status label does not establish functionality or release readiness.
+
+| State | Example visible label | Activation |
+| --- | --- | --- |
+| `planned` | Coming Soon | Existing not-available feedback |
+| `in-development` | In Development | State-specific feedback; no real action |
+| `unavailable` | Unavailable | Existing not-available feedback |
+| Operational beta | Beta | Real, separately verified action |
+| Setup required | Setup Required | Real setup workflow, if implemented |
+| Implemented | Available (where useful) | Real, separately verified action |
+
+For operational beta and setup workflows, do not rely on this controller to enforce permissions or readiness. If a setup action itself is unfinished, mark that action with a blocked state instead. The controller only intercepts the three documented blocked states; other labels are presentation guidance, not new authorization states. Keep planned feature inventory and implementation evidence separate. Do not attach real side effects or sensitive destinations to blocked controls. If activation is unsafe, provide a visible accessible explanation instead.
 
 For a **planned form**, mark the `<form data-gc-availability="planned" data-gc-feature="...">` itself. The controller also captures `submit` (including Enter and `requestSubmit()`), preventing accidental navigation and announcing availability. Individual planned submitters are intercepted even within an otherwise implemented form. Direct `form.submit()` does not dispatch a submit event and is not intercepted; do not leave real write handlers or unsafe form actions in planned UI.
 
