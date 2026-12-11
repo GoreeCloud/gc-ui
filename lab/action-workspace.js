@@ -1,0 +1,115 @@
+import {createActionRegistry,createPaletteActionHandler} from "./action-registry.js";
+import {initCommandPalette} from "../src/commands.js";
+import {initActionMenu} from "../src/menu.js";
+import {defineCustomElements} from "../src/index.js";
+
+defineCustomElements();
+const byId = id => document.getElementById(id);
+const rows = [
+ {id:"navigation",title:"Navigation specification",detail:"Interaction design · 6 sections"},
+ {id:"motion",title:"Motion guidelines",detail:"Experience design · 4 sections"},
+ {id:"palette",title:"Semantic color contract",detail:"Design tokens · 8 sections"},
+ {id:"native",title:"Native adapter checklist",detail:"Platform integration · 5 sections"},
+ {id:"privacy",title:"Local state and privacy",detail:"Architecture · 3 sections"}
+];
+const selected = new Set(), reviewed = new Set();
+const controls = new Map();
+const status = text => {byId("action-status").textContent=text;};
+const shared = ["palette","toolbar","menu"];
+let refreshController=null;
+const registry = createActionRegistry({
+ actions:[
+  {id:"review.mark",label:"Mark reviewed",keywords:"approve complete",surfaces:shared,run(){
+    let count=0;for(const id of selected)if(!reviewed.has(id)){reviewed.add(id);count++;}
+    status(count+" document"+(count===1?"":"s")+" marked reviewed.");}},
+  {id:"review.reopen",label:"Return to review",keywords:"undo reopen",surfaces:shared,run(){
+    let count=0;for(const id of selected)if(reviewed.delete(id))count++;
+    status(count+" document"+(count===1?"":"s")+" returned to review.");}},
+  {id:"review.refresh",label:"Refresh queue",keywords:"reload update",surfaces:shared,async run({signal}){
+    status("Refreshing local queue…");
+    // A bounded cooperative local task; no fake server connection or remote data.
+    await new Promise(resolve=>{
+      const done=()=>{clearTimeout(timer);signal.removeEventListener("abort",done);resolve();};
+      const timer=setTimeout(done,1200);
+      signal.addEventListener("abort",done,{once:true});
+      if(signal.aborted)done();
+    });
+    if(signal.aborted){status("Refresh cancelled. Local changes preserved.");return;}
+    status("Local queue refreshed. Review changes preserved.");
+  }},
+  {id:"review.sync",label:"Sync review state",keywords:"devices cloud",surfaces:["palette"],run(){throw Error("Not connected");}}
+ ],
+ availability(id){
+  if(id==="review.sync")return "planned";
+  if(id==="review.mark")return [...selected].some(id=>!reviewed.has(id))?"enabled":"disabled";
+  if(id==="review.reopen")return [...selected].some(id=>reviewed.has(id))?"enabled":"disabled";
+  return "enabled";
+ }
+});
+for(const row of rows){
+ const li=document.createElement("li");li.className="aw-item";
+ const label=document.createElement("label"),input=document.createElement("input");input.type="checkbox";input.id="row-"+row.id;
+ const text=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("small"),state=document.createElement("span");
+ title.textContent=row.title;detail.textContent=row.detail;text.append(title,detail);state.className="aw-state";state.id="state-"+row.id;
+ input.setAttribute("aria-describedby",state.id);label.append(input,text);li.append(label,state);byId("queue").append(li);
+ input.addEventListener("change",()=>{if(input.checked)selected.add(row.id);else selected.delete(row.id);render();});
+ controls.set(row.id,{input,state});
+}
+for(const a of registry.list({surface:"palette"})){
+ const li=document.createElement("li"),b=document.createElement("button"),label=document.createElement("span"),meta=document.createElement("span");
+ b.type="button";b.className="gc-command__item";b.dataset.gcCommand=a.id;b.dataset.gcKeywords=a.keywords;
+ label.textContent=a.label;meta.className="gc-command__meta";meta.dataset.awState="";b.append(label,meta);li.append(b);byId("action-list").append(li);
+}
+const paletteHandler=createPaletteActionHandler(registry);
+const palette=initCommandPalette(byId("action-dialog"),{trigger:byId("open-actions"),onSelect:async(button,context)=>{
+ const operation=paletteHandler(button,context);render();try{await operation;}finally{render();}
+}});
+byId("close-actions").addEventListener("click",()=>palette.close());
+// Explicit close routes native Escape through cooperative cancellation immediately.
+byId("action-dialog").addEventListener("cancel",event=>{event.preventDefault();palette.close();});
+byId("action-dialog").addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!event.isComposing){event.preventDefault();palette.close();}
+});
+initActionMenu(byId("more-actions"),byId("action-menu"),{onSelect:async(button,{signal})=>{
+ const operation=registry.invoke(button.dataset.awAction,{surface:"menu",signal});render();
+ let result;try{result=await operation;}finally{render();}
+ if(result.status!=="completed")throw Error("Action could not be completed");
+}});
+function render(){
+ for(const [id,{input,state}] of controls){
+  input.checked=selected.has(id);state.dataset.reviewed=String(reviewed.has(id));state.textContent=reviewed.has(id)?"Reviewed":"Needs review";
+ }
+ byId("select-all").checked=selected.size===rows.length;
+ byId("select-all").indeterminate=selected.size>0&&selected.size<rows.length;
+ byId("queue-count").textContent=rows.length+" documents";
+ byId("review-count").textContent=reviewed.size+" of "+rows.length+" reviewed";
+ byId("selection-count").textContent=selected.size?selected.size+" selected":"No selection";
+ const stateText={enabled:"Ready",disabled:"Select applicable documents",planned:"Planned",unavailable:"Unavailable","in-development":"In development"};
+ for(const surface of ["toolbar","menu","palette"]){
+  for(const a of registry.list({surface})){
+   const selector=surface==="palette"?'[data-gc-command="'+a.id+'"]':(surface==="menu"?"#action-menu ":" .aw-tools ")+'[data-aw-action="'+a.id+'"]';
+   for(const b of document.querySelectorAll(selector)){
+    b.setAttribute("aria-disabled",String(a.state!=="enabled"||a.busy));
+    if(surface==="palette")b.querySelector("[data-aw-state]").textContent=a.busy?"Working…":stateText[a.state];
+    else b.querySelector("[data-aw-label]").textContent=a.busy?"Refreshing…":a.label;
+   }
+  }
+ }
+ byId("cancel-refresh").hidden=!refreshController;
+ // Existing palette owns search filtering and keyboard behavior.
+ palette.refresh();
+}
+byId("select-all").addEventListener("change",event=>{
+ for(const row of rows){if(event.target.checked)selected.add(row.id);else selected.delete(row.id);}render();
+});
+for(const button of document.querySelectorAll(".aw-tools [data-aw-action]"))button.addEventListener("click",async()=>{
+ if(button.getAttribute("aria-disabled")==="true")return;
+ const id=button.dataset.awAction;
+ const controller=new AbortController();
+ if(id==="review.refresh")refreshController=controller;
+ const pending=registry.invoke(id,{surface:"toolbar",signal:controller.signal});render();
+ try{const outcome=await pending;if(outcome.status==="failed")status("Action could not be completed. Try again.");}
+ finally{if(refreshController===controller)refreshController=null;render();}
+});
+byId("cancel-refresh").addEventListener("click",()=>refreshController?.abort());
+render();

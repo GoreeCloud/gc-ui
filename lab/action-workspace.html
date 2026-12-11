@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-gc-theme="auto" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Action workspace — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./action-workspace.css">
+<script type="module" src="./action-workspace.js"></script>
+</head>
+<body class="gc-app gc-content-first">
+<header class="aw-top"><a href="./index.html">GoreeCloud UI</a><span class="gc-support">Fluid Experience / Reference</span></header>
+<main class="aw-main">
+<header class="aw-heading"><div><p class="aw-overline">LOCAL REVIEW WORKSPACE</p><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>
+<section aria-label="Review queue">
+<div class="aw-summary"><strong id="queue-count"></strong><span id="review-count" class="gc-support"></span></div>
+<div class="aw-toolbar" role="group" aria-label="Selection actions">
+<span id="selection-count">No selection</span>
+<div class="aw-tools">
+<button class="gc-button" type="button" data-aw-action="review.mark"><gc-icon name="check" aria-hidden="true"></gc-icon><span data-aw-label></span></button>
+<button class="gc-button gc-button--quiet" type="button" data-aw-action="review.reopen"><span data-aw-label></span></button>
+<button class="gc-button gc-button--quiet" type="button" data-aw-action="review.refresh"><gc-icon name="sync" aria-hidden="true"></gc-icon><span data-aw-label></span></button>
+<button id="more-actions" class="gc-button gc-button--outline" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="action-menu">More</button>
+</div>
+</div>
+<div id="action-menu" class="gc-menu" popover="auto" role="menu" aria-label="More review actions">
+<button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.mark" tabindex="-1"><span data-aw-label></span></button>
+<button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.reopen" tabindex="-1"><span data-aw-label></span></button>
+<button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.refresh" tabindex="-1"><span data-aw-label></span></button>
+<p data-gc-menu-status role="status"></p>
+</div>
+<div class="aw-list-heading"><label><input id="select-all" type="checkbox" class="gc-check"> Select all</label><span class="gc-support">Review state</span></div>
+<ul id="queue" class="gc-content-list aw-list"></ul>
+<div class="aw-feedback"><p id="action-status" role="status" aria-live="polite">Select a document to begin.</p><button id="cancel-refresh" class="gc-button gc-button--quiet" type="button" hidden>Cancel refresh</button></div>
+</section>
+<footer class="aw-footer gc-support"><span>Reference data · no external delivery or storage</span><span>Cross-device review sync — planned, not connected</span></footer>
+</main>
+<dialog class="gc-command" id="action-dialog" aria-labelledby="action-title" aria-describedby="action-hint">
+<div class="gc-command__header"><h2 class="gc-heading" id="action-title">Review commands</h2><button id="close-actions" type="button" class="gc-button gc-button--quiet">Close</button></div>
+<label class="gc-label" for="action-search">Find an action</label>
+<input id="action-search" class="gc-input gc-command__search" type="search" autocomplete="off" placeholder="Search commands">
+<p id="action-hint" class="gc-support">Actions use the current selection and local session.</p>
+<p data-gc-command-status role="status"></p>
+<ul class="gc-command__list" id="action-list"></ul>
+<p data-gc-command-empty hidden>No matching commands.</p>
+<div class="gc-command__footer"><span>↑ ↓ Navigate</span><span>Enter Select</span></div>
+</dialog>
+</body>
+</html>
