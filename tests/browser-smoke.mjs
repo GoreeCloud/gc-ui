@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
+import { verifyComponentFamilies } from "./browser-component-families.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -2396,6 +2397,7 @@ try {
   assert.ok(titleFit.text==="GoreeCloud Workspace"&&titleFit.wrap==="normal"&&titleFit.scroll<=titleFit.client+1,
     "Compact window title still clipped: "+JSON.stringify(titleFit));
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
+  await verifyComponentFamilies({browser,base,directory,join});
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
 

@@ -62,6 +62,7 @@ Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and
 
 - [Design language and semantic roles](docs/DESIGN_LANGUAGE.md)
 - [Component patterns](docs/COMPONENTS.md)
+- [Mandatory component diversity](docs/COMPONENT_DIVERSITY.md) — [interactive family laboratory](lab/component-families.html).
 - [Adaptive collapsible navigation rail](docs/NAVIGATION_RAIL.md)
 - [Accessibility and validation](docs/ACCESSIBILITY.md)
 - [Native and OS integration roadmap](docs/PLATFORM_ADAPTERS.md)

@@ -13,7 +13,12 @@ import { platform, arch } from "node:os";
 const root=fileURLToPath(new URL("../",import.meta.url));
 const shaPattern=/^[a-f0-9]{40}$/;
 const signature=Buffer.from("89504e470d0a1a0a","hex");
+const familyViewports=Object.fromEntries(
+ ["buttons","composers","search","menus","styles","menu-open","composer-email","composer-note","search-scoped","menu-descriptive","menu-grouped","style-lens"].flatMap(family=>
+ [[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-families-"+family+"-"+w+".png",[w,h]]))
+);
 const important=Object.freeze({
+ ...familyViewports,
   "gc-ui-light-desktop.png":[1440,900],
   "gc-ui-dark-mobile.png":[390,844],
   "gc-ui-light-mobile-320.png":[320,760],

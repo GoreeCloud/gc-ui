@@ -265,3 +265,7 @@ The native command palette now passes a second `onSelect(button, { signal })` ar
 ## Semantic feedback extension (web alpha)
 
 For eight badge families, labeled status indicators, privacy-aware counts, native progress, and skeleton/terminal asynchronous states, see [Semantic badges and indicators](SEMANTIC_BADGES_INDICATORS.md). The implementation is in `src/feedback.js` (`@goreecloud/ui/feedback`); use existing `gc-badge`, `gc-chip`, `gc-progress`, `gc-skeleton`, and semantic tokens. These passive visual primitives do not issue achievements, grant Identity permissions, verify claims, or enforce GoreeShield controls. The [lab](../lab/badges.html) uses illustrative states.
+
+## Mandatory component diversity
+
+See [the component diversity standard](COMPONENT_DIVERSITY.md) for purpose-specific repertoire, preview styles and adoption boundaries.

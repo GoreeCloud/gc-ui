@@ -1,0 +1,25 @@
+# Mandatory component diversity — GoreeCloud UI
+
+Founder directive, December 10, 2026: GoreeCloud UI must use various types of buttons, composers, components, search bars, navigation bars, context menus, and component styles. This requirement applies to existing and future GoreeCloud-controlled products. Purpose determines the choice; novelty alone is not an acceptance criterion. Preserve shared semantic tokens, accurate glyphs, independent app colors, rounded geometry, floating navigation, and the permanent prohibition on generic card-based layouts.
+
+| Family | Required repertoire and intended uses |
+| --- | --- |
+| Buttons | Primary, secondary, outline, quiet, destructive, icon-only, text/icon, pill, raised, toggle, split primary/action menu and grouped controls. Use clear hierarchy; icon-only needs a name. |
+| Composers | Chat/message, AI prompt, correspondence, notes/document, media/attachment and contextual reply. Preserve text, explicitly name fields and actions; do not claim to send/upload/generate without a real authorized service. |
+| Search bars | Compact inline, pill, scoped/filterable, global search, command palette, searchable combobox, contextual list filter. Use native search inputs; search and command semantics differ. |
+| Navigation | Floating top, bottom viewport/window dock, compact/stacked dock, collapsible rail, segmented route, breadcrumbs; native panel tabs retain tab semantics. See navigation PR #246 until merged. |
+| Context menus | Compact action, descriptive, grouped, split-trigger, selection-specific and keyboard-accessible context actions. Do not require right-click as sole access; native popover/menu controller is the preferred web preview. |
+| General components | Lists, trees, tables, inspectors, toolbars, timeline, disclosure, status, segmented choices, dialogs, drawers, content-first workspace, media and forms. Select according to real objects and workflows. |
+| Styles | Solid Surface, tonal, outline, quiet Canvas, optional Cloud Lens, compact/comfortable scale, semantic states and app-specific accents. Never use glass or cards as universal wrappers. |
+
+## Enforcement
+
+Each product records its component choices and why they fit its primary workflows. Reuse the canonical implementation, or add an equivalent approved variant rather than fork arbitrary styles. Use native controls, visible labels, appropriate accessible names, keyboard/focus support, readable scaled text, 44px touch targets where applicable, RTL, light/dark/forced colors, reduced effects, real action and route semantics. No artificial actions, fake uploads, or fabricated success. Use actual screenshots and interaction evidence before acceptance; source, package release, native adapters and consumer adoption remain distinct.
+
+## Initial web development preview
+
+Import tokens.css, components.css, then component-families.css from source. Existing package exports unchanged. The component family lab demonstrates six existing/new button treatments with working local actions, four local composer forms, three search structures, three action-menu treatments using the existing controller, and five semantic style treatments. The navigation work is independently tracked in PR #246. Existing command palette, combobox, data and feedback controls remain authoritative. Attachment/media and contextual-reply composer behavior, full split-button API, right-click anchoring, additional native adapters and all consumer migrations are not qualified in this increment. Lab actions use synthetic data only, never contact real recipients, services or accounts. No new dependencies.
+
+## Development evidence
+
+The navigation branch PR #246 at 6eb2133 has all six hosted CI jobs green; this branch starts independently from main at 3e7b713 and does not claim that the navigation changes are merged. Local Chromium/Playwright passed 15 family/viewport scenarios (1440 light, 390 dark and 320 forced colors) plus all four composer submissions, all three menu opening/selection treatments, actual local draft preview, exclusive list/grid toggle and scoped filtering. The lab opens and previews local draft text and allows local sample inspection, rename and archive; no transport or persistence is implemented. All 36 reference frames were visually inspected in contact sheets, including scrolled correspondence/note, scoped search, open menu and Lens frames. Initial review corrected oversized raised buttons, low-emphasis search placeholder, monotonous composer presentation and announcement-only actions; revised frames were reviewed. Narrow scoped search reflows onto two lines; lower sections require vertical scrolling. A plain source laboratory is not full product visual acceptance; further distinct real workflows, native adapters, translated labels, keyboard/RTL/text zoom, screen readers, cross-engine coverage and consumer migration remain open. Screenshot integrity now requires all 36 exact-dimension frames with canonical names; no gate relaxed. Existing package exports and release candidate scope unchanged.

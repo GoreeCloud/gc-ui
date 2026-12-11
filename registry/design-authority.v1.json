@@ -366,5 +366,23 @@
     "webController": "src/window-command-nodes.js",
     "webControllerStatus": "implemented-alpha",
     "nativeAdapterStatus": "not-implemented"
+  },
+  "componentDiversity": {
+    "effective": "2026-12-10",
+    "mandatory": true,
+    "families": [
+      "buttons",
+      "composers",
+      "components",
+      "search",
+      "navigation",
+      "context-menus",
+      "styles"
+    ],
+    "docs": "docs/COMPONENT_DIVERSITY.md",
+    "previewStyles": "src/component-families.css",
+    "lab": "lab/component-families.html",
+    "implementationStatus": "development-preview",
+    "consumerAcceptance": "unverified"
   }
 }

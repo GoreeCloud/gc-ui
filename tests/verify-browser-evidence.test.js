@@ -5,6 +5,7 @@ import { verifyBrowserEvidence } from "../scripts/verify-browser-evidence.mjs";
 import { readFileSync } from "node:fs";
 
 const sha="699dfab08b86c650b9159fd4b30483fd36c07746";
+const familyFrames=Object.fromEntries(["buttons","composers","search","menus","styles","menu-open","composer-email","composer-note","search-scoped","menu-descriptive","menu-grouped","style-lens"].flatMap(f=>[[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-families-"+f+"-"+w+".png",[w,h]])));
 const contentFirst={"gc-ui-content-first-320-light-browse.png":[320,844],"gc-ui-content-first-320-light-selected.png":[320,844],"gc-ui-content-first-390-light-browse.png":[390,844],"gc-ui-content-first-390-light-selected.png":[390,844],"gc-ui-content-first-390-dark-browse.png":[390,844],"gc-ui-content-first-390-dark-selected.png":[390,844],"gc-ui-content-first-900-dark-browse.png":[900,844],"gc-ui-content-first-900-dark-selected.png":[900,844],"gc-ui-content-first-1440-light-browse.png":[1440,844],"gc-ui-content-first-1440-light-selected.png":[1440,844],"gc-ui-content-first-1440-dark-browse.png":[1440,844],"gc-ui-content-first-1440-dark-selected.png":[1440,844]};
 const signature=Buffer.from("89504e470d0a1a0a","hex");
 function png(w,h){const b=Buffer.alloc(10200);signature.copy(b,0);
@@ -12,8 +13,8 @@ function png(w,h){const b=Buffer.alloc(10200);signature.copy(b,0);
 const clone=x=>JSON.parse(JSON.stringify(x));
 function receipt(){
   const names=["gc-ui-light-desktop.png","gc-ui-dark-mobile.png","gc-ui-light-mobile-320.png",
-    ...Object.keys(contentFirst),...Array.from({length:50},(_,i)=>"gc-ui-independent-"+i+".png")];
-  const map=new Map(names.map((name,i)=>[name,i===0?png(1440,900):i===1?png(390,844):i===2?png(320,760):png(...(contentFirst[name]??[390,844]))]));
+    ...Object.keys(contentFirst),...Object.keys(familyFrames),...Array.from({length:50},(_,i)=>"gc-ui-independent-"+i+".png")];
+  const map=new Map(names.map((name,i)=>[name,i===0?png(1440,900):i===1?png(390,844):i===2?png(320,760):png(...(contentFirst[name]??familyFrames[name]??[390,844]))]));
   const screenshots=[...map].map(([name,bytes])=>({...pngReceipt(name,bytes)}));
   const manifest={schemaVersion:1,kind:"chromium-screenshot-evidence",
     status:"development-evidence-not-stable",published:false,signed:false,
@@ -30,7 +31,7 @@ test("offline browser artifact must agree with every actual PNG byte and source 
   const {manifest,map}=receipt();
   assert.deepEqual(verifyBrowserEvidence(manifest,map,sha),
     {sourceSha:sha,browserVersion:"Google Chrome 157.0.8103.50",
-      screenshots:65,unsignedDevelopmentEvidence:true,verified:true});
+      screenshots:101,unsignedDevelopmentEvidence:true,verified:true});
 });
 test("missing, stale, forged and unexpected browser evidence fails closed",()=>{
   const attacks=[
