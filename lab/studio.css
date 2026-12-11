@@ -751,3 +751,16 @@
 .gc-app .gc-lab-interaction-examples { border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-2); }
 .gc-app .gc-lab-interaction-examples .gc-button { min-block-size:44px; white-space:normal; overflow-wrap:anywhere; max-inline-size:100%; }
 @media (forced-colors:active) { .gc-app .gc-lab-hero .gc-badge--brand { color:CanvasText; } .gc-app .gc-lab-interaction-examples { border-color:CanvasText; } }
+
+/* Maintenance Studio-only visual corrections; no packaged stylesheet change. */
+.gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span,
+.gc-app .gc-lab-overview-links strong { color:var(--gc-text); }
+@media(max-width:600px){
+ .gc-app #demo-bottom-nav { gap:3px; padding-inline:var(--gc-space-1); background:var(--gc-lens-solid); backdrop-filter:none; -webkit-backdrop-filter:none; scroll-snap-type:none; }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link { min-inline-size:var(--gc-touch-min); min-block-size:var(--gc-touch-min); padding-inline:1px; font-weight:600; border-radius:var(--gc-radius-lg); }
+}
+@media(forced-colors:active){
+ .gc-app #demo-bottom-nav { background:Canvas; color:CanvasText; border-color:CanvasText; }
+ .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span,
+ .gc-app .gc-lab-overview-links strong { color:CanvasText; }
+}
