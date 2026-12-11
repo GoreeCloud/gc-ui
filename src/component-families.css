@@ -52,3 +52,19 @@
  .gc-action-cluster,.gc-search-family,.gc-composer-family,.gc-family-material { background:Canvas; border:1px solid CanvasText; box-shadow:none; backdrop-filter:none; }
  .gc-app .gc-family-button[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; }
 }
+
+/* Native split actions: separate primary and menu triggers, never nested buttons. */
+.gc-split-action { display:inline-flex; align-items:stretch; max-inline-size:100%; gap:1px; border-radius:var(--gc-radius-full); background:var(--gc-surface); }
+.gc-app .gc-split-action > .gc-button:first-child { border-start-end-radius:var(--gc-radius-xs,var(--gc-radius-sm)); border-end-end-radius:var(--gc-radius-xs,var(--gc-radius-sm)); min-inline-size:0; }
+.gc-app .gc-split-action > .gc-button:nth-child(2) { flex:none; border-start-start-radius:var(--gc-radius-xs,var(--gc-radius-sm)); border-end-start-radius:var(--gc-radius-xs,var(--gc-radius-sm)); }
+.gc-split-action > button:focus-visible { outline-offset:-3px; }
+.gc-attachment-list { list-style:none; display:grid; gap:var(--gc-space-1); padding:0; margin:0; }
+.gc-attachment-list li { display:flex; align-items:center; gap:var(--gc-space-2); min-inline-size:0; border-radius:var(--gc-radius-sm); background:var(--gc-surface-tonal); padding:var(--gc-space-1) var(--gc-space-2); }
+.gc-attachment-list li > span { flex:1; min-inline-size:0; overflow-wrap:anywhere; font-size:var(--gc-type-support); }
+.gc-attachment-list li > button { flex:none; }
+.gc-composer-family--media input[type=file] { max-inline-size:100%; overflow:hidden; font:inherit; }
+.gc-composer-family--media input[type=file]::file-selector-button { min-block-size:44px; border:1px solid var(--gc-outline); border-radius:var(--gc-radius-sm); padding:var(--gc-space-2); background:var(--gc-surface-tonal); color:var(--gc-text); }
+.gc-reply-context { border-inline-start:3px solid var(--gc-brand); padding:var(--gc-space-2) var(--gc-space-3); border-radius:var(--gc-radius-sm); background:var(--gc-surface-tonal); overflow-wrap:anywhere; }
+.gc-context-target { display:flex; align-items:center; gap:var(--gc-space-2); flex-wrap:wrap; border-block-end:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-2); }
+.gc-context-target > span { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+@media(forced-colors:active){ .gc-split-action,.gc-reply-context,.gc-attachment-list li { border:1px solid CanvasText; } }

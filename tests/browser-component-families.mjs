@@ -13,12 +13,25 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
    if(family==="buttons"){
     assert.equal(await browser.evaluate(`(()=>{const buttons=[...document.querySelectorAll("#work button")];buttons.find(b=>b.textContent==="Create").click();const draft=document.querySelector('[aria-label="Local draft"]');draft.value="Sample draft";buttons.find(b=>b.textContent==="Preview").click();return document.querySelector(".local-preview").textContent==="Sample draft"})()`),true);
     assert.equal(await browser.evaluate(`(()=>{const b=document.querySelector('[aria-label="Grid view"]');b.click();return b.getAttribute("aria-pressed")==="true"&&document.querySelector('[aria-label="List view"]').getAttribute("aria-pressed")==="false"})()`),true);
+    await browser.evaluate('document.querySelector(".gc-split-action").scrollIntoView({block:"center",behavior:"instant"})');
+    await new Promise(r=>setTimeout(r,100));
+    assert.equal(await browser.evaluate(`(()=>{const b=document.querySelector('[aria-label="More draft actions"]');b.click();return document.querySelector("#split-draft-menu").matches(":popover-open")})()`),true);
+    await browser.screenshot(join(directory,"gc-ui-families-split-open-"+width+".png"));
+    const splitResult=await browser.evaluate(`(()=>{const m=document.querySelector("#split-draft-menu");const before=m.matches(":popover-open");m.querySelector("button").click();return JSON.stringify({before,after:m.matches(":popover-open"),preview:document.querySelector(".local-preview").textContent,status:document.querySelector("#status").textContent})})()`);
+    assert.ok(JSON.parse(splitResult).preview.includes("characters"),splitResult);
+    await browser.evaluate(`document.querySelector('[aria-label="More draft actions"]').focus()`);
+    await browser.pressFamilyKey("ArrowDown");
+    assert.equal(await browser.evaluate('document.activeElement.dataset.action'),"Inspect draft");
+    await browser.pressFamilyKey("Escape");
+    assert.equal(await browser.evaluate('document.activeElement.getAttribute("aria-label")'),"More draft actions");
    }else if(family==="composers"){
-    assert.equal(await browser.evaluate(`(()=>{return [...document.querySelectorAll(".gc-composer-family")].every(f=>{for(const i of f.querySelectorAll("input"))i.value=i.type==="email"?"sample@example.invalid":"Sample subject";const t=f.querySelector("textarea");t.value="Local draft";t.dispatchEvent(new Event("input",{bubbles:true}));f.requestSubmit();const output=f.querySelector(".local-preview");return t.value==="Local draft"&&!output.hidden&&output.textContent.includes("Local draft")&&document.querySelector("#status").textContent.includes("Nothing sent")})})()`),true);
-    for(const kind of ["email","note"]){
+    assert.equal(await browser.evaluate(`(()=>{return [...document.querySelectorAll(".gc-composer-family")].every(f=>{for(const i of f.querySelectorAll("input:not([type=file])"))i.value=i.type==="email"?"sample@example.invalid":"Sample subject";const t=f.querySelector("textarea");t.value="Local draft";t.dispatchEvent(new Event("input",{bubbles:true}));f.requestSubmit();const output=f.querySelector(".local-preview");return t.value==="Local draft"&&!output.hidden&&output.textContent.includes("Local draft")&&document.querySelector("#status").textContent.includes("Nothing sent")})})()`),true);
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media"),p=f.querySelector('[type=file]'),d=new DataTransfer();d.items.add(new File(["hello"],"sample.txt",{type:"text/plain"}));p.files=d.files;p.dispatchEvent(new Event("change"));f.requestSubmit();return f.querySelector(".gc-attachment-list li").textContent.includes("sample.txt")&&f.querySelector(".local-preview").textContent.includes("Local attachment: sample.txt")})()`),true);
+    for(const kind of ["email","note","media","reply"]){
      await browser.evaluate('document.querySelector(".gc-composer-family--'+kind+'").scrollIntoView({block:"center",behavior:"instant"})');
      await browser.screenshot(join(directory,"gc-ui-families-composer-"+kind+"-"+width+".png"));
     }
+    assert.equal(await browser.evaluate(`(()=>{const f=document.querySelector(".gc-composer-family--media");f.querySelector(".gc-attachment-list button").click();f.requestSubmit();return !f.querySelector(".gc-attachment-list li")&&!f.querySelector(".local-preview").textContent.includes("sample.txt")})()`),true);
    }else if(family==="search"){
     assert.equal(await browser.evaluate(`(()=>{const s=document.querySelector(".gc-search-family--scoped");const i=s.querySelector("input");i.value="album";i.dispatchEvent(new Event("input",{bubbles:true}));const scope=s.querySelector("select");scope.value="Media";scope.dispatchEvent(new Event("change",{bubbles:true}));return s.parentElement.querySelectorAll("li").length===1&&s.parentElement.querySelector("li").textContent.includes("Family album")})()`),true);
     await browser.evaluate('document.querySelector(".gc-search-family--scoped").scrollIntoView({block:"center",behavior:"instant"})');
@@ -35,6 +48,11 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
      await browser.screenshot(join(directory,"gc-ui-families-menu-"+kind+"-"+width+".png"));
      assert.equal(await browser.evaluate('(()=>{const m=document.querySelector('+JSON.stringify(select)+');m.querySelector("[data-action=Archive]").click();return m.parentElement.textContent.includes("Project brief · Archived")})()'),true);
     }
+    await browser.evaluate('document.querySelector(".gc-context-target").scrollIntoView({block:"center",behavior:"instant"})');
+    await new Promise(r=>setTimeout(r,100));
+    assert.equal(await browser.evaluate(`(()=>{document.querySelector(".gc-context-target").dispatchEvent(new MouseEvent("contextmenu",{bubbles:true,cancelable:true,button:2}));return document.querySelector("#selection-context-menu").matches(":popover-open")})()`),true);
+    await browser.screenshot(join(directory,"gc-ui-families-context-open-"+width+".png"));
+    assert.equal(await browser.evaluate(`(()=>{document.querySelector("#selection-context-menu button").click();return document.querySelector(".gc-context-target").textContent.includes("Archived")})()`),true);
    }else {
     await browser.evaluate('document.querySelector(".gc-family-material--lens").scrollIntoView({block:"center",behavior:"instant"})');
     await browser.screenshot(join(directory,"gc-ui-families-style-lens-"+width+".png"));

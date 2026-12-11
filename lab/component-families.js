@@ -1,4 +1,5 @@
 import { defineCustomElements } from "../src/index.js";
+import { createAttachmentSelection } from "../src/attachment-selection.js";
 import { initActionMenu } from "../src/menu.js";
 defineCustomElements();
 const params=new URLSearchParams(location.search);
@@ -14,6 +15,21 @@ const announce=text=>{status.textContent=text};
 function example(title,desc,control){const section=el("section","example");const label=el("div");label.append(el("h3","gc-heading",title),el("p","gc-support",desc));section.append(label,control);work.append(section)}
 const titles={buttons:"Action hierarchy",composers:"Writing and creation",search:"Find and filter",menus:"Contextual actions",styles:"Semantic materials"};
 document.querySelector("#section-title").textContent=titles[family];
+function actionMenu(trigger,menu,onSelect){
+ if(typeof menu.showPopover==="function")return initActionMenu(trigger,menu,{onSelect});
+ menu.removeAttribute("popover");menu.removeAttribute("role");menu.hidden=true;
+ trigger.setAttribute("aria-expanded","false");
+ const close=()=>{menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus()};
+ const open=()=>{menu.hidden=false;trigger.setAttribute("aria-expanded","true");menu.querySelector("button")?.focus()};
+ trigger.onclick=()=>menu.hidden?open():close();
+ for(const item of menu.querySelectorAll("button")){item.removeAttribute("role");item.onclick=()=>{onSelect(item);close()}}
+ return {open,close};
+}
+function makeMenu(name,items){
+ const menu=el("div","gc-menu gc-family-menu gc-family-menu--compact");menu.setAttribute("popover","auto");menu.setAttribute("role","menu");menu.setAttribute("aria-label",name);
+ for(const [action,glyph] of items){const b=el("button","gc-menu__item");b.type="button";b.setAttribute("role","menuitem");b.dataset.action=action;b.append(icon(glyph),el("span","",action));menu.append(b)}
+ return menu;
+}
 if(family==="buttons"){
  const a=el("div","gc-cluster"), panel=el("div","local-action-panel"), controls=el("div","local-action-stack");
  const draft=el("textarea","gc-textarea");draft.setAttribute("aria-label","Local draft");draft.rows=2;panel.hidden=true;
@@ -27,16 +43,32 @@ if(family==="buttons"){
  for(const [name,glyph] of [["List","list"],["Grid","grid"]]){const b=button("","gc-button--quiet gc-family-button--icon",glyph);b.setAttribute("aria-label",name+" view");b.setAttribute("aria-pressed",String(name==="List"));b.onclick=()=>{for(const x of group.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b));view.dataset.view=name.toLowerCase();announce(name+" view selected.")};group.append(b)}
  viewBlock.append(group,view);example("Grouped icon toggles","Exclusive selection, named glyphs and visible pressed state.",viewBlock);
  const raised=button("New draft","gc-family-button--raised","edit");raised.onclick=()=>{panel.hidden=false;draft.value="";preview.hidden=true;draft.focus();announce("New blank local draft opened.")};example("Elevated action","Reserved for a meaningful creation action.",raised);
+ const splitBlock=el("div","local-action-stack"),split=el("div","gc-split-action");split.setAttribute("role","group");split.setAttribute("aria-label","Draft actions");
+ const main=button("Preview draft","gc-family-button--pill","eye"),more=button("","gc-family-button--pill gc-family-button--icon","chevronDown");more.setAttribute("aria-label","More draft actions");
+ const options=makeMenu("More draft actions",[["Inspect draft","info"],["New blank draft","plus"]]);options.id="split-draft-menu";
+ main.onclick=actions.Preview;split.append(main,more);splitBlock.append(split,options);example("Split action","Primary action and independent alternative menu.",splitBlock);
+ actionMenu(more,options,item=>item.dataset.action==="Inspect draft"?actions.Inspect():raised.click());
+
 }
 if(family==="composers"){
- for(const [kind,title,hint,action] of [["chat","Message","Short conversational draft","Preview message"],["prompt","AI prompt","Multi-line instruction draft","Preview prompt"],["email","Correspondence","Recipient, subject and body","Preview email"],["note","Note","Capture a local note","Save local note"]]){
+ for(const [kind,title,hint,action] of [["chat","Message","Short conversational draft","Preview message"],["prompt","AI prompt","Multi-line instruction draft","Preview prompt"],["email","Correspondence","Recipient, subject and body","Preview email"],["note","Note","Capture a local note","Save local note"],["media","Media draft","Select local files without uploading","Preview media draft"],["reply","Contextual reply","Keep the original message visible","Preview reply"]]){
   const form=el("form","gc-composer-family gc-composer-family--"+kind);
   if(kind==="email")for(const [label,type] of [["Recipient","email"],["Subject","text"]]){const l=el("label","",label);const i=el("input");i.type=type;i.required=true;l.append(i);form.append(l)}
+  if(kind==="reply"){const quote=el("div","gc-reply-context");quote.append(el("strong","","Design team"),el("p","gc-support","Can you review the navigation proposal?"));form.append(quote)}
   const l=el("label","",kind==="email"?"Body":title);const input=el("textarea");input.required=true;input.rows=kind==="chat"?2:3;input.maxLength=4000;l.append(input);form.append(l);
+  let attachments;
+  if(kind==="media"){
+   attachments=createAttachmentSelection();
+   const fileLabel=el("label","","Add local attachments");const picker=el("input");picker.type="file";picker.multiple=true;fileLabel.append(picker);
+   const list=el("ul","gc-attachment-list"),feedback=el("p","gc-support","Up to five files, 10 MiB total. Added files appear below. No upload.");feedback.setAttribute("role","status");
+   const render=()=>{list.replaceChildren(...attachments.snapshot().map(item=>{const row=el("li");const remove=button("","gc-button--quiet gc-family-button--icon","close");remove.setAttribute("aria-label","Remove "+item.name);remove.onclick=()=>{attachments.remove(item.id);render();picker.focus();feedback.textContent="Attachment removed."};row.append(icon("file"),el("span","",item.name+" · "+item.size+" bytes"),remove);return row}))};
+   picker.onchange=()=>{const result=attachments.add(picker.files);picker.value="";render();feedback.textContent=result.items.length+" retained below; "+result.rejected+" skipped (duplicate or limit)."};
+   form.append(fileLabel,feedback,list);
+  }
   const draftOutput=el("div","local-preview");draftOutput.hidden=true;draftOutput.setAttribute("aria-label",title+" preview");
   const actions=el("div","gc-composer-family__actions"),count=el("span","","0 characters");const submit=button(action,"gc-family-button--pill",kind==="note"?"check":"eye");submit.type="submit";actions.append(count,submit);form.append(actions,draftOutput);
   input.addEventListener("input",()=>count.textContent=input.value.length+" characters");
-  form.addEventListener("submit",e=>{e.preventDefault();if(!input.value.trim()){input.focus();announce("Enter a draft first.");return}draftOutput.hidden=false;const headers=[...form.querySelectorAll("input")].map(i=>i.value);draftOutput.textContent=[...headers,input.value].join("\n");announce(title+" retained in this page only; "+input.value.length+" characters. Nothing sent.");});
+  form.addEventListener("submit",e=>{e.preventDefault();if(!input.value.trim()){input.focus();announce("Enter a draft first.");return}draftOutput.hidden=false;const headers=[...form.querySelectorAll("input:not([type=file])")].map(i=>i.value);draftOutput.textContent=[...headers,input.value,...(attachments?.snapshot().map(a=>"Local attachment: "+a.name)??[])].join("\n");announce(title+" retained in this page only; "+input.value.length+" characters. Nothing sent.");});
   example(title,hint,form);
  }
 }
@@ -71,6 +103,11 @@ if(family==="menus"){
   if(typeof menu.showPopover==="function"){initActionMenu(trigger,menu,{onSelect:selectAction});}
   else {menu.removeAttribute("popover");menu.removeAttribute("role");menu.hidden=true;trigger.onclick=()=>{menu.hidden=!menu.hidden;trigger.setAttribute("aria-expanded",String(!menu.hidden))};for(const item of menu.querySelectorAll("button")){item.removeAttribute("role");item.onclick=()=>{selectAction(item);menu.hidden=true;trigger.setAttribute("aria-expanded","false");trigger.focus()}}}
  }
+ const context=el("div","local-action-stack"),row=el("div","gc-context-target"),label=el("span","","Release checklist · Active"),trigger=button("Actions","gc-button--outline gc-family-button--pill","more"),menu=makeMenu("Release checklist actions",[["Archive","folder"],["Restore","sync"]]);menu.id="selection-context-menu";
+ row.append(icon("file"),label,trigger);context.append(row,menu);example("Selection context menu","Right-click the item or use its visible Actions button.",context);
+ const controller=actionMenu(trigger,menu,item=>{label.textContent="Release checklist · "+(item.dataset.action==="Archive"?"Archived":"Active");announce(label.textContent)});
+ row.addEventListener("contextmenu",event=>{event.preventDefault();controller.open()});
+ trigger.addEventListener("keydown",event=>{if(event.key==="ContextMenu"||(event.shiftKey&&event.key==="F10")){event.preventDefault();controller.open()}});
 }
 if(family==="styles"){
  for(const [kind,title,desc] of [["solid","Solid","Primary readable surface"],["tonal","Tonal","Secondary emphasis"],["outline","Outline","Boundaries without added elevation"],["quiet","Quiet","Low emphasis on the canvas"],["lens","Lens","Selective translucent depth with opaque fallback"]]){
