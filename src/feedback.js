@@ -375,3 +375,96 @@ export function createNotificationInbox(items = [], {capacity = 100} = {}) {
     }
   });
 }
+
+/** Supplemental, noninteractive tooltip. Caller provides a named trigger, text-only
+ * role=tooltip element, aria-describedby relationship and fixed-position CSS.
+ * Essential instructions must also be available without hover.
+ */
+export function initFeedbackTooltip(trigger, tooltip) {
+  const doc = trigger?.ownerDocument;
+  const view = doc?.defaultView;
+  if (!view || tooltip?.ownerDocument !== doc || !tooltip.id ||
+      tooltip.getAttribute("role") !== "tooltip" ||
+      !(trigger.getAttribute("aria-describedby") || "").split(/\s+/).includes(tooltip.id) ||
+      tooltip.querySelector("a,button,input,select,textarea,[tabindex],[contenteditable]")) {
+    throw new TypeError("Expected described trigger and noninteractive tooltip");
+  }
+  const initial = {hidden:tooltip.hidden,left:tooltip.style.left,top:tooltip.style.top};
+  let disposed = false, focused = false, triggerHover = false, tooltipHover = false, dismissed = false, pinned = false;
+  let timer;
+  const clearTimer = () => { if (timer !== undefined) { view.clearTimeout(timer); timer = undefined; } };
+  const refresh = () => {
+    if (disposed || tooltip.hidden) return;
+    const rect = trigger.getBoundingClientRect();
+    const position = anchoredPopoverPosition(rect,
+      {width:tooltip.offsetWidth,height:tooltip.offsetHeight},
+      {width:view.innerWidth,height:view.innerHeight},
+      {gap:0,inset:8,direction:view.getComputedStyle(trigger).direction === "rtl" ? "rtl" : "ltr"});
+    tooltip.style.left = position.left+"px";
+    tooltip.style.top = (rect.top-tooltip.offsetHeight >= 8 ? rect.top-tooltip.offsetHeight : position.top)+"px";
+  };
+  const hide = () => { clearTimer(); tooltip.hidden = true; };
+  const update = () => {
+    if (disposed) return;
+    clearTimer();
+    if (dismissed) { hide(); return; }
+    if (focused || triggerHover || tooltipHover || pinned) {
+      tooltip.hidden = false;
+      refresh();
+    } else {
+      // Give a pointer a short opportunity to cross onto the tooltip.
+      timer = view.setTimeout(() => { timer = undefined; tooltip.hidden = true; },120);
+    }
+  };
+  const enterTrigger = event => {
+    if (event.pointerType === "touch") return;
+    triggerHover = true; dismissed = false; update();
+  };
+  const leaveTrigger = () => { triggerHover = false; update(); };
+  const enterTooltip = event => {
+    if (event.pointerType === "touch") return;
+    tooltipHover = true; update();
+  };
+  const leaveTooltip = () => { tooltipHover = false; update(); };
+  const focus = () => { focused = trigger.matches(":focus-visible"); dismissed = false; update(); };
+  const blur = () => { focused = false; pinned = false; update(); };
+  const activate = () => {
+    pinned = !pinned;
+    dismissed = !pinned;
+    update();
+  };
+  const outside = event => {
+    if (trigger.contains(event.target) || tooltip.contains(event.target)) return;
+    pinned = false; focused = false; triggerHover = false; tooltipHover = false;
+    dismissed = true; hide();
+  };
+  const escape = event => {
+    if (event.key !== "Escape" || tooltip.hidden) return;
+    dismissed = true; pinned = false; tooltipHover = false; hide();
+    // Dismiss this supplemental surface before an ancestor handles Escape.
+    event.preventDefault(); event.stopPropagation();
+  };
+  const registrations = [
+    [trigger,"pointerenter",enterTrigger],[trigger,"pointerleave",leaveTrigger],
+    [tooltip,"pointerenter",enterTooltip],[tooltip,"pointerleave",leaveTooltip],
+    [trigger,"focus",focus],[trigger,"blur",blur],[trigger,"click",activate],
+    [doc,"pointerdown",outside,true],[doc,"keydown",escape,true],
+    [view,"resize",refresh],[view,"scroll",refresh,true]
+  ];
+  const installed = [];
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true; clearTimer();
+    for (const [target,type,fn,capture] of installed) target.removeEventListener(type,fn,capture);
+    tooltip.hidden=initial.hidden; tooltip.style.left=initial.left; tooltip.style.top=initial.top;
+  };
+  try {
+    tooltip.hidden = true;
+    for (const entry of registrations) {
+      installed.push(entry);
+      const [target,type,fn,capture] = entry;
+      target.addEventListener(type,fn,capture);
+    }
+  } catch (error) { dispose(); throw error; }
+  return Object.freeze({refresh,dispose});
+}

@@ -38,6 +38,16 @@
 <div id="details-popup" popover class="sample-popover"><strong>Preview details</strong><p>Local-only interaction specimen.</p><button type="button" class="gc-button" popovertarget="details-popup" popovertargetaction="hide">Close details</button></div>
 <dialog id="confirm-dialog" class="sample-dialog" aria-labelledby="dialog-title"><h2 id="dialog-title">Clear sample selections?</h2><p>This only resets the review checkboxes on this page.</p><form method="dialog" class="actions"><button class="gc-button" value="cancel" autofocus>Keep selections</button><button class="gc-button" value="clear">Clear selections</button></form></dialog>
 </section>
+<section id="overlay-section"><h2>Contextual overlays</h2><p>Supplemental help stays non-modal. Settings that require a focused decision use the native adaptive drawer.</p>
+<div class="actions"><button type="button" class="gc-button gc-button--quiet" id="tooltip-trigger" aria-describedby="feedback-tooltip">Progress help</button><button type="button" class="gc-button" id="drawer-trigger">Feedback preferences</button></div>
+<span id="feedback-tooltip" role="tooltip" class="gc-tooltip gc-tooltip--anchored" hidden>Position is not proof of completion.</span>
+<p class="feedback-help-copy">Position is not proof of completion. This information is always available, including on touch devices.</p>
+<dialog id="feedback-drawer" class="gc-drawer gc-drawer--adaptive" aria-labelledby="feedback-drawer-title"><div class="gc-drawer__header"><div><p class="feedback-drawer-kicker">Workspace / Preferences</p><h2 id="feedback-drawer-title">Feedback preferences</h2></div><button type="button" class="gc-button gc-button--quiet" id="drawer-close" autofocus><gc-icon name="x" aria-hidden="true"></gc-icon> Close</button></div>
+<p>Change the appearance of this local preview. Changes apply immediately and are not saved to an account.</p>
+<div class="feedback-preference-row"><label for="drawer-solid">Reduce transparency</label><input type="checkbox" id="drawer-solid"></div>
+<div class="feedback-preference-row"><label for="drawer-appearance">Appearance</label><select id="drawer-appearance" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+<p class="feedback-help-copy">System accessibility preferences still take precedence.</p></dialog>
+</section>
 <section id="inbox-section"><h2 id="inbox-heading" tabindex="-1">Notification activity</h2><p>Local inbox · grouped by purpose. Archive any item and undo the last archive here.</p>
 <div class="feedback-inbox-header"><strong>Workspace activity</strong><span id="inbox-count"></span><button type="button" class="gc-button gc-button--quiet" id="mark-all-read">Mark all read</button></div>
 <div id="inbox-list"></div>

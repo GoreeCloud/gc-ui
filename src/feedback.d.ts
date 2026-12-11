@@ -87,3 +87,5 @@ export interface GcNotificationInbox {
 export declare function createNotificationInbox(items?: GcNotificationItem[], options?: {
   capacity?: number;
 }): GcNotificationInbox;
+/** Descriptive, text-only tooltip; essential information must also be available without hover. */
+export declare function initFeedbackTooltip(trigger: HTMLElement, tooltip: HTMLElement): GcFeedbackController;

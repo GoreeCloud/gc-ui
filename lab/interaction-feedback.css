@@ -124,3 +124,13 @@
 .feedback-axis-table caption { text-align:start; padding:var(--gc-space-2); }
 .feedback-axis-table th,.feedback-axis-table td { text-align:start; padding:var(--gc-space-3); border-block-end:1px solid var(--gc-outline-soft); }
 .feedback-axis-table thead th { position:sticky; inset-block-start:0; background:var(--gc-surface); }
+.feedback-help-copy,.feedback-drawer-kicker { color:var(--gc-text-soft); font-size:var(--gc-type-support); }
+.feedback-drawer-kicker { margin-block:0 4px; }
+.feedback-lab .gc-drawer__header h2 { margin:0; }
+.feedback-lab .gc-drawer__header { align-items:flex-start; }
+.feedback-preference-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-3); flex-wrap:wrap; padding-block:var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); }
+.feedback-preference-row input { inline-size:20px; block-size:20px; accent-color:var(--gc-brand); }
+.feedback-preference-row select { inline-size:min(11rem,100%); }
+.feedback-lab .gc-drawer__header > div { min-inline-size:0; }
+.feedback-lab .gc-drawer__header { gap:var(--gc-space-2); }
+#drawer-close { flex:none; white-space:nowrap; min-block-size:44px; padding-inline:var(--gc-space-3); }

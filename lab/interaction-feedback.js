@@ -1,10 +1,22 @@
-import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback, readTextStream, initScrollPosition, initAnchoredPopover, createNotificationInbox } from "../src/feedback.js";
-import { defineCustomElements, openDialog, toast } from "../src/index.js";
+import { createBadge, createCountBadge, createStatusIndicator, createAsyncFeedback, readTextStream, initScrollPosition, initAnchoredPopover, createNotificationInbox, initFeedbackTooltip } from "../src/feedback.js";
+import { defineCustomElements, openDialog, toast, initDrawer } from "../src/index.js";
 import { reviewProgress } from "./feedback-lifecycle.js";
 defineCustomElements();
 const byId = id => document.getElementById(id);
-byId("appearance").addEventListener("change", event => { document.documentElement.dataset.gcTheme = event.target.value; });
-byId("solid-overlays").addEventListener("change",event=>{ document.documentElement.dataset.gcTransparency = event.target.checked ? "reduce" : "auto"; });
+const appearanceControls = [byId("appearance"),byId("drawer-appearance")];
+const transparencyControls = [byId("solid-overlays"),byId("drawer-solid")];
+for (const control of appearanceControls) control.addEventListener("change",event=>{
+  const value = event.target.value;
+  document.documentElement.dataset.gcTheme = value;
+  appearanceControls.forEach(item=>item.value=value);
+});
+for (const control of transparencyControls) control.addEventListener("change",event=>{
+  const checked = event.target.checked;
+  document.documentElement.dataset.gcTransparency = checked ? "reduce" : "auto";
+  transparencyControls.forEach(item=>item.checked=checked);
+});
+const tooltipController = initFeedbackTooltip(byId("tooltip-trigger"),byId("feedback-tooltip"));
+const disposeDrawer = initDrawer(byId("feedback-drawer"),byId("drawer-trigger"),byId("drawer-close"));
 for (const [variant, label] of [["default","System default"],["compact","Compact supplementary"],["reserved","Reserved gutter"]]) {
   const specimen = document.createElement("div");
   specimen.className = "specimen";
@@ -297,6 +309,8 @@ byId("cancel-transfer").addEventListener("click",() => {
 // Keep bfcache restores functional; clean up only when the page is discarded.
 window.addEventListener("pagehide",event=>{
   if(event.persisted) return;
+  tooltipController.dispose();
+  disposeDrawer();
   centerController.dispose();
   positionController.dispose();
   axisControllers.forEach(controller=>controller.dispose());
