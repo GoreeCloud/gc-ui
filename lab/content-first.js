@@ -1,3 +1,4 @@
+import {createFlow} from "./flow.js";
 import {createActionLens} from "./action-lens.js";
 import {createActionRegistry} from "./action-registry.js";
 import {createActionSurfaceAdapter,bindActionShortcuts} from "./action-surfaces.js";
@@ -39,6 +40,7 @@ const filter = document.querySelector("#filter");
 const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
+const previewFlow = createFlow(preview);
 let selected = null;
 let selectionRevision = 0;
 const byId = id => document.getElementById(id);
@@ -130,7 +132,7 @@ const shortcuts=bindActionShortcuts(document.querySelector(".cf-workspace"),adap
  isActive:()=>!dialog.open,
  onOutcome(result,id){if(result.status!=="completed")favoriteStatus(id==="files.undo"?"Nothing to undo.":"Nothing to redo.");}
 });
-window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();}});
 function renderFavorites(){
  updateFilter();
  const members=history.snapshot().members;
@@ -145,8 +147,9 @@ function renderFavorites(){
 appearance.addEventListener("change", () => {
   if (["light", "dark"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
 });
-function select(row) {
-  if(selected!==row)selectionRevision++;
+function select(row, {animate=true}={}) {
+  const changed=selected!==row;
+  if(changed)selectionRevision++;
   selected = row;
   const button = row?.querySelector("button");
   const sample = button && samples.get(button.dataset.file);
@@ -155,6 +158,8 @@ function select(row) {
   document.querySelector("#preview-title").textContent = sample?.title ?? "";
   document.querySelector("#preview-text").textContent = sample?.body ?? "";
   preview.hidden = !sample;
+  if(!sample)previewFlow.cancel();
+  else if(changed && animate)previewFlow.reveal();
   for (const item of rows) item.querySelector("button").setAttribute("aria-pressed", String(item === row));
 }
 function updateFilter() {
@@ -180,6 +185,6 @@ filter.addEventListener("input", renderFavorites);
 favoritesOnly.addEventListener("change",renderFavorites);
 for (const row of rows) row.querySelector("button").addEventListener("click", () => {select(row);renderFavorites();});
 updateFilter();
-select(rows.find(row => !row.hidden && row.querySelector("button").dataset.file === "Travel notes.md") ?? null);
+select(rows.find(row => !row.hidden && row.querySelector("button").dataset.file === "Travel notes.md") ?? null,{animate:false});
 
 renderFavorites();

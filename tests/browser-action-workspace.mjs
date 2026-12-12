@@ -22,6 +22,8 @@ const engine=process.env.GC_ACTION_ENGINE||"chromium";
 assert.ok(["chromium","firefox","webkit"].includes(engine));
 const shots=process.env.GC_ACTION_SCREENSHOTS;
 if(shots)await mkdir(shots,{recursive:true});
+const flowShots=process.env.GC_FLOW_SCREENSHOTS;
+if(flowShots)await mkdir(flowShots,{recursive:true});
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -191,6 +193,56 @@ try{
    assert.equal(await page.evaluate(()=>document.activeElement.id),"file-commands");
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"Action Lens context, shared history, focus recovery and geometry");
+   // Flow is an enhancement only: state commits immediately in either preference.
+   await page.reload();
+   await page.locator('[data-lens-action="files.favorite"]').waitFor({state:"visible"});
+   await page.locator("#appearance").selectOption(colorScheme);
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const preview=page.locator("#document-preview");
+   const flowCount=()=>preview.evaluate(el=>el.getAnimations().filter(a=>a.id==="gc-flow-reveal").length);
+   assert.equal(await flowCount(),0,"initial selection must not animate");
+   await page.locator('[data-file-id="recipes"]').click();
+   assert.equal(await page.locator("#preview-title").textContent(),"Recipe index");
+   assert.equal(await flowCount(),0,"reduced motion must remain static");
+   if(flowShots){await preview.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(flowShots,engine+"-"+name+"-flow-reduced.png"),fullPage:true});}
+   await page.emulateMedia({reducedMotion:"no-preference"});
+   await page.waitForFunction(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches && getComputedStyle(document.querySelector("#document-preview")).getPropertyValue("--gc-motion-fast").trim()==="120ms");
+   // Allow persistent MediaQueryList change delivery and style recalculation.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const interrupted=await page.evaluate(()=>{
+    const el=document.querySelector("#document-preview"),pick=id=>document.querySelector('[data-file-id="'+id+'"]').click();
+    pick("travel");
+    const first=el.getAnimations().find(a=>a.id==="gc-flow-reveal");
+    if(!first)return {missing:true};
+    first.pause();first.currentTime=30;
+    pick("reading");
+    const next=el.getAnimations().find(a=>a.id==="gc-flow-reveal");
+    if(!next)return {missing:true,old:first.playState};
+    next.pause();next.currentTime=60;
+    return {old:first.playState,count:el.getAnimations().filter(a=>a.id==="gc-flow-reveal").length,duration:next.effect.getTiming().duration,title:document.querySelector("#preview-title").textContent,opacity:getComputedStyle(el).opacity};
+   });
+   assert.deepEqual(interrupted,{old:"idle",count:1,duration:120,title:"Reading list",opacity:"1"});
+   if(flowShots){await preview.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(flowShots,engine+"-"+name+"-flow-interrupted.png"),fullPage:true});}
+   await page.emulateMedia({reducedMotion:"reduce"});
+   await page.waitForFunction(()=>document.querySelector("#document-preview").getAnimations().every(a=>a.id!=="gc-flow-reveal"));
+   assert.equal(await page.locator("#preview-title").textContent(),"Reading list");
+   await page.emulateMedia({reducedMotion:"no-preference"});
+   await page.waitForFunction(()=>!matchMedia("(prefers-reduced-motion: reduce)").matches && getComputedStyle(document.querySelector("#document-preview")).getPropertyValue("--gc-motion-fast").trim()==="120ms");
+   // Allow persistent MediaQueryList change delivery and style recalculation.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   const same=await page.evaluate(()=>{
+    const el=document.querySelector("#document-preview");
+    document.querySelector('[data-file-id="travel"]').click();
+    const a=el.getAnimations().find(a=>a.id==="gc-flow-reveal");if(!a)return {exists:false,transform:getComputedStyle(el).transform,hidden:document.hidden,reduced:matchMedia("(prefers-reduced-motion: reduce)").matches};a.pause();
+    document.querySelector('[data-file-id="travel"]').click();
+    return {exists:true,same:el.getAnimations().find(a=>a.id==="gc-flow-reveal")===a};
+   });
+   assert.deepEqual(same,{exists:true,same:true},"same selection does not replay");
+   await page.locator("#filter").fill("no match");
+   assert.equal(await preview.isVisible(),false);
+   assert.equal(await flowCount(),0,"clearing selection cancels effect");
+   assert.ok(await noOverflow());assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Flow token motion, reduced preference, interruption, semantic state and cleanup");
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}
