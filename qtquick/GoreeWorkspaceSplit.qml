@@ -10,6 +10,7 @@ Item {
     required property Item returnFocus
     property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
     readonly property int ratio: state.ratio
+    readonly property int committedRatio: state.dragging ? state.startRatio : state.ratio
     readonly property bool wide: state.wide
     readonly property real usableWidth: Math.max(0,width - 44)
     implicitHeight: body.y + body.height

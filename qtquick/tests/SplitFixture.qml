@@ -12,6 +12,10 @@ ApplicationWindow {
     property bool darkAppearance: false
     property bool rtl: false
     property int selection: 0
+    property var layoutStore: null
+    function saveLayout() { continuum.save() }
+    function layoutControl(index) { return continuum.controlAt(index) }
+    function forgetLayout() { continuum.forget() }
     color: darkAppearance ? "#121212" : "#F7F7F7"
     palette.window: color
     palette.windowText: darkAppearance ? "#F4F4F4" : "#202020"
@@ -43,8 +47,16 @@ ApplicationWindow {
             }
             Label {
                 width: parent.width
-                text: "Local samples · No storage connection"
+                text: "Local samples · No file-service connection"
                 wrapMode: Text.Wrap
+            }
+            GoreeContinuum {
+                id: continuum
+                objectName: "continuum"
+                width: parent.width
+                workspace: split
+                store: window.layoutStore
+                rightToLeft: window.rtl
             }
             GoreeWorkspaceSplit {
                 id: split
