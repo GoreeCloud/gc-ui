@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
+import "../MembershipHistory.js" as History
 
 ApplicationWindow {
     id: window
@@ -24,7 +25,39 @@ ApplicationWindow {
     palette.highlightedText: darkAppearance ? "#121212" : "#FFFFFF"
     property bool hideReopen: false
     property bool selected: false
-    property bool reviewed: false
+    property var history: History.createMembershipHistory({ids:["navigation"]})
+    property var historySnapshot: history.snapshot()
+    readonly property bool reviewed: historySnapshot.members.includes("navigation")
+    property var pendingOperation: null
+    function historyProbe() {
+        const h = History.createMembershipHistory({ids:["a","b","c"],limit:2})
+        const apply = (ids, member, rev) => h.apply({ids:ids,member:member,label:"Change",expectedRevision:rev})
+        const first=apply(["a","b"],true,0)
+        const stale=apply(["c"],true,0)
+        const second=apply(["b","c"],false,1)
+        const undo=h.undo(2)
+        const noop=apply(["c"],false,3)
+        const redo=h.redo(3)
+        const third=apply(["c"],true,4)
+        h.undo(5); const bounded=h.undo(6)
+        let invalid=false; try { apply(["outside"],true,7) } catch (_) { invalid=true }
+        const old=h.snapshot();h.dispose()
+        return {first:first,stale:stale,second:second,undo:undo,noop:noop,redo:redo,third:third,bounded:bounded,invalid:invalid,old:old,disposed:h.snapshot(),frozen:Object.isFrozen(old)&&Object.isFrozen(old.members)}
+    }
+    function resetReviewForTest() {
+        history.dispose()
+        history = History.createMembershipHistory({ids:["navigation"]})
+        historySnapshot = history.snapshot()
+    }
+    function applyOperation(id, revision) {
+        const result = id === "review.undo" ? history.undo(revision)
+            : id === "review.redo" ? history.redo(revision)
+            : history.apply({ids:["navigation"],member:id === "review.mark",
+                label:id === "review.mark" ? "Mark reviewed" : "Return to review",expectedRevision:revision})
+        historySnapshot = result.snapshot
+        return result.status === "changed"
+    }
+    onHistorySnapshotChanged: actionCoordinator.refresh()
     property int executions: 0
     property double token: 0
     property int cancellations: 0
@@ -38,10 +71,16 @@ ApplicationWindow {
         definitions: [
             {id:"review.mark",label:"Mark reviewed",keywords:"approve complete résumé",surfaces:["toolbar","menu","shortcut","palette"]},
             {id:"review.sync",label:"Sync review state",keywords:"devices cloud",surfaces:["toolbar","palette"]},
-            {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:["toolbar","menu","palette"]}
+            {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:["toolbar","menu","palette"]},
+            {id:"review.undo",label:"Undo last change",keywords:"history undo",surfaces:["toolbar","menu","palette","shortcut"]},
+            {id:"review.redo",label:"Redo last change",keywords:"history redo",surfaces:["toolbar","menu","palette","shortcut"]}
         ]
         availability: function(id) {
             if (id === "review.sync") return "planned"
+            if (id === "review.reopen" && window.hideReopen) return "hidden"
+            if (window.pendingOperation) return "disabled"
+            if (id === "review.undo") return window.historySnapshot.canUndo ? "enabled" : "disabled"
+            if (id === "review.redo") return window.historySnapshot.canRedo ? "enabled" : "disabled"
             if (id === "review.mark") return window.selected && !window.reviewed ? "enabled" : "disabled"
             return window.hideReopen ? "hidden" : window.selected && window.reviewed ? "enabled" : "disabled"
         }
@@ -49,10 +88,9 @@ ApplicationWindow {
             window.executions++
             window.token = requestToken
             if (window.failDispatch) throw Error("Private host error")
-            if (!window.hold) {
-                window.reviewed = id === "review.mark"
-                actionCoordinator.finish(id, requestToken, "completed")
-            }
+            window.pendingOperation = {id:id,token:requestToken,revision:window.historySnapshot.revision}
+            actionCoordinator.refresh()
+            if (!window.hold) window.settleOperation(id,requestToken,"completed")
         }
         cancelDispatch: function(id, requestToken) {
             window.cancellations++
@@ -72,21 +110,39 @@ ApplicationWindow {
     onReviewedChanged: actionCoordinator.refresh()
     onHideReopenChanged: actionCoordinator.refresh()
     function request(surface) { return actionCoordinator.invoke("review.mark", surface) }
-    function cancelCurrent() { return actionCoordinator.cancel("review.mark", token) }
+    function cancelCurrent() { return pendingOperation ? actionCoordinator.cancel(pendingOperation.id, pendingOperation.token) : false }
+    function settleOperation(id, requestToken, outcome) {
+        const pending = pendingOperation
+        if (!pending || pending.id !== id || pending.token !== requestToken ||
+                !["completed","failed","cancelled"].includes(outcome)) return false
+        if (outcome === "completed" && !applyOperation(id,pending.revision)) outcome = "failed"
+        pendingOperation = null
+        actionCoordinator.refresh()
+        return actionCoordinator.finish(id,requestToken,outcome)
+    }
     function completeCurrent(outcome) {
-        if (outcome === "completed") reviewed = true
-        return actionCoordinator.finish("review.mark", token, outcome)
+        return pendingOperation ? settleOperation(pendingOperation.id,pendingOperation.token,outcome) : false
     }
     function staleCompletion() { return actionCoordinator.finish("review.mark", token - 1, "completed") }
     function currentState() { return actionCoordinator.state("review.mark", "toolbar") }
     function invokeOther(id, surface) { return actionCoordinator.invoke(id, surface) }
     function invalidCompletion() { return actionCoordinator.finish("review.mark", token, "invalid") }
-    function closeCoordinator() { actionCoordinator.dispose() }
+    function closeCoordinator() { actionCoordinator.dispose(); pendingOperation = null; history.dispose(); historySnapshot = history.snapshot() }
 
     Shortcut {
         sequence: "Ctrl+Shift+Return"
         enabled: !moreMenu.opened && !commandPalette.opened && markButton.actionState === "enabled"
         onActivated: actionCoordinator.invoke("review.mark", "shortcut")
+    }
+    Shortcut {
+        sequences: [StandardKey.Undo]
+        enabled: !moreMenu.opened && !commandPalette.opened && undoButton.actionState === "enabled"
+        onActivated: actionCoordinator.invoke("review.undo","shortcut")
+    }
+    Shortcut {
+        sequences: ["Ctrl+Shift+Z", "Ctrl+Y"]
+        enabled: !moreMenu.opened && !commandPalette.opened && redoButton.actionState === "enabled"
+        onActivated: actionCoordinator.invoke("review.redo","shortcut")
     }
     Shortcut {
         sequence: "Ctrl+K"
@@ -169,6 +225,22 @@ ApplicationWindow {
                     actionLabel: "Return to review"
                     width: Math.min(implicitWidth, actions.width)
                 }
+                GoreeActionButton {
+                    id: undoButton
+                    objectName: "undoButton"
+                    coordinator: actionCoordinator
+                    actionId: "review.undo"
+                    actionLabel: "Undo"
+                    width: Math.min(implicitWidth,actions.width)
+                }
+                GoreeActionButton {
+                    id: redoButton
+                    objectName: "redoButton"
+                    coordinator: actionCoordinator
+                    actionId: "review.redo"
+                    actionLabel: "Redo"
+                    width: Math.min(implicitWidth,actions.width)
+                }
                 Button {
                     objectName: "moreButton"
                     text: "More actions"
@@ -190,6 +262,18 @@ ApplicationWindow {
                             onTriggered: actionCoordinator.invoke("review.mark", "menu")
                         }
                         MenuItem {
+                            objectName: "menuUndo"
+                            text: "Undo last change"
+                            enabled: undoButton.actionState === "enabled"
+                            onTriggered: actionCoordinator.invoke("review.undo","menu")
+                        }
+                        MenuItem {
+                            objectName: "menuRedo"
+                            text: "Redo last change"
+                            enabled: redoButton.actionState === "enabled"
+                            onTriggered: actionCoordinator.invoke("review.redo","menu")
+                        }
+                        MenuItem {
                             objectName: "menuReopen"
                             text: "Return to review"
                             enabled: actionCoordinator.state("review.reopen", "menu") === "enabled"
@@ -197,6 +281,11 @@ ApplicationWindow {
                         }
                     }
                 }
+            }
+            GoreeActionTrail {
+                objectName: "actionTrail"
+                Layout.fillWidth: true
+                snapshot: window.historySnapshot
             }
             GoreeActionButton {
                 Layout.fillWidth: true
