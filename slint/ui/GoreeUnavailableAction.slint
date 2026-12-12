@@ -6,9 +6,13 @@ export component GoreeUnavailableAction inherits VerticalLayout {
     in property <string> feature-label;
     in property <string> status-label;
     in property <string> explanation;
+    // Host supplies a side-effect-free Unicode nonblank check; no validator
+    // means false by default. Check the exact current values on every change.
+    pure callback validate-copy(string, string, string) -> bool;
     out property <bool> valid:
         (availability-state == "planned" || availability-state == "in-development" || availability-state == "unavailable")
-        && feature-label != "" && status-label != "" && explanation != "";
+        && feature-label != "" && status-label != "" && explanation != ""
+        && validate-copy(feature-label, status-label, explanation);
     private property <bool> activated: false;
     private property <string> previous-state;
     private property <string> previous-feature;
@@ -24,7 +28,7 @@ export component GoreeUnavailableAction inherits VerticalLayout {
 
     spacing: 4px;
     Text {
-        text: root.feature-label;
+        text: root.valid ? root.feature-label : @tr("Unavailable");
         color: Palette.foreground;
         wrap: word-wrap;
     }
