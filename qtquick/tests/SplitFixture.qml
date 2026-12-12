@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import ".."
+import "../MembershipHistory.js" as History
 
 ApplicationWindow {
     id: window
@@ -12,6 +13,24 @@ ApplicationWindow {
     property bool darkAppearance: false
     property bool rtl: false
     property int selection: 0
+    readonly property var sampleIds: ["travel","recipes","reading"]
+    property var membership: History.createMembershipHistory({ids: sampleIds})
+    property var membershipState: membership.snapshot()
+    readonly property bool hasSelection: selection >= 0 && selection < names.length
+    readonly property bool isFavorite: hasSelection && membershipState.members.includes(sampleIds[selection])
+    function toggleFavorite() {
+        if (!hasSelection) return
+        membershipState = membership.apply({ids:[sampleIds[selection]],member:!isFavorite,
+            label:isFavorite?"Remove favorite":"Add favorite",expectedRevision:membershipState.revision}).snapshot
+    }
+    function undoFavorite() {
+        membershipState = membership.undo(membershipState.revision).snapshot
+    }
+    function reconcileSelection() {
+        if (hasSelection && !names[selection].toLowerCase().includes(filter.text.toLowerCase()))
+            selection = -1
+    }
+    onClosing: membership.dispose()
     property var layoutStore: null
     function saveLayout() { continuum.save() }
     function layoutControl(index) { return continuum.controlAt(index) }
@@ -82,6 +101,7 @@ ApplicationWindow {
                         placeholderTextColor: window.palette.text
                         color: window.palette.text
                         Accessible.name: placeholderText
+                        onTextChanged: window.reconcileSelection()
                         Layout.fillWidth: true
                         implicitHeight: 44
                         background: Rectangle {
@@ -135,7 +155,7 @@ ApplicationWindow {
                     }
                     Label {
                         objectName: "selectedName"
-                        text: window.names[window.selection]
+                        text: window.hasSelection ? window.names[window.selection] : "Select a sample file"
                         font.pixelSize: 22
                         font.bold: true
                         wrapMode: Text.Wrap
@@ -143,9 +163,54 @@ ApplicationWindow {
                         Layout.fillWidth: true
                     }
                     Label {
-                        text: "Markdown document · Local sample"
+                        text: window.hasSelection ? "Markdown document · Local sample" : "No file selected."
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        layoutDirection: window.rtl ? Qt.RightToLeft : Qt.LeftToRight
+                        component SampleAction: Button {
+                            id: action
+                            width: Math.min(parent.width,implicitWidth)
+                            implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                            contentItem: Text {
+                                text: action.text
+                                font: action.font
+                                textFormat: Text.PlainText
+                                color: action.palette.buttonText
+                                opacity: action.enabled ? 1 : 0.55
+                                wrapMode: Text.Wrap
+                                verticalAlignment: Text.AlignVCenter
+                                horizontalAlignment: Text.AlignHCenter
+                            }
+                            background: Rectangle {
+                                radius: 12
+                                color: action.down || action.hovered ? action.palette.midlight : "transparent"
+                                border.width: action.visualFocus ? 2 : 1
+                                border.color: action.visualFocus ? action.palette.highlight : action.palette.mid
+                            }
+                        }
+                        SampleAction {
+                            objectName: "sampleFavorite"
+                            text: window.isFavorite ? "Remove favorite" : "Add favorite"
+                            enabled: window.hasSelection
+                            onClicked: window.toggleFavorite()
+                        }
+                        SampleAction {
+                            objectName: "sampleUndo"
+                            text: "Undo"
+                            enabled: window.membershipState.canUndo
+                            onClicked: window.undoFavorite()
+                        }
+                    }
+                    GoreeInspector {
+                        objectName: "inspector"
+                        Layout.fillWidth: true
+                        sample: window.hasSelection ? {name:window.names[window.selection],
+                            kind:"Markdown document",body:window.contents[window.selection],
+                            favorite:window.isFavorite} : null
                     }
                     Rectangle {
                         Layout.fillWidth: true
@@ -154,7 +219,7 @@ ApplicationWindow {
                     }
                     Label {
                         objectName: "previewText"
-                        text: window.contents[window.selection]
+                        text: window.hasSelection ? window.contents[window.selection] : ""
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
