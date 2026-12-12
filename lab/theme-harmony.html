@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-gc-theme="auto" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Harmony — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./theme-harmony.css">
+<script type="module" src="./theme-harmony-workspace.js"></script>
+</head>
+<body class="gc-app gc-content-first">
+<header class="th-header"><a href="./action-workspace.html">Review reference</a><span class="gc-support">Fluid Experience / Reference</span></header>
+<main class="th-main">
+ <header><p class="gc-overline">THEME ATLAS / HARMONY</p><h1 class="gc-title">Color with confidence.</h1><p class="gc-support">Audit a theme draft against the existing semantic colors, including sampled translucent Lens backgrounds. This is a token audit, not an accessibility certification.</p></header>
+ <div class="th-workspace">
+ <form id="harmony-form" novalidate aria-label="Theme draft">
+  <h2 class="gc-heading">Draft palette</h2>
+  <div class="th-fields">
+   <label>Base family<select id="harmony-family" class="gc-select"></select></label>
+   <label>Appearance<select id="harmony-mode" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+   <label>Canvas hex<input id="harmony-canvas" dir="ltr" class="gc-input" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
+   <label>Primary text hex<input id="harmony-text" dir="ltr" class="gc-input" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
+   <label>Lens opacity (%)<input id="harmony-opacity" dir="ltr" class="gc-input" type="number" min="0" max="100" step="1"></label>
+  </div>
+  <div class="th-actions"><button class="gc-button gc-button--round" type="submit">Check draft</button><button class="gc-button gc-button--quiet" id="harmony-reset" type="button">Reset draft</button></div>
+  <p class="gc-support">Edits are local to this page. A passing draft can be previewed below; your application theme and saved preference are not changed.</p>
+ </form>
+ <section aria-labelledby="harmony-result-title">
+  <h2 class="gc-heading" id="harmony-result-title">Contrast audit</h2>
+  <p id="harmony-status" role="status" aria-live="polite" aria-atomic="true"></p>
+  <dl id="harmony-groups" class="th-groups"></dl>
+  <details id="harmony-failures" hidden><summary>Failed pairs</summary><ul id="harmony-failure-list"></ul></details>
+  <p class="gc-support">Text, status and accent ≥ 4.5:1; outline and focus ≥ 3:1. Six Lens composites and four opaque backgrounds. Decorative separators and actual rendered states require separate review.</p>
+  <button class="gc-button gc-button--outline" id="harmony-preview" type="button" disabled>Preview qualified draft</button>
+ </section>
+ </div>
+ <section id="harmony-specimen" aria-label="Qualified theme preview" hidden>
+  <div class="th-preview-body"><span class="gc-overline">CLOUD SURFACE</span><h2 class="gc-heading">Reading workspace</h2><p>Primary content stays readable.</p><p class="gc-support">Secondary information and the app accent remain distinct.</p><div class="th-preview-line"><span>Ready for review</span><span>Sample record</span></div></div>
+  <div class="th-preview-lens"><span class="gc-overline">CLOUD LENS</span><p>Sample contextual surface</p><span class="th-preview-accent">Application accent</span></div>
+ </section>
+</main>
+</body></html>

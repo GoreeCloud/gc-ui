@@ -40,6 +40,8 @@ const atlasShots=process.env.GC_ATLAS_SCREENSHOTS;
 if(atlasShots)await mkdir(atlasShots,{recursive:true});
 const themeContinuumShots=process.env.GC_THEME_CONTINUUM_SCREENSHOTS;
 if(themeContinuumShots)await mkdir(themeContinuumShots,{recursive:true});
+const harmonyShots=process.env.GC_HARMONY_SCREENSHOTS;
+if(harmonyShots)await mkdir(harmonyShots,{recursive:true});
 // Dynamic root text scaling may propagate across multiple WebKit layouts.
 async function waitStableFilesLayout(page){
  await page.waitForFunction(()=>[".cf-toolbar",".cf-title-row",".cf-browse",".cf-detail",".cf-actions","#document-preview"].every(sel=>getComputedStyle(document.querySelector(sel)).fontSize===getComputedStyle(document.documentElement).fontSize));
@@ -640,6 +642,63 @@ try{
    assert.equal(await family.inputValue(),"default");assert.equal(await mode.inputValue(),"auto");
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"Theme Continuum explicit save, reset, reload, forget, invalid and denied storage");
+   await page.locator("#row-navigation").check();
+   const originalUrl=page.url(),newTab=context.waitForEvent("page");
+   await page.locator('a[href="./theme-harmony.html"]').click();
+   const harmonyPage=await newTab;
+   const harmonyTokens=()=>harmonyPage.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(["canvas","text","brand"].map(k=>[k,s.getPropertyValue("--gc-"+k).trim()]));});
+   const originalTheme=await readTokens();
+   harmonyPage.on("pageerror",e=>errors.push(e.message));
+   await harmonyPage.locator("#harmony-status").waitFor();
+   await harmonyPage.setViewportSize({width,height});
+   if(rtl)await harmonyPage.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const hs=harmonyPage.locator("#harmony-status"),hf=harmonyPage.locator("#harmony-family"),hm=harmonyPage.locator("#harmony-mode");
+   const hp=harmonyPage.locator("#harmony-preview"),sample=harmonyPage.locator("#harmony-specimen"),check=harmonyPage.getByRole("button",{name:"Check draft"});
+   const captureHarmony=async suffix=>{if(harmonyShots)await harmonyPage.screenshot({path:resolve(harmonyShots,engine+"-"+name+"-"+suffix+".png"),fullPage:true,animations:"disabled"});};
+   assert.equal(await hf.locator("option").count(),9);
+   const rootBefore=await harmonyTokens();
+   for(const [key,palette] of Object.entries(ATLAS)){
+    await hf.selectOption(key);
+    for(const appearance of ["light","dark"]){
+     await hm.selectOption(appearance);
+     assert.equal(await hs.textContent(),"Qualified for sampled preview. 120 of 120 checks passed.");
+     assert.equal(await hp.isEnabled(),true);
+     assert.equal(await sample.isVisible(),false);
+    }
+   }
+   await hf.selectOption("dune");await hm.selectOption("light");
+   await harmonyPage.locator("#harmony-opacity").fill("90");
+   assert.equal(await hp.isEnabled(),false);await check.click();
+   assert.match(await hs.textContent(),/^Draft needs correction/);
+   assert.equal(await hp.isEnabled(),false);assert.equal(await sample.isVisible(),false);
+   await harmonyPage.locator("#harmony-failures summary").click();
+   assert.match(await harmonyPage.locator("#harmony-failure-list").textContent(),/warning \/ Lens over black/);
+   await captureHarmony("failed");
+   await harmonyPage.locator("#harmony-reset").click();
+   assert.equal(await harmonyPage.locator("#harmony-opacity").inputValue(),"94");
+   await hp.focus();await harmonyPage.keyboard.press("Enter");
+   assert.equal(await sample.isVisible(),true);
+   assert.equal(await sample.evaluate(n=>n.style.getPropertyValue("--gc-canvas")),ATLAS.dune.light.canvas);
+   assert.deepEqual(await harmonyTokens(),rootBefore);
+   await captureHarmony("qualified");
+   await harmonyPage.locator("#harmony-text").fill("bad");
+   assert.equal(await sample.isVisible(),false);assert.equal(await hp.isEnabled(),false);
+   await check.click();assert.match(await hs.textContent(),/^Invalid draft/);
+   assert.equal(await harmonyPage.locator("#harmony-text").getAttribute("aria-invalid"),"true");
+   await captureHarmony("invalid");
+   await harmonyPage.locator("#harmony-reset").click();
+   await harmonyPage.locator("#harmony-text").fill(ATLAS.dune.light.canvas);
+   await check.click();assert.match(await hs.textContent(),/^Draft needs correction/);
+   assert.equal(await hp.isEnabled(),false);
+   await harmonyPage.locator("#harmony-reset").click();assert.equal(await hp.isEnabled(),true);
+   assert.ok(await harmonyPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   for(const id of ["harmony-canvas","harmony-text","harmony-opacity"])assert.equal(await harmonyPage.locator("#"+id).evaluate(n=>getComputedStyle(n).direction),"ltr");
+   assert.equal(await harmonyPage.evaluate(key=>localStorage.getItem(key),themeKey),null);
+   await harmonyPage.close();assert.equal(page.url(),originalUrl);
+   assert.equal(await page.locator("#row-navigation").isChecked(),true);assert.deepEqual(await readTokens(),originalTheme);
+   assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Theme Harmony 18 variants, Lens failure, gated preview, invalid draft, scoped colors");
+
 
   }finally{await context.close();}
  }

@@ -198,7 +198,7 @@
   --gc-outline: #806A50;
   --gc-outline-soft: #CDBA9C;
   --gc-lens-solid: #FAF0DE;
-  --gc-lens-fill: rgba(250,240,222,.90);
+  --gc-lens-fill: rgba(250,240,222,.94);
   --gc-focus-ring: #755637;
 }
 :root[data-gc-theme="dark"]:where([data-gc-palette="dune"]), .gc-app[data-gc-theme="dark"]:where([data-gc-palette="dune"]) {
@@ -274,7 +274,7 @@
   --gc-outline: #89636F;
   --gc-outline-soft: #D4B9C1;
   --gc-lens-solid: #FCF2F4;
-  --gc-lens-fill: rgba(252,242,244,.90);
+  --gc-lens-fill: rgba(252,242,244,.94);
   --gc-focus-ring: #794D5C;
 }
 :root[data-gc-theme="dark"]:where([data-gc-palette="rosewood"]), .gc-app[data-gc-theme="dark"]:where([data-gc-palette="rosewood"]) {
