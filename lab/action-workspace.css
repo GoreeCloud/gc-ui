@@ -73,3 +73,12 @@
  .aw-pulse .gc-progress[value]::-webkit-progress-value {background:Highlight;}
  .aw-pulse .gc-progress[value]::-moz-progress-bar {background:Highlight;}
 }
+
+/* Native disclosure, in-flow preferences, no decorative panel or overlay. */
+.aw-theme { min-inline-size:0; max-inline-size:100%; }
+.aw-theme[open] { flex-basis:100%; border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-2); }
+.aw-theme summary { cursor:pointer; min-block-size:var(--gc-touch-min); align-content:center; font-weight:650; overflow-wrap:anywhere; }
+.aw-theme-fields { display:flex; flex-wrap:wrap; gap:var(--gc-space-3); padding-block:var(--gc-space-2); }
+.aw-theme-fields label { display:grid; flex:1 1 12rem; min-inline-size:0; gap:var(--gc-space-1); overflow-wrap:anywhere; }
+.aw-theme-fields select { min-inline-size:0; max-inline-size:100%; }
+.aw-theme p { margin-block:0 var(--gc-space-2); overflow-wrap:anywhere; }

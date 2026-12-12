@@ -1,5 +1,6 @@
 // Opt-in actual browser verification using an already installed Playwright module.
 import assert from "node:assert/strict";
+import {ATLAS} from "../lab/theme-atlas.js";
 import {createServer} from "node:http";
 import {readFile,mkdir} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
@@ -34,6 +35,8 @@ const inspectorShots=process.env.GC_INSPECTOR_SCREENSHOTS;
 if(inspectorShots)await mkdir(inspectorShots,{recursive:true});
 const trailShots=process.env.GC_TRAIL_SCREENSHOTS;
 if(trailShots)await mkdir(trailShots,{recursive:true});
+const atlasShots=process.env.GC_ATLAS_SCREENSHOTS;
+if(atlasShots)await mkdir(atlasShots,{recursive:true});
 // Dynamic root text scaling may propagate across multiple WebKit layouts.
 async function waitStableFilesLayout(page){
  await page.waitForFunction(()=>[".cf-toolbar",".cf-title-row",".cf-browse",".cf-detail",".cf-actions","#document-preview"].every(sel=>getComputedStyle(document.querySelector(sel)).fontSize===getComputedStyle(document.documentElement).fontSize));
@@ -78,6 +81,42 @@ try{
    await page.locator("#row-navigation").check();
    await page.locator("#row-motion").check();
    assert.equal(await mark.getAttribute("aria-disabled"),"false");
+   // Theme changes must not reconstruct the workflow or lose its selection.
+   const theme=page.locator(".aw-theme"),family=page.locator("#atlas-family"),mode=page.locator("#atlas-mode");
+   const themeSummary=theme.locator("summary");
+   const readTokens=()=>page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(["canvas","surface","surface-tonal","text","text-soft","outline","outline-soft","lens-solid","lens-fill","focus-ring","brand","positive","warning","negative","wcn-crimson"].map(k=>[k,s.getPropertyValue("--gc-"+k).trim()]));});
+   const baseline=await readTokens();
+   const invariant=["brand","positive","warning","negative","wcn-crimson"];
+   const unchanged=async()=>{assert.equal(await page.locator("#row-navigation").isChecked(),true);assert.equal(await page.locator("#row-motion").isChecked(),true);assert.equal(await mark.getAttribute("aria-disabled"),"false");assert.equal(await page.locator("#review-count").textContent(),"0 of 5 reviewed");};
+   await themeSummary.focus();await page.keyboard.press("Enter");assert.equal(await theme.getAttribute("open"),"");
+   for(const [key,palette] of Object.entries(ATLAS)){
+    await family.selectOption(key);
+    for(const appearance of ["light","dark"]){
+     await mode.selectOption(appearance);
+     const actual=await readTokens();
+     for(const [role,value] of Object.entries(palette[appearance]))assert.equal(actual[role],value,key+" "+appearance+" "+role);
+     await unchanged();assert.ok(await noOverflow(),key+" "+appearance+" overflow");
+     if(atlasShots)await page.screenshot({path:resolve(atlasShots,engine+"-"+name+"-"+key+"-"+appearance+".png"),fullPage:true,animations:"disabled"});
+    }
+   }
+   await mode.selectOption("auto");
+   for(const appearance of ["light","dark"]){
+    await page.emulateMedia({colorScheme:appearance});
+    await page.waitForFunction(value=>getComputedStyle(document.documentElement).getPropertyValue("--gc-canvas").trim()===value,ATLAS.verdant[appearance].canvas);
+   }
+   await page.emulateMedia({colorScheme});
+   const active=await readTokens();for(const k of invariant)assert.equal(active[k],baseline[k],"Atlas changed "+k);
+   await page.evaluate(()=>{document.documentElement.dataset.gcContrast="more";document.documentElement.dataset.gcTransparency="reduce";});
+   const fallback=await readTokens();assert.equal(fallback["lens-fill"],fallback["lens-solid"]);assert.equal(fallback["outline-soft"],fallback.outline);
+   await page.evaluate(()=>{delete document.documentElement.dataset.gcContrast;delete document.documentElement.dataset.gcTransparency;});
+   // Independently configured nested apps reset inherited family; opt-in stays local.
+   const scope=await page.evaluate(()=>{const app=document.createElement("div");app.className="gc-app";app.dataset.gcTheme="light";app.dataset.gcAccent="ember";document.body.append(app);
+    const read=()=>getComputedStyle(app).getPropertyValue("--gc-canvas").trim();
+    const reset=read();app.dataset.gcPalette="porcelain";const local=read(),brand=getComputedStyle(app).getPropertyValue("--gc-brand").trim();app.remove();return {reset,local,brand};});
+   assert.deepEqual(scope,{reset:"#F7F7F7",local:ATLAS.porcelain.light.canvas,brand:"#A43F1D"});
+   await family.selectOption("default");assert.deepEqual(await readTokens(),baseline);
+   await themeSummary.focus();await page.keyboard.press("Enter");assert.equal(await theme.getAttribute("open"),null);
+   await unchanged();assert.ok(await noOverflow());console.log("PASS",engine,name,"Theme Atlas six variants, system appearance, local scope, independent colors, reset and selection");
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-queue.png"),fullPage:true});
    await mark.click();await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="2 of 5 reviewed");
    assert.equal(await mark.getAttribute("aria-disabled"),"true");

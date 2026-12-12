@@ -5,10 +5,19 @@
 <title>Action workspace — GoreeCloud UI</title>
 <link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./action-workspace.css">
 <link rel="stylesheet" href="./action-trail.css">
+<link rel="stylesheet" href="./theme-atlas.css">
 <script type="module" src="./action-workspace.js"></script>
 </head>
 <body class="gc-app gc-content-first">
-<header class="aw-top"><a href="./index.html">GoreeCloud UI</a><span class="gc-support">Fluid Experience / Reference</span></header>
+<header class="aw-top"><a href="./index.html">GoreeCloud UI</a><span class="gc-support">Fluid Experience / Reference</span>
+<details class="aw-theme">
+ <summary>Theme Atlas</summary>
+ <div class="aw-theme-fields">
+  <label>Surface family<select id="atlas-family" class="gc-select"><option value="default">App default</option><option value="porcelain">Porcelain</option><option value="tidal">Tidal</option><option value="verdant">Verdant</option></select></label>
+  <label>Appearance<select id="atlas-mode" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ </div>
+ <p class="gc-support">Session preview only. App accent and accessibility preferences stay independent.</p>
+</details></header>
 <main class="aw-main">
 <header class="aw-heading"><div><p class="aw-overline">LOCAL REVIEW WORKSPACE</p><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>
 <section id="action-scope" aria-label="Review queue">

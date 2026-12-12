@@ -1,3 +1,4 @@
+import {applyAtlasTheme} from "./theme-atlas.js";
 import {renderActionTrail} from "./action-trail.js";
 import {createPulseDeadline} from "./pulse-deadline.js";
 import {createPulse} from "./pulse.js";
@@ -11,6 +12,14 @@ import {defineCustomElements} from "../src/index.js";
 
 defineCustomElements();
 const byId = id => document.getElementById(id);
+// No persistence, no global OS listener: CSS resolves the system appearance.
+const atlasFamily=byId("atlas-family"),atlasMode=byId("atlas-mode");
+atlasFamily.value=document.documentElement.dataset.gcPalette||"default";
+atlasMode.value=document.documentElement.dataset.gcTheme||"auto";
+const updateAtlas=()=>applyAtlasTheme(document.documentElement,{family:atlasFamily.value,mode:atlasMode.value});
+atlasFamily.addEventListener("change",updateAtlas);
+atlasMode.addEventListener("change",updateAtlas);
+
 const rows = [
  {id:"navigation",title:"Navigation specification",detail:"Interaction design · 6 sections"},
  {id:"motion",title:"Motion guidelines",detail:"Experience design · 4 sections"},
@@ -149,7 +158,7 @@ const shortcutBinding=bindActionShortcuts(byId("action-scope"),adapter,{
  }
 });
 // Scope is the lifetime of this static reference document; hosts dispose on unmount.
-window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;atlasFamily.removeEventListener("change",updateAtlas);atlasMode.removeEventListener("change",updateAtlas);refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
 function render(){
  if(disposed)return;
  const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);
