@@ -1,4 +1,5 @@
 import {ATLAS,applyAtlasTheme} from "./theme-atlas.js";
+import {createThemeContinuum} from "./theme-continuum.js";
 import {renderActionTrail} from "./action-trail.js";
 import {createPulseDeadline} from "./pulse-deadline.js";
 import {createPulse} from "./pulse.js";
@@ -12,17 +13,54 @@ import {defineCustomElements} from "../src/index.js";
 
 defineCustomElements();
 const byId = id => document.getElementById(id);
-// No persistence, no global OS listener: CSS resolves the system appearance.
+// Explicit, app-scoped local preference. CSS resolves the system appearance.
 const atlasFamily=byId("atlas-family"),atlasMode=byId("atlas-mode");
+const atlasSave=byId("atlas-save"),atlasReset=byId("atlas-reset"),atlasForget=byId("atlas-forget");
+const atlasStatus=byId("atlas-status"),themeStore=createThemeContinuum(()=>window.localStorage);
 for(const [key,palette] of Object.entries(ATLAS)){
  const option=document.createElement("option");
  option.value=key;option.textContent=palette.label;atlasFamily.append(option);
 }
-atlasFamily.value=document.documentElement.dataset.gcPalette||"default";
-atlasMode.value=document.documentElement.dataset.gcTheme||"auto";
-const updateAtlas=()=>applyAtlasTheme(document.documentElement,{family:atlasFamily.value,mode:atlasMode.value});
+const appTheme=Object.freeze({family:document.documentElement.dataset.gcPalette||"default",mode:document.documentElement.dataset.gcTheme||"auto"});
+const restoredTheme=themeStore.read();
+let savedTheme=restoredTheme.preference;
+let storageKnown=restoredTheme.status==="empty"||restoredTheme.status==="restored";
+const showTheme=p=>{
+ applyAtlasTheme(document.documentElement,p);atlasFamily.value=p.family;atlasMode.value=p.mode;
+};
+const currentTheme=()=>({family:atlasFamily.value,mode:atlasMode.value});
+const description=p=>(p.family==="default"?"App default":ATLAS[p.family].label)+" · "+({auto:"System",light:"Light",dark:"Dark"}[p.mode]);
+const previewStatus=()=>{
+ const current=currentTheme();
+ if(!storageKnown)atlasStatus.textContent="Preview only. Saved theme not verified.";
+ else if(!savedTheme)atlasStatus.textContent="Preview only. No saved theme.";
+ else if(savedTheme.family===current.family&&savedTheme.mode===current.mode)atlasStatus.textContent="Saved on this browser: "+description(savedTheme)+".";
+ else atlasStatus.textContent="Preview only. Saved: "+description(savedTheme)+".";
+};
+showTheme(savedTheme||appTheme);
+if(restoredTheme.status==="invalid")atlasStatus.textContent="Saved theme invalid. App default restored; no data changed.";
+else if(restoredTheme.status==="unavailable")atlasStatus.textContent="Local storage unavailable. App default restored.";
+else previewStatus();
+const updateAtlas=()=>{showTheme(currentTheme());previewStatus();};
+const saveAtlas=()=>{
+ const p=currentTheme();
+ if(themeStore.save(p.family,p.mode)==="saved"){savedTheme=p;storageKnown=true;previewStatus();}
+ else{storageKnown=false;atlasStatus.textContent="Save could not be verified. Preview unchanged.";}
+};
+const resetAtlas=()=>{showTheme(appTheme);previewStatus();};
+const forgetAtlas=()=>{
+ if(themeStore.forget()==="forgotten"){savedTheme=null;storageKnown=true;atlasStatus.textContent="Saved theme forgotten. Preview unchanged.";}
+ else{storageKnown=false;atlasStatus.textContent="Removal could not be verified. Preview unchanged.";}
+};
 atlasFamily.addEventListener("change",updateAtlas);
 atlasMode.addEventListener("change",updateAtlas);
+atlasSave.addEventListener("click",saveAtlas);
+atlasReset.addEventListener("click",resetAtlas);
+atlasForget.addEventListener("click",forgetAtlas);
+const disposeAtlas=()=>{
+ atlasFamily.removeEventListener("change",updateAtlas);atlasMode.removeEventListener("change",updateAtlas);
+ atlasSave.removeEventListener("click",saveAtlas);atlasReset.removeEventListener("click",resetAtlas);atlasForget.removeEventListener("click",forgetAtlas);
+};
 
 const rows = [
  {id:"navigation",title:"Navigation specification",detail:"Interaction design · 6 sections"},
@@ -162,7 +200,7 @@ const shortcutBinding=bindActionShortcuts(byId("action-scope"),adapter,{
  }
 });
 // Scope is the lifetime of this static reference document; hosts dispose on unmount.
-window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;atlasFamily.removeEventListener("change",updateAtlas);atlasMode.removeEventListener("change",updateAtlas);refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;disposeAtlas();refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
 function render(){
  if(disposed)return;
  const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);

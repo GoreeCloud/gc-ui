@@ -22,7 +22,13 @@
   <span><i class="aw-swatch aw-swatch--tonal" aria-hidden="true"></i>Tonal</span>
   <span><i class="aw-swatch aw-swatch--brand" aria-hidden="true"></i>Accent</span>
  </div>
- <p class="gc-support">Session only. Your app accent stays independent.</p>
+ <div class="aw-theme-actions" role="group" aria-label="Local theme preferences">
+  <button class="gc-button gc-button--outline" type="button" id="atlas-save">Save theme</button>
+  <button class="gc-button gc-button--quiet" type="button" id="atlas-reset">Reset preview</button>
+  <button class="gc-button gc-button--quiet" type="button" id="atlas-forget">Forget saved</button>
+ </div>
+ <p class="gc-support" id="atlas-status" role="status" aria-live="polite" aria-atomic="true"></p>
+ <p class="gc-support">Save only the family and appearance in this browser. App accent stays independent.</p>
 </details></header>
 <main class="aw-main">
 <header class="aw-heading"><div><p class="aw-overline">LOCAL REVIEW WORKSPACE</p><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>

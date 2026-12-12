@@ -1,6 +1,7 @@
 // Opt-in actual browser verification using an already installed Playwright module.
 import assert from "node:assert/strict";
 import {ATLAS} from "../lab/theme-atlas.js";
+import {themeKey} from "../lab/theme-continuum.js";
 import {createServer} from "node:http";
 import {readFile,mkdir} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
@@ -37,6 +38,8 @@ const trailShots=process.env.GC_TRAIL_SCREENSHOTS;
 if(trailShots)await mkdir(trailShots,{recursive:true});
 const atlasShots=process.env.GC_ATLAS_SCREENSHOTS;
 if(atlasShots)await mkdir(atlasShots,{recursive:true});
+const themeContinuumShots=process.env.GC_THEME_CONTINUUM_SCREENSHOTS;
+if(themeContinuumShots)await mkdir(themeContinuumShots,{recursive:true});
 // Dynamic root text scaling may propagate across multiple WebKit layouts.
 async function waitStableFilesLayout(page){
  await page.waitForFunction(()=>[".cf-toolbar",".cf-title-row",".cf-browse",".cf-detail",".cf-actions","#document-preview"].every(sel=>getComputedStyle(document.querySelector(sel)).fontSize===getComputedStyle(document.documentElement).fontSize));
@@ -569,6 +572,75 @@ try{
    assert.equal(await page.locator("#inspector-name").textContent(),"Recipe index.md");
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"Inspector disclosure, metadata updates, cleared selection, focus and responsive layout");
+   // Theme Continuum uses a fresh Review visit, not a reconstruction of the live workflow.
+   const visitTheme=async()=>{
+    assert.equal((await page.goto(base+"/lab/action-workspace.html")).status(),200);
+    await page.locator("#row-navigation").waitFor();
+    await page.setViewportSize({width,height});
+    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+    assert.equal(await theme.getAttribute("open"),null);
+    await themeSummary.focus();await page.keyboard.press("Enter");
+    assert.equal(await theme.getAttribute("open"),"");
+    assert.ok(await noOverflow());
+   };
+   const savedStatus=page.locator("#atlas-status");
+   const stored=()=>page.evaluate(key=>localStorage.getItem(key),themeKey);
+   const captureTheme=async suffix=>{if(themeContinuumShots)await page.screenshot({path:resolve(themeContinuumShots,engine+"-"+name+"-"+suffix+".png"),fullPage:true,animations:"disabled"});};
+   await visitTheme();
+   assert.equal(await stored(),null);
+   await page.evaluate(()=>localStorage.setItem("gc-ui.lab.theme-test-sentinel","keep"));
+   await page.locator("#row-navigation").check();
+   await family.selectOption("rosewood");await mode.selectOption("dark");
+   assert.equal(await stored(),null);
+   assert.equal(await savedStatus.textContent(),"Preview only. No saved theme.");
+   await page.locator("#atlas-save").focus();await page.keyboard.press("Enter");
+   assert.deepEqual(JSON.parse(await stored()),{version:1,family:"rosewood",mode:"dark"});
+   assert.equal(await savedStatus.textContent(),"Saved on this browser: Rosewood · Dark.");
+   assert.equal(await page.locator("#row-navigation").isChecked(),true);
+   await captureTheme("saved");
+   await family.selectOption("glacier");await mode.selectOption("light");
+   assert.equal(await savedStatus.textContent(),"Preview only. Saved: Rosewood · Dark.");
+   await page.locator("#atlas-reset").click();
+   assert.equal(await family.inputValue(),"default");assert.equal(await mode.inputValue(),"auto");
+   assert.equal(JSON.parse(await stored()).family,"rosewood");
+   assert.equal(await page.locator("#row-navigation").isChecked(),true);
+   await visitTheme();
+   assert.equal(await family.inputValue(),"rosewood");assert.equal(await mode.inputValue(),"dark");
+   assert.equal(await savedStatus.textContent(),"Saved on this browser: Rosewood · Dark.");
+   assert.equal(await page.locator("#row-navigation").isChecked(),false);
+   assert.equal(await page.locator("#review-count").textContent(),"0 of 5 reviewed");
+   assert.equal((await readTokens()).canvas,ATLAS.rosewood.dark.canvas);
+   assert.equal(await page.evaluate(()=>document.documentElement.dataset.gcAccent),"lagoon");
+   await captureTheme("restored");
+   await page.locator("#atlas-forget").click();
+   assert.equal(await stored(),null);assert.equal(await family.inputValue(),"rosewood");
+   assert.equal(await savedStatus.textContent(),"Saved theme forgotten. Preview unchanged.");
+   assert.equal(await page.evaluate(()=>localStorage.getItem("gc-ui.lab.theme-test-sentinel")),"keep");
+   await visitTheme();
+   assert.equal(await family.inputValue(),"default");assert.equal(await mode.inputValue(),"auto");
+   const corrupt='{"version":2,"family":"tidal","mode":"dark"}';
+   await page.evaluate(({key,corrupt})=>localStorage.setItem(key,corrupt),{key:themeKey,corrupt});
+   await visitTheme();
+   assert.equal(await family.inputValue(),"default");assert.equal(await stored(),corrupt);
+   assert.equal(await savedStatus.textContent(),"Saved theme invalid. App default restored; no data changed.");
+   await captureTheme("invalid");
+   await page.locator("#atlas-forget").click();assert.equal(await stored(),null);
+   await page.evaluate(()=>localStorage.removeItem("gc-ui.lab.theme-test-sentinel"));
+   await page.addInitScript(()=>Object.defineProperty(window,"localStorage",{get(){throw new DOMException("Denied","SecurityError");}}));
+   await visitTheme();
+   assert.equal(await savedStatus.textContent(),"Local storage unavailable. App default restored.");
+   await family.selectOption("aurora");await mode.selectOption("light");
+   await page.locator("#atlas-save").click();
+   assert.equal(await savedStatus.textContent(),"Save could not be verified. Preview unchanged.");
+   assert.equal(await family.inputValue(),"aurora");
+   await captureTheme("denied");
+   await page.locator("#atlas-forget").click();
+   assert.equal(await savedStatus.textContent(),"Removal could not be verified. Preview unchanged.");
+   await page.locator("#atlas-reset").click();
+   assert.equal(await family.inputValue(),"default");assert.equal(await mode.inputValue(),"auto");
+   assert.ok(await noOverflow());assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Theme Continuum explicit save, reset, reload, forget, invalid and denied storage");
+
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

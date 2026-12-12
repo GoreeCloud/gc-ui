@@ -92,3 +92,8 @@
 .aw-swatch--tonal { background:var(--gc-surface-tonal); }
 .aw-swatch--brand { background:var(--gc-brand); }
 @media(forced-colors:active){ .aw-theme-spectrum { display:none; } }
+
+/* Theme Continuum: explicit actions in the same flowing preferences region. */
+.aw-theme-actions {display:flex;flex-wrap:wrap;gap:var(--gc-space-2);padding-block:var(--gc-space-2);}
+.aw-theme-actions button {min-inline-size:44px;min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;}
+#atlas-status {font-weight:600;color:var(--gc-text);}
