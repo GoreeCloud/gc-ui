@@ -223,3 +223,60 @@ test("compact preferences keep their native labels together without hiding setti
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
 });
+
+test("Studio rail boundary maps to its local dark material rather than page outline",()=>{
+ const dark=tokens.semantic.dark;
+ assert.ok(studio.includes("--gc-studio-ink-outline: "+dark.outline));
+ assert.ok(studio.includes("--gc-studio-ink-outline-soft: "+dark["outline-soft"]));
+ assert.ok(studio.includes("border-inline-end:1px solid var(--gc-studio-ink-outline-soft)"));
+ assert.ok(studio.includes(':root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }'));
+ assert.ok(contrastRatio(dark.outline,dark.surface)>=3);
+});
+
+test("maintenance Studio fixes stay local and preserve directional labels and full-size dock targets",()=>{
+ assert.match(html,/class="gc-badge gc-badge--brand" dir="ltr">1\.1\.1-dev\.1/);
+ assert.match(studio,/#demo-bottom-nav \{[^}]*background:var\(--gc-lens-solid\)[^}]*scroll-snap-type:none/);
+ assert.match(studio,/\.gc-lab-overview-links strong \{ color:var\(--gc-text\)/);
+});
+
+test("short Studio dock preserves natural label widths rather than splitting words",()=>{
+ assert.match(studio,/grid-template-columns:repeat\(4,minmax\(max-content,1fr\)\)/);
+ assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link > span \{ white-space:nowrap; overflow-wrap:normal; \}/);
+ assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link \{ gap:1px; \}/);
+});
+
+test("normal narrow dock preserves vertical glyph-label pairs; enlarged layouts use horizontal pairs",()=>{
+ assert.match(studio,/@container studio-dock \(max-width:12rem\)/);
+ assert.doesNotMatch(studio,/@container studio-dock \(max-width:18rem\)/);
+});
+test("forced colors replaces fixed-palette wordmarks with native system text",()=>{
+ assert.match(html,/<span class="gc-ui-wordmark-accessible">GoreeCloud UI<\/span>/);
+ assert.match(studio,/\.gc-ui-wordmark-accessible \{ display:none; \}/);
+ assert.match(studio,/\.gc-ui-official-wordmark \.gc-ui-wordmark-dark \{ display:none; \}/);
+ assert.match(studio,/\.gc-ui-wordmark-accessible \{\s+display:block;\s+color:CanvasText;\s+background:Canvas;/);
+});
+
+test("Studio Signal Constellation presents continuous rows and an integrated timeline",()=>{
+ assert.match(studio,/#signal-constellation \.gc-signal-board__list \{ display:block; \}/);
+ assert.match(studio,/#signal-constellation \.gc-signal-card \{[^}]*background:transparent; box-shadow:none;[^}]*border-block-start:1px solid var\(--gc-outline-soft\); border-radius:0;/);
+ assert.match(studio,/#signal-constellation \.gc-timeflow-panel \{[^}]*border-inline-start:1px solid var\(--gc-outline-soft\); border-radius:0; background:transparent;/);
+ assert.match(html,/These are illustrative local records, not live GoreeCloud service checks/);
+});
+
+test("material specimen connects context, opaque reading and functional actions",()=>{
+ const stage=html.slice(html.indexOf('class="gc-frost-stage"'),html.indexOf('class="gc-lab-material-notes"'));
+ assert.ok(stage.indexOf('gc-glass-elevated')<stage.indexOf('gc-glass-solid'));
+ assert.ok(stage.indexOf('gc-glass-solid')<stage.indexOf('gc-glass-overlay'));
+ assert.match(stage,/aria-label="Material example actions"/);
+ assert.match(stage,/href="#patterns"/);assert.match(stage,/href="#forms"/);
+ assert.match(studio,/#premium \.gc-frost-stage \{\s*grid-template-columns:minmax\(0,1fr\);\s*gap:0;/);
+});
+
+test("text-relative reading measures reflow signal counts and material padding without reducing type",()=>{
+ const reading=studio.slice(studio.indexOf("/* Narrow reading measure"));
+ assert.match(reading,/@container signal-reading \(max-width:10rem\)/);
+ assert.match(reading,/\.gc-signal-board__counts > div \{\s*grid-template-columns:minmax\(0,1fr\) auto;/);
+ assert.match(reading,/\.gc-timeflow \{ padding-inline-start:var\(--gc-space-4\); \}/);
+ assert.match(reading,/@container material-specimen \(max-width:10rem\)/);
+ assert.doesNotMatch(reading,/font-size:/);
+});

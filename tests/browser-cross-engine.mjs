@@ -129,6 +129,29 @@ try{
           if(scenario.width<=390) {
             assert.equal(info.navDisplayed,true,engine+" compact navigation not shown");
             const nav=page.locator("#demo-bottom-nav");
+            const dock=await nav.evaluate(n=>({
+              surface:getComputedStyle(n).backgroundColor,
+              direction:getComputedStyle(document.querySelector(".gc-lab-status-cluster .gc-badge")).direction,
+              targets:[...n.querySelectorAll("a")].map(a=>({w:a.getBoundingClientRect().width,h:a.getBoundingClientRect().height,full:a.querySelector("span").scrollWidth<=a.querySelector("span").clientWidth+1}))
+            }));
+            assert.match(dock.surface,/^rgb\(/);
+            assert.equal(dock.direction,"ltr");
+            assert.equal(dock.targets.length,4);
+            assert.ok(dock.targets.every(x=>x.w>=44&&x.h>=44&&x.full),engine+" compact label/target clipping "+JSON.stringify(dock));
+            // Check every destination simultaneously, not merely the focused item.
+            await page.waitForFunction(()=>{
+              const nav=document.querySelector("#demo-bottom-nav"),b=nav.getBoundingClientRect();
+              return nav.scrollWidth<=nav.clientWidth+1&&[...nav.querySelectorAll("a[href]")].every(a=>{
+                const r=a.getBoundingClientRect(),label=a.querySelector("span"),range=document.createRange();
+                range.selectNodeContents(label);
+                return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&
+                  range.getClientRects().length===1&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1);
+              });
+            },null,{timeout:5000});
+            for(const item of await nav.locator("a[href]").all()){
+              await item.focus();
+              await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement},await item.elementHandle(),{timeout:3000});
+            }
             const link=nav.locator("a[href]").last();
             await link.focus();
             // Browser-native scrolling can be animated, especially for RTL.
@@ -157,6 +180,14 @@ try{
             await action.focus();
             assert.equal(await action.evaluate(el=>document.activeElement===el),true,
               engine+" desktop action did not accept focus");
+          }
+          if(scenario.appearance==="dark"){
+            await page.waitForFunction(()=>{
+              const nodes=[...document.querySelectorAll(".gc-lab-overview-links strong,.gc-lab-toolbar-accessibility-switches > .gc-switch > span,#identity-heading")];
+              const probe=document.createElement("span");probe.style.color="var(--gc-text)";document.body.append(probe);
+              const expected=getComputedStyle(probe).color;probe.remove();
+              return nodes.length>=5&&nodes.every(e=>getComputedStyle(e).color===expected);
+            },null,{timeout:3000});
           }
           // Capture the initial source lab before starting any expiring toast.
           // This screenshot cannot delay the required real dismiss click.
@@ -216,6 +247,11 @@ try{
           await toast.locator('button[aria-label="Dismiss notification"]').click();
           assert.equal(await tracked.count(),0,
             engine+" persistent synthetic notification could not be dismissed by an actual pointer click");
+          const remaining=page.locator('.gc-toast button[aria-label="Dismiss notification"]');
+          for(let i=0;i<4&&await remaining.count();i++){
+            await remaining.last().click({timeout:3000}).catch(async error=>{if(await remaining.count())throw error});
+          }
+          assert.equal(await page.locator(".gc-toast").count(),0);
           if(scenario.name!=="compact-light") {
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});

@@ -8,7 +8,7 @@ test("npm normal publish is guarded by fail-closed eight-gate verifier",()=>{
  assert.equal(pkg.scripts.prepublishOnly,"npm run release:verify");
  const result=spawnSync(process.execPath,["scripts/release-readiness.mjs","--require-ready"],{cwd:new URL("../",import.meta.url),encoding:"utf8"});
  assert.equal(result.status,1,"Unqualified 1.1 candidate must never satisfy public publish gate");
- assert.match(result.stderr,/Stable 1\.1\.0 blocked/);
+ assert.match(result.stderr,/Stable 1\.1\.1 blocked/);
  const runbook=read("docs/RELEASE_1_0_RUNBOOK.md");
  assert.match(runbook,/--ignore-scripts/);
  assert.match(runbook,/protected/);

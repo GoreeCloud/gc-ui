@@ -11,7 +11,8 @@ test("web-first release targets preserve the mandatory 1.0 scope and subsequent 
   assert.equal(plan.schemaVersion,1);
   assert.equal(plan.strategy,"web-first-incremental-stable");
   assert.equal(plan.currentPackageVersion,pkg.version);
-  assert.equal(pkg.version,"1.1.0","Exact version is an unpublished 1.1 candidate");
+  assert.equal(pkg.version,"1.1.1-dev.1");
+  assert.equal(pkg.private,true);
   assert.equal(plan.followOnReleases[0].status,"candidate-verified","Qualified scope is not publication approval");
   assert.equal(plan.targetStableVersion,"1.0.0");
   assert.equal(plan.status,"candidate-verified","Approved foundation scope is qualified; external gates still block publication");
@@ -47,7 +48,7 @@ test("Historical 1.0 and current 1.1 gates remain open without misrepresenting S
   assert.ok(report.blockers.includes("Open gate: release-record"));
   const strict=spawnSync(process.execPath,["scripts/release-readiness.mjs","--require-ready"],{cwd:root,encoding:"utf8"});
   assert.equal(strict.status,1);
-  assert.match(strict.stderr,/Stable 1\.1\.0 blocked/);
+  assert.match(strict.stderr,/Stable 1\.1\.1 blocked/);
   assert.match(strict.stderr,/Open gate: public-api-contract/);
 });
 
@@ -72,4 +73,19 @@ test("new dedicated JS foundation keeps root as explicitly preview compatibility
   assert.ok(classes.deferredPreview.includes("initSignalBoard"));
   assert.ok(!foundationJs.includes("initSignalBoard"));
   assert.match(readFileSync(new URL("../docs/PUBLIC_API_BOUNDARY.md",import.meta.url),"utf8"),/preview-compatibility|preview compatibility/i);
+});
+
+test("maintenance lane is private, version-distinct, and locked even without historical evidence",()=>{
+  const t=plan.maintenanceCandidate;
+  assert.equal(t.version,"1.1.1");assert.equal(t.developmentVersion,pkg.version);
+  assert.equal(t.baselineSourceSha,"62ba36999a7adde2636e69a6492d129012029a38");
+  assert.equal(t.publicationAllowed,false);
+  assert.deepEqual(t.gates.map(x=>x.id),plan.gates.map(x=>x.id));
+  assert.ok(t.gates.every(x=>x.blocking&&x.status==="open"&&x.evidence.length===0));
+  const status=JSON.parse(execFileSync(process.execPath,["scripts/release-readiness.mjs","--status","--target","1.1.1"],{cwd:root,encoding:"utf8"}));
+  assert.equal(status.ready,false);assert.equal(status.target,"1.1.1");assert.equal(status.packageVersion,pkg.version);
+  assert.ok(!status.blockers.includes("Maintenance identity or gate inventory invalid"));
+  for(const target of ["1.0.0","1.1.0","1.2.0"]){
+    assert.equal(spawnSync(process.execPath,["scripts/release-readiness.mjs","--status","--target",target],{cwd:root,encoding:"utf8"}).status,2);
+  }
 });

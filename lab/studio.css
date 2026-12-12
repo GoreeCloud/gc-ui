@@ -11,6 +11,8 @@
   --gc-studio-ink-tonal: #292929; /* canonical semantic.dark.surface-tonal */
   --gc-studio-ink-text: #F4F4F4;  /* canonical semantic.dark.text */
   --gc-studio-ink-muted: #D5D5D5; /* canonical semantic.dark.text-soft */
+  --gc-studio-ink-outline: #A8A8A8; /* canonical semantic.dark.outline */
+  --gc-studio-ink-outline-soft: #595959; /* canonical semantic.dark.outline-soft */
   --gc-studio-paper: #FFFFFF;     /* canonical semantic.light.surface */
   --gc-studio-paper-ink: #202020; /* canonical semantic.light.text */
   --gc-studio-diffuse: #EEEEEE;   /* canonical semantic.light.surface-tonal */
@@ -20,7 +22,7 @@
 .gc-lab-rail.gc-navigation-rail {
   display:flex; flex-direction:column; gap:0;
   padding:22px 14px 18px; overflow:hidden;
-  border:0; border-inline-end:1px solid rgba(242,244,251,.15);
+  border:0; border-inline-end:1px solid var(--gc-studio-ink-outline-soft);
   border-radius:0; background:var(--gc-studio-ink);
   color:var(--gc-studio-ink-text);
   box-shadow:inset -1px 0 rgba(255,255,255,.04);
@@ -109,6 +111,12 @@
 .gc-lab-rail[data-gc-collapsed="true"] .gc-navigation-rail__links { inline-size:100%; padding-inline:0; }
 .gc-lab-rail[data-gc-collapsed="true"] .gc-navigation-rail__links a { padding-inline:10px; }
 .gc-lab-rail[data-gc-collapsed="true"] .gc-navigation-rail__links a[aria-current="page"]::before { inset-inline-start:3px; }
+
+/* The always-dark rail uses its own semantic material outline. */
+@media (prefers-contrast:more) {
+  .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }
+}
+:root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }
 
 /* The section finder is a real filter, not a fake search field. */
 .gc-lab-rail .gc-lab-rail-search {
@@ -459,6 +467,7 @@
   .gc-lab-rail.gc-navigation-rail,.gc-app .gc-lab-hero {
     background:Canvas; color:CanvasText; border:1px solid CanvasText; box-shadow:none;
   }
+  :root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:CanvasText; }
   .gc-lab-rail :is(.gc-navigation-rail__links a,.gc-lab-logo strong,.gc-lab-logo small,.gc-lab-rail-note strong,.gc-lab-rail-note small),
   .gc-lab-hero :is(h1,.gc-lab-highlight,.gc-lab-lead,.gc-lab-preview-note,.gc-lab-status-cluster .gc-support) { color:CanvasText; }
   .gc-lab-rail .gc-navigation-rail__links a[aria-current="page"] { outline:2px solid Highlight; color:CanvasText; }
@@ -742,3 +751,204 @@
 .gc-app .gc-lab-interaction-examples { border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-2); }
 .gc-app .gc-lab-interaction-examples .gc-button { min-block-size:44px; white-space:normal; overflow-wrap:anywhere; max-inline-size:100%; }
 @media (forced-colors:active) { .gc-app .gc-lab-hero .gc-badge--brand { color:CanvasText; } .gc-app .gc-lab-interaction-examples { border-color:CanvasText; } }
+
+/* Maintenance Studio-only visual corrections; no packaged stylesheet change. */
+.gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span,
+.gc-app .gc-lab-overview-links strong { color:var(--gc-text); }
+@media(max-width:600px){
+ .gc-app #demo-bottom-nav { gap:3px; padding-inline:var(--gc-space-1); background:var(--gc-lens-solid); backdrop-filter:none; -webkit-backdrop-filter:none; scroll-snap-type:none; }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link { min-inline-size:var(--gc-touch-min); min-block-size:var(--gc-touch-min); padding-inline:1px; font-weight:600; border-radius:var(--gc-radius-lg); }
+}
+@media(forced-colors:active){
+ .gc-app #demo-bottom-nav { background:Canvas; color:CanvasText; border-color:CanvasText; }
+ .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span,
+ .gc-app .gc-lab-overview-links strong { color:CanvasText; }
+}
+
+/* Four-destination Studio dock: keep whole labels inside the viewport.
+   At enlarged text the grid reflows in logical reading order; short
+   viewports retain a single horizontal row to preserve working space. */
+@media(max-width:600px){
+ .gc-app #demo-bottom-nav {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(4rem,100%),1fr));
+  container:studio-dock / inline-size;
+  border-radius:var(--gc-radius-lg);
+ }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link {
+  max-inline-size:100%;
+  gap:2px;
+ }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link > span {
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+ }
+}
+@media(max-width:600px) and (max-height:360px){
+ .gc-app #demo-bottom-nav {
+  /* Preserve intrinsic label widths rather than splitting longer words. */
+  grid-template-columns:repeat(4,minmax(max-content,1fr));
+ }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link > gc-icon {
+  display:inline-flex;
+  inline-size:16px;
+  block-size:16px;
+ }
+}
+@container studio-dock (max-width:12rem){
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link {
+  flex-direction:row;
+  min-block-size:var(--gc-touch-min);
+  padding-block:var(--gc-space-1);
+  gap:4px;
+ }
+}
+@media(max-width:600px) and (max-height:360px){
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link { gap:1px; }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link > span { white-space:nowrap; overflow-wrap:normal; }
+}
+
+/* Native text alternative for the fixed-palette artwork in forced colors.
+   The authoritative SVGs remain byte-pinned and unchanged. */
+.gc-app .gc-ui-wordmark-accessible { display:none; }
+@media(forced-colors:active){
+ .gc-app .gc-ui-official-wordmark .gc-ui-wordmark-light,
+ .gc-app .gc-ui-official-wordmark .gc-ui-wordmark-dark { display:none; }
+ .gc-app .gc-ui-wordmark-accessible {
+  display:block;
+  color:CanvasText;
+  background:Canvas;
+  font-size:var(--gc-type-heading);
+  font-weight:700;
+  overflow-wrap:anywhere;
+ }
+}
+
+/* Studio status workspace: one continuous reading surface, not a card grid.
+   Keep the shipped Signal Constellation contract and meaningful Lens toolbar. */
+.gc-app #signal-constellation {
+ border:0; border-radius:0; box-shadow:none; background:transparent; overflow:visible;
+}
+.gc-app #signal-constellation .gc-signal-board__lens {
+ padding:var(--gc-space-4); border-radius:var(--gc-radius-lg);
+ border:1px solid var(--gc-outline-soft);
+}
+.gc-app #signal-constellation .gc-signal-board__lens::before { display:none; }
+.gc-app #signal-constellation .gc-signal-board__body { padding:var(--gc-space-5) 0 0; }
+.gc-app #signal-constellation .gc-signal-board__layout {
+ grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:var(--gc-space-5);
+}
+.gc-app #signal-constellation .gc-signal-board__list { display:block; }
+.gc-app #signal-constellation .gc-signal-card {
+ padding:var(--gc-space-3) 0; background:transparent; box-shadow:none;
+ border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0;
+}
+.gc-app #signal-constellation .gc-signal-card h4 { margin:var(--gc-space-1) 0; }
+.gc-app #signal-constellation .gc-signal-card p { margin:0; font-size:var(--gc-type-support); }
+.gc-app #signal-constellation .gc-signal-card__state { max-inline-size:100%; flex-wrap:wrap; }
+.gc-app #signal-constellation .gc-signal-card__state::before { flex:none; }
+.gc-app #signal-constellation .gc-timeflow-panel {
+ padding:0 0 0 var(--gc-space-5); padding-inline-start:var(--gc-space-5); padding-inline-end:0;
+ border:0; border-inline-start:1px solid var(--gc-outline-soft); border-radius:0; background:transparent;
+}
+.gc-app #signal-constellation .gc-timeflow-panel > h4 { margin-block:var(--gc-space-1) var(--gc-space-4); }
+.gc-app #signal-constellation :is(.gc-timeflow__empty,.gc-signal-board__empty) {
+ padding:var(--gc-space-3) 0; border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0;
+}
+@media(max-width:920px){
+ .gc-app #signal-constellation .gc-signal-board__layout { grid-template-columns:minmax(0,1fr); }
+ .gc-app #signal-constellation .gc-timeflow-panel {
+  padding:var(--gc-space-4) 0 0; border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft);
+ }
+}
+@media(forced-colors:active){
+ .gc-app #signal-constellation :is(.gc-signal-board__lens,.gc-signal-card,.gc-timeflow-panel,.gc-timeflow__empty,.gc-signal-board__empty,.gc-timeflow) { border-color:CanvasText; }
+}
+
+/* One assembled material specimen: contextual Lens, opaque reading region,
+   then a useful action strip. Preserve the shipped optical material roles. */
+.gc-app #premium .gc-frost-stage {
+ grid-template-columns:minmax(0,1fr);
+ gap:0; padding:var(--gc-space-3);
+ border-radius:var(--gc-radius-xl);
+}
+.gc-app #premium .gc-frost-stage::before {
+ inline-size:100%; block-size:42%; aspect-ratio:auto;
+ inset-block-start:0; inset-inline-start:0; inset-inline-end:auto;
+ border-radius:0; transform:none; box-shadow:none;
+ background:linear-gradient(100deg,var(--gc-brand-container),var(--gc-surface-tonal));
+}
+.gc-app #premium .gc-frost-stage::after { display:none; }
+.gc-app #premium .gc-frost-stage__aside { gap:0; grid-template-columns:minmax(0,1fr); }
+.gc-app #premium .gc-frost-panel {
+ padding:var(--gc-space-4); min-block-size:0; border-radius:0;
+}
+.gc-app #premium .gc-frost-panel--primary {
+ justify-content:flex-start;
+ border-start-start-radius:var(--gc-radius-lg);
+ border-start-end-radius:var(--gc-radius-lg);
+ border-block-end-width:0;
+}
+.gc-app #premium .gc-frost-panel.gc-glass-solid { border-block-end-width:0; }
+.gc-app #premium .gc-frost-panel.gc-glass-overlay {
+ border-end-start-radius:var(--gc-radius-lg);
+ border-end-end-radius:var(--gc-radius-lg);
+}
+.gc-app #premium .gc-frost-panel h4 { margin-block:var(--gc-space-2); }
+.gc-app #premium .gc-frost-panel p { max-inline-size:65ch; margin-block:var(--gc-space-1); }
+.gc-app #premium .gc-frost-panel__rule { margin-block:var(--gc-space-2); }
+.gc-app #premium .gc-frost-actions {
+ display:flex; flex-wrap:wrap; gap:var(--gc-space-2);
+ margin-block-start:var(--gc-space-3);
+}
+.gc-app #premium .gc-frost-actions a { min-inline-size:0; max-inline-size:100%; min-block-size:var(--gc-touch-min); overflow-wrap:anywhere; }
+.gc-app #premium .gc-frost-actions gc-icon { flex:none; }
+@media(max-width:600px){
+ .gc-app #premium .gc-frost-stage { padding:var(--gc-space-1); }
+ .gc-app #premium .gc-frost-panel { padding:var(--gc-space-3); }
+}
+
+/* Wide specimens use the extra room for information, not empty chrome.
+   The rem-based container threshold also respects enlarged text. */
+.gc-app #premium .gc-frost-stage { container:material-specimen / inline-size; }
+@container material-specimen (min-width:44rem){
+ .gc-app #premium .gc-frost-panel {
+  display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  column-gap:var(--gc-space-6); row-gap:var(--gc-space-1); align-content:start;
+ }
+ .gc-app #premium .gc-frost-panel > :is(.gc-badge,.gc-overline) { grid-column:1; grid-row:1; justify-self:start; }
+ .gc-app #premium .gc-frost-panel h4 { grid-column:1; grid-row:2 / span 2; align-self:start; }
+ .gc-app #premium .gc-frost-panel p { grid-column:2; }
+ .gc-app #premium .gc-frost-panel p:first-of-type { grid-row:1 / span 2; }
+ .gc-app #premium .gc-frost-panel__rule { grid-column:2; grid-row:3; }
+ .gc-app #premium .gc-frost-panel p:nth-of-type(2) { grid-row:4; }
+ .gc-app #premium .gc-frost-actions { grid-column:2; grid-row:3; margin-block-start:var(--gc-space-1); }
+}
+
+/* Narrow reading measure is relative to the user's text size, not a device
+   breakpoint. Give enlarged labels and prose more room without shrinking type. */
+.gc-app #signal-constellation { container:signal-reading / inline-size; }
+@container signal-reading (max-width:10rem){
+ .gc-app #signal-constellation .gc-signal-board__lens { padding-inline:var(--gc-space-2); }
+ .gc-app #signal-constellation .gc-signal-board__counts {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:0;
+ }
+ .gc-app #signal-constellation .gc-signal-board__counts > div {
+  grid-template-columns:minmax(0,1fr) auto; align-items:baseline;
+  min-inline-size:0; padding-block:var(--gc-space-2);
+  border-block-start:1px solid var(--gc-outline-soft);
+ }
+ .gc-app #signal-constellation .gc-signal-board__filters > button { padding-inline:var(--gc-space-2); }
+ .gc-app #signal-constellation .gc-timeflow { padding-inline-start:var(--gc-space-4); }
+ .gc-app #signal-constellation .gc-timeflow > li::before { inset-inline-start:calc(-1 * var(--gc-space-4) - 7px); }
+ .gc-app #signal-constellation :is(.gc-signal-board__title,.gc-signal-board__description,.gc-signal-card p,.gc-timeflow p) {
+  hyphens:manual; overflow-wrap:anywhere; text-wrap:wrap;
+ }
+}
+@container material-specimen (max-width:10rem){
+ .gc-app #premium .gc-frost-panel { padding-inline:var(--gc-space-1); }
+ .gc-app #premium .gc-frost-panel :is(h4,p) { hyphens:manual; overflow-wrap:anywhere; text-wrap:wrap; }
+}
+@media(forced-colors:active){
+ .gc-app #signal-constellation .gc-signal-board__counts > div { border-block-start-color:CanvasText; }
+}
