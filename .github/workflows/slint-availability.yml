@@ -1,0 +1,32 @@
+name: GC UI Slint availability
+on:
+  pull_request:
+    paths:
+      - "slint/**"
+      - ".github/workflows/slint-availability.yml"
+  push:
+    branches: [main]
+    paths:
+      - "slint/**"
+      - ".github/workflows/slint-availability.yml"
+permissions:
+  contents: read
+jobs:
+  slint-availability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Rust toolchain and font support on ephemeral runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libfontconfig1-dev libudev-dev libinput-dev libseat-dev libxkbcommon-dev
+          rustup toolchain install 1.99.1 --profile minimal
+      - name: Run locked Slint native test backend
+        env:
+          CARGO_BUILD_JOBS: "2"
+          SLINT_EMIT_DEBUG_INFO: "1"
+        run: cargo +1.99.1 test --locked --manifest-path slint/Cargo.toml

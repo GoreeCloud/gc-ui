@@ -1,0 +1,17 @@
+[package]
+name = "goreecloud-ui-slint-availability-tests"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+license = "MIT"
+
+[dependencies]
+slint = { version = "=1.19.0", default-features = false, features = ["std", "compat-1-2"] }
+
+[dev-dependencies]
+i-slint-backend-testing = "=1.19.0"
+
+[profile.dev]
+debug = 0
+incremental = false

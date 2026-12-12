@@ -1,0 +1,59 @@
+import { Button, Palette } from "std-widgets.slint";
+
+// A presentation-only placeholder. Consumers own localization and theme.
+export component GoreeUnavailableAction inherits VerticalLayout {
+    in property <string> availability-state;
+    in property <string> feature-label;
+    in property <string> status-label;
+    in property <string> explanation;
+    // Host supplies a side-effect-free Unicode nonblank check; no validator
+    // means false by default. Check the exact current values on every change.
+    pure callback validate-copy(string, string, string) -> bool;
+    out property <bool> valid:
+        (availability-state == "planned" || availability-state == "in-development" || availability-state == "unavailable")
+        && feature-label != "" && status-label != "" && explanation != ""
+        && validate-copy(feature-label, status-label, explanation);
+    private property <bool> activated: false;
+    private property <string> previous-state;
+    private property <string> previous-feature;
+    private property <string> previous-status;
+    private property <string> previous-explanation;
+    out property <bool> feedback-visible: valid && activated
+        && previous-state == availability-state && previous-feature == feature-label
+        && previous-status == status-label && previous-explanation == explanation;
+    changed availability-state => { activated = false; }
+    changed feature-label => { activated = false; }
+    changed status-label => { activated = false; }
+    changed explanation => { activated = false; }
+
+    spacing: 4px;
+    Text {
+        text: root.valid ? root.feature-label : @tr("Unavailable");
+        color: Palette.foreground;
+        wrap: word-wrap;
+    }
+    action := Button {
+        text: root.valid ? root.status-label : @tr("Unavailable");
+        enabled: root.valid;
+        min-height: 44px;
+        accessible-label: root.valid ? root.feature-label + " · " + root.status-label : @tr("Unavailable");
+        accessible-description: root.valid ? root.explanation : "";
+        clicked => {
+            if (root.valid && !root.feedback-visible) {
+                root.previous-state = root.availability-state;
+                root.previous-feature = root.feature-label;
+                root.previous-status = root.status-label;
+                root.previous-explanation = root.explanation;
+                root.activated = true;
+            }
+        }
+    }
+    if root.feedback-visible : Text {
+        text: root.explanation;
+        color: Palette.foreground;
+        wrap: word-wrap;
+        accessible-role: text;
+        accessible-label: root.explanation;
+        accessible-live-region: polite;
+    }
+}
