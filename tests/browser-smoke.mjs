@@ -1808,6 +1808,8 @@ try {
       'rect:{left:r.left,right:r.right,width:r.width},'+
       'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden,radius:getComputedStyle(c).borderTopLeftRadius,shadow:getComputedStyle(c).boxShadow})),'+
       'rowLayout:getComputedStyle(board.querySelector(".gc-signal-board__list")).display,'+
+      'counts:[...board.querySelectorAll(".gc-signal-board__counts > div")].map(c=>{const r=c.getBoundingClientRect(),d=c.querySelector("dt"),v=c.querySelector("dd"),a=d.getBoundingClientRect(),b=v.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,label:d.textContent,value:v.textContent,labelFit:d.scrollWidth<=d.clientWidth+1,numberFit:b.left>=r.left-1&&b.right<=r.right+1,disjoint:a.right<=b.left+1||b.right<=a.left+1}}),'+
+
       'filters:board.querySelectorAll("[data-gc-signal-filter]").length,'+
       'text:board.querySelector(".gc-signal-board__description").textContent,'+
       'blur:css.backdropFilter||css.webkitBackdropFilter,'+
@@ -1819,6 +1821,12 @@ try {
     assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1),
       "Signal card content hidden or clipped "+scenario.name);
     assert.equal(visual.rowLayout,"block","Studio status records must form continuous rows");
+    if(scenario.zoom){
+      assert.deepEqual(visual.counts.map(c=>c.value),["4","2","1","1"]);
+      assert.ok(visual.counts.every(c=>c.labelFit&&c.numberFit&&c.disjoint),"Enlarged count labels/numbers must fit without overlap");
+      for(let i=1;i<visual.counts.length;i++)assert.ok(visual.counts[i].top>=visual.counts[i-1].bottom-1,"Enlarged counts must reflow in reading order");
+    }
+
     assert.ok(visual.cards.every(c=>c.radius==="0px"&&c.shadow==="none"),"Studio status rows regained card chrome");
     assert.match(visual.text,/illustrative local records/i,"Preview is misrepresented as live");
     if(scenario.forcedColors) {

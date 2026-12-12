@@ -271,3 +271,12 @@ test("material specimen connects context, opaque reading and functional actions"
  assert.match(stage,/href="#patterns"/);assert.match(stage,/href="#forms"/);
  assert.match(studio,/#premium \.gc-frost-stage \{\s*grid-template-columns:minmax\(0,1fr\);\s*gap:0;/);
 });
+
+test("text-relative reading measures reflow signal counts and material padding without reducing type",()=>{
+ const reading=studio.slice(studio.indexOf("/* Narrow reading measure"));
+ assert.match(reading,/@container signal-reading \(max-width:10rem\)/);
+ assert.match(reading,/\.gc-signal-board__counts > div \{\s*grid-template-columns:minmax\(0,1fr\) auto;/);
+ assert.match(reading,/\.gc-timeflow \{ padding-inline-start:var\(--gc-space-4\); \}/);
+ assert.match(reading,/@container material-specimen \(max-width:10rem\)/);
+ assert.doesNotMatch(reading,/font-size:/);
+});
