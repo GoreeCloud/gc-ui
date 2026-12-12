@@ -67,6 +67,7 @@ ApplicationWindow {
     property int cancellations: 0
     property bool hold: false
     property bool failDispatch: false
+    property bool feedbackIsPulse: false
     property string feedback: "Select the sample document."
     property string lastOutcome: ""
     GoreeActionCoordinator {
@@ -91,25 +92,32 @@ ApplicationWindow {
         dispatch: function(id, requestToken) {
             window.executions++
             window.token = requestToken
+            window.feedbackIsPulse = true
+            pulse.begin(requestToken,2)
             if (window.failDispatch) throw Error("Private host error")
             window.pendingOperation = {id:id,token:requestToken,revision:window.historySnapshot.revision}
             actionCoordinator.refresh()
             if (!window.hold) window.settleOperation(id,requestToken,"completed")
         }
         cancelDispatch: function(id, requestToken) {
+            window.feedbackIsPulse = true
             window.cancellations++
+            pulse.requestCancel(requestToken)
             window.feedback = "Cancellation requested; awaiting settlement."
         }
-        onSettled: function(id, outcome) {
+        onSettled: function(id, outcome, requestToken) {
+            window.feedbackIsPulse = true
+            pulse.settle(requestToken,outcome)
             window.lastOutcome = outcome
             window.feedback = outcome === "completed" ? "Local review state updated."
                 : outcome === "cancelled" ? "Action cancelled." : "Action failed. Try again."
-            feedbackLabel.Accessible.announce(window.feedback, Accessible.Polite)
+            pulse.announceSettlement(window.feedback)
         }
     }
     onSelectedChanged: {
         selectionRevision++
         actionCoordinator.refresh()
+        feedbackIsPulse = false
         feedback = selected ? "Selection ready." : "Select the sample document."
     }
     onReviewedChanged: {
@@ -123,7 +131,14 @@ ApplicationWindow {
         const pending = pendingOperation
         if (!pending || pending.id !== id || pending.token !== requestToken ||
                 !["completed","failed","cancelled"].includes(outcome)) return false
-        if (outcome === "completed" && !applyOperation(id,pending.revision)) outcome = "failed"
+        if (outcome === "completed") {
+            if (pending.revision !== historySnapshot.revision) outcome = "failed"
+            else {
+                pulse.measure(requestToken,1)
+                if (!applyOperation(id,pending.revision)) outcome = "failed"
+                else pulse.measure(requestToken,2)
+            }
+        }
         pendingOperation = null
         actionCoordinator.refresh()
         return actionCoordinator.finish(id,requestToken,outcome)
@@ -135,7 +150,7 @@ ApplicationWindow {
     function currentState() { return actionCoordinator.state("review.mark", "toolbar") }
     function invokeOther(id, surface) { return actionCoordinator.invoke(id, surface) }
     function invalidCompletion() { return actionCoordinator.finish("review.mark", token, "invalid") }
-    function closeCoordinator() { actionCoordinator.dispose(); pendingOperation = null; history.dispose(); historySnapshot = history.snapshot() }
+    function closeCoordinator() { actionCoordinator.dispose(); pulse.dispose(); pendingOperation = null; history.dispose(); historySnapshot = history.snapshot() }
 
     GoreeFlow {
         id: reviewFlow
@@ -321,7 +336,7 @@ ApplicationWindow {
                     {id:"review.undo",when:()=>true,reason:qsTr("Reverse the last local review change."),label:qsTr("Undo")},
                     {id:"review.redo",when:()=>true,reason:qsTr("Restore the last undone review change."),label:qsTr("Redo")}
                 ]
-                onRejected: outcome => window.feedback = outcome === "stale" ? qsTr("Context changed. Choose an action again.") : qsTr("Action unavailable. Try again.")
+                onRejected: outcome => { window.feedbackIsPulse = false; window.feedback = outcome === "stale" ? qsTr("Context changed. Choose an action again.") : qsTr("Action unavailable. Try again.") }
             }
             GoreeActionTrail {
                 objectName: "actionTrail"
@@ -348,9 +363,24 @@ ApplicationWindow {
                 onToggled: window.reducedMotion = checked
                 Layout.fillWidth: true
             }
+            GoreePulse {
+                id: pulse
+                objectName: "pulse"
+                Layout.fillWidth: true
+                returnFocus: commandsButton
+                operationLabel: qsTr("Review operation")
+                workingText: qsTr("Working · validating and applying local review state.")
+                completedText: qsTr("Completed. Local review state updated.")
+                cancelledText: qsTr("Cancelled. Review change not applied.")
+                onCancellationRequested: operationToken => {
+                    if (window.pendingOperation && window.pendingOperation.token === operationToken)
+                        actionCoordinator.cancel(window.pendingOperation.id,operationToken)
+                }
+            }
             Label {
                 id: feedbackLabel
                 objectName: "actionFeedback"
+                visible: !window.feedbackIsPulse
                 Layout.fillWidth: true
                 text: window.feedback
                 textFormat: Text.PlainText
