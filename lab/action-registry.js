@@ -1,6 +1,6 @@
 /** Advanced preview: local action coordination; no permission or backend authority. */
 import { matchesCommand } from "../src/commands.js";
-const surfaces = new Set(["palette", "toolbar", "menu", "shortcut", "bulk"]);
+const surfaces = new Set(["palette", "toolbar", "menu", "shortcut", "bulk", "lens"]);
 const states = new Set(["enabled", "disabled", "planned", "in-development", "unavailable", "hidden"]);
 const bounded = (v, max) => typeof v === "string" && v.length > 0 && v.length <= max && v.trim() === v;
 const validId = v => bounded(v, 80) && /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(v);

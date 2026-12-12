@@ -1,3 +1,4 @@
+import {createActionLens} from "./action-lens.js";
 import {createActionRegistry} from "./action-registry.js";
 import {createActionSurfaceAdapter,bindActionShortcuts} from "./action-surfaces.js";
 import {createMembershipHistory} from "./action-history.js";
@@ -39,15 +40,16 @@ const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
 let selected = null;
+let selectionRevision = 0;
 const byId = id => document.getElementById(id);
 const favoritesOnly=byId("favorites-only");
 const history=createMembershipHistory({ids:rows.map(row=>row.querySelector("button").dataset.fileId)});
 const selectedId=()=>selected?.querySelector("button").dataset.fileId ?? null;
 const favoriteStatus=text=>{byId("file-action-status").textContent=text;};
-const shared=["toolbar","palette","shortcut"];
+const shared=["toolbar","palette","shortcut","lens"];
 const registry=createActionRegistry({
  actions:[
-  {id:"files.favorite",label:"Toggle favorite",keywords:"star bookmark",surfaces:["toolbar","palette"],run(){
+  {id:"files.favorite",label:"Toggle favorite",keywords:"star bookmark",surfaces:["toolbar","palette","lens"],run(){
    const id=selectedId(),before=history.snapshot();
    if(!id)throw Error("No selected file");
    const member=!before.members.includes(id);
@@ -74,6 +76,39 @@ const registry=createActionRegistry({
  }
 });
 const adapter=createActionSurfaceAdapter(registry,{onChange:renderFavorites});
+const lens=createActionLens({registry,adapter,context:()=>{
+ const id=selectedId(),snapshot=history.snapshot();
+ return {key:selectionRevision+":"+snapshot.revision+":"+(id??"none"),kind:id?(snapshot.members.includes(id)?"favorite":"file"):"empty"};
+},rules:[
+ {id:"files.favorite",when:c=>c.kind!=="empty",label:c=>c.kind==="favorite"?"Remove from favorites":"Add to favorites",reason:"Change the selected file’s favorite status."},
+ {id:"files.undo",when:()=>true,reason:"Reverse the last local favorite change."},
+ {id:"files.redo",when:()=>true,reason:"Restore the last undone favorite change."}
+]});
+let lensProjection=lens.snapshot();
+const lensControls=new Map();
+for(const id of ["files.favorite","files.undo","files.redo"]){
+ const row=document.createElement("div"),button=document.createElement("button"),reason=document.createElement("p");
+ row.className="cf-lens-row";button.type="button";button.className="gc-button gc-button--quiet";
+ button.dataset.lensAction=id;reason.id="lens-reason-"+id.replace(".","-");reason.className="gc-support";
+ button.setAttribute("aria-describedby",reason.id);row.append(button,reason);byId("file-lens-actions").append(row);
+ lensControls.set(id,{row,button,reason});
+ button.addEventListener("click",async()=>{
+  const outcome=await lens.invoke(lensProjection,id);
+  if(outcome.status!=="completed")favoriteStatus(outcome.status==="stale"?"Selection changed. Choose an action again.":"Action unavailable. Try again.");
+  renderFavorites();
+ });
+}
+function renderLens(){
+ lensProjection=lens.snapshot();
+ const visible=new Map(lensProjection.items.map(item=>[item.id,item]));
+ byId("file-lens-context").textContent=selectedId()?"Suggestions for the selected file and local history.":"Suggestions for local history.";
+ for(const [id,{row,button,reason}] of lensControls){
+  const item=visible.get(id);
+  if(!item && row.contains(document.activeElement))byId("file-commands").focus();
+  row.hidden=!item;button.disabled=!item;button.textContent=item?.label??"";reason.textContent=item?.reason??"";
+ }
+ byId("file-lens-empty").hidden=lensProjection.items.length>0;
+}
 const paletteButtons=[];
 for(const action of registry.list({surface:"palette"})){
  const li=document.createElement("li"),button=document.createElement("button"),label=document.createElement("span"),detail=document.createElement("span");
@@ -95,7 +130,7 @@ const shortcuts=bindActionShortcuts(document.querySelector(".cf-workspace"),adap
  isActive:()=>!dialog.open,
  onOutcome(result,id){if(result.status!=="completed")favoriteStatus(id==="files.undo"?"Nothing to undo.":"Nothing to redo.");}
 });
-window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();history.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();}});
 function renderFavorites(){
  updateFilter();
  const members=history.snapshot().members;
@@ -104,12 +139,14 @@ function renderFavorites(){
  adapter.project("toolbar",toolbarButtons,{stateText});
  adapter.project("palette",paletteButtons,{stateText});
  palette.refresh();
+ renderLens();
 }
 
 appearance.addEventListener("change", () => {
   if (["light", "dark"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
 });
 function select(row) {
+  if(selected!==row)selectionRevision++;
   selected = row;
   const button = row?.querySelector("button");
   const sample = button && samples.get(button.dataset.file);

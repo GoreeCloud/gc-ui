@@ -47,3 +47,13 @@
 #file-action-status {overflow-wrap:anywhere;}
 @media(max-width:600px) { #file-commands .gc-kbd {display:none;} }
 @media(forced-colors:active) {#file-favorite[aria-pressed="true"] {outline:2px solid Highlight; outline-offset:-2px;}}
+
+/* Inline discovery: no floating overlay, decorative cards, or extra blur. */
+.cf-action-lens {border-block-start:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-3); margin-block-end:var(--gc-space-2);}
+.cf-action-lens h3,.cf-action-lens p {margin-block:0 var(--gc-space-2);}
+.cf-lens-actions {display:grid; gap:var(--gc-space-1);}
+.cf-lens-row {display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-2); min-inline-size:0;}
+.cf-lens-row[hidden] {display:none;}
+.cf-lens-row button {min-block-size:var(--gc-touch-min); flex:0 1 auto; max-inline-size:100%; white-space:normal; overflow-wrap:anywhere;}
+.cf-lens-row .gc-support {flex:1 1 10rem; min-inline-size:0; margin:0; overflow-wrap:anywhere;}
+@media(max-width:48rem) {.cf-lens-row .gc-support {flex-basis:100%;}}

@@ -1,5 +1,5 @@
 /** Advanced preview. Presentation adapters, not a permission boundary. */
-const surfaces = new Set(["palette", "toolbar", "menu", "shortcut", "bulk"]);
+const surfaces = new Set(["palette", "toolbar", "menu", "shortcut", "bulk", "lens"]);
 const validId = id => typeof id === "string" && id.length <= 80 && /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(id);
 const unavailable = () => Object.freeze({status:"unavailable"});
 const failure = () => new Error("Action could not be completed");

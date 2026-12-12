@@ -166,6 +166,31 @@ try{
    assert.ok(await noOverflow(),name+" file workspace overflow");assert.deepEqual(errors,[]);
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-files-restored.png"),fullPage:true});
    console.log("PASS",engine,name,"file favorites, filter, palette, history, focus and geometry");
+   // Fresh session for contextual Action Lens discovery and shared dispatch.
+   await page.reload();
+   await page.locator('[data-lens-action="files.favorite"]').waitFor({state:"visible"});
+   await page.locator("#appearance").selectOption(colorScheme);
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const lensFavorite=page.locator('[data-lens-action="files.favorite"]'),lensUndo=page.locator('[data-lens-action="files.undo"]'),lensRedo=page.locator('[data-lens-action="files.redo"]');
+   assert.ok(await lensFavorite.isVisible());assert.ok(!(await lensUndo.isVisible()));assert.ok(!(await lensRedo.isVisible()));
+   assert.equal(await lensFavorite.textContent(),"Add to favorites");
+   await lensFavorite.scrollIntoViewIfNeeded();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-lens-selected.png"),fullPage:true,animations:"disabled"});
+   await lensFavorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");assert.ok(await lensUndo.isVisible());assert.equal(await lensFavorite.textContent(),"Remove from favorites");
+   await page.locator('[data-file-id="recipes"]').click();
+   await lensUndo.click();assert.equal(await favorite.getAttribute("aria-pressed"),"false");assert.ok(await lensRedo.isVisible());
+   await lensRedo.click();await only.check();
+   assert.equal(await page.locator("#result-count").textContent(),"1 sample file");
+   assert.equal(await page.locator("#selected-file").textContent(),"Select a sample file");
+   assert.ok(!(await lensFavorite.isVisible()));assert.ok(await lensUndo.isVisible());
+   await lensUndo.scrollIntoViewIfNeeded();
+   if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-lens-history.png"),fullPage:true,animations:"disabled"});
+   await lensUndo.click();assert.equal(await page.locator("#result-count").textContent(),"0 sample files");
+   assert.ok(await lensRedo.isVisible());assert.ok(!(await lensUndo.isVisible()));
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"file-commands");
+   assert.ok(await noOverflow());assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Action Lens context, shared history, focus recovery and geometry");
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

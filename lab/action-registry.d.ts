@@ -1,5 +1,5 @@
 /** Advanced preview; not a package export. */
-export type ActionSurface = "palette" | "toolbar" | "menu" | "shortcut" | "bulk";
+export type ActionSurface = "palette" | "toolbar" | "menu" | "shortcut" | "bulk" | "lens";
 export type ActionState = "enabled" | "disabled" | "planned" | "in-development" | "unavailable" | "hidden";
 export type ActionResult = "completed" | "cancelled" | "failed" | "busy" | Exclude<ActionState, "enabled" | "hidden">;
 export interface ActionDescriptor {

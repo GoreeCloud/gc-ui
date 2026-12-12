@@ -40,6 +40,12 @@
         <button id="file-undo" class="gc-button gc-button--quiet" type="button" data-gc-action="files.undo" aria-keyshortcuts="Control+Z Meta+Z"><span data-file-action-label></span></button>
         <button id="file-redo" class="gc-button gc-button--quiet" type="button" data-gc-action="files.redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"><span data-file-action-label></span></button>
       </div>
+      <section class="cf-action-lens" aria-labelledby="file-lens-heading">
+        <h3 class="gc-heading" id="file-lens-heading">Action Lens</h3>
+        <p class="gc-support" id="file-lens-context">Actions relevant to the current workspace.</p>
+        <div id="file-lens-actions" class="cf-lens-actions"></div>
+        <p class="gc-support" id="file-lens-empty" hidden>No suggested actions. Select a file to explore available actions.</p>
+      </section>
       <p id="file-action-status" class="gc-support" role="status">Favorites are local to this session.</p>
       <article class="cf-document gc-readable" id="document-preview" aria-labelledby="preview-title" hidden>
         <h3 class="gc-heading" id="preview-title"></h3>
