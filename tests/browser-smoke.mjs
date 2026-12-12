@@ -2267,7 +2267,16 @@ try {
       'stage:{width:rect.width,left:rect.left,right:rect.right},'+
       'translucent:[...stage.querySelectorAll("[data-gc-translucent=true]")].length,'+
       'base:role(".gc-glass-elevated"),overlay:role(".gc-glass-overlay"),solid:role(".gc-glass-solid"),'+
-      'ambient:getComputedStyle(stage,"::before").display})})()'));
+      'ambient:getComputedStyle(stage,"::before").display,'+
+      'connected:[...stage.querySelectorAll(".gc-frost-panel")].map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}),'+
+      'actions:[...stage.querySelectorAll(".gc-frost-actions a")].map(a=>a.getAttribute("href"))})})()'));
+    assert.deepEqual(scene.actions,["#patterns","#forms"],"Material action strip lost real destinations");
+    assert.equal(scene.connected.length,3);
+    for(let i=1;i<scene.connected.length;i++){
+      const previous=scene.connected[i-1],next=scene.connected[i];
+      assert.ok(Math.abs(previous.bottom-next.top)<=1&&Math.abs(previous.left-next.left)<=1&&Math.abs(previous.right-next.right)<=1,
+        "Material specimen disconnected into isolated tiles "+scenario.name);
+    }
     assert.equal(scene.translucent,2,"Frost scene must opt into exactly two real translucent panels");
     assert.ok(scene.stage.width>0&&scene.stage.left>=0&&scene.stage.right<=scene.documentWidth+1,
       "Signature frosted scene escaped the viewport "+scenario.name);

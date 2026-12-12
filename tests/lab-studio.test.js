@@ -262,3 +262,12 @@ test("Studio Signal Constellation presents continuous rows and an integrated tim
  assert.match(studio,/#signal-constellation \.gc-timeflow-panel \{[^}]*border-inline-start:1px solid var\(--gc-outline-soft\); border-radius:0; background:transparent;/);
  assert.match(html,/These are illustrative local records, not live GoreeCloud service checks/);
 });
+
+test("material specimen connects context, opaque reading and functional actions",()=>{
+ const stage=html.slice(html.indexOf('class="gc-frost-stage"'),html.indexOf('class="gc-lab-material-notes"'));
+ assert.ok(stage.indexOf('gc-glass-elevated')<stage.indexOf('gc-glass-solid'));
+ assert.ok(stage.indexOf('gc-glass-solid')<stage.indexOf('gc-glass-overlay'));
+ assert.match(stage,/aria-label="Material example actions"/);
+ assert.match(stage,/href="#patterns"/);assert.match(stage,/href="#forms"/);
+ assert.match(studio,/#premium \.gc-frost-stage \{\s*grid-template-columns:minmax\(0,1fr\);\s*gap:0;/);
+});

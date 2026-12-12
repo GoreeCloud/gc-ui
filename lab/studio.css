@@ -864,3 +864,63 @@
 @media(forced-colors:active){
  .gc-app #signal-constellation :is(.gc-signal-board__lens,.gc-signal-card,.gc-timeflow-panel,.gc-timeflow__empty,.gc-signal-board__empty,.gc-timeflow) { border-color:CanvasText; }
 }
+
+/* One assembled material specimen: contextual Lens, opaque reading region,
+   then a useful action strip. Preserve the shipped optical material roles. */
+.gc-app #premium .gc-frost-stage {
+ grid-template-columns:minmax(0,1fr);
+ gap:0; padding:var(--gc-space-3);
+ border-radius:var(--gc-radius-xl);
+}
+.gc-app #premium .gc-frost-stage::before {
+ inline-size:100%; block-size:42%; aspect-ratio:auto;
+ inset-block-start:0; inset-inline-start:0; inset-inline-end:auto;
+ border-radius:0; transform:none; box-shadow:none;
+ background:linear-gradient(100deg,var(--gc-brand-container),var(--gc-surface-tonal));
+}
+.gc-app #premium .gc-frost-stage::after { display:none; }
+.gc-app #premium .gc-frost-stage__aside { gap:0; grid-template-columns:minmax(0,1fr); }
+.gc-app #premium .gc-frost-panel {
+ padding:var(--gc-space-4); min-block-size:0; border-radius:0;
+}
+.gc-app #premium .gc-frost-panel--primary {
+ justify-content:flex-start;
+ border-start-start-radius:var(--gc-radius-lg);
+ border-start-end-radius:var(--gc-radius-lg);
+ border-block-end-width:0;
+}
+.gc-app #premium .gc-frost-panel.gc-glass-solid { border-block-end-width:0; }
+.gc-app #premium .gc-frost-panel.gc-glass-overlay {
+ border-end-start-radius:var(--gc-radius-lg);
+ border-end-end-radius:var(--gc-radius-lg);
+}
+.gc-app #premium .gc-frost-panel h4 { margin-block:var(--gc-space-2); }
+.gc-app #premium .gc-frost-panel p { max-inline-size:65ch; margin-block:var(--gc-space-1); }
+.gc-app #premium .gc-frost-panel__rule { margin-block:var(--gc-space-2); }
+.gc-app #premium .gc-frost-actions {
+ display:flex; flex-wrap:wrap; gap:var(--gc-space-2);
+ margin-block-start:var(--gc-space-3);
+}
+.gc-app #premium .gc-frost-actions a { min-inline-size:0; max-inline-size:100%; min-block-size:var(--gc-touch-min); overflow-wrap:anywhere; }
+.gc-app #premium .gc-frost-actions gc-icon { flex:none; }
+@media(max-width:600px){
+ .gc-app #premium .gc-frost-stage { padding:var(--gc-space-1); }
+ .gc-app #premium .gc-frost-panel { padding:var(--gc-space-3); }
+}
+
+/* Wide specimens use the extra room for information, not empty chrome.
+   The rem-based container threshold also respects enlarged text. */
+.gc-app #premium .gc-frost-stage { container:material-specimen / inline-size; }
+@container material-specimen (min-width:44rem){
+ .gc-app #premium .gc-frost-panel {
+  display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  column-gap:var(--gc-space-6); row-gap:var(--gc-space-1); align-content:start;
+ }
+ .gc-app #premium .gc-frost-panel > :is(.gc-badge,.gc-overline) { grid-column:1; grid-row:1; justify-self:start; }
+ .gc-app #premium .gc-frost-panel h4 { grid-column:1; grid-row:2 / span 2; align-self:start; }
+ .gc-app #premium .gc-frost-panel p { grid-column:2; }
+ .gc-app #premium .gc-frost-panel p:first-of-type { grid-row:1 / span 2; }
+ .gc-app #premium .gc-frost-panel__rule { grid-column:2; grid-row:3; }
+ .gc-app #premium .gc-frost-panel p:nth-of-type(2) { grid-row:4; }
+ .gc-app #premium .gc-frost-actions { grid-column:2; grid-row:3; margin-block-start:var(--gc-space-1); }
+}
