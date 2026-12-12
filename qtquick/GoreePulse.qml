@@ -7,6 +7,10 @@ ColumnLayout {
     id: root
     required property Item returnFocus
     signal cancellationRequested(double operationToken)
+    signal deadlineRequested(double operationToken)
+    // Zero disables deadlines. Hosts choose a bounded cooperative policy.
+    property int deadlineMs: 0
+    property string timedOutText: qsTr("Deadline reached. Operation cancelled. Try again.")
     property string operationLabel: qsTr("Operation")
     property string workingText: qsTr("Working.")
     property string completedText: qsTr("Completed.")
@@ -15,7 +19,7 @@ ColumnLayout {
     readonly property string phase: state.phase
     readonly property int done: state.done
     readonly property int total: state.total
-    readonly property bool active: phase === "working" || phase === "cancelling"
+    readonly property bool active: phase === "working" || phase === "cancelling" || phase === "timing-out"
     visible: phase !== "idle"
     spacing: 6
     QtObject {
@@ -27,18 +31,36 @@ ColumnLayout {
         property double lastToken: 0
         property bool disposed: false
     }
+    Timer {
+        id: deadline
+        repeat: false
+        onTriggered: root.requestDeadline(state.token)
+    }
+    function requestDeadline(token) {
+        if (!accepts(token) || phase !== "working") return false
+        deadline.stop()
+        recoverFocus()
+        state.phase = "timing-out"
+        statusLabel.Accessible.announce(statusLabel.text,Accessible.Polite)
+        root.deadlineRequested(token)
+        return true
+    }
     function announceSettlement(message) { statusLabel.Accessible.announce(message,Accessible.Polite) }
     function accepts(token) {
         return !state.disposed && root.active && token === state.token
     }
     function begin(token,total) {
         if (state.disposed || root.active || !Number.isSafeInteger(token) || token <= state.lastToken ||
-                !Number.isSafeInteger(total) || total < 1 || total > 256) return false
+                !Number.isSafeInteger(total) || total < 1 || total > 256 || deadlineMs < 0 || deadlineMs > 60000) return false
         state.token = token
         state.lastToken = token
         state.done = 0
         state.total = total
         state.phase = "working"
+        if (deadlineMs > 0) {
+            deadline.interval = deadlineMs
+            deadline.start()
+        }
         return true
     }
     function measure(token,done) {
@@ -54,6 +76,7 @@ ColumnLayout {
     function requestCancel(token) {
         if (!accepts(token) || phase !== "working") return false
         recoverFocus()
+        deadline.stop()
         state.phase = "cancelling"
         statusLabel.Accessible.announce(statusLabel.text,Accessible.Polite)
         return true
@@ -62,12 +85,15 @@ ColumnLayout {
         if (!accepts(token) || !["completed","failed","cancelled"].includes(outcome) ||
                 (outcome === "completed" && done !== total)) return false
         recoverFocus()
-        state.phase = outcome === "completed" ? "complete" : outcome
+        deadline.stop()
+        const timedOut = phase === "timing-out" && outcome === "cancelled"
+        state.phase = outcome === "completed" ? "complete" : timedOut ? "timed-out" : outcome
         return true
     }
     function dispose() {
         if (state.disposed) return
         recoverFocus()
+        deadline.stop()
         state.disposed = true
         state.phase = "idle"
     }
@@ -122,6 +148,8 @@ ColumnLayout {
         Layout.fillWidth: true
         text: root.phase === "working" ? root.workingText :
             root.phase === "cancelling" ? qsTr("Cancellation requested. Awaiting host settlement.") :
+            root.phase === "timing-out" ? qsTr("Deadline reached. Cancellation requested; awaiting host settlement.") :
+            root.phase === "timed-out" ? root.timedOutText :
             root.phase === "complete" ? root.completedText :
             root.phase === "failed" ? root.failedText :
             root.phase === "cancelled" ? root.cancelledText : ""
@@ -132,8 +160,17 @@ ColumnLayout {
         objectName: "pulseCancel"
         text: qsTr("Cancel operation")
         visible: root.phase === "working"
-        Layout.maximumWidth: root.width
+        Layout.minimumWidth: 44
+        Layout.preferredWidth: implicitWidth
         implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+        contentItem: Text {
+            text: cancelButton.text
+            font: cancelButton.font
+            color: cancelButton.palette.buttonText
+            wrapMode: Text.Wrap
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
         background: Rectangle {
             radius: 12
             color: cancelButton.down || cancelButton.hovered ? cancelButton.palette.midlight : "transparent"

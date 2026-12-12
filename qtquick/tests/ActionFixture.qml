@@ -66,6 +66,7 @@ ApplicationWindow {
     property double token: 0
     property int cancellations: 0
     property bool hold: false
+    property int operationDeadlineMs: 5000
     property bool failDispatch: false
     property bool feedbackIsPulse: false
     property string feedback: "Select the sample document."
@@ -93,7 +94,7 @@ ApplicationWindow {
             window.executions++
             window.token = requestToken
             window.feedbackIsPulse = true
-            pulse.begin(requestToken,2)
+            if (!pulse.begin(requestToken,2)) throw Error("Operation unavailable")
             if (window.failDispatch) throw Error("Private host error")
             window.pendingOperation = {id:id,token:requestToken,revision:window.historySnapshot.revision}
             actionCoordinator.refresh()
@@ -103,14 +104,14 @@ ApplicationWindow {
             window.feedbackIsPulse = true
             window.cancellations++
             pulse.requestCancel(requestToken)
-            window.feedback = "Cancellation requested; awaiting settlement."
+            window.feedback = pulse.phase === "timing-out" ? "Deadline reached; awaiting settlement." : "Cancellation requested; awaiting settlement."
         }
         onSettled: function(id, outcome, requestToken) {
             window.feedbackIsPulse = true
             pulse.settle(requestToken,outcome)
             window.lastOutcome = outcome
             window.feedback = outcome === "completed" ? "Local review state updated."
-                : outcome === "cancelled" ? "Action cancelled." : "Action failed. Try again."
+                : pulse.phase === "timed-out" ? pulse.timedOutText : outcome === "cancelled" ? "Action cancelled." : "Action failed. Try again."
             pulse.announceSettlement(window.feedback)
         }
     }
@@ -368,10 +369,16 @@ ApplicationWindow {
                 objectName: "pulse"
                 Layout.fillWidth: true
                 returnFocus: commandsButton
+                deadlineMs: window.operationDeadlineMs
+                timedOutText: qsTr("Deadline reached. Review change cancelled. Try again.")
                 operationLabel: qsTr("Review operation")
                 workingText: qsTr("Working · validating and applying local review state.")
                 completedText: qsTr("Completed. Local review state updated.")
                 cancelledText: qsTr("Cancelled. Review change not applied.")
+                onDeadlineRequested: operationToken => {
+                    if (window.pendingOperation && window.pendingOperation.token === operationToken)
+                        actionCoordinator.cancel(window.pendingOperation.id,operationToken)
+                }
                 onCancellationRequested: operationToken => {
                     if (window.pendingOperation && window.pendingOperation.token === operationToken)
                         actionCoordinator.cancel(window.pendingOperation.id,operationToken)
