@@ -145,7 +145,7 @@ try{
                 const r=a.getBoundingClientRect(),label=a.querySelector("span"),range=document.createRange();
                 range.selectNodeContents(label);
                 return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&
-                  [...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1);
+                  range.getClientRects().length===1&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1);
               });
             },null,{timeout:5000});
             for(const item of await nav.locator("a[href]").all()){

@@ -1459,6 +1459,17 @@ try {
   assert.equal(forced.active,true,"Chromium forced-colors media emulation did not activate");
   assert.notEqual(forced.border,"none","Treeview lost its boundary in forced colors");
   assert.ok(forced.scrollWidth<=forced.clientWidth+1,"Forced-colors mobile layout overflow");
+  const brandFallback=JSON.parse(await browser.evaluate(`(()=>{
+    const brand=document.querySelector(".gc-ui-wordmark-accessible"),probe=document.createElement("span");
+    probe.style.cssText="color:CanvasText;background:Canvas";document.body.append(probe);
+    const css=getComputedStyle(brand),expected=getComputedStyle(probe);
+    const result={visible:brand.getClientRects().length>0,text:brand.textContent,
+      hidden:[...document.querySelectorAll(".gc-ui-official-wordmark img")].every(i=>getComputedStyle(i).display==="none"),
+      foreground:css.color===expected.color,background:css.backgroundColor===expected.backgroundColor};
+    probe.remove();return JSON.stringify(result);
+  })()`));
+  assert.deepEqual(brandFallback,{visible:true,text:"GoreeCloud UI",hidden:true,foreground:true,background:true},
+    "Forced-colors identity must use readable system text, not fixed-palette artwork");
   const forcedShot=await browser.screenshot(join(directory,"gc-ui-forced-colors-mobile.png"));
   assert.equal(forcedShot.width,390);
   console.log("Chromium forced-colors @ 390px: semantic boundary and layout passed");
@@ -1877,6 +1888,17 @@ try {
       "Fresh lab must default to light neutral regardless of OS appearance");
     await selectLabAppearance(dark);
     await delay(200);
+    if(width===320){
+      const nav=JSON.parse(await browser.evaluate(`(()=>{
+        const n=document.querySelector("#demo-bottom-nav"),b=n.getBoundingClientRect();
+        return JSON.stringify({overflow:n.scrollWidth>n.clientWidth+1,labels:[...n.querySelectorAll("a")].map(a=>{
+          const r=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a.querySelector("span"));
+          return {text:a.textContent,lines:range.getClientRects().length,contained:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.width>=44&&r.height>=44&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1)};
+        })});
+      })()`));
+      assert.ok(!nav.overflow&&nav.labels.length===4&&nav.labels.every(a=>a.lines===1&&a.contained),
+        "Normal 320px Studio dock must preserve whole labels "+JSON.stringify(nav));
+    }
     const screenshot=await browser.screenshot(join(directory,filename));
     assert.equal(screenshot.width,width,"PNG pixel width does not match tested viewport");
     assert.equal(screenshot.height,height,"PNG pixel height does not match tested viewport");

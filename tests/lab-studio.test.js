@@ -244,3 +244,14 @@ test("short Studio dock preserves natural label widths rather than splitting wor
  assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link > span \{ white-space:nowrap; overflow-wrap:normal; \}/);
  assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link \{ gap:1px; \}/);
 });
+
+test("normal narrow dock preserves vertical glyph-label pairs; enlarged layouts use horizontal pairs",()=>{
+ assert.match(studio,/@container studio-dock \(max-width:12rem\)/);
+ assert.doesNotMatch(studio,/@container studio-dock \(max-width:18rem\)/);
+});
+test("forced colors replaces fixed-palette wordmarks with native system text",()=>{
+ assert.match(html,/<span class="gc-ui-wordmark-accessible">GoreeCloud UI<\/span>/);
+ assert.match(studio,/\.gc-ui-wordmark-accessible \{ display:none; \}/);
+ assert.match(studio,/\.gc-ui-official-wordmark \.gc-ui-wordmark-dark \{ display:none; \}/);
+ assert.match(studio,/\.gc-ui-wordmark-accessible \{\s+display:block;\s+color:CanvasText;\s+background:Canvas;/);
+});
