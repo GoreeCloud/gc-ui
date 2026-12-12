@@ -8,7 +8,7 @@ QtObject {
     required property var dispatch
     required property var cancelDispatch
     readonly property int revision: internal.revision
-    signal settled(string actionId, string outcome)
+    signal settled(string actionId, string outcome, double requestToken)
     property QtObject internal: QtObject {
         property int revision: 0
         property double sequence: 0
@@ -42,6 +42,26 @@ QtObject {
         if (value === "hidden") return value
         return internal.active[id] ? "busy" : value
     }
+    function normalize(text) {
+        return text.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()
+    }
+    function discover(surface, query) {
+        const epoch = revision
+        if (internal.disposed || !Array.isArray(definitions) || definitions.length > 256 ||
+                typeof query !== "string" || query.length > 256) return []
+        const terms = normalize(query).split(/\s+/).filter(Boolean)
+        const result = []
+        for (const item of definitions) {
+            if (!item || !descriptor(item.id,surface)) continue
+            const current = state(item.id,surface)
+            if (current === "hidden") continue
+            const keywords = typeof item.keywords === "string" ? item.keywords.slice(0,512) : ""
+            const searchable = normalize(item.label + " " + keywords)
+            if (terms.every(term => searchable.includes(term)))
+                result.push({id:item.id,label:item.label,state:current})
+        }
+        return result
+    }
     function refresh() {
         if (!internal.disposed) internal.revision++
     }
@@ -70,7 +90,7 @@ QtObject {
         // Cancellation is a request, not proof of rollback: report the host outcome.
         delete internal.active[id]
         refresh()
-        settled(id, outcome)
+        settled(id, outcome, token)
         return true
     }
     function dispose() {

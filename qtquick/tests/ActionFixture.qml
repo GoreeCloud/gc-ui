@@ -22,6 +22,7 @@ ApplicationWindow {
     palette.midlight: darkAppearance ? "#404040" : "#E1E1E1"
     palette.highlight: darkAppearance ? "#E0E0E0" : "#303030"
     palette.highlightedText: darkAppearance ? "#121212" : "#FFFFFF"
+    property bool hideReopen: false
     property bool selected: false
     property bool reviewed: false
     property int executions: 0
@@ -35,14 +36,14 @@ ApplicationWindow {
         id: actionCoordinator
         objectName: "coordinator"
         definitions: [
-            {id:"review.mark",label:"Mark reviewed",surfaces:["toolbar","menu","shortcut"]},
-            {id:"review.sync",label:"Sync",surfaces:["toolbar"]},
-            {id:"review.reopen",label:"Return to review",surfaces:["toolbar","menu"]}
+            {id:"review.mark",label:"Mark reviewed",keywords:"approve complete résumé",surfaces:["toolbar","menu","shortcut","palette"]},
+            {id:"review.sync",label:"Sync review state",keywords:"devices cloud",surfaces:["toolbar","palette"]},
+            {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:["toolbar","menu","palette"]}
         ]
         availability: function(id) {
             if (id === "review.sync") return "planned"
             if (id === "review.mark") return window.selected && !window.reviewed ? "enabled" : "disabled"
-            return window.selected && window.reviewed ? "enabled" : "disabled"
+            return window.hideReopen ? "hidden" : window.selected && window.reviewed ? "enabled" : "disabled"
         }
         dispatch: function(id, requestToken) {
             window.executions++
@@ -69,6 +70,7 @@ ApplicationWindow {
         feedback = selected ? "Selection ready." : "Select the sample document."
     }
     onReviewedChanged: actionCoordinator.refresh()
+    onHideReopenChanged: actionCoordinator.refresh()
     function request(surface) { return actionCoordinator.invoke("review.mark", surface) }
     function cancelCurrent() { return actionCoordinator.cancel("review.mark", token) }
     function completeCurrent(outcome) {
@@ -83,9 +85,25 @@ ApplicationWindow {
 
     Shortcut {
         sequence: "Ctrl+Shift+Return"
-        enabled: !moreMenu.opened && markButton.actionState === "enabled"
+        enabled: !moreMenu.opened && !commandPalette.opened && markButton.actionState === "enabled"
         onActivated: actionCoordinator.invoke("review.mark", "shortcut")
     }
+    Shortcut {
+        sequence: "Ctrl+K"
+        enabled: !moreMenu.opened && !commandPalette.opened
+        onActivated: commandPalette.open()
+    }
+    GoreeCommandPalette {
+        id: commandPalette
+        objectName: "commandPalette"
+        coordinator: actionCoordinator
+        returnFocus: commandsButton
+        anchors.centerIn: Overlay.overlay
+        width: Math.min(520,window.width-24)
+        height: Math.min(340,window.height-24)
+    }
+    function openPalette() { commandPalette.open() }
+    function discoverCommands(query) { return actionCoordinator.discover("palette",query) }
     ScrollView {
         id: scroll
         anchors.fill: parent
@@ -105,6 +123,18 @@ ApplicationWindow {
                 Layout.fillWidth: true
                 text: "Local sample · No storage connection"
                 wrapMode: Text.Wrap
+            }
+            Button {
+                id: commandsButton
+                objectName: "commandsButton"
+                text: "Commands · Ctrl K"
+                implicitHeight: 44
+                onClicked: commandPalette.open()
+                background: Rectangle {
+                    radius: 12
+                    color: window.palette.button
+                    border.color: window.palette.mid
+                }
             }
             CheckBox {
                 objectName: "selection"

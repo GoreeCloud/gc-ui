@@ -37,7 +37,7 @@ class ActionCoordinatorTests(unittest.TestCase):
             self.engine.deleteLater()
             QTest.qWait(10)
         qInstallMessageHandler(self.old)
-        self.assertFalse([m for m in self.messages if any(x in m for x in ("ReferenceError","TypeError","Unable to assign","Binding loop","Cannot assign"))],str(self.messages))
+        self.assertFalse([m for m in self.messages if any(x in m for x in ("ReferenceError","TypeError","Unable to assign","Binding loop","Cannot assign","Accessible attached property","Injection of parameters"))],str(self.messages))
 
     def click(self, item):
         QTest.mouseClick(self.window, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier,
@@ -97,7 +97,7 @@ class ActionCoordinatorTests(unittest.TestCase):
 
     def test_dispose_invalidates_late_settlement_and_surface_scope(self):
         self.window.setProperty("selected",True)
-        self.assertEqual(self.request("palette")["status"],"unavailable")
+        self.assertEqual(self.request("bulk")["status"],"unavailable")
         self.window.setProperty("hold",True)
         self.request("menu")
         self.window.closeCoordinator()
@@ -129,6 +129,98 @@ class ActionCoordinatorTests(unittest.TestCase):
         self.assertFalse(variant(self.window.invalidCompletion()))
         self.assertEqual(self.request()["status"],"busy")
         self.assertTrue(variant(self.window.completeCurrent("cancelled")))
+
+    def open_palette(self):
+        QTest.keyClick(self.window,Qt.Key.Key_K,Qt.KeyboardModifier.ControlModifier)
+        QTest.qWait(100)
+        palette=self.window.findChild(QObject,"commandPalette")
+        self.assertTrue(palette.property("opened"))
+        search=self.window.findChild(QObject,"commandSearch")
+        self.assertTrue(search.property("activeFocus"))
+        return palette,search
+
+    def test_discovery_filters_hidden_and_normalizes_keywords(self):
+        self.window.setProperty("hideReopen",True)
+        self.assertEqual([x["id"] for x in variant(self.window.discoverCommands(""))],["review.mark","review.sync"])
+        self.assertEqual(variant(self.window.discoverCommands("RESUME approve"))[0]["id"],"review.mark")
+        self.assertEqual(variant(self.window.discoverCommands("sync"))[0]["state"],"planned")
+        self.assertEqual(variant(self.window.discoverCommands("x"*257)),[])
+        self.assertEqual(variant(self.window.discoverCommands("no such action")),[])
+
+    def test_palette_keyboard_search_success_and_focus(self):
+        self.window.setProperty("selected",True)
+        palette,search=self.open_palette()
+        for char in "approve":
+            QTest.keyClick(self.window,getattr(Qt.Key,"Key_"+char.upper()))
+        QTest.qWait(30)
+        self.assertEqual(search.property("text"),"approve")
+        self.assertEqual(len(variant(palette.property("results"))),1)
+        QTest.keyClick(self.window,Qt.Key.Key_Down)
+        self.assertEqual(palette.property("currentIndex"),0)
+        QTest.keyClick(self.window,Qt.Key.Key_Return)
+        QTest.qWait(100)
+        self.assertFalse(palette.property("opened"))
+        self.assertTrue(self.window.property("reviewed"))
+        self.assertTrue(self.window.findChild(QObject,"commandsButton").property("activeFocus"))
+
+    def test_palette_planned_disabled_and_failed_actions(self):
+        palette,search=self.open_palette()
+        search.setProperty("text","sync")
+        QTest.qWait(20)
+        self.assertEqual(palette.property("currentIndex"),-1)
+        QTest.keyClick(self.window,Qt.Key.Key_Return)
+        self.assertTrue(palette.property("opened"))
+        self.assertEqual(self.window.property("executions"),0)
+        search.setProperty("text","approve")
+        self.window.setProperty("selected",True)
+        self.window.setProperty("failDispatch",True)
+        QTest.qWait(20)
+        QTest.keyClick(self.window,Qt.Key.Key_Return)
+        QTest.qWait(30)
+        self.assertTrue(palette.property("opened"))
+        self.assertEqual(palette.property("feedback"),"Action could not be completed.")
+        self.assertEqual(self.window.property("executions"),1)
+        self.assertTrue(search.property("activeFocus"))
+
+    def test_palette_dismissal_retains_lock_until_settlement(self):
+        self.window.setProperty("selected",True)
+        self.window.setProperty("hold",True)
+        palette,search=self.open_palette()
+        search.setProperty("text","approve")
+        QTest.keyClick(self.window,Qt.Key.Key_Return)
+        QTest.qWait(20)
+        self.assertEqual(palette.property("pendingId"),"review.mark")
+        self.assertEqual(self.request("toolbar")["status"],"busy")
+        QTest.keyClick(self.window,Qt.Key.Key_Escape)
+        QTest.qWait(80)
+        self.assertFalse(palette.property("opened"))
+        self.assertEqual(self.window.property("cancellations"),1)
+        self.assertEqual(self.request("menu")["status"],"busy")
+        palette,search=self.open_palette()
+        self.assertTrue(variant(self.window.completeCurrent("cancelled")))
+        QTest.qWait(30)
+        self.assertTrue(palette.property("opened"))
+        self.assertEqual(palette.property("pendingId"),"")
+        self.assertEqual(palette.property("feedback"),"")
+        self.assertEqual(variant(self.window.discoverCommands("approve"))[0]["state"],"enabled")
+
+    def test_palette_async_completion_and_modal_shortcut_guard(self):
+        self.window.setProperty("selected",True)
+        self.window.setProperty("hold",True)
+        palette,search=self.open_palette()
+        QTest.keyClick(self.window,Qt.Key.Key_Return,Qt.KeyboardModifier.ControlModifier|Qt.KeyboardModifier.ShiftModifier)
+        QTest.qWait(20)
+        # The search input must not run a modified Return as a palette action.
+        self.assertEqual(self.window.property("executions"),0)
+        QTest.keyClick(self.window,Qt.Key.Key_Return)
+        QTest.qWait(20)
+        self.assertTrue(palette.property("opened"))
+        self.assertEqual(self.window.property("executions"),1)
+        self.assertFalse(variant(self.window.staleCompletion()))
+        self.assertTrue(variant(self.window.completeCurrent("completed")))
+        QTest.qWait(100)
+        self.assertFalse(palette.property("opened"))
+        self.assertTrue(self.window.property("reviewed"))
 
     def test_compact_large_text_and_literal_labels(self):
         self.window.setWidth(300)
