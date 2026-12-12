@@ -1,4 +1,5 @@
-import {createActionRegistry,createPaletteActionHandler} from "./action-registry.js";
+import {createActionRegistry} from "./action-registry.js";
+import {createActionSurfaceAdapter,bindActionShortcuts} from "./action-surfaces.js";
 import {initCommandPalette} from "../src/commands.js";
 import {initActionMenu} from "../src/menu.js";
 import {defineCustomElements} from "../src/index.js";
@@ -19,7 +20,7 @@ const shared = ["palette","toolbar","menu"];
 let refreshController=null;
 const registry = createActionRegistry({
  actions:[
-  {id:"review.mark",label:"Mark reviewed",keywords:"approve complete",surfaces:shared,run(){
+  {id:"review.mark",label:"Mark reviewed",keywords:"approve complete",surfaces:[...shared,"shortcut"],run(){
     let count=0;for(const id of selected)if(!reviewed.has(id)){reviewed.add(id);count++;}
     status(count+" document"+(count===1?"":"s")+" marked reviewed.");}},
   {id:"review.reopen",label:"Return to review",keywords:"undo reopen",surfaces:shared,run(){
@@ -60,21 +61,35 @@ for(const a of registry.list({surface:"palette"})){
  b.type="button";b.className="gc-command__item";b.dataset.gcCommand=a.id;b.dataset.gcKeywords=a.keywords;
  label.textContent=a.label;meta.className="gc-command__meta";meta.dataset.awState="";b.append(label,meta);li.append(b);byId("action-list").append(li);
 }
-const paletteHandler=createPaletteActionHandler(registry);
-const palette=initCommandPalette(byId("action-dialog"),{trigger:byId("open-actions"),onSelect:async(button,context)=>{
- const operation=paletteHandler(button,context);render();try{await operation;}finally{render();}
-}});
+const adapter=createActionSurfaceAdapter(registry,{onChange:render});
+const palette=initCommandPalette(byId("action-dialog"),{trigger:byId("open-actions"),onSelect:adapter.handler("palette","data-gc-command")});
 byId("close-actions").addEventListener("click",()=>palette.close());
 // Explicit close routes native Escape through cooperative cancellation immediately.
 byId("action-dialog").addEventListener("cancel",event=>{event.preventDefault();palette.close();});
 byId("action-dialog").addEventListener("keydown",event=>{
  if(event.key==="Escape"&&!event.isComposing){event.preventDefault();palette.close();}
 });
-initActionMenu(byId("more-actions"),byId("action-menu"),{onSelect:async(button,{signal})=>{
- const operation=registry.invoke(button.dataset.awAction,{surface:"menu",signal});render();
- let result;try{result=await operation;}finally{render();}
- if(result.status!=="completed")throw Error("Action could not be completed");
-}});
+initActionMenu(byId("more-actions"),byId("action-menu"),{onSelect:adapter.handler("menu","data-aw-action")});
+const surfaceBindings = Object.fromEntries(["toolbar","menu","palette"].map(surface=>{
+ const selector=surface==="palette"?"[data-gc-command]":surface==="menu"?"#action-menu [data-aw-action]":".aw-tools [data-aw-action]";
+ return [surface,Array.from(document.querySelectorAll(selector),button=>({
+  id:surface==="palette"?button.dataset.gcCommand:button.dataset.awAction,button,
+  label:button.querySelector(surface==="palette"?"span:first-child":"[data-aw-label]"),
+  detail:button.querySelector("[data-aw-state]")??undefined
+ }))];
+}));
+const stateText={enabled:"Ready",disabled:"Select applicable documents",planned:"Planned",unavailable:"Unavailable","in-development":"In development"};
+const shortcutBinding=bindActionShortcuts(byId("action-scope"),adapter,{
+ bindings:[{id:"review.mark",key:"Enter",shift:true}],
+ isActive:()=>!byId("action-dialog").open&&!byId("action-menu").matches(":popover-open"),
+ onOutcome(outcome){
+  if(outcome.status==="disabled")status("Select documents that need review.");
+  else if(outcome.status==="failed")status("Action could not be completed. Try again.");
+  else if(outcome.status==="busy")status("Action is already running.");
+ }
+});
+// Scope is the lifetime of this static reference document; hosts dispose on unmount.
+window.addEventListener("pagehide",event=>{if(!event.persisted)shortcutBinding.dispose();});
 function render(){
  for(const [id,{input,state}] of controls){
   input.checked=selected.has(id);state.dataset.reviewed=String(reviewed.has(id));state.textContent=reviewed.has(id)?"Reviewed":"Needs review";
@@ -84,16 +99,8 @@ function render(){
  byId("queue-count").textContent=rows.length+" documents";
  byId("review-count").textContent=reviewed.size+" of "+rows.length+" reviewed";
  byId("selection-count").textContent=selected.size?selected.size+" selected":"No selection";
- const stateText={enabled:"Ready",disabled:"Select applicable documents",planned:"Planned",unavailable:"Unavailable","in-development":"In development"};
  for(const surface of ["toolbar","menu","palette"]){
-  for(const a of registry.list({surface})){
-   const selector=surface==="palette"?'[data-gc-command="'+a.id+'"]':(surface==="menu"?"#action-menu ":" .aw-tools ")+'[data-aw-action="'+a.id+'"]';
-   for(const b of document.querySelectorAll(selector)){
-    b.setAttribute("aria-disabled",String(a.state!=="enabled"||a.busy));
-    if(surface==="palette")b.querySelector("[data-aw-state]").textContent=a.busy?"Working…":stateText[a.state];
-    else b.querySelector("[data-aw-label]").textContent=a.busy?"Refreshing…":a.label;
-   }
-  }
+  adapter.project(surface,surfaceBindings[surface],{stateText});
  }
  byId("cancel-refresh").hidden=!refreshController;
  // Existing palette owns search filtering and keyboard behavior.
@@ -107,7 +114,7 @@ for(const button of document.querySelectorAll(".aw-tools [data-aw-action]"))butt
  const id=button.dataset.awAction;
  const controller=new AbortController();
  if(id==="review.refresh")refreshController=controller;
- const pending=registry.invoke(id,{surface:"toolbar",signal:controller.signal});render();
+ const pending=adapter.invoke(id,{surface:"toolbar",signal:controller.signal});
  try{const outcome=await pending;if(outcome.status==="failed")status("Action could not be completed. Try again.");}
  finally{if(refreshController===controller)refreshController=null;render();}
 });

@@ -35,3 +35,6 @@
  #open-actions .gc-kbd {display:none;}
 }
 @media(forced-colors:active) {.aw-state[data-reviewed="true"] {color:CanvasText;} }
+
+.aw-selection {display:flex; flex-direction:column; gap:var(--gc-space-1); min-inline-size:0;}
+.aw-shortcut {overflow-wrap:anywhere;}

@@ -84,6 +84,19 @@ try{
    await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
    await page.waitForFunction(()=>document.querySelector("#action-status").textContent.includes("cancelled"));
    assert.equal(await page.locator("#review-count").textContent(),"2 of 5 reviewed");
+   await page.locator("#row-palette").check();
+   await page.locator("#row-palette").focus();
+   await page.keyboard.press("Control+Shift+Enter");
+   await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="3 of 5 reviewed");
+   await page.locator("#row-native").check();
+   await page.locator("#open-actions").click();
+   await page.locator("#action-search").fill("approve");
+   await page.keyboard.press("Control+Shift+Enter");
+   assert.equal(await page.locator("#review-count").textContent(),"3 of 5 reviewed");
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"hidden"});
+   await page.locator("#row-native").focus();
+   await page.keyboard.press("Meta+Shift+Enter");
+   await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="4 of 5 reviewed");
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"toolbar/menu/palette, selection, availability, cancellation, geometry");
   }finally{await context.close();}
