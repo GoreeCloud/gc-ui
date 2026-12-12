@@ -18,6 +18,8 @@
 <button class="gc-button" type="button" data-aw-action="review.mark" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"><gc-icon name="check" aria-hidden="true"></gc-icon><span data-aw-label></span></button>
 <button class="gc-button gc-button--quiet" type="button" data-aw-action="review.reopen"><span data-aw-label></span></button>
 <button class="gc-button gc-button--quiet" type="button" data-aw-action="review.refresh"><gc-icon name="sync" aria-hidden="true"></gc-icon><span data-aw-label></span></button>
+<button class="gc-button gc-button--quiet" type="button" data-aw-action="review.undo" aria-keyshortcuts="Control+Z Meta+Z"><span data-aw-label></span></button>
+<button class="gc-button gc-button--quiet" type="button" data-aw-action="review.redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"><span data-aw-label></span></button>
 <button id="more-actions" class="gc-button gc-button--outline" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="action-menu">More</button>
 </div>
 </div>
@@ -25,11 +27,14 @@
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.mark" tabindex="-1"><span data-aw-label></span></button>
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.reopen" tabindex="-1"><span data-aw-label></span></button>
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.refresh" tabindex="-1"><span data-aw-label></span></button>
+<button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.undo" tabindex="-1"><span data-aw-label></span></button>
+<button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.redo" tabindex="-1"><span data-aw-label></span></button>
 <p data-gc-menu-status role="status"></p>
 </div>
 <div class="aw-list-heading"><label><input id="select-all" type="checkbox" class="gc-check"> Select all</label><span class="gc-support">Review state</span></div>
 <ul id="queue" class="gc-content-list aw-list"></ul>
 <div class="aw-feedback"><p id="action-status" role="status" aria-live="polite">Select a document to begin.</p><button id="cancel-refresh" class="gc-button gc-button--quiet" type="button" hidden>Cancel refresh</button></div>
+<p id="history-status" class="gc-support aw-history"></p>
 </section>
 <footer class="aw-footer gc-support"><span>Reference data · no external delivery or storage</span><span>Cross-device review sync — planned, not connected</span></footer>
 </main>

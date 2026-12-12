@@ -97,6 +97,31 @@ try{
    await page.locator("#row-native").focus();
    await page.keyboard.press("Meta+Shift+Enter");
    await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="4 of 5 reviewed");
+   const undo=page.locator('.aw-tools [data-aw-action="review.undo"]'),redo=page.locator('.aw-tools [data-aw-action="review.redo"]');
+   assert.equal(await undo.getAttribute("aria-disabled"),"false");
+   assert.equal(await redo.getAttribute("aria-disabled"),"true");
+   // Undo follows the committed operation, never the current selection.
+   await page.locator("#row-native").uncheck();
+   await undo.click();
+   await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="3 of 5 reviewed");
+   assert.equal(await redo.getAttribute("aria-disabled"),"false");
+   await page.locator("#row-native").focus();await page.keyboard.press("Control+Shift+z");
+   await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="4 of 5 reviewed");
+   await page.locator("#row-native").focus();await page.keyboard.press("Control+z");
+   await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="3 of 5 reviewed");
+   await page.locator("#open-actions").click();await page.locator("#action-search").fill("redo");
+   assert.ok(await dialog.getByRole("button",{name:"Redo last change Ready"}).isVisible());
+   await page.keyboard.press("Enter");await dialog.waitFor({state:"hidden"});
+   assert.equal(await page.locator("#review-count").textContent(),"4 of 5 reviewed");
+   await page.locator("#more-actions").scrollIntoViewIfNeeded();
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.locator("#more-actions").click();await menu.waitFor({state:"visible"});
+   await menu.getByRole("menuitem",{name:"Undo last change"}).click();
+   await menu.waitFor({state:"hidden"});assert.equal(await page.locator("#review-count").textContent(),"3 of 5 reviewed");
+   await page.locator("#row-privacy").check();await mark.click();
+   await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="4 of 5 reviewed");
+   assert.equal(await redo.getAttribute("aria-disabled"),"true");
+   if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-history.png"),fullPage:true});
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"toolbar/menu/palette, selection, availability, cancellation, geometry");
   }finally{await context.close();}

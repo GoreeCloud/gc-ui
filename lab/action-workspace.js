@@ -1,3 +1,4 @@
+import {createMembershipHistory} from "./action-history.js";
 import {createActionRegistry} from "./action-registry.js";
 import {createActionSurfaceAdapter,bindActionShortcuts} from "./action-surfaces.js";
 import {initCommandPalette} from "../src/commands.js";
@@ -13,19 +14,29 @@ const rows = [
  {id:"native",title:"Native adapter checklist",detail:"Platform integration · 5 sections"},
  {id:"privacy",title:"Local state and privacy",detail:"Architecture · 3 sections"}
 ];
-const selected = new Set(), reviewed = new Set();
+const selected = new Set();
+const history = createMembershipHistory({ids:rows.map(row=>row.id)});
 const controls = new Map();
 const status = text => {byId("action-status").textContent=text;};
 const shared = ["palette","toolbar","menu"];
 let refreshController=null;
+const applyReview = (member,label) => {
+ const outcome=history.apply({ids:[...selected],member,label,expectedRevision:history.snapshot().revision});
+ if(outcome.status!=="changed")throw Error("No applicable change");
+ status(outcome.changed+" document"+(outcome.changed===1?"":"s")+(member?" marked reviewed.":" returned to review."));
+};
+const moveHistory = undo => {
+ const before=history.snapshot(), label=undo?before.undoLabel:before.redoLabel;
+ const outcome=undo?history.undo(before.revision):history.redo(before.revision);
+ if(outcome.status!=="changed")throw Error("History unavailable");
+ status((undo?"Undid: ":"Redid: ")+label+". "+outcome.changed+" document"+(outcome.changed===1?"":"s")+" changed.");
+};
 const registry = createActionRegistry({
  actions:[
-  {id:"review.mark",label:"Mark reviewed",keywords:"approve complete",surfaces:[...shared,"shortcut"],run(){
-    let count=0;for(const id of selected)if(!reviewed.has(id)){reviewed.add(id);count++;}
-    status(count+" document"+(count===1?"":"s")+" marked reviewed.");}},
-  {id:"review.reopen",label:"Return to review",keywords:"undo reopen",surfaces:shared,run(){
-    let count=0;for(const id of selected)if(reviewed.delete(id))count++;
-    status(count+" document"+(count===1?"":"s")+" returned to review.");}},
+  {id:"review.mark",label:"Mark reviewed",keywords:"approve complete",surfaces:[...shared,"shortcut"],run(){applyReview(true,"Mark reviewed");}},
+  {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:shared,run(){applyReview(false,"Return to review");}},
+  {id:"review.undo",label:"Undo last change",keywords:"undo history",surfaces:[...shared,"shortcut"],run(){moveHistory(true);}},
+  {id:"review.redo",label:"Redo last change",keywords:"redo history",surfaces:[...shared,"shortcut"],run(){moveHistory(false);}},
   {id:"review.refresh",label:"Refresh queue",keywords:"reload update",surfaces:shared,async run({signal}){
     status("Refreshing local queue…");
     // A bounded cooperative local task; no fake server connection or remote data.
@@ -42,6 +53,9 @@ const registry = createActionRegistry({
  ],
  availability(id){
   if(id==="review.sync")return "planned";
+  const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);
+  if(id==="review.undo")return snapshot.canUndo?"enabled":"disabled";
+  if(id==="review.redo")return snapshot.canRedo?"enabled":"disabled";
   if(id==="review.mark")return [...selected].some(id=>!reviewed.has(id))?"enabled":"disabled";
   if(id==="review.reopen")return [...selected].some(id=>reviewed.has(id))?"enabled":"disabled";
   return "enabled";
@@ -80,17 +94,19 @@ const surfaceBindings = Object.fromEntries(["toolbar","menu","palette"].map(surf
 }));
 const stateText={enabled:"Ready",disabled:"Select applicable documents",planned:"Planned",unavailable:"Unavailable","in-development":"In development"};
 const shortcutBinding=bindActionShortcuts(byId("action-scope"),adapter,{
- bindings:[{id:"review.mark",key:"Enter",shift:true}],
+ bindings:[{id:"review.mark",key:"Enter",shift:true},{id:"review.undo",key:"Z"},{id:"review.redo",key:"Z",shift:true}],
  isActive:()=>!byId("action-dialog").open&&!byId("action-menu").matches(":popover-open"),
- onOutcome(outcome){
-  if(outcome.status==="disabled")status("Select documents that need review.");
+ onOutcome(outcome,id){
+  if(outcome.status==="disabled")status(id==="review.undo"?"Nothing to undo.":id==="review.redo"?"Nothing to redo.":"Select documents that need review.");
   else if(outcome.status==="failed")status("Action could not be completed. Try again.");
   else if(outcome.status==="busy")status("Action is already running.");
  }
 });
 // Scope is the lifetime of this static reference document; hosts dispose on unmount.
-window.addEventListener("pagehide",event=>{if(!event.persisted)shortcutBinding.dispose();});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcutBinding.dispose();history.dispose();}});
 function render(){
+ const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);
+ byId("history-status").textContent=snapshot.undoLabel?"Last change: "+snapshot.undoLabel:snapshot.redoLabel?"Ready to redo: "+snapshot.redoLabel:"No review changes yet";
  for(const [id,{input,state}] of controls){
   input.checked=selected.has(id);state.dataset.reviewed=String(reviewed.has(id));state.textContent=reviewed.has(id)?"Reviewed":"Needs review";
  }

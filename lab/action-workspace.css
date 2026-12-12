@@ -38,3 +38,9 @@
 
 .aw-selection {display:flex; flex-direction:column; gap:var(--gc-space-1); min-inline-size:0;}
 .aw-shortcut {overflow-wrap:anywhere;}
+
+.aw-history {margin-block:0 var(--gc-space-3); color:var(--gc-text-soft); overflow-wrap:anywhere;}
+
+/* Keep the five local commands reachable at enlarged text. */
+#action-menu {max-block-size:min(80dvh,640px);}
+#action-menu .gc-menu__item {overflow-wrap:anywhere; white-space:normal;}
