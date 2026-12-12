@@ -1806,7 +1806,8 @@ try {
       'const css=getComputedStyle(lens),cards=[...board.querySelectorAll("[data-gc-signal-list] > li")];'+
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
       'rect:{left:r.left,right:r.right,width:r.width},'+
-      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden})),'+
+      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden,radius:getComputedStyle(c).borderTopLeftRadius,shadow:getComputedStyle(c).boxShadow})),'+
+      'rowLayout:getComputedStyle(board.querySelector(".gc-signal-board__list")).display,'+
       'filters:board.querySelectorAll("[data-gc-signal-filter]").length,'+
       'text:board.querySelector(".gc-signal-board__description").textContent,'+
       'blur:css.backdropFilter||css.webkitBackdropFilter,'+
@@ -1817,6 +1818,8 @@ try {
     assert.equal(visual.filters,4,"Live design lab signal filters are missing "+scenario.name);
     assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1),
       "Signal card content hidden or clipped "+scenario.name);
+    assert.equal(visual.rowLayout,"block","Studio status records must form continuous rows");
+    assert.ok(visual.cards.every(c=>c.radius==="0px"&&c.shadow==="none"),"Studio status rows regained card chrome");
     assert.match(visual.text,/illustrative local records/i,"Preview is misrepresented as live");
     if(scenario.forcedColors) {
       assert.equal(visual.blur,"none","Forced-colors signal header retained blur");

@@ -823,3 +823,44 @@
   overflow-wrap:anywhere;
  }
 }
+
+/* Studio status workspace: one continuous reading surface, not a card grid.
+   Keep the shipped Signal Constellation contract and meaningful Lens toolbar. */
+.gc-app #signal-constellation {
+ border:0; border-radius:0; box-shadow:none; background:transparent; overflow:visible;
+}
+.gc-app #signal-constellation .gc-signal-board__lens {
+ padding:var(--gc-space-4); border-radius:var(--gc-radius-lg);
+ border:1px solid var(--gc-outline-soft);
+}
+.gc-app #signal-constellation .gc-signal-board__lens::before { display:none; }
+.gc-app #signal-constellation .gc-signal-board__body { padding:var(--gc-space-5) 0 0; }
+.gc-app #signal-constellation .gc-signal-board__layout {
+ grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:var(--gc-space-5);
+}
+.gc-app #signal-constellation .gc-signal-board__list { display:block; }
+.gc-app #signal-constellation .gc-signal-card {
+ padding:var(--gc-space-3) 0; background:transparent; box-shadow:none;
+ border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0;
+}
+.gc-app #signal-constellation .gc-signal-card h4 { margin:var(--gc-space-1) 0; }
+.gc-app #signal-constellation .gc-signal-card p { margin:0; font-size:var(--gc-type-support); }
+.gc-app #signal-constellation .gc-signal-card__state { max-inline-size:100%; flex-wrap:wrap; }
+.gc-app #signal-constellation .gc-signal-card__state::before { flex:none; }
+.gc-app #signal-constellation .gc-timeflow-panel {
+ padding:0 0 0 var(--gc-space-5); padding-inline-start:var(--gc-space-5); padding-inline-end:0;
+ border:0; border-inline-start:1px solid var(--gc-outline-soft); border-radius:0; background:transparent;
+}
+.gc-app #signal-constellation .gc-timeflow-panel > h4 { margin-block:var(--gc-space-1) var(--gc-space-4); }
+.gc-app #signal-constellation :is(.gc-timeflow__empty,.gc-signal-board__empty) {
+ padding:var(--gc-space-3) 0; border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0;
+}
+@media(max-width:920px){
+ .gc-app #signal-constellation .gc-signal-board__layout { grid-template-columns:minmax(0,1fr); }
+ .gc-app #signal-constellation .gc-timeflow-panel {
+  padding:var(--gc-space-4) 0 0; border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft);
+ }
+}
+@media(forced-colors:active){
+ .gc-app #signal-constellation :is(.gc-signal-board__lens,.gc-signal-card,.gc-timeflow-panel,.gc-timeflow__empty,.gc-signal-board__empty,.gc-timeflow) { border-color:CanvasText; }
+}

@@ -255,3 +255,10 @@ test("forced colors replaces fixed-palette wordmarks with native system text",()
  assert.match(studio,/\.gc-ui-official-wordmark \.gc-ui-wordmark-dark \{ display:none; \}/);
  assert.match(studio,/\.gc-ui-wordmark-accessible \{\s+display:block;\s+color:CanvasText;\s+background:Canvas;/);
 });
+
+test("Studio Signal Constellation presents continuous rows and an integrated timeline",()=>{
+ assert.match(studio,/#signal-constellation \.gc-signal-board__list \{ display:block; \}/);
+ assert.match(studio,/#signal-constellation \.gc-signal-card \{[^}]*background:transparent; box-shadow:none;[^}]*border-block-start:1px solid var\(--gc-outline-soft\); border-radius:0;/);
+ assert.match(studio,/#signal-constellation \.gc-timeflow-panel \{[^}]*border-inline-start:1px solid var\(--gc-outline-soft\); border-radius:0; background:transparent;/);
+ assert.match(html,/These are illustrative local records, not live GoreeCloud service checks/);
+});
