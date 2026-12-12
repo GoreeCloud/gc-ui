@@ -18,8 +18,12 @@
 </header>
 <main class="cf-main">
   <header class="cf-title-row"><div><h1 class="gc-title">Files</h1><p class="gc-support">Local samples · No storage connection</p></div><button id="file-commands" class="gc-button gc-button--outline" type="button">Commands <span class="gc-kbd">Ctrl K</span></button></header>
+  <div class="cf-split-controls">
+    <label hidden for="split-range" class="gc-support">Browse width <input id="split-range" type="range" min="30" max="55" step="1" value="40"></label>
+    <button hidden id="split-reset" class="gc-button gc-button--quiet" type="button">Reset layout</button>
+  </div>
   <div class="gc-content-workspace cf-workspace">
-    <section class="gc-content-pane cf-browse" aria-labelledby="files-heading">
+    <section id="browse-pane" class="gc-content-pane cf-browse" aria-labelledby="files-heading">
       <div class="cf-section-head"><h2 class="gc-heading" id="files-heading">Browse</h2><p class="gc-support" role="status" id="result-count"></p></div>
       <label class="cf-search"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="cf-sr">Filter sample files</span><input type="search" class="gc-input" id="filter" placeholder="Filter files" autocomplete="off" aria-controls="files"></label>
       <label class="cf-favorites-filter"><input id="favorites-only" type="checkbox"> Favorites only</label>
@@ -31,6 +35,7 @@
       </ul>
       <p id="empty-results" class="gc-support cf-empty" hidden>No matching files. Change your filter.</p>
     </section>
+    <div id="split-handle" class="cf-split-handle" role="separator" tabindex="0" aria-label="Browse pane width" aria-orientation="vertical" aria-controls="browse-pane" aria-valuemin="30" aria-valuemax="55" aria-valuenow="40" hidden></div>
     <section class="gc-content-pane cf-detail" aria-labelledby="detail-heading">
       <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2></div>
       <p id="selected-file" class="gc-section-title" aria-live="polite">Select a sample file</p>

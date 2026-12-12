@@ -57,3 +57,18 @@
 .cf-lens-row button {min-block-size:var(--gc-touch-min); flex:0 1 auto; max-inline-size:100%; white-space:normal; overflow-wrap:anywhere;}
 .cf-lens-row .gc-support {flex:1 1 10rem; min-inline-size:0; margin:0; overflow-wrap:anywhere;}
 @media(max-width:48rem) {.cf-lens-row .gc-support {flex-basis:100%;}}
+
+/* One continuous split surface. Geometry is independent of action state. */
+.cf-split-controls {display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--gc-space-2);}
+.cf-split-controls label {display:flex; align-items:center; gap:var(--gc-space-2); min-block-size:var(--gc-touch-min);}
+.cf-split-controls input {max-inline-size:9rem; accent-color:var(--gc-brand); min-block-size:var(--gc-touch-min);}
+.cf-split-controls [hidden],.cf-split-handle[hidden] {display:none!important;}
+.gc-content-first .cf-workspace[data-split-wide] {grid-template-columns:minmax(0,calc((100% - 44px) * var(--cf-split) / 100)) 44px minmax(0,1fr);}
+.cf-split-handle {position:relative; cursor:col-resize; touch-action:none; min-inline-size:44px; border-radius:var(--gc-radius-sm);}
+.cf-split-handle::before {content:""; position:absolute; inset-block:0; inset-inline-start:50%; inline-size:1px; background:var(--gc-outline);}
+.cf-split-handle::after {content:""; position:absolute; inset-block-start:var(--gc-space-5); inset-inline-start:calc(50% - 2px); inline-size:5px; block-size:44px; border-radius:var(--gc-radius-full); background:var(--gc-text-soft);}
+.cf-split-handle:is(:hover,:focus-visible)::after,.cf-workspace[data-split-dragging] .cf-split-handle::after {background:var(--gc-brand);}
+.cf-workspace[data-split-dragging] {user-select:none;}
+.gc-content-first .cf-workspace:not([data-split-wide]) .cf-detail {border-block-start:1px solid var(--gc-outline-soft);}
+.gc-content-first .cf-workspace:not([data-split-wide]) {grid-template-columns:minmax(0,1fr);}
+@media(forced-colors:active) {.cf-split-handle::before,.cf-split-handle::after {background:CanvasText;}}

@@ -24,6 +24,8 @@ const shots=process.env.GC_ACTION_SCREENSHOTS;
 if(shots)await mkdir(shots,{recursive:true});
 const flowShots=process.env.GC_FLOW_SCREENSHOTS;
 if(flowShots)await mkdir(flowShots,{recursive:true});
+const splitShots=process.env.GC_SPLIT_SCREENSHOTS;
+if(splitShots)await mkdir(splitShots,{recursive:true});
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -243,6 +245,53 @@ try{
    assert.equal(await flowCount(),0,"clearing selection cancels effect");
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"Flow token motion, reduced preference, interruption, semantic state and cleanup");
+   await page.reload();
+   await page.locator('[data-lens-action="files.favorite"]').waitFor({state:"visible"});
+   await page.locator("#appearance").selectOption(colorScheme);
+   await page.emulateMedia({reducedMotion:"reduce"});
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const handle=page.locator("#split-handle"),range=page.locator("#split-range"),reset=page.locator("#split-reset"),workspace=page.locator(".cf-workspace");
+   const ratio=()=>handle.getAttribute("aria-valuenow");
+   if(name!=="desktop"){
+    await handle.waitFor({state:"hidden"});
+    assert.ok(!(await range.isVisible()));assert.ok(!(await reset.isVisible()));
+    assert.ok(await noOverflow());
+    if(splitShots)await page.screenshot({path:resolve(splitShots,engine+"-"+name+"-stacked.png"),fullPage:true,animations:"disabled"});
+   }else{
+    await handle.waitFor({state:"visible"});
+    assert.equal(await ratio(),"40");
+    if(splitShots)await page.screenshot({path:resolve(splitShots,engine+"-desktop-default.png"),fullPage:true,animations:"disabled"});
+    await handle.focus();await page.keyboard.press("ArrowRight");assert.equal(await ratio(),"45");
+    await page.keyboard.press("End");assert.equal(await ratio(),"55");
+    await page.keyboard.press("Home");assert.equal(await ratio(),"30");
+    await reset.click();assert.equal(await ratio(),"40");
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const box=await handle.boundingBox();
+    await page.mouse.move(box.x+box.width/2,box.y+30);await page.mouse.down();
+    await page.mouse.move(box.x+box.width/2+100,box.y+30,{steps:5});await page.mouse.up();
+    assert.ok(Number(await ratio())>45,JSON.stringify({box,ratio:await ratio()}));assert.equal(await workspace.getAttribute("data-split-dragging"),null);
+    await page.waitForFunction(()=>{const w=document.querySelector(".cf-workspace"),b=document.querySelector("#browse-pane"),h=document.querySelector("#split-handle");return Math.abs(100*b.clientWidth/(w.clientWidth-h.clientWidth)-Number(h.getAttribute("aria-valuenow")))<=1;});
+    const geometry=await page.evaluate(()=>{
+     const w=document.querySelector(".cf-workspace"),b=document.querySelector("#browse-pane"),h=document.querySelector("#split-handle");
+     return {ratio:Math.round(100*b.clientWidth/(w.clientWidth-h.clientWidth)),width:w.clientWidth,browse:b.clientWidth,handle:h.clientWidth,grid:getComputedStyle(w).gridTemplateColumns};
+    });
+    assert.ok(Math.abs(geometry.ratio-Number(await ratio()))<=1,JSON.stringify({geometry,ratio:await ratio()}));
+    if(splitShots)await page.screenshot({path:resolve(splitShots,engine+"-desktop-resized.png"),fullPage:true,animations:"disabled"});
+    await range.focus();await page.keyboard.press("Home");assert.equal(await ratio(),"30");
+    await page.keyboard.press("End");assert.equal(await ratio(),"55");
+    await page.evaluate(()=>document.documentElement.dir="rtl");
+    await handle.focus();await page.keyboard.press("ArrowRight");assert.equal(await ratio(),"50");
+    await page.keyboard.press("ArrowLeft");assert.equal(await ratio(),"55");
+    await page.setViewportSize({width:390,height:844});await handle.waitFor({state:"hidden"});
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"filter");
+    assert.equal(await page.locator("#selected-file").textContent(),"Travel notes.md");
+    await page.setViewportSize({width:1100,height:780});await handle.waitFor({state:"visible"});assert.equal(await ratio(),"55");
+    await reset.click();assert.equal(await ratio(),"40");
+    assert.ok(await noOverflow());
+   }
+   assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"adaptive split geometry, resizing, compact layout and focus");
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

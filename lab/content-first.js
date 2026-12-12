@@ -1,3 +1,4 @@
+import {initWorkspaceSplit} from "./workspace-split.js";
 import {createFlow} from "./flow.js";
 import {createActionLens} from "./action-lens.js";
 import {createActionRegistry} from "./action-registry.js";
@@ -41,6 +42,7 @@ const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
 const previewFlow = createFlow(preview);
+const workspaceSplit=initWorkspaceSplit({workspace:document.querySelector(".cf-workspace"),handle:document.querySelector("#split-handle"),reset:document.querySelector("#split-reset"),range:document.querySelector("#split-range"),fallback:document.querySelector("#filter")});
 let selected = null;
 let selectionRevision = 0;
 const byId = id => document.getElementById(id);
@@ -132,7 +134,7 @@ const shortcuts=bindActionShortcuts(document.querySelector(".cf-workspace"),adap
  isActive:()=>!dialog.open,
  onOutcome(result,id){if(result.status!=="completed")favoriteStatus(id==="files.undo"?"Nothing to undo.":"Nothing to redo.");}
 });
-window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();workspaceSplit.dispose();}});
 function renderFavorites(){
  updateFilter();
  const members=history.snapshot().members;
