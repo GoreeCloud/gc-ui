@@ -55,3 +55,22 @@
  .aw-shortcut {display:none;}
  .aw-tools {gap:var(--gc-space-1);}
 }
+
+.aw-pulse {border-block-start:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-3); margin-block-end:var(--gc-space-3);}
+.aw-pulse h2,.aw-pulse p {margin-block:0 var(--gc-space-2); overflow-wrap:anywhere;}
+.aw-pulse .gc-progress {max-inline-size:24rem;}
+.aw-pulse[hidden],.aw-pulse [hidden] {display:none!important;}
+@media(forced-colors:active) {.aw-pulse .gc-progress {outline:1px solid CanvasText;}}
+
+/* Keep one visible status; the existing polite live region announces changes. */
+.aw-feedback--announcement {position:absolute; inline-size:1px; block-size:1px; min-block-size:0; padding:0; border:0; overflow:hidden; clip-path:inset(50%);}
+.aw-pulse .gc-progress[value] {appearance:none; background:var(--gc-outline-soft); border:0;}
+.aw-pulse .gc-progress[value]::-webkit-progress-bar {background:var(--gc-outline-soft); border-radius:var(--gc-radius-full);}
+.aw-pulse .gc-progress[value]::-webkit-progress-value {background:var(--gc-brand); border-radius:var(--gc-radius-full);}
+.aw-pulse .gc-progress[value]::-moz-progress-bar {background:var(--gc-brand); border-radius:var(--gc-radius-full);}
+@media(forced-colors:active) {
+ .aw-pulse .gc-progress[value] {forced-color-adjust:none; background:Canvas; border:1px solid CanvasText;}
+ .aw-pulse .gc-progress[value]::-webkit-progress-bar {background:Canvas;}
+ .aw-pulse .gc-progress[value]::-webkit-progress-value {background:Highlight;}
+ .aw-pulse .gc-progress[value]::-moz-progress-bar {background:Highlight;}
+}

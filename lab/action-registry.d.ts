@@ -7,7 +7,7 @@ export interface ActionDescriptor {
   readonly label: string;
   readonly keywords?: string;
   readonly surfaces: readonly ActionSurface[];
-  readonly run: (context: {signal: AbortSignal}) => void | Promise<void>;
+  readonly run: (context: {signal: AbortSignal}) => void | "cancelled" | Promise<void | "cancelled">;
 }
 export interface ActionRegistry {
   list(options: {surface: ActionSurface; query?: string}): readonly Readonly<{id: string; label: string; keywords: string; state: Exclude<ActionState,"hidden">; busy: boolean}>[];

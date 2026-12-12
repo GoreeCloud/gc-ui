@@ -33,7 +33,13 @@
 </div>
 <div class="aw-list-heading"><label><input id="select-all" type="checkbox" class="gc-check"> Select all</label><span class="gc-support">Review state</span></div>
 <ul id="queue" class="gc-content-list aw-list"></ul>
-<div class="aw-feedback"><p id="action-status" role="status" aria-live="polite">Select a document to begin.</p><button id="cancel-refresh" class="gc-button gc-button--quiet" type="button" hidden>Cancel refresh</button></div>
+<div class="aw-feedback"><p id="action-status" role="status" aria-live="polite">Select a document to begin.</p></div>
+<section id="pulse-region" class="aw-pulse" aria-labelledby="pulse-heading" hidden>
+<h2 id="pulse-heading" class="gc-heading">Pulse · Queue refresh</h2>
+<div id="pulse-meter"></div><p id="pulse-count" class="gc-support"></p>
+<p id="pulse-status" class="gc-support"></p>
+<button id="cancel-refresh" class="gc-button gc-button--quiet" type="button" hidden>Cancel refresh</button>
+</section>
 <p id="history-status" class="gc-support aw-history"></p>
 </section>
 <footer class="aw-footer gc-support"><span>Reference data · no external delivery or storage</span><span>Cross-device review sync — planned, not connected</span></footer>

@@ -28,6 +28,8 @@ const splitShots=process.env.GC_SPLIT_SCREENSHOTS;
 if(splitShots)await mkdir(splitShots,{recursive:true});
 const continuumShots=process.env.GC_CONTINUUM_SCREENSHOTS;
 if(continuumShots)await mkdir(continuumShots,{recursive:true});
+const pulseShots=process.env.GC_PULSE_SCREENSHOTS;
+if(pulseShots)await mkdir(pulseShots,{recursive:true});
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -73,6 +75,9 @@ try{
    await page.keyboard.press("Enter");
    await dialog.waitFor({state:"hidden"});
    assert.equal(await page.locator("#review-count").textContent(),"2 of 5 reviewed");
+   // Hold only the test transport, never the shipped refresh.
+   const holdRefresh=async route=>{await new Promise(resolve=>setTimeout(resolve,2500));await route.continue().catch(()=>{});};
+   await page.route("**/review-queue.json",holdRefresh);
    await refresh.click();
    await page.locator("#cancel-refresh").waitFor({state:"visible"});
    assert.equal(await refresh.getAttribute("aria-disabled"),"true");
@@ -130,6 +135,37 @@ try{
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-history.png"),fullPage:true});
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"review toolbar/menu/palette, selection, availability, cancellation, geometry");
+   await page.unroute("**/review-queue.json",holdRefresh);
+   const pulseRegion=page.locator("#pulse-region"),pulseStatus=page.locator("#pulse-status"),pulseCount=page.locator("#pulse-count");
+   await page.route("**/review-queue.json",route=>route.fulfill({status:503,body:"Unavailable"}));
+   const countBefore=await page.locator("#review-count").textContent();
+   await refresh.click();
+   await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Refresh failed"));
+   assert.equal(await pulseCount.textContent(),"0 of 2 checks");
+   assert.equal(await page.locator("#review-count").textContent(),countBefore);
+   if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-failed.png"),fullPage:true,animations:"disabled"});}
+   await page.unroute("**/review-queue.json");
+   await page.route("**/review-queue.json",route=>route.fulfill({status:200,contentType:"application/json",body:'[{"id":"wrong"}]'}));
+   await refresh.click();await page.waitForFunction(()=>document.querySelector("#pulse-count").textContent==="1 of 2 checks"&&document.querySelector("#pulse-status").textContent.startsWith("Refresh failed"));
+   assert.equal(await page.locator("#review-count").textContent(),countBefore);
+   await page.unroute("**/review-queue.json");
+   await page.route("**/review-queue.json",holdRefresh);
+   await refresh.click();await page.locator("#cancel-refresh").waitFor({state:"visible"});
+   assert.equal(await pulseCount.textContent(),"0 of 2 checks");
+   assert.equal(await pulseRegion.locator("progress").getAttribute("value"),"0");
+   if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-working.png"),fullPage:true,animations:"disabled"});}
+   await page.locator("#cancel-refresh").click();
+   await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Refresh cancelled"));
+   assert.equal(await page.locator("#cancel-refresh").isVisible(),false);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"open-actions");
+   await page.unroute("**/review-queue.json",holdRefresh);
+   await refresh.click();await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Local queue refreshed"));
+   assert.equal(await pulseCount.textContent(),"2 of 2 checks");
+   assert.equal(await pulseRegion.locator("progress").getAttribute("value"),"2");
+   assert.equal(await page.locator("#review-count").textContent(),countBefore);
+   assert.ok(await noOverflow());assert.deepEqual(errors,[]);
+   if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-complete.png"),fullPage:true,animations:"disabled"});}
+   console.log("PASS",engine,name,"Pulse actual read, failure, invalid data, cancellation, retry and confirmed completion");
    // A separate existing workspace consumes the same source-only infrastructure.
    assert.equal((await page.goto(base+"/lab/content-first.html")).status(),200);
    await page.locator("#file-favorite").waitFor();

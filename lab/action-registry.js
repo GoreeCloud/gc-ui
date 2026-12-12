@@ -54,8 +54,9 @@ export function createActionRegistry({ actions, availability } = {}) {
     const executionSignal = signal ?? new AbortController().signal;
     active.add(id);
     try {
-      await a.run({ signal: executionSignal });
-      return result(executionSignal.aborted ? "cancelled" : "completed");
+      const outcome = await a.run({ signal: executionSignal });
+      // A trusted host can confirm local cancellation independently of the surface signal.
+      return result(executionSignal.aborted || outcome === "cancelled" ? "cancelled" : "completed");
     } catch {
       return result(executionSignal.aborted ? "cancelled" : "failed");
     } finally {

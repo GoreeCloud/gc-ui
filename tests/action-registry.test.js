@@ -104,3 +104,9 @@ test("actual palette stays open on shared toolbar duplicate or redacted executio
   finish();await pending;p.dispose();
   await assert.rejects(createPaletteActionHandler(setup())({getAttribute:()=>"/private"},{signal:new AbortController().signal}),/^Error: Action could not be completed$/);
 });
+
+test("host-confirmed local cancellation releases registry busy state",async()=>{
+ const r=setup([action({async run(){return "cancelled";}})]);
+ assert.deepEqual(await invoke(r),{status:"cancelled"});
+ assert.equal(r.list({surface:"toolbar"})[0].busy,false);
+});

@@ -1,3 +1,5 @@
+import {createPulse} from "./pulse.js";
+import {createTaskProgress,readTextStream} from "../src/feedback.js";
 import {createMembershipHistory} from "./action-history.js";
 import {createActionRegistry} from "./action-registry.js";
 import {createActionSurfaceAdapter,bindActionShortcuts} from "./action-surfaces.js";
@@ -17,9 +19,60 @@ const rows = [
 const selected = new Set();
 const history = createMembershipHistory({ids:rows.map(row=>row.id)});
 const controls = new Map();
-const status = text => {byId("action-status").textContent=text;};
+const status = (text,fromPulse=false) => {const node=byId("action-status");node.parentElement.classList.toggle("aw-feedback--announcement",fromPulse);node.textContent=text;};
 const shared = ["palette","toolbar","menu"];
 let refreshController=null;
+let disposed=false;
+const pulse=createPulse(renderPulse);
+function renderPulse(snapshot){
+ const region=byId("pulse-region"),meter=byId("pulse-meter"),message=byId("pulse-status"),cancel=byId("cancel-refresh");
+ region.hidden=snapshot.phase==="idle";
+ const active=["working","cancelling"].includes(snapshot.phase);
+ if((!active||snapshot.phase==="cancelling")&&document.activeElement===cancel)byId("open-actions").focus();
+ cancel.hidden=!active;
+ cancel.disabled=snapshot.phase==="cancelling";
+ meter.replaceChildren();
+ if(snapshot.phase!=="idle"&&snapshot.phase!=="cancelled"){
+  meter.append(createTaskProgress({label:"Queue refresh checks",done:snapshot.done,total:snapshot.total,phase:snapshot.phase==="complete"?"complete":snapshot.phase==="failed"?"failed":snapshot.phase==="cancelling"?"paused":"working",confirmed:snapshot.phase==="complete"}));
+ }
+ message.textContent={idle:"",working:"Refreshing local queue…",cancelling:"Cancellation requested. Waiting for the read to stop.",complete:"Local queue refreshed. Review changes preserved.",failed:"Refresh failed. Local changes preserved. Retry using Refresh queue.",cancelled:"Refresh cancelled. Local changes preserved."}[snapshot.phase];
+ byId("pulse-count").textContent=snapshot.phase==="idle"?"":snapshot.done+" of "+snapshot.total+" checks";
+}
+async function refreshQueue(signal){
+ const token=pulse.begin(2);
+ if(!token)throw Error("Refresh already active");
+ const controller=new AbortController();
+ refreshController=controller;
+ const cancel=()=>controller.abort();
+ controller.signal.addEventListener("abort",()=>{pulse.requestCancel(token);if(!disposed)status("Cancellation requested. Waiting for the read to stop.",true);},{once:true});
+ signal.addEventListener("abort",cancel,{once:true});
+ status("Refreshing local queue…",true);
+ if(signal.aborted)cancel();
+ try{
+  const response=await fetch("./review-queue.json",{signal:controller.signal,cache:"no-store",redirect:"error"});
+  const {text}=await readTextStream(response,{signal:controller.signal,limit:8192});
+  if(controller.signal.aborted)throw Error("Cancelled");
+  pulse.measure(token,1);
+  const incoming=JSON.parse(text);
+  if(!Array.isArray(incoming)||incoming.length!==rows.length||
+    incoming.some((row,i)=>!row||row.id!==rows[i].id||typeof row.title!=="string"||!row.title.trim()||row.title.length>160||typeof row.detail!=="string"||row.detail.length>160))
+   throw Error("Invalid local queue");
+  if(controller.signal.aborted||disposed)throw Error("Cancelled");
+  for(let i=0;i<rows.length;i++){
+   rows[i].title=incoming[i].title;rows[i].detail=incoming[i].detail;
+   const control=controls.get(rows[i].id);control.title.textContent=rows[i].title;control.detail.textContent=rows[i].detail;
+  }
+  pulse.measure(token,2);pulse.settle(token,"complete");
+  status("Local queue refreshed. Review changes preserved.",true);
+ }catch{
+  if(controller.signal.aborted){pulse.settle(token,"cancelled");if(!disposed)status("Refresh cancelled. Local changes preserved.",true);return "cancelled";}
+  else{pulse.settle(token,"failed");if(!disposed)status("Refresh failed. Local changes preserved. Try again.",true);}
+  throw Error("Refresh did not complete");
+ }finally{
+  signal.removeEventListener("abort",cancel);
+  if(refreshController===controller)refreshController=null;
+ }
+}
 const applyReview = (member,label) => {
  const outcome=history.apply({ids:[...selected],member,label,expectedRevision:history.snapshot().revision});
  if(outcome.status!=="changed")throw Error("No applicable change");
@@ -38,16 +91,7 @@ const registry = createActionRegistry({
   {id:"review.undo",label:"Undo last change",keywords:"undo history",surfaces:[...shared,"shortcut"],run(){moveHistory(true);}},
   {id:"review.redo",label:"Redo last change",keywords:"redo history",surfaces:[...shared,"shortcut"],run(){moveHistory(false);}},
   {id:"review.refresh",label:"Refresh queue",keywords:"reload update",surfaces:shared,async run({signal}){
-    status("Refreshing local queue…");
-    // A bounded cooperative local task; no fake server connection or remote data.
-    await new Promise(resolve=>{
-      const done=()=>{clearTimeout(timer);signal.removeEventListener("abort",done);resolve();};
-      const timer=setTimeout(done,1200);
-      signal.addEventListener("abort",done,{once:true});
-      if(signal.aborted)done();
-    });
-    if(signal.aborted){status("Refresh cancelled. Local changes preserved.");return;}
-    status("Local queue refreshed. Review changes preserved.");
+    return await refreshQueue(signal);
   }},
   {id:"review.sync",label:"Sync review state",keywords:"devices cloud",surfaces:["palette"],run(){throw Error("Not connected");}}
  ],
@@ -68,7 +112,7 @@ for(const row of rows){
  title.textContent=row.title;detail.textContent=row.detail;text.append(title,detail);state.className="aw-state";state.id="state-"+row.id;
  input.setAttribute("aria-describedby",state.id);label.append(input,text);li.append(label,state);byId("queue").append(li);
  input.addEventListener("change",()=>{if(input.checked)selected.add(row.id);else selected.delete(row.id);render();});
- controls.set(row.id,{input,state});
+ controls.set(row.id,{input,state,title,detail});
 }
 for(const a of registry.list({surface:"palette"})){
  const li=document.createElement("li"),b=document.createElement("button"),label=document.createElement("span"),meta=document.createElement("span");
@@ -98,13 +142,14 @@ const shortcutBinding=bindActionShortcuts(byId("action-scope"),adapter,{
  isActive:()=>!byId("action-dialog").open&&!byId("action-menu").matches(":popover-open"),
  onOutcome(outcome,id){
   if(outcome.status==="disabled")status(id==="review.undo"?"Nothing to undo.":id==="review.redo"?"Nothing to redo.":"Select documents that need review.");
-  else if(outcome.status==="failed")status("Action could not be completed. Try again.");
+  else if(outcome.status==="failed"&&id!=="review.refresh")status("Action could not be completed. Try again.");
   else if(outcome.status==="busy")status("Action is already running.");
  }
 });
 // Scope is the lifetime of this static reference document; hosts dispose on unmount.
-window.addEventListener("pagehide",event=>{if(!event.persisted){shortcutBinding.dispose();history.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
 function render(){
+ if(disposed)return;
  const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);
  byId("history-status").textContent=snapshot.undoLabel?"Last change: "+snapshot.undoLabel:snapshot.redoLabel?"Ready to redo: "+snapshot.redoLabel:"No review changes yet";
  for(const [id,{input,state}] of controls){
@@ -118,7 +163,7 @@ function render(){
  for(const surface of ["toolbar","menu","palette"]){
   adapter.project(surface,surfaceBindings[surface],{stateText});
  }
- byId("cancel-refresh").hidden=!refreshController;
+
  // Existing palette owns search filtering and keyboard behavior.
  palette.refresh();
 }
@@ -129,10 +174,10 @@ for(const button of document.querySelectorAll(".aw-tools [data-aw-action]"))butt
  if(button.getAttribute("aria-disabled")==="true")return;
  const id=button.dataset.awAction;
  const controller=new AbortController();
- if(id==="review.refresh")refreshController=controller;
+
  const pending=adapter.invoke(id,{surface:"toolbar",signal:controller.signal});
- try{const outcome=await pending;if(outcome.status==="failed")status("Action could not be completed. Try again.");}
- finally{if(refreshController===controller)refreshController=null;render();}
+ try{const outcome=await pending;if(outcome.status==="failed"&&id!=="review.refresh")status("Action could not be completed. Try again.");}
+ finally{if(!disposed)render();}
 });
 byId("cancel-refresh").addEventListener("click",()=>refreshController?.abort());
 render();
