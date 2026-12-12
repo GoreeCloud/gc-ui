@@ -238,3 +238,9 @@ test("maintenance Studio fixes stay local and preserve directional labels and fu
  assert.match(studio,/#demo-bottom-nav \{[^}]*background:var\(--gc-lens-solid\)[^}]*scroll-snap-type:none/);
  assert.match(studio,/\.gc-lab-overview-links strong \{ color:var\(--gc-text\)/);
 });
+
+test("short Studio dock preserves natural label widths rather than splitting words",()=>{
+ assert.match(studio,/grid-template-columns:repeat\(4,minmax\(max-content,1fr\)\)/);
+ assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link > span \{ white-space:nowrap; overflow-wrap:normal; \}/);
+ assert.match(studio,/#demo-bottom-nav \.gc-bottom-nav__link \{ gap:1px; \}/);
+});
