@@ -86,6 +86,7 @@ try{
    const themeSummary=theme.locator("summary");
    const readTokens=()=>page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return Object.fromEntries(["canvas","surface","surface-tonal","text","text-soft","outline","outline-soft","lens-solid","lens-fill","focus-ring","brand","positive","warning","negative","wcn-crimson"].map(k=>[k,s.getPropertyValue("--gc-"+k).trim()]));});
    const baseline=await readTokens();
+   assert.deepEqual(await family.locator("option").evaluateAll(nodes=>nodes.map(n=>n.value)),["default",...Object.keys(ATLAS)]);
    const invariant=["brand","positive","warning","negative","wcn-crimson"];
    const unchanged=async()=>{assert.equal(await page.locator("#row-navigation").isChecked(),true);assert.equal(await page.locator("#row-motion").isChecked(),true);assert.equal(await mark.getAttribute("aria-disabled"),"false");assert.equal(await page.locator("#review-count").textContent(),"0 of 5 reviewed");};
    await themeSummary.focus();await page.keyboard.press("Enter");assert.equal(await theme.getAttribute("open"),"");
@@ -95,10 +96,17 @@ try{
      await mode.selectOption(appearance);
      const actual=await readTokens();
      for(const [role,value] of Object.entries(palette[appearance]))assert.equal(actual[role],value,key+" "+appearance+" "+role);
+
+     const rgb=hex=>"rgb("+hex.slice(1).match(/../g).map(v=>parseInt(v,16)).join(", ")+")";
+     const expected=[actual.canvas,actual.surface,actual["surface-tonal"],actual.brand].map(rgb);
+     await page.waitForFunction(expected=>[...document.querySelectorAll(".aw-theme-spectrum i")].every((n,i)=>getComputedStyle(n).backgroundColor===expected[i]),expected);
+     const swatches=await page.locator(".aw-theme-spectrum i").evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).backgroundColor));
+     assert.deepEqual(swatches,expected);
      await unchanged();assert.ok(await noOverflow(),key+" "+appearance+" overflow");
      if(atlasShots)await page.screenshot({path:resolve(atlasShots,engine+"-"+name+"-"+key+"-"+appearance+".png"),fullPage:true,animations:"disabled"});
     }
    }
+   await family.selectOption("verdant");
    await mode.selectOption("auto");
    for(const appearance of ["light","dark"]){
     await page.emulateMedia({colorScheme:appearance});
@@ -116,11 +124,26 @@ try{
    assert.deepEqual(scope,{reset:"#F7F7F7",local:ATLAS.porcelain.light.canvas,brand:"#A43F1D"});
    await family.selectOption("default");assert.deepEqual(await readTokens(),baseline);
    await themeSummary.focus();await page.keyboard.press("Enter");assert.equal(await theme.getAttribute("open"),null);
-   await unchanged();assert.ok(await noOverflow());console.log("PASS",engine,name,"Theme Atlas six variants, system appearance, local scope, independent colors, reset and selection");
+   await unchanged();assert.ok(await noOverflow());console.log("PASS",engine,name,"Theme Atlas eighteen variants, system appearance, local scope, independent colors, reset and selection");
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-queue.png"),fullPage:true});
    await mark.click();await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="2 of 5 reviewed");
    assert.equal(await mark.getAttribute("aria-disabled"),"true");
    assert.equal(await reopen.getAttribute("aria-disabled"),"false");
+   // The native menu dismisses on scroll. Wait for actual trigger geometry
+   // and viewport scroll to settle after theme disclosure reflow.
+   await page.locator("#more-actions").scrollIntoViewIfNeeded();
+   await page.evaluate(()=>new Promise((resolve,reject)=>{
+    let previous="",since=performance.now(),start=since;
+    function frame(now){
+     const r=document.querySelector("#more-actions").getBoundingClientRect();
+     const signature=[scrollX,scrollY,r.x,r.y,r.width,r.height,document.documentElement.scrollHeight].join("|");
+     if(signature!==previous){previous=signature;since=now;}
+     if(now-since>=250)resolve();
+     else if(now-start>5000)reject(Error("Review toolbar geometry did not settle"));
+     else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+   }));
    await page.locator("#more-actions").click();
    await menu.waitFor({state:"visible"});
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-menu.png"),fullPage:true});

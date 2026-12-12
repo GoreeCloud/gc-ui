@@ -13,10 +13,16 @@
 <details class="aw-theme">
  <summary>Theme Atlas</summary>
  <div class="aw-theme-fields">
-  <label>Surface family<select id="atlas-family" class="gc-select"><option value="default">App default</option><option value="porcelain">Porcelain</option><option value="tidal">Tidal</option><option value="verdant">Verdant</option></select></label>
+  <label>Surface family<select id="atlas-family" class="gc-select"><option value="default">App default</option></select></label>
   <label>Appearance<select id="atlas-mode" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
  </div>
- <p class="gc-support">Session preview only. App accent and accessibility preferences stay independent.</p>
+ <div class="aw-theme-spectrum" aria-label="Current theme color samples">
+  <span><i class="aw-swatch aw-swatch--canvas" aria-hidden="true"></i>Canvas</span>
+  <span><i class="aw-swatch aw-swatch--surface" aria-hidden="true"></i>Surface</span>
+  <span><i class="aw-swatch aw-swatch--tonal" aria-hidden="true"></i>Tonal</span>
+  <span><i class="aw-swatch aw-swatch--brand" aria-hidden="true"></i>Accent</span>
+ </div>
+ <p class="gc-support">Session only. Your app accent stays independent.</p>
 </details></header>
 <main class="aw-main">
 <header class="aw-heading"><div><p class="aw-overline">LOCAL REVIEW WORKSPACE</p><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>

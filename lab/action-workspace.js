@@ -1,4 +1,4 @@
-import {applyAtlasTheme} from "./theme-atlas.js";
+import {ATLAS,applyAtlasTheme} from "./theme-atlas.js";
 import {renderActionTrail} from "./action-trail.js";
 import {createPulseDeadline} from "./pulse-deadline.js";
 import {createPulse} from "./pulse.js";
@@ -14,6 +14,10 @@ defineCustomElements();
 const byId = id => document.getElementById(id);
 // No persistence, no global OS listener: CSS resolves the system appearance.
 const atlasFamily=byId("atlas-family"),atlasMode=byId("atlas-mode");
+for(const [key,palette] of Object.entries(ATLAS)){
+ const option=document.createElement("option");
+ option.value=key;option.textContent=palette.label;atlasFamily.append(option);
+}
 atlasFamily.value=document.documentElement.dataset.gcPalette||"default";
 atlasMode.value=document.documentElement.dataset.gcTheme||"auto";
 const updateAtlas=()=>applyAtlasTheme(document.documentElement,{family:atlasFamily.value,mode:atlasMode.value});

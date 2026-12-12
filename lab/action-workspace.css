@@ -82,3 +82,13 @@
 .aw-theme-fields label { display:grid; flex:1 1 12rem; min-inline-size:0; gap:var(--gc-space-1); overflow-wrap:anywhere; }
 .aw-theme-fields select { min-inline-size:0; max-inline-size:100%; }
 .aw-theme p { margin-block:0 var(--gc-space-2); overflow-wrap:anywhere; }
+
+/* Live semantic spectrum: a single compact legend, never a gallery of cards. */
+.aw-theme-spectrum { display:flex; flex-wrap:wrap; gap:var(--gc-space-2) var(--gc-space-4); padding-block:var(--gc-space-2); }
+.aw-theme-spectrum span { display:flex; align-items:center; gap:var(--gc-space-2); font-size:var(--gc-type-label); overflow-wrap:anywhere; min-inline-size:0; }
+.aw-swatch { display:block; flex:none; inline-size:24px; block-size:24px; border:1px solid var(--gc-outline); border-radius:var(--gc-radius-sm); }
+.aw-swatch--canvas { background:var(--gc-canvas); }
+.aw-swatch--surface { background:var(--gc-surface); }
+.aw-swatch--tonal { background:var(--gc-surface-tonal); }
+.aw-swatch--brand { background:var(--gc-brand); }
+@media(forced-colors:active){ .aw-theme-spectrum { display:none; } }

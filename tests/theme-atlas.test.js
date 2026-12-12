@@ -4,8 +4,8 @@ import {readFileSync} from "node:fs";
 import {ATLAS,ATLAS_FAMILIES,applyAtlasTheme,renderAtlasCss} from "../lab/theme-atlas.js";
 import {contrastRatio} from "../src/theme.js";
 const tokens=JSON.parse(readFileSync(new URL("../tokens/gc.tokens.json",import.meta.url)));
-test("six original palettes preserve readable text, accents and functional color contrast",()=>{
- assert.equal(Object.keys(ATLAS).length,3);
+test("eighteen original palettes preserve readable text, accents and functional color contrast",()=>{
+ assert.equal(Object.keys(ATLAS).length,9);
  for(const [family,p] of Object.entries(ATLAS))for(const mode of ["light","dark"]){
   const t=p[mode], backgrounds=[t.canvas,t.surface,t["surface-tonal"],t["lens-solid"]];
   assert.equal(new Set(backgrounds).size,4);
