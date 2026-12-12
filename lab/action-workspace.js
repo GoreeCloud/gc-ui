@@ -1,3 +1,4 @@
+import {createPulseDeadline} from "./pulse-deadline.js";
 import {createPulse} from "./pulse.js";
 import {createTaskProgress,readTextStream} from "../src/feedback.js";
 import {createMembershipHistory} from "./action-history.js";
@@ -27,27 +28,26 @@ const pulse=createPulse(renderPulse);
 function renderPulse(snapshot){
  const region=byId("pulse-region"),meter=byId("pulse-meter"),message=byId("pulse-status"),cancel=byId("cancel-refresh");
  region.hidden=snapshot.phase==="idle";
- const active=["working","cancelling"].includes(snapshot.phase);
- if((!active||snapshot.phase==="cancelling")&&document.activeElement===cancel)byId("open-actions").focus();
+ const active=["working","cancelling","timing-out"].includes(snapshot.phase);
+ if((!active||snapshot.phase!=="working")&&document.activeElement===cancel)byId("open-actions").focus();
  cancel.hidden=!active;
- cancel.disabled=snapshot.phase==="cancelling";
+ cancel.disabled=snapshot.phase!=="working";
  meter.replaceChildren();
  if(snapshot.phase!=="idle"&&snapshot.phase!=="cancelled"){
-  meter.append(createTaskProgress({label:"Queue refresh checks",done:snapshot.done,total:snapshot.total,phase:snapshot.phase==="complete"?"complete":snapshot.phase==="failed"?"failed":snapshot.phase==="cancelling"?"paused":"working",confirmed:snapshot.phase==="complete"}));
+  meter.append(createTaskProgress({label:"Queue refresh checks",done:snapshot.done,total:snapshot.total,phase:snapshot.phase==="complete"?"complete":["failed","timed-out"].includes(snapshot.phase)?"failed":snapshot.phase!=="working"?"paused":"working",confirmed:snapshot.phase==="complete"}));
  }
- message.textContent={idle:"",working:"Refreshing local queue…",cancelling:"Cancellation requested. Waiting for the read to stop.",complete:"Local queue refreshed. Review changes preserved.",failed:"Refresh failed. Local changes preserved. Retry using Refresh queue.",cancelled:"Refresh cancelled. Local changes preserved."}[snapshot.phase];
+ message.textContent={idle:"",working:"Refreshing local queue…",cancelling:"Cancellation requested. Waiting for the read to stop.","timing-out":"Refresh deadline reached. Stopping the local read.","timed-out":"Refresh timed out. Local changes preserved. Retry using Refresh queue.",complete:"Local queue refreshed. Review changes preserved.",failed:"Refresh failed. Local changes preserved. Retry using Refresh queue.",cancelled:"Refresh cancelled. Local changes preserved."}[snapshot.phase];
  byId("pulse-count").textContent=snapshot.phase==="idle"?"":snapshot.done+" of "+snapshot.total+" checks";
 }
 async function refreshQueue(signal){
  const token=pulse.begin(2);
  if(!token)throw Error("Refresh already active");
- const controller=new AbortController();
- refreshController=controller;
- const cancel=()=>controller.abort();
- controller.signal.addEventListener("abort",()=>{pulse.requestCancel(token);if(!disposed)status("Cancellation requested. Waiting for the read to stop.",true);},{once:true});
- signal.addEventListener("abort",cancel,{once:true});
  status("Refreshing local queue…",true);
- if(signal.aborted)cancel();
+ const controller=createPulseDeadline({signal,onAbort(reason){
+  pulse.requestCancel(token,reason);
+  if(!disposed)status(reason==="timed-out"?"Refresh deadline reached. Stopping the local read.":"Cancellation requested. Waiting for the read to stop.",true);
+ }});
+ refreshController=controller;
  try{
   const response=await fetch("./review-queue.json",{signal:controller.signal,cache:"no-store",redirect:"error"});
   const {text}=await readTextStream(response,{signal:controller.signal,limit:8192});
@@ -65,11 +65,12 @@ async function refreshQueue(signal){
   pulse.measure(token,2);pulse.settle(token,"complete");
   status("Local queue refreshed. Review changes preserved.",true);
  }catch{
-  if(controller.signal.aborted){pulse.settle(token,"cancelled");if(!disposed)status("Refresh cancelled. Local changes preserved.",true);return "cancelled";}
+  if(controller.reason==="timed-out"){pulse.settle(token,"timed-out");if(!disposed)status("Refresh timed out. Local changes preserved. Try again.",true);}
+  else if(controller.signal.aborted){pulse.settle(token,"cancelled");if(!disposed)status("Refresh cancelled. Local changes preserved.",true);return "cancelled";}
   else{pulse.settle(token,"failed");if(!disposed)status("Refresh failed. Local changes preserved. Try again.",true);}
   throw Error("Refresh did not complete");
  }finally{
-  signal.removeEventListener("abort",cancel);
+  controller.dispose();
   if(refreshController===controller)refreshController=null;
  }
 }

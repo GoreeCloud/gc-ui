@@ -18,13 +18,14 @@ export function createPulse(onChange=()=>{}){
    if(!accepts(t)||current.phase!=="working"||!Number.isSafeInteger(done)||done<current.done||done>current.total)return false;
    if(done!==current.done)publish("working",done);return true;
   },
-  requestCancel(t){
-   if(!accepts(t)||current.phase!=="working")return false;
-   publish("cancelling");return true;
+  requestCancel(t,reason="cancelled"){
+   if(!accepts(t)||current.phase!=="working"||!["cancelled","timed-out"].includes(reason))return false;
+   publish(reason==="timed-out"?"timing-out":"cancelling");return true;
   },
   settle(t,phase){
-   if(!accepts(t)||!["complete","failed","cancelled"].includes(phase))return false;
+   if(!accepts(t)||!["complete","failed","cancelled","timed-out"].includes(phase))return false;
    if(phase==="complete"&&current.done!==current.total)return false;
+   if(phase==="timed-out"&&current.phase!=="timing-out")return false;
    token=null;publish(phase);return true;
   },
   dispose(){disposed=true;token=null;}

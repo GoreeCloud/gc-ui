@@ -26,3 +26,14 @@ test("bounded total, immutable state, observer faults and disposal",()=>{
  const t=p.begin(1);assert.ok(Object.isFrozen(p.snapshot()));p.dispose();
  assert.equal(p.measure(t,1),false);assert.equal(p.settle(t,"failed"),false);assert.equal(p.begin(1),null);
 });
+
+test("timeout request and terminal timeout are distinct from user cancellation",()=>{
+ const p=createPulse(),t=p.begin(2);assert.equal(p.measure(t,1),true);
+ assert.equal(p.settle(t,"timed-out"),false);
+ assert.equal(p.requestCancel(t,"timed-out"),true);
+ assert.equal(p.snapshot().phase,"timing-out");assert.equal(p.measure(t,2),false);
+ assert.equal(p.requestCancel(t),false);assert.equal(p.begin(2),null);
+ assert.equal(p.settle(t,"timed-out"),true);
+ assert.deepEqual(p.snapshot(),{phase:"timed-out",done:1,total:2});
+ assert.ok(p.begin(2));
+});

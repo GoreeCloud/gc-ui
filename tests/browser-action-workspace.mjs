@@ -165,7 +165,23 @@ try{
    assert.equal(await page.locator("#review-count").textContent(),countBefore);
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-complete.png"),fullPage:true,animations:"disabled"});}
-   console.log("PASS",engine,name,"Pulse actual read, failure, invalid data, cancellation, retry and confirmed completion");
+   // The real five-second deadline must stop a held local read without a false success.
+   let heldRoute;
+   await page.route("**/review-queue.json",route=>{heldRoute=route;});
+   await refresh.click();
+   await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Refresh timed out"),null,{timeout:12000});
+   assert.equal(await pulseCount.textContent(),"0 of 2 checks");
+   assert.equal(await page.locator("#review-count").textContent(),countBefore);
+   assert.equal(await refresh.getAttribute("aria-disabled"),"false");
+   if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-timed-out.png"),fullPage:true,animations:"disabled"});}
+   if(heldRoute)await heldRoute.abort().catch(()=>{});
+   await page.unroute("**/review-queue.json");
+   await refresh.click();
+   await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Local queue refreshed"));
+   assert.equal(await pulseCount.textContent(),"2 of 2 checks");
+   assert.equal(await page.locator("#review-count").textContent(),countBefore);
+   assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Pulse actual read, failure, invalid data, cancellation, timeout, retry and confirmed completion");
    // A separate existing workspace consumes the same source-only infrastructure.
    assert.equal((await page.goto(base+"/lab/content-first.html")).status(),200);
    await page.locator("#file-favorite").waitFor();
