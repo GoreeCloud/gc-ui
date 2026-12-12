@@ -32,11 +32,14 @@ ApplicationWindow {
     }
     onClosing: membership.dispose()
     property var layoutStore: null
-    property bool layoutPreferencesOpen: false
-    function closeLayoutPreferences() {
-        layoutToggle.forceActiveFocus()
-        layoutPreferencesOpen = false
+    property alias layoutPreferencesOpen: layoutDisclosure.expanded
+    GoreeDisclosure {
+        id: layoutDisclosure
+        objectName: "layoutDisclosure"
+        trigger: layoutToggle
+        panel: layoutPreferences
     }
+    function closeLayoutPreferences() { layoutDisclosure.dismiss() }
     function saveLayout() { continuum.save() }
     function layoutControl(index) { return continuum.controlAt(index) }
     function forgetLayout() { continuum.forget() }
@@ -97,7 +100,7 @@ ApplicationWindow {
                         border.width: layoutToggle.visualFocus ? 2 : 1
                         border.color: layoutToggle.visualFocus ? layoutToggle.palette.highlight : layoutToggle.palette.mid
                     }
-                    onClicked: window.layoutPreferencesOpen ? window.closeLayoutPreferences() : window.layoutPreferencesOpen = true
+                    onClicked: layoutDisclosure.toggle()
                 }
             }
             Label {
@@ -106,11 +109,12 @@ ApplicationWindow {
                 wrapMode: Text.Wrap
             }
             Column {
+                id: layoutPreferences
                 objectName: "layoutPreferences"
                 width: parent.width
                 visible: window.layoutPreferencesOpen
                 spacing: 8
-                Keys.onEscapePressed: event => { window.closeLayoutPreferences(); event.accepted = true }
+                Keys.onPressed: event => layoutDisclosure.handleKey(event)
                 GoreeContinuum {
                     id: continuum
                     objectName: "continuum"
