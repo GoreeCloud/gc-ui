@@ -30,6 +30,8 @@ const continuumShots=process.env.GC_CONTINUUM_SCREENSHOTS;
 if(continuumShots)await mkdir(continuumShots,{recursive:true});
 const pulseShots=process.env.GC_PULSE_SCREENSHOTS;
 if(pulseShots)await mkdir(pulseShots,{recursive:true});
+const inspectorShots=process.env.GC_INSPECTOR_SCREENSHOTS;
+if(inspectorShots)await mkdir(inspectorShots,{recursive:true});
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -391,6 +393,43 @@ try{
    assert.equal(await ratio(),"40");
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"Continuum explicit save, restore, forget, invalid and denied storage");
+   await page.reload();
+   await page.locator('[data-lens-action="files.favorite"]').waitFor({state:"visible"});
+   await page.locator("#appearance").selectOption(colorScheme);
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const inspector=page.locator("#file-inspector"),toggle=page.locator("#inspector-toggle"),closeInspector=page.locator("#inspector-close");
+   assert.equal(await toggle.getAttribute("aria-expanded"),"false");assert.equal(await inspector.isVisible(),false);
+   await toggle.focus();await page.keyboard.press("Space");
+   assert.equal(await toggle.getAttribute("aria-expanded"),"true");assert.equal(await inspector.isVisible(),true);
+   assert.equal(await page.locator("#inspector-name").textContent(),"Travel notes.md");
+   assert.equal(await page.locator("#inspector-lines").textContent(),"3");
+   await favorite.click();assert.equal(await page.locator("#inspector-favorite").textContent(),"Yes");
+   await fileUndo.click();assert.equal(await page.locator("#inspector-favorite").textContent(),"No");
+   await page.locator('[data-file-id="photos"]').click();
+   assert.equal(await page.locator("#inspector-name").textContent(),"Family photos");
+   assert.equal(await page.locator("#inspector-kind").textContent(),"Folder");
+   assert.equal(await page.locator("#inspector-lines").textContent(),"4");
+   if(inspectorShots){await inspector.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(inspectorShots,engine+"-"+name+"-selected.png"),fullPage:true,animations:"disabled"});}
+   await page.locator("#filter").fill("no matching sample");
+   assert.equal(await page.locator("#inspector-properties").isVisible(),false);
+   assert.equal(await page.locator("#inspector-empty").isVisible(),true);
+   assert.equal(await page.locator("#inspector-name").textContent(),"");
+   if(inspectorShots){await inspector.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(inspectorShots,engine+"-"+name+"-empty.png"),fullPage:true,animations:"disabled"});}
+   await closeInspector.focus();await page.keyboard.press("Escape");
+   assert.equal(await toggle.getAttribute("aria-expanded"),"false");
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"inspector-toggle");
+   await page.locator("#filter").fill("");
+   await page.locator('[data-file-id="recipes"]').click();
+   await toggle.click();assert.equal(await page.locator("#inspector-name").textContent(),"Recipe index.md");
+   await closeInspector.click();assert.equal(await inspector.isVisible(),false);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"inspector-toggle");
+   assert.equal(await page.locator("#selected-file").textContent(),"Recipe index.md");
+   await toggle.click();
+   await page.setViewportSize({width:390,height:844});
+   assert.equal(await inspector.isVisible(),true);
+   assert.equal(await page.locator("#inspector-name").textContent(),"Recipe index.md");
+   assert.ok(await noOverflow());assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Inspector disclosure, metadata updates, cleared selection, focus and responsive layout");
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

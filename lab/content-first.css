@@ -81,3 +81,14 @@
 
 /* Explicit semantic foregrounds for independently repainted preview content. */
 .gc-content-first :is(.gc-title,.gc-heading,.gc-section-title,.cf-document p,.cf-favorites-filter) {color:var(--gc-text);}
+
+/* Contextual utility band: no overlay, new card, or third-pane navigation. */
+.cf-inspector {border-block:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-3); margin-block-end:var(--gc-space-3);}
+.cf-inspector[hidden],.cf-inspector [hidden] {display:none!important;}
+.cf-inspector :is(h3,p,dl,dd) {margin:0; overflow-wrap:anywhere;}
+.cf-inspector dl {display:grid; gap:var(--gc-space-2); margin-block-end:var(--gc-space-3);}
+.cf-inspector dl > div {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:var(--gc-space-2); border-block-end:1px solid var(--gc-outline-soft); padding-block-end:var(--gc-space-2);}
+.cf-inspector dt {color:var(--gc-text-soft); overflow-wrap:anywhere;}
+.cf-inspector dd {color:var(--gc-text); font-weight:500;}
+.cf-inspector button,#inspector-toggle {min-block-size:var(--gc-touch-min); max-inline-size:100%; white-space:normal; overflow-wrap:anywhere;}
+@media(max-width:48rem) {.cf-inspector dl > div {grid-template-columns:minmax(0,1fr); gap:var(--gc-space-1);}}

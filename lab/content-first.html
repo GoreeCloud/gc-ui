@@ -44,7 +44,18 @@
     </section>
     <div id="split-handle" class="cf-split-handle" role="separator" tabindex="0" aria-label="Browse pane width" aria-orientation="vertical" aria-controls="browse-pane" aria-valuemin="30" aria-valuemax="55" aria-valuenow="40" hidden></div>
     <section class="gc-content-pane cf-detail" aria-labelledby="detail-heading">
-      <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2></div>
+      <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2><button id="inspector-toggle" class="gc-button gc-button--quiet" type="button" aria-expanded="false" aria-controls="file-inspector">Inspector</button></div>
+      <section id="file-inspector" class="cf-inspector" aria-labelledby="inspector-heading" hidden>
+        <div class="cf-section-head"><h3 id="inspector-heading" class="gc-heading">Item properties</h3><button id="inspector-close" class="gc-button gc-button--quiet" type="button">Close inspector</button></div>
+        <p id="inspector-empty" class="gc-support">Select a sample file to inspect its properties.</p>
+        <dl id="inspector-properties" hidden>
+          <div><dt>Sample name</dt><dd id="inspector-name"></dd></div>
+          <div><dt>Kind</dt><dd id="inspector-kind"></dd></div>
+          <div><dt>Preview lines</dt><dd id="inspector-lines"></dd></div>
+          <div><dt>Favorite</dt><dd id="inspector-favorite"></dd></div>
+        </dl>
+        <p class="gc-support">Local sample metadata only.</p>
+      </section>
       <p id="selected-file" class="gc-section-title" aria-live="polite">Select a sample file</p>
       <p class="gc-support" id="selected-kind">No file selected.</p>
       <div class="cf-actions" role="group" aria-label="File actions">

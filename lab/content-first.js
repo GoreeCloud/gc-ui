@@ -1,3 +1,4 @@
+import {initInspector} from "./inspector.js";
 import {createContinuum} from "./continuum.js";
 import {initWorkspaceSplit} from "./workspace-split.js";
 import {createFlow} from "./flow.js";
@@ -70,6 +71,12 @@ const favoritesOnly=byId("favorites-only");
 const history=createMembershipHistory({ids:rows.map(row=>row.querySelector("button").dataset.fileId)});
 const selectedId=()=>selected?.querySelector("button").dataset.fileId ?? null;
 const favoriteStatus=text=>{byId("file-action-status").textContent=text;};
+const inspector=initInspector({trigger:byId("inspector-toggle"),panel:byId("file-inspector"),close:byId("inspector-close"),empty:byId("inspector-empty"),properties:byId("inspector-properties"),fields:{name:byId("inspector-name"),kind:byId("inspector-kind"),lines:byId("inspector-lines"),favorite:byId("inspector-favorite")}});
+function renderInspector(){
+ const button=selected?.querySelector("button"),sample=button&&samples.get(button.dataset.file);
+ inspector.update(sample?{name:button.dataset.file,kind:button.dataset.kind,body:sample.body,favorite:history.snapshot().members.includes(selectedId())}:null);
+}
+
 const shared=["toolbar","palette","shortcut","lens"];
 const registry=createActionRegistry({
  actions:[
@@ -154,7 +161,7 @@ const shortcuts=bindActionShortcuts(document.querySelector(".cf-workspace"),adap
  isActive:()=>!dialog.open,
  onOutcome(result,id){if(result.status!=="completed")favoriteStatus(id==="files.undo"?"Nothing to undo.":"Nothing to redo.");}
 });
-window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();workspaceSplit.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();workspaceSplit.dispose();inspector.dispose();}});
 function renderFavorites(){
  updateFilter();
  const members=history.snapshot().members;
@@ -164,6 +171,7 @@ function renderFavorites(){
  adapter.project("palette",paletteButtons,{stateText});
  palette.refresh();
  renderLens();
+ renderInspector();
 }
 
 appearance.addEventListener("change", () => {
