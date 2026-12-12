@@ -54,3 +54,66 @@ They do not certify Orca, human visual acceptance, actual installed Linux
 runtime, packaging, consumer adoption or all layout/scaling combinations.
 Do not promote other approved frameworks or consumers to compliant based on
 this test. For Qt announcement API see the [Qt Accessible documentation](https://doc.qt.io/qt-6/qml-qtquick-accessible.html).
+
+## Native action coordination — Fluid Experience FE-04 (rev.2)
+
+This dependent development increment extends the Qt Quick source candidate
+in PR #258. Its web counterpart is PR #260 (head a270546a5658be0a264a278bf109a9afd4b4b1b9,
+all six hosted checks passed in run 48904320088). It does not import the web
+package or claim complete API parity. The exact Linux Qt 6.12.0 test-only wheel
+lock and hosted test discovery are reused unchanged.
+
+Use one GoreeActionCoordinator per owning workspace, with trusted local
+definitions (id, translated label, permitted surfaces), a synchronous
+availability callback, and host dispatch/cancellation callbacks. Host state
+changes must call refresh(). Invoke with an explicit surface. A started
+result is only dispatch acceptance, not proof of success. Every accepted
+request has a unique local token; call finish(id, token, outcome) with
+completed, failed or cancelled only after the host knows the outcome.
+The coordinator locks the action across surfaces until confirmed settlement,
+rejects stale/duplicate/invalid completions and scopes cancellation to its
+token. A cancellation request does not unlock or overwrite a confirmed
+completion. If the host never settles, the action remains busy; consumers
+must provide bounded, recoverable operation lifecycles. Disposal requests
+cancellation of outstanding work and suppresses late completion. No
+authorization, durable idempotency, remote rollback, external endpoint or
+persistent state is provided. Keep descriptors and callbacks trusted and
+separate account/workspace contexts.
+
+GoreeActionButton uses the native Qt Button interaction and focus behavior,
+literal translated text, state labels, a minimum 44 logical-pixel height,
+existing radius-sm geometry (12 logical pixels) and the host's semantic
+palette. Host provides visible reasons for unavailable actions; the
+existing GoreeUnavailableAction remains available for explanatory-only
+interaction. The synthetic ActionFixture uses a compact wrapping toolbar,
+native menu, scoped shortcut, local review membership and polite settlement
+announcement. It uses the existing neutral light/dark colors, not a new
+product palette. Planned sync is explicitly disconnected.
+
+### Local verification and remediation
+
+Exact Qt 6.12.0, PySide6 Essentials and shiboken from the existing reviewed
+test environment: 10/10 native tests (7 action tests plus 3 inherited
+availability tests). Coverage: native pointer, keyboard, menu and shortcut,
+accessible label, busy lock, advisory cancellation, truthful completed
+outcome after cancellation, stale and invalid settlement, planned/unknown
+actions, disposal and compact enlarged button text. The full repository
+source/contract suite on this independent parent branch passed 368/368.
+Six final native software/offscreen screenshots were inspected at 680px
+light, 360px dark, and 300px light with the primary action font enlarged
+to 24 points, each in ready and completed states. These are fixture
+captures, not actual device screenshots. The first compact Flow revision
+had a self-width binding, and the first capture used square Basic buttons
+and a palette that did not actually render dark. Corrected the layout fill
+binding, reused rounded geometry, applied the reference palette explicitly
+and eliminated palette binding loops; reran native tests and inspected all
+six corrected captures. Also avoided a duplicate QQuickStyle setup warning
+in shared test discovery.
+
+Remaining: exact successor hosted CI, full native visual design and human
+acceptance, actual Wayland/X11/input/scaling/assistive-technology testing,
+Qt packaging/license qualification, native command palette, shared history
+parity, actual consumer migration. This source-only candidate is not a
+Stable SDK, production installation or released platform. Rollback is revert
+of these new source files and their documentation; parent availability
+adapter and web Stable remain unaffected.
