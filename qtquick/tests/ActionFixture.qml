@@ -12,6 +12,8 @@ ApplicationWindow {
     title: "Action workspace · native reference"
     // Reference-only neutral palette, copied from src/tokens.css.
     property bool darkAppearance: false
+    property bool reducedMotion: true
+    property bool presentationActive: true
     color: darkAppearance ? "#121212" : "#F7F7F7"
     palette.window: color
     palette.windowText: darkAppearance ? "#F4F4F4" : "#202020"
@@ -110,7 +112,10 @@ ApplicationWindow {
         actionCoordinator.refresh()
         feedback = selected ? "Selection ready." : "Select the sample document."
     }
-    onReviewedChanged: actionCoordinator.refresh()
+    onReviewedChanged: {
+        actionCoordinator.refresh()
+        if (reviewFlow) reviewFlow.reveal()
+    }
     onHideReopenChanged: { selectionRevision++; actionCoordinator.refresh() }
     function request(surface) { return actionCoordinator.invoke("review.mark", surface) }
     function cancelCurrent() { return pendingOperation ? actionCoordinator.cancel(pendingOperation.id, pendingOperation.token) : false }
@@ -132,6 +137,15 @@ ApplicationWindow {
     function invalidCompletion() { return actionCoordinator.finish("review.mark", token, "invalid") }
     function closeCoordinator() { actionCoordinator.dispose(); pendingOperation = null; history.dispose(); historySnapshot = history.snapshot() }
 
+    GoreeFlow {
+        id: reviewFlow
+        objectName: "reviewFlow"
+        targetItem: reviewStatus
+        reducedMotion: window.reducedMotion
+        motionAllowed: window.visible && window.presentationActive && !commandPalette.opened && !moreMenu.opened
+    }
+    function disposeFlow() { reviewFlow.dispose() }
+    function restartFlow() { return reviewFlow.reveal() }
     Shortcut {
         sequence: "Ctrl+Shift+Return"
         enabled: !moreMenu.opened && !commandPalette.opened && markButton.actionState === "enabled"
@@ -209,7 +223,9 @@ ApplicationWindow {
                 Layout.fillWidth: true
             }
             Label {
+                id: reviewStatus
                 objectName: "reviewStatus"
+                transform: reviewFlow.translation
                 text: window.reviewed ? "Reviewed" : "Needs review"
                 Layout.fillWidth: true
             }
@@ -324,6 +340,13 @@ ApplicationWindow {
                 text: "Cross-device review sync is not connected."
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
+            }
+            CheckBox {
+                objectName: "reduceMotion"
+                text: "Reduce optional motion"
+                checked: window.reducedMotion
+                onToggled: window.reducedMotion = checked
+                Layout.fillWidth: true
             }
             Label {
                 id: feedbackLabel
