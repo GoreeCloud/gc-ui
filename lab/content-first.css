@@ -36,3 +36,14 @@
 @media (forced-colors:active) {
   #files .cf-row[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; border-inline-start-color:Highlight; }
 }
+
+.cf-title-row {justify-content:space-between; flex-wrap:wrap; gap:var(--gc-space-3);}
+.cf-favorites-filter {display:flex; align-items:center; gap:var(--gc-space-2); min-block-size:var(--gc-touch-min); margin-block-end:var(--gc-space-2); cursor:pointer;}
+.cf-favorites-filter input {inline-size:20px; block-size:20px; accent-color:var(--gc-brand);}
+.cf-actions {display:flex; flex-wrap:wrap; gap:var(--gc-space-2); margin-block-end:var(--gc-space-3);}
+.cf-actions .gc-button {white-space:normal; min-block-size:var(--gc-touch-min);}
+#file-favorite[aria-pressed="true"] {background:var(--gc-brand-container); color:var(--gc-on-brand-container);}
+#file-command-dialog .gc-command__item {flex-wrap:wrap; overflow-wrap:anywhere;}
+#file-action-status {overflow-wrap:anywhere;}
+@media(max-width:600px) { #file-commands .gc-kbd {display:none;} }
+@media(forced-colors:active) {#file-favorite[aria-pressed="true"] {outline:2px solid Highlight; outline-offset:-2px;}}

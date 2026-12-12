@@ -44,3 +44,14 @@
 /* Keep the five local commands reachable at enlarged text. */
 #action-menu {max-block-size:min(80dvh,640px);}
 #action-menu .gc-menu__item {overflow-wrap:anywhere; white-space:normal;}
+
+.aw-short-label {display:none;}
+@media(max-width:900px) {
+ .aw-tools .aw-wide-label {display:none;}
+ .aw-tools .aw-short-label {display:inline;}
+ .aw-tools .gc-button {padding-inline:var(--gc-space-3);}
+}
+@media(max-width:600px) {
+ .aw-shortcut {display:none;}
+ .aw-tools {gap:var(--gc-space-1);}
+}

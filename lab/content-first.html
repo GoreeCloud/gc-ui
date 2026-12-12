@@ -17,16 +17,17 @@
   <label class="cf-appearance" for="appearance"><span class="gc-label">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main class="cf-main">
-  <header class="cf-title-row"><div><h1 class="gc-title">Files</h1><p class="gc-support">Local samples · No storage connection</p></div></header>
+  <header class="cf-title-row"><div><h1 class="gc-title">Files</h1><p class="gc-support">Local samples · No storage connection</p></div><button id="file-commands" class="gc-button gc-button--outline" type="button">Commands <span class="gc-kbd">Ctrl K</span></button></header>
   <div class="gc-content-workspace cf-workspace">
     <section class="gc-content-pane cf-browse" aria-labelledby="files-heading">
       <div class="cf-section-head"><h2 class="gc-heading" id="files-heading">Browse</h2><p class="gc-support" role="status" id="result-count"></p></div>
       <label class="cf-search"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="cf-sr">Filter sample files</span><input type="search" class="gc-input" id="filter" placeholder="Filter files" autocomplete="off" aria-controls="files"></label>
+      <label class="cf-favorites-filter"><input id="favorites-only" type="checkbox"> Favorites only</label>
       <ul class="gc-content-list" id="files">
-      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Family photos" data-kind="Folder" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span class="cf-row-text"><strong>Family photos</strong><span class="gc-support">Folder · 4 sample items</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
-      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Travel notes.md" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="cf-row-text"><strong>Travel notes.md</strong><span class="gc-support">Markdown document · 3 sections</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
-      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Recipe index.md" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="cf-row-text"><strong>Recipe index.md</strong><span class="gc-support">Markdown document · 3 recipes</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
-      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Reading list.md" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="cf-row-text"><strong>Reading list.md</strong><span class="gc-support">Markdown document · 3 books</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
+      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Family photos" data-file-id="photos" data-kind="Folder" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span class="cf-row-text"><strong>Family photos</strong><span class="gc-support">Folder · 4 sample items</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
+      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Travel notes.md" data-file-id="travel" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="cf-row-text"><strong>Travel notes.md</strong><span class="gc-support">Markdown document · 3 sections</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
+      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Recipe index.md" data-file-id="recipes" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="cf-row-text"><strong>Recipe index.md</strong><span class="gc-support">Markdown document · 3 recipes</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
+      <li><button type="button" class="gc-button gc-button--quiet cf-row" data-file="Reading list.md" data-file-id="reading" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="cf-row-text"><strong>Reading list.md</strong><span class="gc-support">Markdown document · 3 books</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
       </ul>
       <p id="empty-results" class="gc-support cf-empty" hidden>No matching files. Change your filter.</p>
     </section>
@@ -34,6 +35,12 @@
       <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2></div>
       <p id="selected-file" class="gc-section-title" aria-live="polite">Select a sample file</p>
       <p class="gc-support" id="selected-kind">No file selected.</p>
+      <div class="cf-actions" role="group" aria-label="File actions">
+        <button id="file-favorite" class="gc-button gc-button--outline" type="button" data-gc-action="files.favorite" aria-pressed="false"><span data-file-action-label></span></button>
+        <button id="file-undo" class="gc-button gc-button--quiet" type="button" data-gc-action="files.undo" aria-keyshortcuts="Control+Z Meta+Z"><span data-file-action-label></span></button>
+        <button id="file-redo" class="gc-button gc-button--quiet" type="button" data-gc-action="files.redo" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"><span data-file-action-label></span></button>
+      </div>
+      <p id="file-action-status" class="gc-support" role="status">Favorites are local to this session.</p>
       <article class="cf-document gc-readable" id="document-preview" aria-labelledby="preview-title" hidden>
         <h3 class="gc-heading" id="preview-title"></h3>
         <p id="preview-text"></p>
@@ -42,5 +49,13 @@
   </div>
   <p class="gc-support"><a href="./review-workspace.html">Open the integrated review workspace</a></p>
 </main>
+<dialog id="file-command-dialog" class="gc-command" aria-labelledby="file-command-title">
+  <div class="gc-command__header"><h2 class="gc-heading" id="file-command-title">File commands</h2><button id="file-command-close" class="gc-button gc-button--quiet" type="button">Close</button></div>
+  <label for="file-command-search" class="gc-label">Find an action</label><input id="file-command-search" class="gc-input gc-command__search" type="search" autocomplete="off" placeholder="Search commands">
+  <p data-gc-command-status role="status"></p>
+  <ul id="file-command-list" class="gc-command__list"></ul>
+  <p data-gc-command-empty hidden>No matching commands.</p>
+  <div class="gc-command__footer"><span>↑ ↓ Navigate</span><span>Enter Select</span></div>
+</dialog>
 </body>
 </html>

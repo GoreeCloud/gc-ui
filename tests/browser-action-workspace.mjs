@@ -123,7 +123,49 @@ try{
    assert.equal(await redo.getAttribute("aria-disabled"),"true");
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-history.png"),fullPage:true});
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
-   console.log("PASS",engine,name,"toolbar/menu/palette, selection, availability, cancellation, geometry");
+   console.log("PASS",engine,name,"review toolbar/menu/palette, selection, availability, cancellation, geometry");
+   // A separate existing workspace consumes the same source-only infrastructure.
+   assert.equal((await page.goto(base+"/lab/content-first.html")).status(),200);
+   await page.locator("#file-favorite").waitFor();
+   await page.locator("#appearance").selectOption(colorScheme);
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const favorite=page.locator("#file-favorite"),fileUndo=page.locator("#file-undo"),fileRedo=page.locator("#file-redo");
+   const fileDialog=page.locator("#file-command-dialog"),only=page.locator("#favorites-only");
+   assert.equal(await page.locator("#selected-file").textContent(),"Travel notes.md");
+   assert.equal(await favorite.getAttribute("aria-pressed"),"false");
+   assert.equal(await fileUndo.getAttribute("aria-disabled"),"true");
+   await favorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");
+   await page.locator('[data-file-id="recipes"]').click();
+   assert.equal(await favorite.getAttribute("aria-pressed"),"false");
+   await page.locator("#file-commands").click();
+   await page.locator("#file-command-search").fill("toggle");
+   assert.ok(await fileDialog.getByRole("button",{name:"Toggle favorite Ready"}).isVisible());
+   if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-files-palette.png"),fullPage:true});
+   await page.keyboard.press("Enter");await fileDialog.waitFor({state:"hidden"});
+   assert.equal(await favorite.getAttribute("aria-pressed"),"true");
+   await only.check();
+   assert.equal(await page.locator("#result-count").textContent(),"2 sample files");
+   if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-files-favorites.png"),fullPage:true});
+   await page.locator('[data-file-id="travel"]').click();
+   await fileUndo.click();
+   assert.equal(await page.locator("#result-count").textContent(),"1 sample file");
+   assert.equal(await page.locator("#selected-file").textContent(),"Travel notes.md");
+   await only.focus();await page.keyboard.press("Control+Shift+z");
+   await page.waitForFunction(()=>document.querySelector("#result-count").textContent==="2 sample files");
+   await page.locator('[data-file-id="recipes"]').click();
+   await favorite.click();assert.equal(await page.locator("#selected-file").textContent(),"Select a sample file");
+   assert.equal(await favorite.getAttribute("aria-disabled"),"true");
+   await page.locator("#filter").fill("travel");
+   await page.keyboard.press("Control+z");
+   assert.equal(await fileRedo.getAttribute("aria-disabled"),"true");
+   await page.locator("#filter").fill("");
+   await fileUndo.click();
+   assert.equal(await page.locator("#result-count").textContent(),"2 sample files");
+   assert.equal(await page.locator("#selected-file").textContent(),"Select a sample file");
+   await only.uncheck();assert.equal(await page.locator("#result-count").textContent(),"4 sample files");
+   assert.ok(await noOverflow(),name+" file workspace overflow");assert.deepEqual(errors,[]);
+   if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-files-restored.png"),fullPage:true});
+   console.log("PASS",engine,name,"file favorites, filter, palette, history, focus and geometry");
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

@@ -1,3 +1,7 @@
+import {createActionRegistry} from "./action-registry.js";
+import {createActionSurfaceAdapter,bindActionShortcuts} from "./action-surfaces.js";
+import {createMembershipHistory} from "./action-history.js";
+import {initCommandPalette} from "../src/commands.js";
 // Lab-only synthetic content. Never connected to a file or storage service.
 const samples = new Map([
   [
@@ -35,6 +39,73 @@ const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
 let selected = null;
+const byId = id => document.getElementById(id);
+const favoritesOnly=byId("favorites-only");
+const history=createMembershipHistory({ids:rows.map(row=>row.querySelector("button").dataset.fileId)});
+const selectedId=()=>selected?.querySelector("button").dataset.fileId ?? null;
+const favoriteStatus=text=>{byId("file-action-status").textContent=text;};
+const shared=["toolbar","palette","shortcut"];
+const registry=createActionRegistry({
+ actions:[
+  {id:"files.favorite",label:"Toggle favorite",keywords:"star bookmark",surfaces:["toolbar","palette"],run(){
+   const id=selectedId(),before=history.snapshot();
+   if(!id)throw Error("No selected file");
+   const member=!before.members.includes(id);
+   const result=history.apply({ids:[id],member,label:member?"Add favorite":"Remove favorite",expectedRevision:before.revision});
+   if(result.status!=="changed")throw Error("No change");
+   favoriteStatus(member?"Added to favorites.":"Removed from favorites.");
+  }},
+  {id:"files.undo",label:"Undo",keywords:"undo favorite",surfaces:shared,run(){
+   const before=history.snapshot();
+   if(history.undo(before.revision).status!=="changed")throw Error("Nothing to undo");
+   favoriteStatus("Undid: "+before.undoLabel+".");
+  }},
+  {id:"files.redo",label:"Redo",keywords:"redo favorite",surfaces:shared,run(){
+   const before=history.snapshot();
+   if(history.redo(before.revision).status!=="changed")throw Error("Nothing to redo");
+   favoriteStatus("Redid: "+before.redoLabel+".");
+  }}
+ ],
+ availability(id){
+  const before=history.snapshot();
+  if(id==="files.favorite")return selectedId()?"enabled":"disabled";
+  if(id==="files.undo")return before.canUndo?"enabled":"disabled";
+  return before.canRedo?"enabled":"disabled";
+ }
+});
+const adapter=createActionSurfaceAdapter(registry,{onChange:renderFavorites});
+const paletteButtons=[];
+for(const action of registry.list({surface:"palette"})){
+ const li=document.createElement("li"),button=document.createElement("button"),label=document.createElement("span"),detail=document.createElement("span");
+ button.type="button";button.className="gc-command__item";button.dataset.gcCommand=action.id;button.dataset.gcKeywords=action.keywords;
+ detail.className="gc-command__meta";button.append(label,detail);li.append(button);byId("file-command-list").append(li);
+ paletteButtons.push({id:action.id,button,label,detail});
+}
+const toolbarButtons=Array.from(document.querySelectorAll(".cf-actions [data-gc-action]"),button=>({id:button.dataset.gcAction,button,label:button.querySelector("[data-file-action-label]")}));
+const dialog=byId("file-command-dialog");
+const palette=initCommandPalette(dialog,{trigger:byId("file-commands"),onSelect:adapter.handler("palette","data-gc-command")});
+byId("file-command-close").addEventListener("click",()=>palette.close());
+for(const {id,button} of toolbarButtons)button.addEventListener("click",async()=>{
+ if(button.getAttribute("aria-disabled")==="true")return;
+ try{const result=await adapter.invoke(id,{surface:"toolbar"});if(result.status!=="completed")favoriteStatus("Action unavailable. Select a file or try again.");}
+ catch{favoriteStatus("Action could not be completed.");}
+});
+const shortcuts=bindActionShortcuts(document.querySelector(".cf-workspace"),adapter,{
+ bindings:[{id:"files.undo",key:"Z"},{id:"files.redo",key:"Z",shift:true}],
+ isActive:()=>!dialog.open,
+ onOutcome(result,id){if(result.status!=="completed")favoriteStatus(id==="files.undo"?"Nothing to undo.":"Nothing to redo.");}
+});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();history.dispose();}});
+function renderFavorites(){
+ updateFilter();
+ const members=history.snapshot().members;
+ byId("file-favorite").setAttribute("aria-pressed",String(members.includes(selectedId())));
+ const stateText={enabled:"Ready",disabled:"Unavailable"};
+ adapter.project("toolbar",toolbarButtons,{stateText});
+ adapter.project("palette",paletteButtons,{stateText});
+ palette.refresh();
+}
+
 appearance.addEventListener("change", () => {
   if (["light", "dark"].includes(appearance.value)) document.documentElement.dataset.gcTheme = appearance.value;
 });
@@ -52,17 +123,26 @@ function select(row) {
 function updateFilter() {
   const query = filter.value.trim().toLocaleLowerCase();
   let visible = 0;
+  const members=history.snapshot().members;
   for (const row of rows) {
     const button = row.querySelector("button");
-    row.hidden = !(`${button.dataset.file} ${button.dataset.kind}`.toLocaleLowerCase().includes(query));
+    row.hidden = !(`${button.dataset.file} ${button.dataset.kind}`.toLocaleLowerCase().includes(query)) || (favoritesOnly.checked && !members.includes(button.dataset.fileId));
+    const text=button.querySelector(".cf-row-text");
+    let mark=text.querySelector("[data-favorite-state]");
+    if(!mark){mark=document.createElement("span");mark.dataset.favoriteState="";mark.className="gc-support";text.append(mark);}
+    mark.textContent=members.includes(button.dataset.fileId)?"Favorite":"";mark.hidden=!members.includes(button.dataset.fileId);
     if (!row.hidden) visible++;
   }
   count.textContent = `${visible} sample file${visible === 1 ? "" : "s"}`;
   document.querySelector("#empty-results").hidden = visible !== 0;
+  byId("empty-results").textContent=favoritesOnly.checked?"No matching favorites. Turn off Favorites only to browse all files.":"No matching files. Change your filter.";
   // Never leave the preview implying that a filtered-out item remains selected.
-  if (selected?.hidden) select(null);
+  if (selected?.hidden) {if(selected.contains(document.activeElement))favoritesOnly.focus();select(null);}
 }
-filter.addEventListener("input", updateFilter);
-for (const row of rows) row.querySelector("button").addEventListener("click", () => select(row));
+filter.addEventListener("input", renderFavorites);
+favoritesOnly.addEventListener("change",renderFavorites);
+for (const row of rows) row.querySelector("button").addEventListener("click", () => {select(row);renderFavorites();});
 updateFilter();
 select(rows.find(row => !row.hidden && row.querySelector("button").dataset.file === "Travel notes.md") ?? null);
+
+renderFavorites();
