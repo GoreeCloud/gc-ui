@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/components.css">
 <link rel="stylesheet" href="./content-first.css">
+<link rel="stylesheet" href="./action-trail.css">
 <script type="module" src="./content-first.js"></script>
 </head>
 <body class="gc-app gc-content-first">
@@ -75,6 +76,11 @@
         <p class="gc-support" id="file-lens-empty" hidden>No suggested actions. Select a file to explore available actions.</p>
       </section>
       <p id="file-action-status" class="gc-support" role="status">Favorites are local to this session.</p>
+      <section class="gc-action-trail" aria-labelledby="file-trail-heading">
+        <h3 id="file-trail-heading" class="gc-heading">Action Trail</h3>
+        <p id="file-trail-previous" class="gc-support"></p>
+        <p id="file-trail-next" class="gc-support" hidden></p>
+      </section>
     </section>
   </div>
   <p class="gc-support"><a href="./review-workspace.html">Open the integrated review workspace</a></p>

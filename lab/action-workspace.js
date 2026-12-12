@@ -1,3 +1,4 @@
+import {renderActionTrail} from "./action-trail.js";
 import {createPulseDeadline} from "./pulse-deadline.js";
 import {createPulse} from "./pulse.js";
 import {createTaskProgress,readTextStream} from "../src/feedback.js";
@@ -152,7 +153,7 @@ window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;re
 function render(){
  if(disposed)return;
  const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);
- byId("history-status").textContent=snapshot.undoLabel?"Last change: "+snapshot.undoLabel:snapshot.redoLabel?"Ready to redo: "+snapshot.redoLabel:"No review changes yet";
+ renderActionTrail({previous:byId("history-status"),next:byId("history-redo")},snapshot);
  for(const [id,{input,state}] of controls){
   input.checked=selected.has(id);state.dataset.reviewed=String(reviewed.has(id));state.textContent=reviewed.has(id)?"Reviewed":"Needs review";
  }

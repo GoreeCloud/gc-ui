@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Action workspace — GoreeCloud UI</title>
 <link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./action-workspace.css">
+<link rel="stylesheet" href="./action-trail.css">
 <script type="module" src="./action-workspace.js"></script>
 </head>
 <body class="gc-app gc-content-first">
@@ -40,7 +41,11 @@
 <p id="pulse-status" class="gc-support"></p>
 <button id="cancel-refresh" class="gc-button gc-button--quiet" type="button" hidden>Cancel refresh</button>
 </section>
-<p id="history-status" class="gc-support aw-history"></p>
+<section class="gc-action-trail" aria-labelledby="trail-heading">
+<h2 id="trail-heading" class="gc-heading">Action Trail</h2>
+<p id="history-status" class="gc-support"></p>
+<p id="history-redo" class="gc-support" hidden></p>
+</section>
 </section>
 <footer class="aw-footer gc-support"><span>Reference data · no external delivery or storage</span><span>Cross-device review sync — planned, not connected</span></footer>
 </main>

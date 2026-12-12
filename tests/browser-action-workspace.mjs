@@ -32,6 +32,8 @@ const pulseShots=process.env.GC_PULSE_SCREENSHOTS;
 if(pulseShots)await mkdir(pulseShots,{recursive:true});
 const inspectorShots=process.env.GC_INSPECTOR_SCREENSHOTS;
 if(inspectorShots)await mkdir(inspectorShots,{recursive:true});
+const trailShots=process.env.GC_TRAIL_SCREENSHOTS;
+if(trailShots)await mkdir(trailShots,{recursive:true});
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -45,6 +47,9 @@ try{
    page.on("pageerror",e=>errors.push(e.message));
    assert.equal((await page.goto(base+"/lab/action-workspace.html")).status(),200);
    await page.locator("#row-navigation").waitFor();
+   const trailPrevious=page.locator("#history-status"),trailNext=page.locator("#history-redo");
+   assert.equal(await trailPrevious.textContent(),"No previous change");
+   assert.equal(await trailNext.isVisible(),false);
    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
    const noOverflow=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
    assert.ok(await noOverflow(),name+" document overflow");
@@ -118,6 +123,10 @@ try{
    await undo.click();
    await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="3 of 5 reviewed");
    assert.equal(await redo.getAttribute("aria-disabled"),"false");
+   assert.equal(await trailPrevious.textContent(),"Last change: Mark reviewed");
+   assert.equal(await trailNext.textContent(),"Next redo: Mark reviewed");
+   assert.ok(await trailNext.isVisible());
+   if(trailShots){await trailNext.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(trailShots,engine+"-"+name+"-review-both.png"),fullPage:true,animations:"disabled"});}
    await page.locator("#row-native").focus();await page.keyboard.press("Control+Shift+z");
    await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="4 of 5 reviewed");
    await page.locator("#row-native").focus();await page.keyboard.press("Control+z");
@@ -134,6 +143,7 @@ try{
    await page.locator("#row-privacy").check();await mark.click();
    await page.waitForFunction(()=>document.querySelector("#review-count").textContent==="4 of 5 reviewed");
    assert.equal(await redo.getAttribute("aria-disabled"),"true");
+   assert.equal(await trailNext.textContent(),"");assert.equal(await trailNext.isVisible(),false);
    if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-history.png"),fullPage:true});
    assert.ok(await noOverflow());assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"review toolbar/menu/palette, selection, availability, cancellation, geometry");
@@ -191,10 +201,14 @@ try{
    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
    const favorite=page.locator("#file-favorite"),fileUndo=page.locator("#file-undo"),fileRedo=page.locator("#file-redo");
    const fileDialog=page.locator("#file-command-dialog"),only=page.locator("#favorites-only");
+   const fileTrailPrevious=page.locator("#file-trail-previous"),fileTrailNext=page.locator("#file-trail-next");
+   assert.equal(await fileTrailPrevious.textContent(),"No previous change");
+   assert.equal(await fileTrailNext.isVisible(),false);
    assert.equal(await page.locator("#selected-file").textContent(),"Travel notes.md");
    assert.equal(await favorite.getAttribute("aria-pressed"),"false");
    assert.equal(await fileUndo.getAttribute("aria-disabled"),"true");
    await favorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");
+   assert.equal(await fileTrailPrevious.textContent(),"Last change: Add favorite");
    await page.locator('[data-file-id="recipes"]').click();
    assert.equal(await favorite.getAttribute("aria-pressed"),"false");
    await page.locator("#file-commands").click();
@@ -240,7 +254,14 @@ try{
    await lensFavorite.click();assert.equal(await favorite.getAttribute("aria-pressed"),"true");assert.ok(await lensUndo.isVisible());assert.equal(await lensFavorite.textContent(),"Remove from favorites");
    await page.locator('[data-file-id="recipes"]').click();
    await lensUndo.click();assert.equal(await favorite.getAttribute("aria-pressed"),"false");assert.ok(await lensRedo.isVisible());
+   assert.equal(await fileTrailPrevious.textContent(),"No previous change");
+   assert.equal(await fileTrailNext.textContent(),"Next redo: Add favorite");
+   assert.ok(await fileTrailNext.isVisible());
+   if(trailShots){await fileTrailNext.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(trailShots,engine+"-"+name+"-files-redo.png"),fullPage:true,animations:"disabled"});}
    await lensRedo.click();await only.check();
+   assert.equal(await fileTrailPrevious.textContent(),"Last change: Add favorite");
+   assert.equal(await fileTrailNext.textContent(),"");assert.equal(await fileTrailNext.isVisible(),false);
+   if(trailShots){await fileTrailPrevious.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(trailShots,engine+"-"+name+"-files-undo.png"),fullPage:true,animations:"disabled"});}
    assert.equal(await page.locator("#result-count").textContent(),"1 sample file");
    assert.equal(await page.locator("#selected-file").textContent(),"Select a sample file");
    assert.ok(!(await lensFavorite.isVisible()));assert.ok(await lensUndo.isVisible());

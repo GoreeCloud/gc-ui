@@ -1,3 +1,4 @@
+import {renderActionTrail} from "./action-trail.js";
 import {initInspector} from "./inspector.js";
 import {createContinuum} from "./continuum.js";
 import {initWorkspaceSplit} from "./workspace-split.js";
@@ -189,6 +190,7 @@ function renderFavorites(){
  palette.refresh();
  renderLens();
  renderInspector();
+ renderActionTrail({previous:byId("file-trail-previous"),next:byId("file-trail-next")},history.snapshot());
 }
 
 appearance.addEventListener("change", () => {
