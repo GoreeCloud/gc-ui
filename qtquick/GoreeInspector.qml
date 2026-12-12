@@ -24,8 +24,9 @@ ColumnLayout {
         text: root.expanded ? qsTr("Hide inspector") : qsTr("Inspector")
         Accessible.name: text
         Accessible.description: root.expanded ? qsTr("Item properties expanded") : qsTr("Item properties collapsed")
-        Layout.alignment: Qt.AlignTrailing
-        Layout.maximumWidth: root.width
+        Layout.alignment: Qt.AlignLeading
+        Layout.minimumWidth: 44
+        Layout.preferredWidth: implicitWidth
         implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
         contentItem: Text {
             text: toggle.text
@@ -89,7 +90,8 @@ ColumnLayout {
             id: closeButton
             objectName: "inspectorClose"
             text: qsTr("Close inspector")
-            Layout.maximumWidth: root.width
+            Layout.minimumWidth: 44
+            Layout.preferredWidth: implicitWidth
             implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
             contentItem: Text {
                 text: closeButton.text

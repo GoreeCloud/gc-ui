@@ -92,6 +92,11 @@ class NativeContinuumTests(unittest.TestCase):
     def status(self): return self.item("layoutStatus").property("text")
     def ratio(self): return self.item("split").property("ratio")
     def click(self,index):
+        if not self.window.property("layoutPreferencesOpen"):
+            toggle=self.item("layoutToggle")
+            toggle.forceActiveFocus()
+            QTest.keyClick(self.window,Qt.Key.Key_Space)
+            QTest.qWait(30)
         control=self.window.layoutControl(index)
         if hasattr(control,"toVariant"):control=control.toVariant()
         self.assertIsNotNone(control)

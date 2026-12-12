@@ -32,6 +32,11 @@ ApplicationWindow {
     }
     onClosing: membership.dispose()
     property var layoutStore: null
+    property bool layoutPreferencesOpen: false
+    function closeLayoutPreferences() {
+        layoutToggle.forceActiveFocus()
+        layoutPreferencesOpen = false
+    }
     function saveLayout() { continuum.save() }
     function layoutControl(index) { return continuum.controlAt(index) }
     function forgetLayout() { continuum.forget() }
@@ -52,30 +57,69 @@ ApplicationWindow {
     function fileAt(index) { return files.itemAt(index) }
     ScrollView {
         id: scroll
+        objectName: "workspaceScroll"
         anchors.fill: parent
         anchors.margins: 20
         contentWidth: availableWidth
         Column {
             width: scroll.availableWidth
             spacing: 12
-            Label {
+            RowLayout {
                 width: parent.width
-                text: "Files"
-                font.pixelSize: 28
-                font.bold: true
+                spacing: 8
+                layoutDirection: window.rtl ? Qt.RightToLeft : Qt.LeftToRight
+                Label {
+                    text: "Files"
+                    font.pixelSize: 28
+                    font.bold: true
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Button {
+                    id: layoutToggle
+                    objectName: "layoutToggle"
+                    text: window.layoutPreferencesOpen ? "Hide layout" : "Layout"
+                    Accessible.name: window.layoutPreferencesOpen ? "Hide layout preferences" : "Layout preferences"
+                    Accessible.description: (window.layoutPreferencesOpen ? "Expanded. " : "Collapsed. ") + continuum.statusText
+                    Layout.maximumWidth: Math.max(44,parent.width*0.6)
+                    implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                    contentItem: Text {
+                        text: layoutToggle.text
+                        font: layoutToggle.font
+                        color: layoutToggle.palette.buttonText
+                        wrapMode: Text.Wrap
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle {
+                        radius: 12
+                        color: layoutToggle.down || layoutToggle.hovered ? layoutToggle.palette.midlight : "transparent"
+                        border.width: layoutToggle.visualFocus ? 2 : 1
+                        border.color: layoutToggle.visualFocus ? layoutToggle.palette.highlight : layoutToggle.palette.mid
+                    }
+                    onClicked: window.layoutPreferencesOpen ? window.closeLayoutPreferences() : window.layoutPreferencesOpen = true
+                }
             }
             Label {
                 width: parent.width
                 text: "Local samples · No file-service connection"
                 wrapMode: Text.Wrap
             }
-            GoreeContinuum {
-                id: continuum
-                objectName: "continuum"
+            Column {
+                objectName: "layoutPreferences"
                 width: parent.width
-                workspace: split
-                store: window.layoutStore
-                rightToLeft: window.rtl
+                visible: window.layoutPreferencesOpen
+                spacing: 8
+                Keys.onEscapePressed: event => { window.closeLayoutPreferences(); event.accepted = true }
+                GoreeContinuum {
+                    id: continuum
+                    objectName: "continuum"
+                    width: parent.width
+                    workspace: split
+                    store: window.layoutStore
+                    rightToLeft: window.rtl
+                }
+                Rectangle { width: parent.width; height: 1; color: window.palette.mid }
             }
             GoreeWorkspaceSplit {
                 id: split
@@ -173,7 +217,7 @@ ApplicationWindow {
                         layoutDirection: window.rtl ? Qt.RightToLeft : Qt.LeftToRight
                         component SampleAction: Button {
                             id: action
-                            width: Math.min(parent.width,implicitWidth)
+                            width: Math.min(parent.width,Math.max(44,implicitWidth))
                             implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
                             contentItem: Text {
                                 text: action.text
@@ -205,13 +249,6 @@ ApplicationWindow {
                             onClicked: window.undoFavorite()
                         }
                     }
-                    GoreeInspector {
-                        objectName: "inspector"
-                        Layout.fillWidth: true
-                        sample: window.hasSelection ? {name:window.names[window.selection],
-                            kind:"Markdown document",body:window.contents[window.selection],
-                            favorite:window.isFavorite} : null
-                    }
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 1
@@ -219,10 +256,20 @@ ApplicationWindow {
                     }
                     Label {
                         objectName: "previewText"
+                        font.pixelSize: 16
+                        lineHeight: 1.35
+                        visible: window.hasSelection
                         text: window.hasSelection ? window.contents[window.selection] : ""
                         wrapMode: Text.Wrap
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
+                    }
+                    GoreeInspector {
+                        objectName: "inspector"
+                        Layout.fillWidth: true
+                        sample: window.hasSelection ? {name:window.names[window.selection],
+                            kind:"Markdown document",body:window.contents[window.selection],
+                            favorite:window.isFavorite} : null
                     }
                 }
             }
