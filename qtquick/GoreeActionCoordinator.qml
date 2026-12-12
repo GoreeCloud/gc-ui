@@ -17,7 +17,7 @@ QtObject {
     }
     function descriptor(id, surface) {
         if (typeof id !== "string" || !/^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/.test(id)
-                || id.length > 80 || !["toolbar","menu","shortcut","palette","bulk"].includes(surface)
+                || id.length > 80 || !["toolbar","menu","shortcut","palette","bulk","lens"].includes(surface)
                 || !Array.isArray(definitions) || definitions.length > 256)
             return null
         let found = null

@@ -298,6 +298,62 @@ class ActionCoordinatorTests(unittest.TestCase):
         self.assertTrue(self.window.findChild(QObject,"undoButton").property("enabled"))
         self.assertFalse(variant(self.window.completeCurrent("completed")))
 
+    def lens_ids(self):
+        QTest.qWait(50)
+        return [x["id"] for x in variant(self.window.lensItems())]
+
+    def test_lens_context_and_focus_recovery(self):
+        self.window.setHeight(850)
+        self.assertEqual(self.lens_ids(),[])
+        self.window.setProperty("selected",True)
+        self.assertEqual(self.lens_ids(),["review.mark"])
+        mark=variant(self.window.lensButton("review.mark"))
+        self.assertTrue(mark.property("visible"))
+        self.assertIn("selected document",QAccessible.queryAccessibleInterface(mark).text(QAccessible.Text.Description))
+        mark.forceActiveFocus()
+        QTest.keyClick(self.window,Qt.Key.Key_Space)
+        self.assertEqual(self.lens_ids(),["review.reopen","review.undo"])
+        self.assertTrue(self.window.property("reviewed"))
+        self.assertTrue(self.window.findChild(QObject,"commandsButton").property("activeFocus"))
+        self.window.setProperty("selected",False)
+        self.assertEqual(self.lens_ids(),["review.undo"])
+        self.click(variant(self.window.lensButton("review.undo")))
+        self.assertEqual(self.lens_ids(),["review.redo"])
+        self.assertFalse(self.window.property("reviewed"))
+
+    def test_lens_rejects_stale_and_forged_projection(self):
+        self.window.setProperty("selected",True)
+        self.assertEqual(self.lens_ids(),["review.mark"])
+        self.window.saveLens()
+        self.assertEqual(variant(self.window.forgeLens("review.mark"))["status"],"unavailable")
+        self.window.setProperty("selected",False)
+        self.window.setProperty("selected",True)
+        self.assertEqual(variant(self.window.invokeSavedLens("review.mark"))["status"],"stale")
+        self.assertEqual(self.window.property("executions"),0)
+        self.lens_ids()
+        self.window.saveLens()
+        self.assertEqual(variant(self.window.invokeSavedLens("review.mark"))["status"],"started")
+        self.assertTrue(self.window.property("reviewed"))
+        self.assertEqual(variant(self.window.invokeSavedLens("review.mark"))["status"],"stale")
+
+    def test_lens_busy_hidden_and_cancelled_actions(self):
+        self.window.setProperty("selected",True)
+        self.window.setProperty("hold",True)
+        self.assertEqual(self.lens_ids(),["review.mark"])
+        self.window.saveLens()
+        self.assertEqual(variant(self.window.invokeSavedLens("review.mark"))["status"],"started")
+        self.assertEqual(self.lens_ids(),[])
+        self.assertEqual(variant(self.window.invokeSavedLens("review.mark"))["status"],"unavailable")
+        self.assertTrue(variant(self.window.cancelCurrent()))
+        self.assertEqual(self.lens_ids(),[])
+        self.assertTrue(variant(self.window.completeCurrent("cancelled")))
+        self.assertEqual(self.lens_ids(),["review.mark"])
+        self.window.setProperty("hold",False)
+        self.request()
+        self.assertEqual(self.lens_ids(),["review.reopen","review.undo"])
+        self.window.setProperty("hideReopen",True)
+        self.assertEqual(self.lens_ids(),["review.undo"])
+
     def test_compact_large_text_and_literal_labels(self):
         self.window.setWidth(300)
         self.window.setProperty("selected",True)

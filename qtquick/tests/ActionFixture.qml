@@ -25,6 +25,7 @@ ApplicationWindow {
     palette.highlightedText: darkAppearance ? "#121212" : "#FFFFFF"
     property bool hideReopen: false
     property bool selected: false
+    property int selectionRevision: 0
     property var history: History.createMembershipHistory({ids:["navigation"]})
     property var historySnapshot: history.snapshot()
     readonly property bool reviewed: historySnapshot.members.includes("navigation")
@@ -45,6 +46,7 @@ ApplicationWindow {
         return {first:first,stale:stale,second:second,undo:undo,noop:noop,redo:redo,third:third,bounded:bounded,invalid:invalid,old:old,disposed:h.snapshot(),frozen:Object.isFrozen(old)&&Object.isFrozen(old.members)}
     }
     function resetReviewForTest() {
+        selectionRevision++
         history.dispose()
         history = History.createMembershipHistory({ids:["navigation"]})
         historySnapshot = history.snapshot()
@@ -69,11 +71,11 @@ ApplicationWindow {
         id: actionCoordinator
         objectName: "coordinator"
         definitions: [
-            {id:"review.mark",label:"Mark reviewed",keywords:"approve complete résumé",surfaces:["toolbar","menu","shortcut","palette"]},
+            {id:"review.mark",label:"Mark reviewed",keywords:"approve complete résumé",surfaces:["toolbar","menu","shortcut","palette","lens"]},
             {id:"review.sync",label:"Sync review state",keywords:"devices cloud",surfaces:["toolbar","palette"]},
-            {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:["toolbar","menu","palette"]},
-            {id:"review.undo",label:"Undo last change",keywords:"history undo",surfaces:["toolbar","menu","palette","shortcut"]},
-            {id:"review.redo",label:"Redo last change",keywords:"history redo",surfaces:["toolbar","menu","palette","shortcut"]}
+            {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:["toolbar","menu","palette","lens"]},
+            {id:"review.undo",label:"Undo last change",keywords:"history undo",surfaces:["toolbar","menu","palette","shortcut","lens"]},
+            {id:"review.redo",label:"Redo last change",keywords:"history redo",surfaces:["toolbar","menu","palette","shortcut","lens"]}
         ]
         availability: function(id) {
             if (id === "review.sync") return "planned"
@@ -104,11 +106,12 @@ ApplicationWindow {
         }
     }
     onSelectedChanged: {
+        selectionRevision++
         actionCoordinator.refresh()
         feedback = selected ? "Selection ready." : "Select the sample document."
     }
     onReviewedChanged: actionCoordinator.refresh()
-    onHideReopenChanged: actionCoordinator.refresh()
+    onHideReopenChanged: { selectionRevision++; actionCoordinator.refresh() }
     function request(surface) { return actionCoordinator.invoke("review.mark", surface) }
     function cancelCurrent() { return pendingOperation ? actionCoordinator.cancel(pendingOperation.id, pendingOperation.token) : false }
     function settleOperation(id, requestToken, outcome) {
@@ -158,6 +161,12 @@ ApplicationWindow {
         width: Math.min(520,window.width-24)
         height: Math.min(340,window.height-24)
     }
+    property var savedLensProjection: null
+    function saveLens() { savedLensProjection = actionLens.projection }
+    function invokeSavedLens(id) { return actionLens.activate(savedLensProjection,id) }
+    function lensButton(id) { return actionLens.controlFor(id) }
+    function lensItems() { return actionLens.projection.items }
+    function forgeLens(id) { return actionLens.activate({key:actionLens.projection.key,items:actionLens.projection.items},id) }
     function openPalette() { commandPalette.open() }
     function discoverCommands(query) { return actionCoordinator.discover("palette",query) }
     ScrollView {
@@ -281,6 +290,22 @@ ApplicationWindow {
                         }
                     }
                 }
+            }
+            GoreeActionLens {
+                id: actionLens
+                objectName: "actionLens"
+                Layout.fillWidth: true
+                coordinator: actionCoordinator
+                contextKey: window.selectionRevision + ":" + window.historySnapshot.revision
+                contextKind: window.selected ? (window.reviewed ? "reviewed" : "needs-review") : "empty"
+                returnFocus: commandsButton
+                rules: [
+                    {id:"review.mark",when:c=>c.kind==="needs-review",reason:qsTr("Complete review of the selected document.")},
+                    {id:"review.reopen",when:c=>c.kind==="reviewed",reason:qsTr("Return the selected document to review.")},
+                    {id:"review.undo",when:()=>true,reason:qsTr("Reverse the last local review change."),label:qsTr("Undo")},
+                    {id:"review.redo",when:()=>true,reason:qsTr("Restore the last undone review change."),label:qsTr("Redo")}
+                ]
+                onRejected: outcome => window.feedback = outcome === "stale" ? qsTr("Context changed. Choose an action again.") : qsTr("Action unavailable. Try again.")
             }
             GoreeActionTrail {
                 objectName: "actionTrail"
