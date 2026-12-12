@@ -1,3 +1,4 @@
+import {initDisclosure} from "./disclosure.js";
 import {renderActionTrail} from "./action-trail.js";
 import {initInspector} from "./inspector.js";
 import {createContinuum} from "./continuum.js";
@@ -53,21 +54,9 @@ const layoutSave=document.querySelector("#layout-save");
 const layoutForget=document.querySelector("#layout-forget");
 const layoutMessage=text=>{layoutStatus.textContent=text;};
 const layoutToggle=document.querySelector("#layout-toggle"),layoutPanel=document.querySelector("#layout-preferences");
-function setLayoutOpen(open){
- if(!open&&layoutPanel.contains(document.activeElement))layoutToggle.focus();
- layoutPanel.hidden=!open;
+const layoutDisclosure=initDisclosure({trigger:layoutToggle,panel:layoutPanel,onChange(open){
  layoutPanel.parentElement.toggleAttribute("data-collapsed",!open);
- layoutToggle.setAttribute("aria-expanded",String(open));
-}
-function toggleLayout(){setLayoutOpen(layoutPanel.hidden);}
-function layoutKey(event){
- if(event.key==="Escape"&&!event.defaultPrevented&&!event.isComposing){
-  event.preventDefault();event.stopPropagation();setLayoutOpen(false);layoutToggle.focus();
- }
-}
-layoutToggle.addEventListener("click",toggleLayout);
-layoutPanel.addEventListener("keydown",layoutKey);
-setLayoutOpen(false);
+}});
 
 const workspaceSplit=initWorkspaceSplit({workspace:document.querySelector(".cf-workspace"),handle:document.querySelector("#split-handle"),reset:document.querySelector("#split-reset"),range:document.querySelector("#split-range"),fallback:document.querySelector("#filter"),initialRatio:savedLayout.ratio,onChange(ratio){
  layoutMessage(savedRatio===ratio?"Saved layout matches current width.":"Current layout is not saved.");
@@ -179,7 +168,7 @@ const shortcuts=bindActionShortcuts(document.querySelector(".cf-workspace"),adap
  isActive:()=>!dialog.open,
  onOutcome(result,id){if(result.status!=="completed")favoriteStatus(id==="files.undo"?"Nothing to undo.":"Nothing to redo.");}
 });
-window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();workspaceSplit.dispose();inspector.dispose();layoutToggle.removeEventListener("click",toggleLayout);layoutPanel.removeEventListener("keydown",layoutKey);}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){shortcuts.dispose();lens.dispose();history.dispose();previewFlow.dispose();workspaceSplit.dispose();inspector.dispose();layoutDisclosure.dispose();}});
 function renderFavorites(){
  updateFilter();
  const members=history.snapshot().members;

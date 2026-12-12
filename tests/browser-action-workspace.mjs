@@ -457,6 +457,13 @@ try{
 
    await toggle.focus();await page.keyboard.press("Space");
    assert.equal(await toggle.getAttribute("aria-expanded"),"true");assert.equal(await inspector.isVisible(),true);
+   // Both disclosures stay independent; Escape inside one must not dismiss the other.
+   await layoutToggle.click();
+   assert.ok(await inspector.isVisible());assert.ok(await layoutPanel.isVisible());
+   await page.locator("#layout-save").focus();await page.keyboard.press("Escape");
+   assert.ok(await inspector.isVisible());assert.equal(await layoutPanel.isVisible(),false);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"layout-toggle");
+
    await waitStablePreview();
    assert.ok(Math.abs(await previewPosition()-initialPreview)<=2,JSON.stringify({initialPreview,current:await previewPosition()}));
    assert.ok(await inspector.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector("#document-preview").getBoundingClientRect().bottom));
