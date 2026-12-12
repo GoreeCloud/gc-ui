@@ -34,6 +34,25 @@ const inspectorShots=process.env.GC_INSPECTOR_SCREENSHOTS;
 if(inspectorShots)await mkdir(inspectorShots,{recursive:true});
 const trailShots=process.env.GC_TRAIL_SCREENSHOTS;
 if(trailShots)await mkdir(trailShots,{recursive:true});
+// Dynamic root text scaling may propagate across multiple WebKit layouts.
+async function waitStableFilesLayout(page){
+ await page.waitForFunction(()=>[".cf-toolbar",".cf-title-row",".cf-browse",".cf-detail",".cf-actions","#document-preview"].every(sel=>getComputedStyle(document.querySelector(sel)).fontSize===getComputedStyle(document.documentElement).fontSize));
+ await page.evaluate(()=>new Promise((resolve,reject)=>{
+  const start=performance.now();let last=null,since=start;
+  function frame(now){
+   const selectors=["#document-preview",'[data-file-id="recipes"]'];
+   const signature=selectors.flatMap(sel=>{
+    const r=document.querySelector(sel).getBoundingClientRect();
+    return [r.left+scrollX,r.top+scrollY,r.width,r.height];
+   }).concat(document.documentElement.scrollHeight).join("|");
+   if(signature!==last){last=signature;since=now;}
+   if(now-since>=250)resolve();
+   else if(now-start>5000)reject(Error("Files geometry did not stabilize"));
+   else requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+ }));
+}
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -280,7 +299,13 @@ try{
    const preview=page.locator("#document-preview");
    const flowCount=()=>preview.evaluate(el=>el.getAnimations().filter(a=>a.id==="gc-flow-reveal").length);
    assert.equal(await flowCount(),0,"initial selection must not animate");
-   await page.locator('[data-file-id="recipes"]').click();
+   // Wait for text scaling and measured layout before pointer input, not after.
+   await waitStableFilesLayout(page);
+   const recipeRow=page.locator('[data-file-id="recipes"]');
+   await recipeRow.scrollIntoViewIfNeeded();
+   await waitStableFilesLayout(page);
+   await recipeRow.click();
+   assert.equal(await recipeRow.getAttribute("aria-pressed"),"true","pointer selection must commit");
    assert.equal(await page.locator("#preview-title").textContent(),"Recipe index");
    assert.equal(await flowCount(),0,"reduced motion must remain static");
    if(flowShots){await preview.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(flowShots,engine+"-"+name+"-flow-reduced.png"),fullPage:true});}
@@ -427,22 +452,7 @@ try{
    const inspector=page.locator("#file-inspector"),toggle=page.locator("#inspector-toggle"),closeInspector=page.locator("#inspector-close");
    assert.equal(await toggle.getAttribute("aria-expanded"),"false");assert.equal(await inspector.isVisible(),false);
    const previewPosition=()=>page.locator("#document-preview").evaluate(el=>el.getBoundingClientRect().top+scrollY);
-   // WebKit can apply a dynamic root font-size change across multiple layout passes.
-   await page.waitForFunction(()=>[".cf-toolbar",".cf-title-row",".cf-browse",".cf-detail",".cf-actions","#document-preview"].every(sel=>getComputedStyle(document.querySelector(sel)).fontSize===getComputedStyle(document.documentElement).fontSize));
-   // Require a stable measured geometry window, not merely a single render frame.
-   const waitStablePreview=()=>page.evaluate(()=>new Promise((resolve,reject)=>{
-    const start=performance.now();let last=null,since=start;
-    function frame(now){
-     const el=document.querySelector("#document-preview"),r=el.getBoundingClientRect();
-     const signature=[r.top+scrollY,r.width,r.height,document.documentElement.scrollHeight].join("|");
-     if(signature!==last){last=signature;since=now;}
-     if(now-since>=250)resolve();
-     else if(now-start>5000)reject(Error("Preview geometry did not stabilize"));
-     else requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-   }));
-   await waitStablePreview();
+   await waitStableFilesLayout(page);
    const initialPreview=await previewPosition();
    assert.equal(await layoutPanel.isVisible(),false);
    await layoutToggle.focus();await page.keyboard.press("Space");
@@ -452,7 +462,7 @@ try{
    await page.locator("#layout-save").focus();await page.keyboard.press("Escape");
    assert.equal(await layoutPanel.isVisible(),false);
    assert.equal(await page.evaluate(()=>document.activeElement.id),"layout-toggle");
-   await waitStablePreview();
+   await waitStableFilesLayout(page);
    assert.ok(Math.abs(await previewPosition()-initialPreview)<=2,JSON.stringify({initialPreview,current:await previewPosition()}));
 
    await toggle.focus();await page.keyboard.press("Space");
@@ -464,7 +474,7 @@ try{
    assert.ok(await inspector.isVisible());assert.equal(await layoutPanel.isVisible(),false);
    assert.equal(await page.evaluate(()=>document.activeElement.id),"layout-toggle");
 
-   await waitStablePreview();
+   await waitStableFilesLayout(page);
    assert.ok(Math.abs(await previewPosition()-initialPreview)<=2,JSON.stringify({initialPreview,current:await previewPosition()}));
    assert.ok(await inspector.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector("#document-preview").getBoundingClientRect().bottom));
    assert.ok((await toggle.boundingBox()).width>=44);
