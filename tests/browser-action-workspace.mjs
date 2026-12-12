@@ -351,6 +351,10 @@ try{
    const key="gc-ui.lab.files.layout.v1",layoutStatus=page.locator("#layout-status");
    const readLayout=()=>page.evaluate(key=>localStorage.getItem(key),key);
    assert.equal(await readLayout(),null);
+   const layoutToggle=page.locator("#layout-toggle"),layoutPanel=page.locator("#layout-preferences");
+   const openLayout=async()=>{if(!await layoutPanel.isVisible())await layoutToggle.click();};
+   assert.equal(await layoutToggle.getAttribute("aria-expanded"),"false");
+   await openLayout();
    await page.locator("#layout-save").click();
    assert.equal(await layoutStatus.textContent(),"Layout saved on this browser.");
    assert.deepEqual(JSON.parse(await readLayout()),{version:1,ratio:40});
@@ -373,6 +377,7 @@ try{
    await page.waitForFunction(scheme=>getComputedStyle(document.body).color===(scheme==="dark"?"rgb(244, 244, 244)":"rgb(32, 32, 32)"),colorScheme);
    if(continuumShots)await page.screenshot({path:resolve(continuumShots,engine+"-"+name+"-restored.png"),fullPage:true,animations:"disabled"});
    await page.evaluate(()=>localStorage.setItem("unrelated-layout-test","keep"));
+   await openLayout();
    await page.locator("#layout-forget").click();
    assert.equal(await readLayout(),null);
    assert.equal(await page.evaluate(()=>localStorage.getItem("unrelated-layout-test")),"keep");
@@ -388,6 +393,7 @@ try{
    await page.waitForFunction(scheme=>getComputedStyle(document.body).color===(scheme==="dark"?"rgb(244, 244, 244)":"rgb(32, 32, 32)"),colorScheme);
    if(continuumShots)await page.screenshot({path:resolve(continuumShots,engine+"-"+name+"-invalid.png"),fullPage:true,animations:"disabled"});
    await page.evaluate(()=>{Object.defineProperty(window,"localStorage",{get(){throw new Error("denied");},configurable:true});});
+   await openLayout();
    await page.locator("#layout-save").click();
    assert.equal(await layoutStatus.textContent(),"Could not save layout. Current layout is unchanged.");
    assert.equal(await ratio(),"40");
@@ -399,8 +405,41 @@ try{
    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
    const inspector=page.locator("#file-inspector"),toggle=page.locator("#inspector-toggle"),closeInspector=page.locator("#inspector-close");
    assert.equal(await toggle.getAttribute("aria-expanded"),"false");assert.equal(await inspector.isVisible(),false);
+   const previewPosition=()=>page.locator("#document-preview").evaluate(el=>el.getBoundingClientRect().top+scrollY);
+   // WebKit can apply a dynamic root font-size change across multiple layout passes.
+   await page.waitForFunction(()=>[".cf-toolbar",".cf-title-row",".cf-browse",".cf-detail",".cf-actions","#document-preview"].every(sel=>getComputedStyle(document.querySelector(sel)).fontSize===getComputedStyle(document.documentElement).fontSize));
+   // Require a stable measured geometry window, not merely a single render frame.
+   const waitStablePreview=()=>page.evaluate(()=>new Promise((resolve,reject)=>{
+    const start=performance.now();let last=null,since=start;
+    function frame(now){
+     const el=document.querySelector("#document-preview"),r=el.getBoundingClientRect();
+     const signature=[r.top+scrollY,r.width,r.height,document.documentElement.scrollHeight].join("|");
+     if(signature!==last){last=signature;since=now;}
+     if(now-since>=250)resolve();
+     else if(now-start>5000)reject(Error("Preview geometry did not stabilize"));
+     else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+   }));
+   await waitStablePreview();
+   const initialPreview=await previewPosition();
+   assert.equal(await layoutPanel.isVisible(),false);
+   await layoutToggle.focus();await page.keyboard.press("Space");
+   assert.equal(await layoutToggle.getAttribute("aria-expanded"),"true");
+   assert.ok(await layoutPanel.isVisible());
+   assert.ok(await previewPosition()>initialPreview);
+   await page.locator("#layout-save").focus();await page.keyboard.press("Escape");
+   assert.equal(await layoutPanel.isVisible(),false);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),"layout-toggle");
+   await waitStablePreview();
+   assert.ok(Math.abs(await previewPosition()-initialPreview)<=2,JSON.stringify({initialPreview,current:await previewPosition()}));
+
    await toggle.focus();await page.keyboard.press("Space");
    assert.equal(await toggle.getAttribute("aria-expanded"),"true");assert.equal(await inspector.isVisible(),true);
+   await waitStablePreview();
+   assert.ok(Math.abs(await previewPosition()-initialPreview)<=2,JSON.stringify({initialPreview,current:await previewPosition()}));
+   assert.ok(await inspector.evaluate(el=>el.getBoundingClientRect().top>=document.querySelector("#document-preview").getBoundingClientRect().bottom));
+   assert.ok((await toggle.boundingBox()).width>=44);
    assert.equal(await page.locator("#inspector-name").textContent(),"Travel notes.md");
    assert.equal(await page.locator("#inspector-lines").textContent(),"3");
    await favorite.click();assert.equal(await page.locator("#inspector-favorite").textContent(),"Yes");
