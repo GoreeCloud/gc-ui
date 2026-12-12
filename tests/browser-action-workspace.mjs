@@ -26,6 +26,8 @@ const flowShots=process.env.GC_FLOW_SCREENSHOTS;
 if(flowShots)await mkdir(flowShots,{recursive:true});
 const splitShots=process.env.GC_SPLIT_SCREENSHOTS;
 if(splitShots)await mkdir(splitShots,{recursive:true});
+const continuumShots=process.env.GC_CONTINUUM_SCREENSHOTS;
+if(continuumShots)await mkdir(continuumShots,{recursive:true});
 let browser;
 try{
  browser=await core[engine].launch({headless:true, ...(process.env.GC_BROWSER_BIN?{executablePath:process.env.GC_BROWSER_BIN}:{})});
@@ -292,6 +294,51 @@ try{
    }
    assert.deepEqual(errors,[]);
    console.log("PASS",engine,name,"adaptive split geometry, resizing, compact layout and focus");
+   const key="gc-ui.lab.files.layout.v1",layoutStatus=page.locator("#layout-status");
+   const readLayout=()=>page.evaluate(key=>localStorage.getItem(key),key);
+   assert.equal(await readLayout(),null);
+   await page.locator("#layout-save").click();
+   assert.equal(await layoutStatus.textContent(),"Layout saved on this browser.");
+   assert.deepEqual(JSON.parse(await readLayout()),{version:1,ratio:40});
+   if(name==="desktop"){
+    await handle.focus();await page.keyboard.press("End");
+    assert.equal(await ratio(),"55");
+    assert.equal(JSON.parse(await readLayout()).ratio,40,"unsaved edits do not persist");
+    await page.locator("#layout-save").click();
+   }
+   await page.locator('[data-file-id="recipes"]').click();
+   await page.locator("#filter").fill("recipe");
+   await page.reload();
+   await page.waitForFunction(()=>document.querySelector("#layout-status").textContent==="Saved layout restored.");
+   await page.locator("#appearance").selectOption(colorScheme);
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   assert.equal(await ratio(),name==="desktop"?"55":"40");
+   assert.equal(await page.locator("#filter").inputValue(),"");
+   assert.equal(await page.locator("#selected-file").textContent(),"Travel notes.md");
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.waitForFunction(scheme=>getComputedStyle(document.body).color===(scheme==="dark"?"rgb(244, 244, 244)":"rgb(32, 32, 32)"),colorScheme);
+   if(continuumShots)await page.screenshot({path:resolve(continuumShots,engine+"-"+name+"-restored.png"),fullPage:true,animations:"disabled"});
+   await page.evaluate(()=>localStorage.setItem("unrelated-layout-test","keep"));
+   await page.locator("#layout-forget").click();
+   assert.equal(await readLayout(),null);
+   assert.equal(await page.evaluate(()=>localStorage.getItem("unrelated-layout-test")),"keep");
+   assert.equal(await ratio(),name==="desktop"?"55":"40","forget does not change live width");
+   await page.evaluate(key=>localStorage.setItem(key,'{"version":99,"ratio":54}'),key);
+   await page.reload();
+   await page.waitForFunction(()=>document.querySelector("#layout-status").textContent==="Saved layout invalid. Using default width.");
+   assert.equal(await ratio(),"40");
+   assert.equal(await readLayout(),'{"version":99,"ratio":54}');
+   await page.locator("#appearance").selectOption(colorScheme);
+   if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await page.waitForFunction(scheme=>getComputedStyle(document.body).color===(scheme==="dark"?"rgb(244, 244, 244)":"rgb(32, 32, 32)"),colorScheme);
+   if(continuumShots)await page.screenshot({path:resolve(continuumShots,engine+"-"+name+"-invalid.png"),fullPage:true,animations:"disabled"});
+   await page.evaluate(()=>{Object.defineProperty(window,"localStorage",{get(){throw new Error("denied");},configurable:true});});
+   await page.locator("#layout-save").click();
+   assert.equal(await layoutStatus.textContent(),"Could not save layout. Current layout is unchanged.");
+   assert.equal(await ratio(),"40");
+   assert.ok(await noOverflow());assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Continuum explicit save, restore, forget, invalid and denied storage");
   }finally{await context.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

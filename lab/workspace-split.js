@@ -9,9 +9,9 @@ export function ratioFromPointer(x,left,width,rtl=false){
   const fraction=(x-left)/width;
   return splitRatio((rtl?1-fraction:fraction)*100);
 }
-export function initWorkspaceSplit({workspace,handle,reset,range,fallback}){
+export function initWorkspaceSplit({workspace,handle,reset,range,fallback,initialRatio=DEFAULT,onChange=()=>{}}){
   const doc=workspace.ownerDocument,view=doc.defaultView;
-  let ratio=DEFAULT,drag=null,disposed=false;
+  let ratio=splitRatio(initialRatio),drag=null,disposed=false;
   const observer=new view.ResizeObserver(sync);
   const media=view.matchMedia("(max-width:48rem)");
   function wide(){return !media.matches && workspace.clientWidth>=720;}
@@ -24,7 +24,10 @@ export function initWorkspaceSplit({workspace,handle,reset,range,fallback}){
     if(disposed)return;
     const enabled=wide();
     if(!enabled){
+      const prior=ratio;
+      if(drag)ratio=drag.ratio;
       release();
+      if(prior!==ratio)onChange(ratio);
       if([handle,reset,range].includes(doc.activeElement))fallback.focus();
     }
     workspace.toggleAttribute("data-split-wide",enabled);
@@ -34,7 +37,7 @@ export function initWorkspaceSplit({workspace,handle,reset,range,fallback}){
     handle.setAttribute("aria-valuetext",ratio+" percent browse width");
     range.value=String(ratio);
   }
-  function set(value){if(!disposed){ratio=splitRatio(value);sync();}}
+  function set(value){if(!disposed){const prior=ratio;ratio=splitRatio(value);sync();if(prior!==ratio&&!drag)onChange(ratio);}}
   function key(e){
     if(!wide()||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
     const rtl=view.getComputedStyle(workspace).direction==="rtl";
@@ -58,13 +61,13 @@ export function initWorkspaceSplit({workspace,handle,reset,range,fallback}){
     const width=workspace.clientWidth-handle.offsetWidth;
     if(width>0)set(ratioFromPointer((rtl?100-drag.ratio:drag.ratio)*width/100+e.clientX-drag.start,0,width,rtl));
   }
-  function end(e){if(drag?.id===e.pointerId)release();}
+  function end(e){if(drag?.id===e.pointerId){const start=drag.ratio;release();if(start!==ratio)onChange(ratio);}}
   function cancel(e){if(drag?.id===e.pointerId){const start=drag.ratio;release();set(start);}}
   const resetClick=()=>set(DEFAULT),rangeInput=()=>set(Number(range.value));
   const listeners=[[handle,"keydown",key],[handle,"pointerdown",down],[handle,"pointermove",move],[handle,"pointerup",end],[handle,"pointercancel",cancel],[handle,"lostpointercapture",end],[reset,"click",resetClick],[range,"input",rangeInput]];
   for(const [el,event,fn] of listeners)el.addEventListener(event,fn);
   media.addEventListener("change",sync);observer.observe(workspace);sync();
-  return Object.freeze({dispose(){
+  return Object.freeze({getRatio:()=>drag?.ratio??ratio,dispose(){
     if(disposed)return;release();disposed=true;observer.disconnect();media.removeEventListener("change",sync);
     for(const [el,event,fn] of listeners)el.removeEventListener(event,fn);
     workspace.removeAttribute("data-split-wide");workspace.style.removeProperty("--cf-split");

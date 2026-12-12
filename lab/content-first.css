@@ -72,3 +72,12 @@
 .gc-content-first .cf-workspace:not([data-split-wide]) .cf-detail {border-block-start:1px solid var(--gc-outline-soft);}
 .gc-content-first .cf-workspace:not([data-split-wide]) {grid-template-columns:minmax(0,1fr);}
 @media(forced-colors:active) {.cf-split-handle::before,.cf-split-handle::after {background:CanvasText;}}
+
+/* Explicit local geometry preference, integrated into the working surface. */
+.cf-continuum {display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-2); justify-content:flex-end; margin-block-end:var(--gc-space-2);}
+.cf-continuum-actions {display:flex; flex-wrap:wrap; gap:var(--gc-space-1);}
+.cf-continuum p {margin:0; overflow-wrap:anywhere;}
+.cf-continuum button {min-block-size:var(--gc-touch-min); white-space:normal;}
+
+/* Explicit semantic foregrounds for independently repainted preview content. */
+.gc-content-first :is(.gc-title,.gc-heading,.gc-section-title,.cf-document p,.cf-favorites-filter) {color:var(--gc-text);}

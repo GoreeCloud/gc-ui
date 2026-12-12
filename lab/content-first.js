@@ -1,3 +1,4 @@
+import {createContinuum} from "./continuum.js";
 import {initWorkspaceSplit} from "./workspace-split.js";
 import {createFlow} from "./flow.js";
 import {createActionLens} from "./action-lens.js";
@@ -42,7 +43,26 @@ const rows = [...document.querySelectorAll("#files > li")];
 const count = document.querySelector("#result-count");
 const preview = document.querySelector("#document-preview");
 const previewFlow = createFlow(preview);
-const workspaceSplit=initWorkspaceSplit({workspace:document.querySelector(".cf-workspace"),handle:document.querySelector("#split-handle"),reset:document.querySelector("#split-reset"),range:document.querySelector("#split-range"),fallback:document.querySelector("#filter")});
+const continuum=createContinuum(()=>window.localStorage);
+const savedLayout=continuum.read();
+let savedRatio=savedLayout.status==="restored"?savedLayout.ratio:null;
+const layoutStatus=document.querySelector("#layout-status");
+const layoutSave=document.querySelector("#layout-save");
+const layoutForget=document.querySelector("#layout-forget");
+const layoutMessage=text=>{layoutStatus.textContent=text;};
+const workspaceSplit=initWorkspaceSplit({workspace:document.querySelector(".cf-workspace"),handle:document.querySelector("#split-handle"),reset:document.querySelector("#split-reset"),range:document.querySelector("#split-range"),fallback:document.querySelector("#filter"),initialRatio:savedLayout.ratio,onChange(ratio){
+ layoutMessage(savedRatio===ratio?"Saved layout matches current width.":"Current layout is not saved.");
+}});
+layoutMessage({restored:"Saved layout restored.",empty:"Layout is not saved.",invalid:"Saved layout invalid. Using default width.",unavailable:"Local layout storage unavailable."}[savedLayout.status]);
+layoutSave.addEventListener("click",()=>{
+ const ratio=workspaceSplit.getRatio();
+ if(continuum.save(ratio)==="saved"){savedRatio=ratio;layoutMessage("Layout saved on this browser.");}
+ else layoutMessage("Could not save layout. Current layout is unchanged.");
+});
+layoutForget.addEventListener("click",()=>{
+ if(continuum.forget()==="forgotten"){savedRatio=null;layoutMessage("Saved layout forgotten. Current width unchanged.");}
+ else layoutMessage("Could not forget saved layout.");
+});
 let selected = null;
 let selectionRevision = 0;
 const byId = id => document.getElementById(id);

@@ -17,10 +17,17 @@
   <label class="cf-appearance" for="appearance"><span class="gc-label">Appearance</span><select class="gc-select" id="appearance"><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main class="cf-main">
-  <header class="cf-title-row"><div><h1 class="gc-title">Files</h1><p class="gc-support">Local samples · No storage connection</p></div><button id="file-commands" class="gc-button gc-button--outline" type="button">Commands <span class="gc-kbd">Ctrl K</span></button></header>
+  <header class="cf-title-row"><div><h1 class="gc-title">Files</h1><p class="gc-support">Local samples · No file-service connection</p></div><button id="file-commands" class="gc-button gc-button--outline" type="button">Commands <span class="gc-kbd">Ctrl K</span></button></header>
   <div class="cf-split-controls">
     <label hidden for="split-range" class="gc-support">Browse width <input id="split-range" type="range" min="30" max="55" step="1" value="40"></label>
     <button hidden id="split-reset" class="gc-button gc-button--quiet" type="button">Reset layout</button>
+  </div>
+  <div class="cf-continuum" aria-label="Workspace layout preferences">
+    <div class="cf-continuum-actions">
+      <button id="layout-save" class="gc-button gc-button--quiet" type="button">Save layout</button>
+      <button id="layout-forget" class="gc-button gc-button--quiet" type="button">Forget saved layout</button>
+    </div>
+    <p id="layout-status" class="gc-support" role="status">Layout is not saved.</p>
   </div>
   <div class="gc-content-workspace cf-workspace">
     <section id="browse-pane" class="gc-content-pane cf-browse" aria-labelledby="files-heading">
