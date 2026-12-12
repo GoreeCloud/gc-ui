@@ -138,6 +138,16 @@ try{
             assert.equal(dock.direction,"ltr");
             assert.equal(dock.targets.length,4);
             assert.ok(dock.targets.every(x=>x.w>=44&&x.h>=44&&x.full),engine+" compact label/target clipping "+JSON.stringify(dock));
+            // Check every destination simultaneously, not merely the focused item.
+            await page.waitForFunction(()=>{
+              const nav=document.querySelector("#demo-bottom-nav"),b=nav.getBoundingClientRect();
+              return nav.scrollWidth<=nav.clientWidth+1&&[...nav.querySelectorAll("a[href]")].every(a=>{
+                const r=a.getBoundingClientRect(),label=a.querySelector("span"),range=document.createRange();
+                range.selectNodeContents(label);
+                return r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&
+                  [...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1);
+              });
+            },null,{timeout:5000});
             for(const item of await nav.locator("a[href]").all()){
               await item.focus();
               await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement},await item.elementHandle(),{timeout:3000});

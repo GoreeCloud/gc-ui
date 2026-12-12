@@ -764,3 +764,44 @@
  .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span,
  .gc-app .gc-lab-overview-links strong { color:CanvasText; }
 }
+
+/* Four-destination Studio dock: keep whole labels inside the viewport.
+   At enlarged text the grid reflows in logical reading order; short
+   viewports retain a single horizontal row to preserve working space. */
+@media(max-width:600px){
+ .gc-app #demo-bottom-nav {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(4rem,calc((100% - 3px)/2)),1fr));
+  container:studio-dock / inline-size;
+  border-radius:var(--gc-radius-lg);
+ }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link {
+  max-inline-size:100%;
+  gap:2px;
+ }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link > span {
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+ }
+}
+@media(max-width:600px) and (max-height:360px){
+ .gc-app #demo-bottom-nav {
+  grid-template-columns:repeat(4,minmax(var(--gc-touch-min),1fr));
+ }
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link > gc-icon {
+  display:inline-flex;
+  inline-size:16px;
+  block-size:16px;
+ }
+}
+@container studio-dock (max-width:18rem){
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link {
+  flex-direction:row;
+  min-block-size:var(--gc-touch-min);
+  padding-block:var(--gc-space-1);
+  gap:4px;
+ }
+}
+@media(max-width:600px) and (max-height:360px){
+ .gc-app #demo-bottom-nav .gc-bottom-nav__link { gap:1px; }
+}

@@ -420,6 +420,8 @@ try {
     }
     if(scenario.percent===400) {
       const dockFit=JSON.parse(await browser.evaluate(`(()=>{const n=document.querySelector("#demo-bottom-nav");const r=n.getBoundingClientRect();const link=n.querySelector("a");return JSON.stringify({height:r.height,viewport:innerHeight,layout:getComputedStyle(link).flexDirection,touch:link.getBoundingClientRect().height});})()`));
+      const allFit=JSON.parse(await browser.evaluate(`(()=>{const n=document.querySelector("#demo-bottom-nav"),b=n.getBoundingClientRect();return JSON.stringify({overflow:n.scrollWidth>n.clientWidth+1,items:[...n.querySelectorAll("a")].map(a=>{const r=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a.querySelector("span"));return {label:a.textContent,w:r.width,h:r.height,lines:range.getClientRects().length,contained:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1)}})});})()`));
+      assert.ok(!allFit.overflow&&allFit.items.length===4&&allFit.items.every(a=>a.contained&&a.w>=44&&a.h>=44&&a.lines===1),"Actual 400% dock must contain all destinations: "+JSON.stringify(allFit));
       assert.equal(dockFit.layout,"row");assert.ok(dockFit.touch>=44&&dockFit.height<dockFit.viewport*.33,"Short-viewport dock consumes excessive space "+JSON.stringify(dockFit));
       const shot=await browser.screenshot(join(zoomShots,"gc-ui-actual-browser-zoom-"+scenario.name+".png"));
       assert.equal(shot.width,scenario.width,
