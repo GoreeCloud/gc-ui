@@ -172,6 +172,20 @@ jobs:
             mkdir -p "qa/interaction-feedback/$engine"
             GC_FEEDBACK_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" GC_FEEDBACK_SCREENSHOT_DIR="$PWD/qa/interaction-feedback/$engine" node tests/browser-interaction-feedback.mjs || exit 1
           done
+      - name: Run shared action workspace scenarios in all three engines
+        run: |
+          for engine in chromium firefox webkit; do
+            mkdir -p "qa/action-workspace/$engine"
+            GC_ACTION_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" GC_ACTION_SCREENSHOTS="$PWD/qa/action-workspace/$engine" node tests/browser-action-workspace.mjs || exit 1
+          done
+      - name: Retain action workspace screenshots (nonpublishing)
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: gc-ui-action-workspace-evidence
+          path: qa/action-workspace/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Retain dedicated feedback screenshots (nonpublishing)
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
