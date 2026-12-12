@@ -45,3 +45,17 @@ rollback to the verified published 1.1.0 archive. A new exact Stable version
 verifier, independent VFS/visual disposition including deferred comparisons,
 applicable controls and security review, and exact-version qualification
 remain outstanding. Publication stays locked. No Stable release or tag changed.
+
+## December 12, 2026 — exact-version evidence inventory tooling
+
+Predecessor ef33ec158d51f435cd8dcd965c70f6186d8645a6 completed all six hosted checks in run 48861883135 (API-confirmed head SHA and conclusion). The OpenCloud craftsmanship standard was read and digest-verified. New tooling is deliberately offline and non-authorizing: scripts/maintenance-evidence.mjs accepts an external JSON inventory and local archive, obtains Git HEAD and clean-tree status before/after hashing the archive, and checks the package identity, exact 1.1.1 target (development or exact Stable version), published 1.1.0 rollback identity, eight required gate IDs, and per-item source/archive identity, HTTPS URL and timestamp. Records cannot declare gates verified. All reports have ready:false and publicationAllowed:false even if the inventory is complete. It checks metadata and digest equality only, not archive contents, linked evidence truth, provenance, reviewer identity or human acceptance. The release-readiness command and unconditional development publication lock remain unchanged.
+
+Usage from the committed checkout (keep evidence and archive outside the checkout):
+
+```sh
+node scripts/maintenance-evidence.mjs --record /path/to/inventory.json --archive /path/to/package.tgz
+```
+
+Record fields: schemaVersion=1, targetVersion="1.1.1", packageName="@goreecloud/ui", packageVersion matching the actual checkout, sourceSha, archiveSha256, baselineTag, baselineSourceSha, baselineArchiveSha256 and gates (exactly the eight IDs in maintenanceCandidate). Each gate is either status="open" with empty evidence or status="evidence-collected" with a nonempty evidence array. Each item supplies sourceSha, archiveSha256, testedAt (explicit timezone), url, summary. Exit 0 means complete metadata inventory only, 1 means incomplete/invalid inventory, 2 means invocation/input error. No auto-fetch, publish or write. A genuine independent Stable verifier/approval process remains necessary.
+
+Five new regression tests and full maintenance source suite 350/350 passed; exact-source offline package verification and actual archive/lock CLI exercise follow commit. No visual source, package exports, runtime dependencies or package identity changes. No new visual captures needed for this nonvisual tooling. All eight independent maintenance gates remain open; #201 remains a separate open PR, with its correction already transplanted in the maintenance lane. #202 remains open. No Stable designation, merge, deployment or release.
