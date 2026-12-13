@@ -91,7 +91,9 @@ try{
           const response=await page.goto(base+"/lab/",{waitUntil:"networkidle",timeout:15000});
           assert.equal(response?.status(),200,engine+" did not open the actual UI lab");
           await page.locator("#accent").waitFor();
-          await page.waitForFunction(()=>document.documentElement.dataset.gcStudioThemeReady==="true");
+          // Both the theme and adaptive dock controllers must be initialized.
+          await page.waitForFunction(()=>document.documentElement.dataset.gcStudioThemeReady==="true" &&
+            Boolean(document.getElementById("demo-bottom-nav").dataset.gcStudioDockLayout));
           await page.locator("#appearance").selectOption(scenario.appearance);
           await page.locator("#accent").selectOption(scenario.accent);
           if(scenario.rtl||scenario.rootFontScale){
@@ -100,6 +102,26 @@ try{
               if(rtl)root.dir="rtl";
               if(scale)root.style.fontSize=(scale*100)+"%";
             },{rtl:scenario.rtl,scale:scenario.rootFontScale});
+          }
+          // Check rendered-frame ink, not a style read between two native
+          // change events. Capture both the first frame and the next frame;
+          // do not poll for a passing color or retry failed assertions.
+          const identityInk=await page.evaluate(async()=>{
+            await new Promise(requestAnimationFrame);
+            const heading=document.getElementById("identity-heading");
+            const read=()=>({heading:getComputedStyle(heading).color,body:getComputedStyle(document.body).color,
+              opacity:getComputedStyle(heading).opacity,theme:document.documentElement.dataset.gcTheme,
+              transitionProperty:getComputedStyle(heading).transitionProperty,
+              transitionDuration:getComputedStyle(heading).transitionDuration});
+            const first=read();
+            await new Promise(requestAnimationFrame);
+            return [first,read()];
+          });
+          for(const frame of identityInk){
+            assert.equal(frame.heading,frame.body,
+              engine+"/"+scenario.name+" stale identity heading foreground "+JSON.stringify(identityInk));
+            assert.equal(frame.opacity,"1",engine+" identity heading opacity");
+            assert.equal(frame.transitionProperty,"none",engine+" identity heading must not interpolate");
           }
           const info=await page.evaluate(()=>{
             const root=document.documentElement;
@@ -131,6 +153,37 @@ try{
           if(scenario.width<=390) {
             assert.equal(info.navDisplayed,true,engine+" compact navigation not shown");
             const nav=page.locator("#demo-bottom-nav");
+            const dockGeometry=()=>nav.evaluate(el=>{
+              const outer=el.getBoundingClientRect();
+              const links=[...el.querySelectorAll("a[href]")].map(link=>{
+                const rect=link.getBoundingClientRect(), label=link.querySelector("span").getBoundingClientRect();
+                const text=link.querySelector("span");
+                return {name:link.textContent.trim(),top:rect.top,width:rect.width,height:rect.height,
+                  textFits:text.scrollWidth<=text.clientWidth+1,
+                  inside:rect.left>=outer.left-1&&rect.right<=outer.right+1&&
+                    label.left>=outer.left-1&&label.right<=outer.right+1};
+              });
+              const style=getComputedStyle(el);
+              return {height:outer.height,scroll:el.scrollWidth,client:el.clientWidth,
+                clearance:parseFloat(getComputedStyle(document.getElementById("main")).paddingBottom),
+                background:style.backgroundColor,backdrop:style.backdropFilter,
+                links};
+            });
+            const expectedLayout=scenario.rootFontScale===2?"paired":"scroll";
+            await page.waitForFunction(layout=>document.getElementById("demo-bottom-nav").dataset.gcStudioDockLayout===layout,expectedLayout);
+            await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+            const initialDock=await dockGeometry();
+            assert.equal(initialDock.links.length,4);
+            assert.equal(new Set(initialDock.links.map(item=>Math.round(item.top))).size,expectedLayout==="paired"?2:1,
+              engine+"/"+scenario.name+" incorrect dock row count");
+
+            assert.ok(initialDock.scroll<=initialDock.client+1&&initialDock.links.every(item=>item.inside&&item.textFits&&item.width>=43.5&&item.height>=43.5),
+              engine+"/"+scenario.name+" compact dock clips a known destination or target "+JSON.stringify(initialDock));
+            assert.ok(initialDock.clearance>=initialDock.height+16,
+              engine+" insufficient end-of-document dock clearance "+JSON.stringify(initialDock));
+            assert.match(initialDock.background,/^rgb\(/,engine+" compact dock must be opaque");
+            assert.equal(initialDock.backdrop,"none",engine+" compact dock allows competing backdrop content");
+
             const link=nav.locator("a[href]").last();
             await link.focus();
             // Browser-native scrolling can be animated, especially for RTL.
@@ -154,6 +207,15 @@ try{
               engine+" could not focus/scroll last mobile destination "+JSON.stringify({box,navBox,metrics}));
             assert.equal(await link.evaluate(el=>document.activeElement===el),true,
               engine+" native focus was not retained");
+            const focusedDock=await dockGeometry();
+            assert.ok(focusedDock.links.every(item=>item.inside),
+              engine+"/"+scenario.name+" focus clipped another destination "+JSON.stringify(focusedDock));
+            await nav.locator("a[href]").first().focus();
+            assert.equal(await nav.locator("a[href]").first().evaluate(el=>document.activeElement===el),true,
+              engine+" first destination cannot regain focus");
+            assert.ok((await dockGeometry()).links.every(item=>item.inside),
+              engine+"/"+scenario.name+" first-destination focus changed visibility");
+
           }else{
             const action=page.locator("#demo-action-trigger");
             await action.focus();
@@ -447,6 +509,31 @@ try{
           if(scenario.name!=="compact-light") {
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
+          }
+          if(scenario.rootFontScale===2) {
+            // The paired layout must relinquish vertical space on short
+            // viewports and restore native scrolling at extreme text scale.
+            await page.setViewportSize({width:scenario.width,height:360});
+            await page.waitForFunction(()=>document.getElementById("demo-bottom-nav").dataset.gcStudioDockLayout==="scroll");
+            await page.setViewportSize({width:scenario.width,height:scenario.height});
+            await page.waitForFunction(()=>document.getElementById("demo-bottom-nav").dataset.gcStudioDockLayout==="paired");
+            await page.evaluate(()=>document.documentElement.style.fontSize="400%");
+            await page.waitForFunction(()=>document.getElementById("demo-bottom-nav").dataset.gcStudioDockLayout==="scroll");
+            const extreme=page.locator("#demo-bottom-nav");
+            assert.ok(await extreme.evaluate(el=>el.scrollWidth>el.clientWidth),engine+" extreme text fallback did not scroll");
+            for(const link of [extreme.locator("a[href]").first(),extreme.locator("a[href]").last(),extreme.locator("a[href]").first()]){
+              await link.focus();
+              await page.waitForFunction(()=>{
+                const nav=document.getElementById("demo-bottom-nav"),outer=nav.getBoundingClientRect();
+                const focused=document.activeElement;
+                if(!nav.contains(focused))return false;
+                const item=focused.getBoundingClientRect();
+                return item.left>=outer.left-1&&item.right<=outer.right+1;
+              },null,{timeout:3000});
+            }
+            assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),
+              engine+" extreme text fallback widened the page");
+            console.log(engine+" paired dock: short viewport and 400% scrolling fallback passed");
           }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
