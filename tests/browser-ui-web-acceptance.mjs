@@ -504,8 +504,21 @@ export async function verifyUiWeb({browser,base,directory,join}){
    const hide=r.querySelector(".semantic-toolbar button");hide.click();const hidden=await wait(()=>proof.dataset.unlabeled==="true"&&[...proof.querySelectorAll(".semantic-row strong")].every(e=>e.textContent.startsWith("Study ")));
    hide.click();await wait(()=>proof.dataset.unlabeled==="false");
    buttons[0].click();choose("productivity");await wait(()=>proof.dataset.appearance==="color"&&proof.querySelectorAll(".semantic-row").length===4&&decoded());
+   const toggle=r.querySelector(".semantic-optical-toggle input");
+   const countMicro=()=>proof.querySelectorAll('img[data-proof-role="micro"]').length;
+   const routed=await wait(()=>countMicro()===4);
+   toggle.click();const masterOnly=await wait(()=>countMicro()===0&&decoded());
+   toggle.click();const restored=await wait(()=>countMicro()===4&&decoded());
+   const queue=r.querySelector(".semantic-inventory");queue.open=true;
+   const all=queue.querySelectorAll(".semantic-queue>div").length;
+   const qs=queue.querySelector("select");
+   const filter=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(qs,v);qs.dispatchEvent(new Event("change",{bubbles:true}));};
+   filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===8);
+   filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===1&&queue.querySelector(".semantic-queue").textContent.includes("browser"));
+   filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===all);
+   queue.open=false;
    const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');
-   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
+   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,sourceQueue,missingQueue,inventory:all===21,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(semantics))assert.equal(value,true,"semantic icons "+key);
   await browser.evaluate('document.querySelector(".semantic-references").scrollIntoView({block:"start"})');
@@ -517,6 +530,11 @@ export async function verifyUiWeb({browser,base,directory,join}){
      await browser.screenshot(join(directory,"gc-ui-semantic-"+category+"-"+appearance.toLowerCase()+".png"));
     }
    }
+  }
+  if(width===1440){
+   await browser.evaluate('(()=>{const q=document.querySelector(".semantic-inventory");q.open=true;q.scrollIntoView({block:"start"});})()');
+   await browser.screenshot(join(directory,"gc-ui-semantic-inventory.png"));
+   await browser.evaluate('document.querySelector(".semantic-inventory").open=false');
   }
   const collection=await browser.evaluate(`(async()=>{
    const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");

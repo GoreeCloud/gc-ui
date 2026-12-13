@@ -15,3 +15,31 @@ test('every semantic subject has an independent flat vector reference',()=>{
   assert.ok(geometry&&!paths.has(geometry));paths.add(geometry);
  }
 });
+
+import {MICRO_SUBJECTS,proofRole,semanticInventory,INVENTORY_REVISION} from '../src/semantic-proof-model.mjs';
+test('micro studies are independently sourced and routed only to 16/24px proofs',()=>{
+ const microDir=new URL('../src/semantic-micro/',import.meta.url);
+ assert.deepEqual(readdirSync(microDir).map(x=>x.replace('.svg','')).sort(),[...MICRO_SUBJECTS].sort());
+ for(const id of Object.keys(policy.motifs)){
+  for(const size of [16,24,32,48,64]){
+   assert.equal(proofRole(id,size),MICRO_SUBJECTS.includes(id)&&size<=24?'micro':'master');
+   assert.equal(proofRole(id,size,false),'master');
+  }
+  if(MICRO_SUBJECTS.includes(id)){
+   const svg=readFileSync(new URL(id+'.svg',microDir),'utf8');
+   assert.notEqual(svg,readFileSync(new URL(id+'.svg',dir),'utf8'));
+   assert.match(svg,/viewBox="0 0 100 100"/);
+   assert.doesNotMatch(svg,/<(?:text|image|script|filter|linearGradient|radialGradient)|href=|url\(/i);
+  }
+ }
+});
+test('pinned canonical inventory never claims recognition or approval',()=>{
+ const rows=semanticInventory();
+ assert.match(INVENTORY_REVISION,/^[a-f0-9]{40}$/);
+ assert.equal(new Set(rows.map(r=>r.id)).size,rows.length);
+ assert.ok(rows.every(r=>r.semanticStatus==='unreviewed'));
+ assert.equal(rows.find(r=>r.id==='browser').path,null);
+ assert.equal(rows.find(r=>r.id==='browser-mobile').subject,policy.motifs.browser);
+ assert.ok(rows.some(r=>r.gradient===true));
+ assert.ok(rows.some(r=>r.subject===null));
+});
