@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "standard": "GC UI Flat Identity 1.0",
+  "effectiveDate": "2026-12-13",
+  "status": "normative-design-direction",
+  "scope": ["application-icons", "product-logos", "corporate-logos", "favicons", "functional-glyphs", "platform-derivatives"],
+  "authority": { "design": "GoreeCloud/gc-ui", "canonicalAssets": "GoreeCloud/brand-assets" },
+  "canonicalStyle": "flat",
+  "prohibitedBakedEffects": ["gradient", "shadow", "blur", "bevel", "extrusion", "specular-highlight", "photographic-texture", "glass"],
+  "platformRenderedEffectsAllowed": true,
+  "uniqueProductSilhouettesRequired": true,
+  "productSpecificPaletteRequired": true,
+  "functionalGlyphs": { "viewBox": 24, "originalStroke": 1.8, "keylineStroke": 2, "defaultStyle": "rounded-stroke", "sizes": [16,20,24,32], "touchTargetCssPx": 44, "glyphFreeWindowCommandNodes": true },
+  "productTemplates": { "viewBox": 100, "symbolSafeArea": 76, "previewCornerRadius": 22, "clearSpaceSymbolHeightRatio": 0.25, "reviewSizes": [16,24,32,48,64,128,256,512,1024] },
+  "androidAdaptive": { "canvas": 108, "essentialSafeArea": 66, "monochromeLayer": true },
+  "contrast": { "internalBrandTarget": 3, "applicableNonText": 3, "normalText": 4.5, "largeText": 3 },
+  "variants": ["light", "dark", "monochrome", "reverse", "high-contrast"],
+  "preserveApprovedIdentity": true,
+  "preserveRejectedArchive": true,
+  "approvalAndRenderedEvidenceRequired": true,
+  "consumerAdoptionStatus": "not-audited",
+  "document": "docs/FLAT_IDENTITY_STANDARD.md"
+}
