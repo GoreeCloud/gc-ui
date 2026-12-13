@@ -41,5 +41,21 @@ test('pinned canonical inventory never claims recognition or approval',()=>{
  assert.equal(rows.find(r=>r.id==='browser').path,null);
  assert.equal(rows.find(r=>r.id==='browser-mobile').subject,policy.motifs.browser);
  assert.ok(rows.some(r=>r.gradient===true));
- assert.ok(rows.some(r=>r.subject===null));
+ assert.ok(rows.every(r=>r.subject));
+ assert.equal(rows.filter(r=>r.inspection).length,6);
+ assert.equal(rows.filter(r=>r.inspection?.assessment==='correction-required').length,2);
+ assert.equal(rows.filter(r=>r.handling==='approved-mark-preserve').length,3);
+});
+
+test('product-specific visual findings are pinned to the exact inventory source bytes',()=>{
+ const definitions=JSON.parse(readFileSync(new URL('../../../registry/application-icon-product-subjects.v1.json',import.meta.url),'utf8'));
+ const atlas=JSON.parse(readFileSync(new URL('../../../lab/identity-atlas-snapshot.json',import.meta.url),'utf8'));
+ assert.equal(definitions.sourceRevision,atlas.revision);
+ assert.equal(definitions.disposition,'review-subjects-not-asset-approval');
+ for(const [id,d] of Object.entries(definitions.products)){
+  const asset=atlas.products.find(p=>p.id===id).assets.find(a=>a.role==='app-icon');
+  assert.equal(d.assetPath,asset.path);assert.equal(d.assetSha256,asset.sha256);
+  assert.match(d.briefSha256,/^[a-f0-9]{64}$/);
+  assert.equal(d.inspection.independentRecognition,'pending');
+ }
 });

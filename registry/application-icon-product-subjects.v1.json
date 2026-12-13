@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "revision": "1.0",
+  "repository": "GoreeCloud/brand-assets",
+  "sourceRevision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+  "disposition": "review-subjects-not-asset-approval",
+  "products": {
+    "chatgpt-enhancer": {
+      "subject": "Prompt or conversation bubble with a meaningful enhancement cue",
+      "scope": "browser extension",
+      "handling": "approved-mark-preserve",
+      "briefPath": "products/chatgpt-enhancer/README.md",
+      "briefSha256": "14c6c68147c5afb66df3ef86832d0c4ea319e2e80d180827b183273c38c21aaf",
+      "assetPath": "products/chatgpt-enhancer/app-icon.svg",
+      "assetSha256": "12d96d847925cbe8dee0c94d0587d0b5e055dabcec73fcebceabbd2cca237077",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "recognizable-subject",
+        "finding": "Prompt bubble and plus cue are clear at larger sizes; plus becomes difficult to separate at 16px. Preserve approved mark.",
+        "independentRecognition": "pending"
+      }
+    },
+    "cli-adm": {
+      "subject": "Command-line administration, transfer or convergence of managed operations",
+      "scope": "native CLI; not a graphical launcher",
+      "handling": "approved-mark-preserve",
+      "briefPath": "products/cli-adm/README.md",
+      "briefSha256": "523cf38f69492fd88e9c0be4ba1daef60df2822fa991c317a7d0e479eb17dbc4",
+      "assetPath": "products/cli-adm/app-icon.svg",
+      "assetSha256": "8913c6c28f0ea03f8b5d7d3847d17d600b0297097a8fe06adde942f314267191",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "scope-specific-ambiguity",
+        "finding": "Transfer/convergence symbol is clear, but does not uniquely identify administration without context. Native CLI identity is not a launcher requirement. Preserve approved mark.",
+        "independentRecognition": "pending"
+      }
+    },
+    "gc-ui": {
+      "subject": "Recognizable interface construction, layout or design-system composition",
+      "scope": "design system and independent UI workspace",
+      "handling": "historical-interim-preserve",
+      "briefPath": "products/gc-ui/README.md",
+      "briefSha256": "b6fbcbac5e0fe89b92b29a5ca45cd6fc6ad892fd80edf8f3d6d74dac4e050e98",
+      "assetPath": "products/gc-ui/app-icon.svg",
+      "assetSha256": "a1bf6370761f247a56666c0d61ba615dce3e5789c6e7845c630caecf6d9de418",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "correction-required",
+        "finding": "Interim cube resembles a package or 3D object rather than interface construction. Keep historical/interim artwork; new replacement brief remains open.",
+        "independentRecognition": "pending"
+      }
+    },
+    "github-access": {
+      "subject": "Repository branches and connected revision nodes",
+      "scope": "repository-management client",
+      "handling": "visual-acceptance-pending",
+      "briefPath": "products/github-access/README.md",
+      "briefSha256": "db85fd7c62bd325717965a1077b708ef088b99ff044be47306017205c3ecef6c",
+      "assetPath": "products/github-access/app-icon.svg",
+      "assetSha256": "697d5a70e13f75f076bbb6697b0d1ec453ced1a4f65377a69d9714d69ac9eb4c",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "recognizable-subject",
+        "finding": "Branch nodes remain identifiable at small sizes; independent product recognition and approval are still pending.",
+        "independentRecognition": "pending"
+      }
+    },
+    "launcher": {
+      "subject": "Application grid with a distinct selected or focused tile",
+      "scope": "application launcher",
+      "handling": "approved-mark-preserve",
+      "briefPath": "products/launcher/README.md",
+      "briefSha256": "ffbd77f1373692e7c12a68b55a8e018ea9855f0e961f42e820ff13d03e576e17",
+      "assetPath": "products/launcher/app-icon.svg",
+      "assetSha256": "a0d488ab5b2ac80ff1d5457ce1f9ed760764f9fd7916a84e0a70c9b2555ba758",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "recognizable-subject",
+        "finding": "Four application tiles and the distinct focus tile communicate launcher purpose. Preserve approved mark.",
+        "independentRecognition": "pending"
+      }
+    },
+    "tv-launcher": {
+      "subject": "Television display with a recognizable navigation or launch cue",
+      "scope": "television launcher",
+      "handling": "visual-acceptance-pending",
+      "briefPath": "products/tv-launcher/README.md",
+      "briefSha256": "b54eaa6ec78d242a347f10ff8dd01b382326aa6557f74eaa4cb20a2f945b2e13",
+      "assetPath": "products/tv-launcher/app-icon.svg",
+      "assetSha256": "15f9bee790cbd22fb99d9b9c74770bb8fae68604b3d37002fa26982681640fdd",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "correction-required",
+        "finding": "Television is visible at larger sizes, but cloud outline dominates at 16px and navigation cue is weak. Prioritize television and launch purpose in a future candidate.",
+        "independentRecognition": "pending"
+      }
+    }
+  }
+}
