@@ -307,6 +307,33 @@ export async function verifyUiWeb({browser,base,directory,join}){
   const {archive:appleArchive,...appleChecks}=apple;
   for(const [key,value] of Object.entries(appleChecks))assert.equal(value,true,"apple "+key);
   if(appleArchive&&process.env.GC_APPLE_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_APPLE_ICON_EVIDENCE,Buffer.from(appleArchive,"base64"));}
+  const windows=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Windows kit");
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft Windows resources prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false,error:r.querySelector('[role=status]').textContent};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const m=JSON.parse(dec.decode(files.get("manifest.json")));let verified=true,dimensions=true,transparent=true,iconEntries=true;
+   const decode=async(bytes,n)=>{const im=await createImageBitmap(new Blob([bytes],{type:"image/png"}));dimensions&&=im.width===n&&im.height===n;const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(im,0,0);im.close();transparent&&=ctx.getImageData(0,0,1,1).data[3]===0&&ctx.getImageData(n-1,n-1,1,1).data[3]===0;};
+   for(const f of m.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   for(const [role,base] of [["Square44x44Logo",44],["Square150x150Logo",150],["StoreLogo",50]])for(const scale of m.scales)await decode(files.get("Assets/"+role+(scale===100?"":".scale-"+scale)+".png"),base*scale/100);
+   for(const n of m.targetSizes)await decode(files.get("Assets/Square44x44Logo.targetsize-"+n+".png"),n);
+   const ico=files.get("desktop/application.ico"),iv=new DataView(ico.buffer,ico.byteOffset,ico.byteLength);iconEntries=iv.getUint16(2,true)===1&&iv.getUint16(4,true)===7;
+   for(const [i,n] of m.icoSizes.entries()){const k=6+16*i,off=iv.getUint32(k+12,true),len=iv.getUint32(k+8,true);iconEntries&&=ico[k]===(n===256?0:n)&&off+len<=ico.length;await decode(ico.slice(off,off+len),n);}
+   const result={done,filename:name==="identity-windows-draft.zip",count:files.size===17,verified,dimensions,transparent,iconEntries,draft:m.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
+   if(${width}===1440){let binary="";for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));result.archive=btoa(binary);}
+   return result;
+  })()`);
+  const {archive:windowsArchive,...windowsChecks}=windows;
+  for(const [key,value] of Object.entries(windowsChecks))assert.equal(value,true,"windows "+key);
+  if(windowsArchive&&process.env.GC_WINDOWS_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_WINDOWS_ICON_EVIDENCE,Buffer.from(windowsArchive,"base64"));}
+  await browser.evaluate('document.querySelector(".windows-kit").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-windows-"+width+".png"));
   await browser.evaluate('document.querySelector(".apple-kit").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-apple-"+width+".png"));
   await browser.evaluate('document.querySelector(".android-kit").scrollIntoView({block:"center"})');
