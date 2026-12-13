@@ -742,3 +742,26 @@
 .gc-app .gc-lab-interaction-examples { border-block-start:1px solid var(--gc-outline-soft); padding-block-start:var(--gc-space-2); }
 .gc-app .gc-lab-interaction-examples .gc-button { min-block-size:44px; white-space:normal; overflow-wrap:anywhere; max-inline-size:100%; }
 @media (forced-colors:active) { .gc-app .gc-lab-hero .gc-badge--brand { color:CanvasText; } .gc-app .gc-lab-interaction-examples { border-color:CanvasText; } }
+
+/* Keep the four Studio destinations readable at 200% text without making
+   the dock taller. Larger text and long translations retain native scrolling. */
+@media (max-width:600px) {
+  .gc-app #demo-bottom-nav {
+    inline-size:min(620px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+    padding:4px;
+    gap:2px;
+    /* The compact reading viewport cannot afford competing text through
+       the floating surface. Reuse the semantic opaque Lens fallback. */
+    background:var(--gc-lens-solid);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  .gc-app #demo-bottom-nav .gc-bottom-nav__link {
+    min-inline-size:var(--gc-touch-min);
+    padding-inline:2px;
+  }
+}
+
+@media (max-width:600px) and (forced-colors:active) {
+  .gc-app #demo-bottom-nav { background:Canvas; }
+}

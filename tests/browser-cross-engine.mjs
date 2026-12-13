@@ -99,6 +99,16 @@ try{
               if(scale)root.style.fontSize=(scale*100)+"%";
             },{rtl:scenario.rtl,scale:scenario.rootFontScale});
           }
+          // Semantic ink must update with the actual theme, including WebKit's
+          // first style resolution immediately after a theme change.
+          const identityInk=await page.evaluate(()=>{
+            const heading=document.getElementById("identity-heading");
+            return {heading:getComputedStyle(heading).color,body:getComputedStyle(document.body).color,
+              opacity:getComputedStyle(heading).opacity,theme:document.documentElement.dataset.gcTheme};
+          });
+          assert.equal(identityInk.heading,identityInk.body,
+            engine+"/"+scenario.name+" stale identity heading foreground "+JSON.stringify(identityInk));
+          assert.equal(identityInk.opacity,"1",engine+" identity heading opacity");
           const info=await page.evaluate(()=>{
             const root=document.documentElement;
             const keys=["foundations","components","patterns","forms"].map(id=>{
@@ -129,6 +139,29 @@ try{
           if(scenario.width<=390) {
             assert.equal(info.navDisplayed,true,engine+" compact navigation not shown");
             const nav=page.locator("#demo-bottom-nav");
+            const dockGeometry=()=>nav.evaluate(el=>{
+              const outer=el.getBoundingClientRect();
+              const links=[...el.querySelectorAll("a[href]")].map(link=>{
+                const rect=link.getBoundingClientRect(), label=link.querySelector("span").getBoundingClientRect();
+                return {name:link.textContent.trim(),width:rect.width,height:rect.height,
+                  inside:rect.left>=outer.left-1&&rect.right<=outer.right+1&&
+                    label.left>=outer.left-1&&label.right<=outer.right+1};
+              });
+              const style=getComputedStyle(el);
+              return {height:outer.height,scroll:el.scrollWidth,client:el.clientWidth,
+                clearance:parseFloat(getComputedStyle(document.getElementById("main")).paddingBottom),
+                background:style.backgroundColor,backdrop:style.backdropFilter,
+                links};
+            });
+            const initialDock=await dockGeometry();
+            assert.equal(initialDock.links.length,4);
+            assert.ok(initialDock.scroll<=initialDock.client+1&&initialDock.links.every(item=>item.inside&&item.width>=43.5&&item.height>=43.5),
+              engine+"/"+scenario.name+" compact dock clips a known destination or target "+JSON.stringify(initialDock));
+            assert.ok(initialDock.clearance>=initialDock.height+16,
+              engine+" insufficient end-of-document dock clearance "+JSON.stringify(initialDock));
+            assert.match(initialDock.background,/^rgb\(/,engine+" compact dock must be opaque");
+            assert.equal(initialDock.backdrop,"none",engine+" compact dock allows competing backdrop content");
+
             const link=nav.locator("a[href]").last();
             await link.focus();
             // Browser-native scrolling can be animated, especially for RTL.
@@ -152,6 +185,15 @@ try{
               engine+" could not focus/scroll last mobile destination "+JSON.stringify({box,navBox,metrics}));
             assert.equal(await link.evaluate(el=>document.activeElement===el),true,
               engine+" native focus was not retained");
+            const focusedDock=await dockGeometry();
+            assert.ok(focusedDock.links.every(item=>item.inside),
+              engine+"/"+scenario.name+" focus clipped another destination "+JSON.stringify(focusedDock));
+            await nav.locator("a[href]").first().focus();
+            assert.equal(await nav.locator("a[href]").first().evaluate(el=>document.activeElement===el),true,
+              engine+" first destination cannot regain focus");
+            assert.ok((await dockGeometry()).links.every(item=>item.inside),
+              engine+"/"+scenario.name+" first-destination focus changed visibility");
+
           }else{
             const action=page.locator("#demo-action-trigger");
             await action.focus();
