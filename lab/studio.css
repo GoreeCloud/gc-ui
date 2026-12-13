@@ -743,8 +743,8 @@
 .gc-app .gc-lab-interaction-examples .gc-button { min-block-size:44px; white-space:normal; overflow-wrap:anywhere; max-inline-size:100%; }
 @media (forced-colors:active) { .gc-app .gc-lab-hero .gc-badge--brand { color:CanvasText; } .gc-app .gc-lab-interaction-examples { border-color:CanvasText; } }
 
-/* Keep the four Studio destinations readable at 200% text without making
-   the dock taller. Larger text and long translations retain native scrolling. */
+/* Studio compact dock: keep the normal single row and native scrolling.
+   Moderate enlarged text uses two rows; short and extreme viewports scroll. */
 @media (max-width:600px) {
   .gc-app #demo-bottom-nav {
     inline-size:min(620px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
@@ -764,4 +764,30 @@
 
 @media (max-width:600px) and (forced-colors:active) {
   .gc-app #demo-bottom-nav { background:Canvas; }
+}
+
+@media (max-width:600px) {
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    border-radius:var(--gc-radius-lg);
+    scroll-snap-type:none;
+  }
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] .gc-bottom-nav__link {
+    flex-direction:row;
+    justify-content:center;
+    min-block-size:var(--gc-touch-min);
+    max-inline-size:none;
+    padding:4px 6px;
+    gap:6px;
+    border-radius:var(--gc-radius-sm);
+  }
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] gc-icon {
+    inline-size:24px;
+    block-size:24px;
+  }
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] .gc-bottom-nav__link > span {
+    min-inline-size:0;
+    max-inline-size:100%;
+  }
 }
