@@ -18,6 +18,7 @@ import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
+import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -2400,6 +2401,7 @@ try {
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
   await verifyIdentityStudio({browser,base,directory,join});
+  await verifyIdentityAtlas({browser,base,directory,join});
 
 } finally {
   if (browser) await browser.close();
