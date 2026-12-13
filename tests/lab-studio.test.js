@@ -223,3 +223,15 @@ test("compact preferences keep their native labels together without hiding setti
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
 });
+
+
+test("Studio dock uses paired moderate text layout and preserves short/extreme scroll fallback",async()=>{
+  const {studioDockLayout}=await import("../lab/studio-navigation.js");
+  for(const [width,height,font,expected] of [
+    [390,844,16,"scroll"],[390,844,32,"paired"],[320,760,32,"paired"],
+    [390,844,64,"scroll"],[390,360,32,"scroll"],[601,844,32,"scroll"],
+    [319,844,32,"scroll"],[390,844,41,"scroll"],[390,844,NaN,"scroll"]
+  ])assert.equal(studioDockLayout(width,height,font),expected);
+  assert.match(studio,/data-gc-studio-dock-layout="paired"/);
+  assert.match(read("lab/app.js"),/initStudioDockLayout\(studioDock\)/);
+});
