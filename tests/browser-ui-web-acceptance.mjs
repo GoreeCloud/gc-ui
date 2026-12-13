@@ -210,6 +210,24 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {moved,undone,redone,nudged,aligned,filled,deleted,restored,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(group))assert.equal(value,true,"group "+key);
+  const transform=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),surface=r.querySelector(".foundry-edit-surface"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const geometry=()=>[...surface.querySelectorAll(":scope>circle")].map(el=>[Number(el.getAttribute("cx")),Number(el.getAttribute("cy")),Number(el.getAttribute("r"))]);
+   const original=JSON.stringify(geometry());
+   btn("Rotate +90°").click();const rotated=await wait(()=>JSON.stringify(geometry())===JSON.stringify([[34.5,21.5,6],[34.5,48,10],[34.5,76.5,8]]));
+   btn("Undo").click();const undone=await wait(()=>JSON.stringify(geometry())===original);
+   const field=r.querySelector(".group-transform-fields input");
+   const change=v=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(field,String(v));field.dispatchEvent(new Event("input",{bubbles:true}));field.dispatchEvent(new Event("change",{bubbles:true}));};
+   change(10);await wait(()=>field.value==="10");btn("Apply transform").click();
+   const rejected=await wait(()=>r.querySelector('[role=status]').textContent.includes("Transform would exceed"))&&JSON.stringify(geometry())===original;
+   change(75);await wait(()=>field.value==="75");btn("Apply transform").click();
+   const scaled=await wait(()=>geometry().map(a=>a[2]).join(",")==="4.5,7.5,6");
+   btn("Undo").click();const scaleUndo=await wait(()=>JSON.stringify(geometry())===original);
+   btn("Redo").click();const scaleRedo=await wait(()=>geometry().map(a=>a[2]).join(",")==="4.5,7.5,6");
+   return {rotated,undone,rejected,scaled,scaleUndo,scaleRedo,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(transform))assert.equal(value,true,"transform "+key);
   await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
   await browser.screenshot(join(directory,"gc-ui-web-foundry-"+width+".png"));
   await browser.evaluate('document.querySelector(".foundry-inspector").scrollIntoView({block:"start"})');
