@@ -1,0 +1,10 @@
+.ts-portable{margin-block-start:32px;border-block-start:1px solid var(--gc-outline-soft);padding-block-start:24px;}
+.ts-portable textarea{display:block;box-sizing:border-box;min-inline-size:0;max-inline-size:100%;font-family:var(--gc-font-mono);margin-block-start:8px;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;}
+#studio-specimen{margin-block-start:16px;background:var(--gc-canvas);color:var(--gc-text);border:1px solid var(--gc-outline);border-radius:var(--gc-radius-lg);padding:8px;overflow-wrap:anywhere;}
+#studio-status,#studio-transfer-status{font-weight:650;}
+#studio-failures summary{min-block-size:44px;align-content:center;cursor:pointer;}
+#studio-failure-list{padding-inline-start:20px;}
+#studio-failure-list li{margin-block:8px;}
+.ts-positive{color:var(--gc-positive);}
+#studio-load{align-self:end;}
+@media(forced-colors:active){#studio-specimen{background:Canvas;color:CanvasText;border-color:CanvasText;}.ts-positive{color:CanvasText;}}

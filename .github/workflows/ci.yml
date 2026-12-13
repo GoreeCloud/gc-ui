@@ -177,6 +177,7 @@ jobs:
           for engine in chromium firefox webkit; do
             mkdir -p "qa/action-workspace/$engine"
             GC_ACTION_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" GC_ACTION_SCREENSHOTS="$PWD/qa/action-workspace/$engine" node tests/browser-action-workspace.mjs || exit 1
+            GC_ACTION_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" GC_STUDIO_SCREENSHOTS="$PWD/qa/action-workspace/$engine/theme-studio" node tests/browser-theme-studio.mjs || exit 1
           done
       - name: Retain action workspace screenshots (nonpublishing)
         if: always()
