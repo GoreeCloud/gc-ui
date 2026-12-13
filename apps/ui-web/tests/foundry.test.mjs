@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer} from '../src/foundry-model.mjs';
+import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer,subtractCircleAbove,apertureLimit} from '../src/foundry-model.mjs';
 test('flat vector export deterministic, transparent, guide-free, and valid for all seven primitives',()=>{
  const shapes=KINDS.map((kind,i)=>({...INITIAL[0],id:i+1,kind,x:50,y:50}));
  const svg=serializeSvg(shapes);
@@ -36,7 +36,7 @@ test('versioned editable project round trips and canonicalizes paint and angle',
 });
 test('project import rejects malformed, unbounded and unknown content',()=>{
  const valid=JSON.parse(serializeProject(INITIAL));
- for(const x of [null,[],{...valid,version:3},{...valid,extra:1},{...valid,artboard:200},
+ for(const x of [null,[],{...valid,version:4},{...valid,extra:1},{...valid,artboard:200},
   {...valid,layers:[{...INITIAL[0],color:'url(x)'}]},{...valid,layers:[{...INITIAL[0],extra:'x'}]},
   {...valid,layers:[{...INITIAL[0],angle:360}]},{...valid,layers:[{...INITIAL[0],id:1e9+1}]},
   {...valid,layers:[{...INITIAL[0],kind:'rect',size:80,x:50,y:50,angle:45}]}]){
@@ -90,4 +90,34 @@ test('legacy project round trips; expanded shapes require version 2',()=>{
  assert.equal(serializeProject(parseProject(text)),text);
  assert.equal(serializeSvg(parseProject(text)),serializeSvg(expanded));
  assert.throws(()=>parseProject(JSON.stringify({...JSON.parse(text),version:1})));
+});
+
+test('contained circular subtraction preserves host and produces one compound path',()=>{
+ const host={id:1,kind:'rect',x:50,y:50,size:60,color:'#123456',angle:90};
+ const cutter={id:2,kind:'circle',x:56,y:50,size:16,color:'#ffffff'};
+ const next=subtractCircleAbove([host,cutter],1);
+ assert.equal(next.length,1);
+ assert.deepEqual(next[0].cutout,{x:0,y:-.2,radius:.266667});
+ assert.equal(next[0].color,host.color);
+ assert.equal(geometry(next[0]).attrs['fill-rule'],'evenodd');
+ assert.match(serializeSvg(next),/transform="rotate\(90 50 50\)"/);
+ assert.equal(JSON.parse(serializeProject(next)).version,3);
+ assert.deepEqual(parseProject(serializeProject(next)),next);
+ assert.throws(()=>parseProject(JSON.stringify({...JSON.parse(serializeProject(next)),version:2})));
+ assert.equal(subtractCircleAbove([host,cutter],1)[0].size,60);
+ assert.equal(geometry({...next[0],x:45,y:45,size:50}).tag,'path');
+});
+test('opening validation is conservative across supported contours',()=>{
+ const host={id:1,kind:'rect',x:50,y:50,size:60,color:'#123456'};
+ for(const kind of KINDS.filter(k=>k!=='ring')){
+  const s={...host,kind,cutout:{x:0,y:0,radius:.25}};
+  assert.ok(apertureLimit(s)>.25);
+  assert.equal(geometry(s).attrs['fill-rule'],'evenodd');
+  assert.throws(()=>validate([{...s,cutout:{x:.9,y:0,radius:.25}}]));
+ }
+ const cutter={id:2,kind:'circle',x:76,y:50,size:16,color:'#ffffff'};
+ assert.throws(()=>subtractCircleAbove([host,cutter],1));
+ assert.throws(()=>subtractCircleAbove([{...host,kind:'ring'}, {...cutter,x:50}],1));
+ assert.throws(()=>subtractCircleAbove([host,{...cutter,kind:'rect'}],1));
+ for(const cutout of [null,{x:0,y:0,radius:.001},{x:0,y:0,radius:NaN},{x:0,y:0,radius:.25,extra:1}])assert.throws(()=>validate([{...host,cutout}]));
 });

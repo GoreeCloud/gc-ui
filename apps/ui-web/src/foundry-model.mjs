@@ -7,13 +7,17 @@ export const INITIAL=[
  {id:2,kind:'ring',x:50,y:65,size:38,color:'#008779'}
 ];
 const round=n=>Math.round(n*1e6)/1e6;
-const fields=['id','kind','x','y','size','color','angle','detail'];
+const fields=['id','kind','x','y','size','color','angle','detail','cutout'];
 export const DETAILS={
  rect:{label:'Corner radius (% of half-size)',min:0,max:100,initial:33},
  ring:{label:'Opening (% of outer radius)',min:10,max:90,initial:48},
  curve:{label:'Curve tension',min:0,max:100,initial:55}
 };
 export function shapeDetail(s){return Object.hasOwn(DETAILS,s.kind)?DETAILS[s.kind]:null;}
+// Conservative inscribed disk as a fraction of the host half-size.
+export function apertureLimit(s){
+ return ({rect:1,circle:1,diamond:Math.SQRT1_2,triangle:.5,hexagon:Math.sqrt(3)/2,curve:Math.SQRT1_2})[s.kind]??0;
+}
 export function extent(s){
  const r=s.size/2,a=(s.angle??0)*Math.PI/180;
  if(s.kind==='rect'||s.kind==='curve')return round(r*(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))));
@@ -27,6 +31,10 @@ export function validate(shapes){
   if(!s||typeof s!=='object'||Array.isArray(s)||Object.keys(s).some(k=>!fields.includes(k))||!Number.isSafeInteger(s.id)||s.id<1||s.id>1e9||ids.has(s.id)||!KINDS.includes(s.kind)||typeof s.color!=='string'||!/^#[0-9a-f]{6}$/i.test(s.color)||!Number.isInteger(s.size)||s.size<8||s.size>100||!Number.isFinite(s.x)||!Number.isFinite(s.y)||(s.angle!==undefined&&(!Number.isInteger(s.angle)||s.angle<0||s.angle>359)))throw Error('Invalid geometry or solid paint');
   const detail=shapeDetail(s);
   if(s.detail!==undefined&&(!detail||!Number.isInteger(s.detail)||s.detail<detail.min||s.detail>detail.max))throw Error('Invalid shape detail');
+  if(s.cutout!==undefined){
+   const c=s.cutout;
+   if(!c||typeof c!=='object'||Array.isArray(c)||Object.keys(c).length!==3||!Object.keys(c).every(k=>['x','y','radius'].includes(k))||![c.x,c.y,c.radius].every(Number.isFinite)||c.radius<.05||Math.hypot(c.x,c.y)+c.radius>apertureLimit(s)-.01)throw Error('Circular opening must be fully inside the supported host');
+  }
   const e=extent(s);
   if(e>50||s.x<e||s.x>100-e||s.y<e||s.y>100-e)throw Error('Layer exceeds the artboard');
   ids.add(s.id);
@@ -43,7 +51,7 @@ export function normalize(s){
  if(s.angle!==undefined)result.angle=angle;
  validate([result]);return result;
 }
-export function geometry(s){
+function baseGeometry(s){
  validate([s]);
  const {x,y,size,kind}=s,r=size/2;
  const transform=s.angle?{transform:`rotate(${s.angle} ${x} ${y})`}:{};
@@ -68,6 +76,37 @@ export function geometry(s){
  const inner=s.detail===undefined?r*.48:r*s.detail/100;
  return {tag:'path',attrs:{d:`M${x-r} ${y} a${r} ${r} 0 1 0 ${size} 0 a${r} ${r} 0 1 0 -${size} 0 Z M${x-inner} ${y} a${inner} ${inner} 0 1 0 ${inner*2} 0 a${inner} ${inner} 0 1 0 -${inner*2} 0 Z`,'fill-rule':'evenodd',...transform}};
 }
+function circlePath(x,y,r){
+ return `M${x-r} ${y} a${r} ${r} 0 1 0 ${2*r} 0 a${r} ${r} 0 1 0 -${2*r} 0 Z`;
+}
+export function geometry(s){
+ const base=baseGeometry(s);
+ if(!s.cutout)return base;
+ const {tag,attrs}=base;
+ let outer;
+ if(tag==='path')outer=attrs.d;
+ else if(tag==='circle')outer=circlePath(attrs.cx,attrs.cy,attrs.r);
+ else if(tag==='polygon')outer='M '+attrs.points.split(' ').join(' L ')+' Z';
+ else {
+  const {x,y,width:w,height:h,rx:r}=attrs;
+  outer=r===0?`M${x} ${y} H${x+w} V${y+h} H${x} Z`:
+   `M${x+r} ${y} H${x+w-r} A${r} ${r} 0 0 1 ${x+w} ${y+r} V${y+h-r} A${r} ${r} 0 0 1 ${x+w-r} ${y+h} H${x+r} A${r} ${r} 0 0 1 ${x} ${y+h-r} V${y+r} A${r} ${r} 0 0 1 ${x+r} ${y} Z`;
+ }
+ const r=s.size/2,c=s.cutout;
+ return {tag:'path',attrs:{d:outer+' '+circlePath(s.x+c.x*r,s.y+c.y*r,c.radius*r),'fill-rule':'evenodd',...(attrs.transform?{transform:attrs.transform}:{})}};
+}
+// Only an adjacent, unmodified circular layer may be subtracted. Its center
+// is transformed into the host's local frame; removing it preserves z-order.
+export function subtractCircleAbove(shapes,hostId){
+ validate(shapes);
+ const index=shapes.findIndex(s=>s.id===hostId);
+ const host=shapes[index],cutter=shapes[index+1];
+ if(index<0||!host||host.cutout||!apertureLimit(host)||!cutter||cutter.kind!=='circle'||cutter.cutout)throw Error('Select a supported solid host directly below a solid circle');
+ const a=-(host.angle??0)*Math.PI/180,dx=cutter.x-host.x,dy=cutter.y-host.y,r=host.size/2;
+ const cutout={x:round((dx*Math.cos(a)-dy*Math.sin(a))/r),y:round((dx*Math.sin(a)+dy*Math.cos(a))/r),radius:round(cutter.size/host.size)};
+ const result=shapes.map(s=>s.id===hostId?{...s,cutout}:s).filter(s=>s.id!==cutter.id);
+ validate(result);return result;
+}
 export function serializeSvg(shapes,mono=false){
  validate(shapes);
  if(!shapes.length)throw Error('Add at least one layer before export');
@@ -82,18 +121,19 @@ export function moveLayer(shapes,id,delta){
  const next=[...shapes];[next[i],next[j]]=[next[j],next[i]];return next;
 }
 function canonical(shapes){
- return validate(shapes).map(s=>({id:s.id,kind:s.kind,x:s.x,y:s.y,size:s.size,color:s.color.toLowerCase(),angle:s.angle??0,...(s.detail!==undefined?{detail:s.detail}:{})}));
+ return validate(shapes).map(s=>({id:s.id,kind:s.kind,x:s.x,y:s.y,size:s.size,color:s.color.toLowerCase(),angle:s.angle??0,...(s.detail!==undefined?{detail:s.detail}:{}),...(s.cutout?{cutout:{x:s.cutout.x,y:s.cutout.y,radius:s.cutout.radius}}:{})}));
 }
 export function serializeProject(shapes){
  const layers=canonical(shapes);
- const version=layers.some(s=>s.kind==='curve'||s.detail!==undefined)?2:1;
+ const version=layers.some(s=>s.cutout)?3:layers.some(s=>s.kind==='curve'||s.detail!==undefined)?2:1;
  return JSON.stringify({format:'goreecloud-identity-project',version,artboard:100,layers},null,2)+'\n';
 }
 export function parseProject(text){
  if(typeof text!=='string'||new TextEncoder().encode(text).length>PROJECT_BYTES)throw Error('Project exceeds 64 KiB');
  let data;try{data=JSON.parse(text);}catch{throw Error('Invalid project JSON');}
- if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==4||data.format!=='goreecloud-identity-project'||![1,2].includes(data.version)||data.artboard!==100||!Array.isArray(data.layers))throw Error('Unsupported project format or version');
+ if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==4||data.format!=='goreecloud-identity-project'||![1,2,3].includes(data.version)||data.artboard!==100||!Array.isArray(data.layers))throw Error('Unsupported project format or version');
  const layers=canonical(data.layers);
+ if(data.version<3&&layers.some(s=>s.cutout))throw Error('Opening requires project format version 3');
  if(data.version===1&&layers.some(s=>s.kind==='curve'||s.detail!==undefined))throw Error('Shape requires project format version 2');
  return layers;
 }
