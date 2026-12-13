@@ -57,3 +57,26 @@ test("native CI checks the final merged APK permissions and debug signature", ()
   assert.match(workflow,/Unexpected Android permission/);
   assert.match(workflow,/\[\[ -n "\$requested" && "\$requested" !=/);
 });
+
+test("Android runtime fixture is opt-in and uses native availability component",()=>{
+  const kotlin=read(sample+"app/src/main/java/com/goreecloud/ui/samples/interop/IntegrationActivity.kt");
+  assert.match(kotlin,/intent.getStringExtra\("gc_availability_fixture"\)/);
+  assert.match(kotlin,/GoreeCloudUnavailableAction\(feature/);
+  assert.match(kotlin,/LocalDensity provides Density\(density, fontScale = if \(large\) 2f else 1f\)/);
+  assert.match(kotlin,/LocalLayoutDirection provides if/);
+  assert.match(kotlin,/TextDirection.Rtl/);
+  assert.match(kotlin,/TextDirection.Ltr/);
+});
+
+test("hosted runtime uses a fresh emulator and verified APK, not a real device",()=>{
+  const workflow=read(".github/workflows/compose-interop.yml");
+  assert.match(workflow,/availability-emulator:\s*needs: source-interop-compile/);
+  assert.match(workflow,/sha256sum -c SHA256SUMS/);
+  assert.match(workflow,/getprop ro.kernel.qemu/);
+  assert.match(workflow,/getprop ro.build.version.sdk/);
+  assert.match(workflow,/test -z .*devices/);
+  assert.match(workflow,/-no-snapshot -no-metrics -read-only/);
+  assert.match(workflow,/--availability "\$variant"/);
+  assert.match(workflow,/exec-out screencap -p/);
+  assert.doesNotMatch(workflow,/sudo (chmod|usermod|gpasswd)|chmod .*\/dev\/kvm/);
+});

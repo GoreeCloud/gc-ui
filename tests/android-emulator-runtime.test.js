@@ -37,7 +37,17 @@ else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop")done(
   s.permissions.map(p=>"    "+p+"\n").join("")+"install permissions:\n");
 else if(cmd==="shell am force-stop com.goreecloud.ui.samples.interop"){s.taps=0;done();}
 else if(cmd==="shell am start -n com.goreecloud.ui.samples.interop/.IntegrationActivity")done("Starting: Intent { cmp=... }");
+else if(cmd.startsWith("shell am start -n com.goreecloud.ui.samples.interop/.IntegrationActivity --es gc_availability_fixture ")){
+  s.variant=a.at(-1);done("Starting: Intent { cmp=... }");
+}
 else if(cmd.startsWith("shell uiautomator dump /sdcard/gc_ui_smoke_"))done("UI hierchary dumped");
+else if(cmd.startsWith("exec-out cat /sdcard/gc_ui_smoke_")&&s.variant){
+  const ar=s.variant.includes("-ar"),label=ar?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development",message=ar?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
+  done('<hierarchy><node text="Availability runtime fixture"/>'+
+    '<node text="'+label+'" clickable="true" bounds="[40,100][300,160]"/>'+
+    (s.taps>0&&!s.noFeedback?('<node text="'+message+'"/>').repeat(s.duplicateFeedback?s.taps:1):'')+
+    '</hierarchy>');
+}
 else if(cmd.startsWith("exec-out cat /sdcard/gc_ui_smoke_"))done(
   '<hierarchy><node text="GoreeCloud UI integration"/>'+
   '<node text="Local button taps: '+s.taps+'"/>'+
@@ -49,7 +59,7 @@ else if(cmd.startsWith("shell rm -f /sdcard/gc_ui_smoke_"))done();
 else {done();console.error("Unexpected fake ADB command: "+cmd);process.exit(51);}
 `;
 
-const runWithMock=overrides=>{
+const runWithMock=(overrides,args=[])=>{
   const dir=mkdtempSync(join(tmpdir(),"gc-ui-emulator-contract-"));
   try{
     const adb=join(dir,"fake-adb.mjs"),state=join(dir,"state.json");
@@ -60,7 +70,7 @@ const runWithMock=overrides=>{
       permissions:["com.goreecloud.ui.samples.interop.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"],
       ...overrides
     }));
-    const result=spawnSync(process.execPath,[runner.pathname,"--serial","emulator-5588"],{
+    const result=spawnSync(process.execPath,[runner.pathname,"--serial","emulator-5588",...args],{
       encoding:"utf8",timeout:20000,
       env:{...process.env,GC_ADB_BIN:adb,GC_TEST_ADB_STATE:state}
     });
@@ -91,4 +101,28 @@ test("real runner exercises only an installed synthetic app's accessible tap fee
   assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
   assert.equal(state.commands.some(c=>/\binstall\b|\buninstall\b|\bdevices\b/.test(c)),false);
   assert.equal(state.commands.some(c=>/wm size|wm density|cmd uimode night yes/.test(c)),false);
+});
+
+test("availability mode exercises localized native button and single feedback",()=>{
+  for(const variant of ["light-en","dark-ar","dark-en-large","light-ar-large"]){
+    const {result,state}=runWithMock({},["--availability",variant]);
+    assert.equal(result.status,0,result.stderr);
+    assert.match(result.stdout,/single feedback after two taps/);
+    assert.equal(state.taps,2);
+    assert.equal(state.variant,variant);
+    assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
+    assert.equal(state.commands.some(c=>/\binstall\b|\buninstall\b|\bdevices\b|wm size|wm density/.test(c)),false);
+  }
+});
+test("availability mode rejects missing or duplicated feedback",()=>{
+  for(const fault of [{noFeedback:true},{duplicateFeedback:true}]){
+    const {result,state}=runWithMock(fault,["--availability","light-en"]);
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/feedback/i);
+    assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
+  }
+});
+test("availability mode rejects arbitrary fixture names before ADB",()=>{
+  const r=spawnSync(process.execPath,[runner.pathname,"--serial","emulator-5588","--availability","unknown"],{encoding:"utf8",timeout:5000,env:{...process.env,GC_ADB_BIN:"/missing-adb-intentionally"}});
+  assert.equal(r.status,2);
 });
