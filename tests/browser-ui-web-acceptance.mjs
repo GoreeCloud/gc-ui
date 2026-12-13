@@ -228,6 +228,195 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {rotated,undone,rejected,scaled,scaleUndo,scaleRedo,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(transform))assert.equal(value,true,"transform "+key);
+  const optics=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".identity-optics");
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   btn("Inspect artwork").click();
+   const ready=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   const values=[...r.querySelectorAll("tbody tr")].map(tr=>[...tr.cells].map(td=>td.textContent));
+   const sizes=values.map(v=>v[0]).join(",")==="16px,24px,32px,64px";
+   const measured=values.every(v=>parseFloat(v[1])>0&&parseFloat(v[1])<=100&&v[3]==="0");
+   btn("Dark").click();const stale=await wait(()=>!r.querySelector("table")&&r.textContent.includes("Inspect again"));
+   btn("Inspect artwork").click();const refreshed=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   const dark=[...r.querySelectorAll("tbody tr")].map(tr=>tr.cells[2].textContent);
+   const contrastChanged=dark.some((n,i)=>n!==values[i][2]);
+   return {ready,sizes,measured,stale,refreshed,contrastChanged,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(optics))assert.equal(value,true,"optics "+key);
+  await browser.evaluate('document.querySelector(".identity-optics").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-optics-"+width+".png"));
+  const preview=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".identity-preview"),btn=()=>[...r.querySelectorAll("button")].find(b=>b.textContent==="Inspect fitted artwork");
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const select=(label,v)=>{const e=r.querySelector('select[aria-label="'+label+'"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,v);e.dispatchEvent(new Event("change",{bubbles:true}));};
+   const ready=await wait(()=>[...r.querySelectorAll("img")].length===5&&[...r.querySelectorAll("img")].every(e=>e.complete&&e.naturalWidth>0));
+   btn().click();const measured=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   const coverage=[...r.querySelectorAll("tbody tr")].map(tr=>parseFloat(tr.cells[1].textContent));
+   const loss=[...r.querySelectorAll("tbody tr")].map(tr=>parseFloat(tr.cells[3].textContent));
+   select("Preview mask","squircle");const stale=await wait(()=>!r.querySelector("table")&&r.textContent.includes("Inspect again"));
+   select("Preview platform","apple");await wait(()=>r.querySelector('select[aria-label="Preview mask"]').value==="rounded");
+   btn().click();const apple=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   select("Preview platform","windows");await wait(()=>r.querySelector('select[aria-label="Preview mask"]').value==="square");
+   btn().click();const windows=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   select("Preview platform","android");await wait(()=>r.querySelector('select[aria-label="Preview mask"]').value==="circle");
+   btn().click();await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   return {ready,measured,coverage:coverage.every(n=>n>0&&n<=100),loss:loss.every(n=>n>=0&&n<=100),stale,apple,windows,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(preview))assert.equal(value,true,"preview "+key);
+  await browser.evaluate('document.querySelector(".identity-preview").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-platform-preview-"+width+".png"));
+  const refinement=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-refinement");
+   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t),undo=[...root.querySelectorAll("button")].find(b=>b.textContent==="Undo");
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const art=()=>root.querySelector(".foundry-edit-surface").innerHTML,original=art();
+   btn("Preview fit").click();const proposed=await wait(()=>r.querySelectorAll(".refinement-sample").length===2);
+   const untouched=art()===original;
+   btn("Apply refinement").click();const applied=await wait(()=>art()!==original&&btn("Apply refinement").disabled);
+   undo.click();const undone=await wait(()=>art()===original);
+   btn("Preview alpha centering").click();const centered=await wait(()=>r.querySelectorAll(".refinement-sample").length===2&&r.querySelector(".refinement-status").textContent.includes("Alpha center correction"));
+   const nonDestructive=art()===original;
+   btn("Discard proposal").click();const discarded=await wait(()=>btn("Apply refinement").disabled&&r.querySelectorAll(".refinement-sample").length===1);
+   btn("Preview fit").click();await wait(()=>!btn("Apply refinement").disabled);
+   const select=r.querySelector("select");Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(select,"88");select.dispatchEvent(new Event("change",{bubbles:true}));
+   const stale=await wait(()=>btn("Apply refinement").disabled);
+   btn("Preview fit").click();await wait(()=>r.querySelectorAll(".refinement-sample").length===2);
+   return {proposed,untouched,applied,undone,centered,nonDestructive,discarded,stale,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(refinement))assert.equal(value,true,"refinement "+key);
+  await browser.evaluate('document.querySelector(".identity-refinement").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-refinement-"+width+".png"));
+  const kit=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"general");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft icon kit prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const manifest=JSON.parse(dec.decode(files.get("manifest.json")));
+   let verified=true;
+   for(const f of manifest.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   let dimensions=true,transparent=true;
+   for(const n of manifest.pngSizes){const img=await createImageBitmap(new Blob([files.get("png/icon-"+n+".png")],{type:"image/png"}));dimensions&&=img.width===n&&img.height===n;const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);transparent&&=ctx.getImageData(n-1,n-1,1,1).data[3]===0;img.close();}
+   const ico=files.get("favicon.ico"),iv=new DataView(ico.buffer,ico.byteOffset,ico.byteLength);
+   let iconEntries=iv.getUint16(2,true)===1&&iv.getUint16(4,true)===6;
+   for(const [i,n] of manifest.icoSizes.entries()){const k=6+16*i,off=iv.getUint32(k+12,true),length=iv.getUint32(k+8,true);const expected=files.get("png/icon-"+n+".png");iconEntries&&=ico[k]===(n===256?0:n)&&length===expected.length&&ico.slice(off,off+length).every((x,j)=>x===expected[j]);}
+   return {done,filename:name==="identity-candidate-kit.zip",count:files.size===14,verified,dimensions,transparent,iconEntries,draft:manifest.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(kit))assert.equal(value,true,"kit "+key);
+  const android=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Android kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"android");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft Android resources prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const manifest=JSON.parse(dec.decode(files.get("manifest.json")));let verified=true,dimensions=true,pixels=true,monochrome=true;
+   for(const f of manifest.files){
+    const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;
+    if(!f.name.endsWith(".png"))continue;
+    const density=f.name.split("/")[1].split("-")[1],factor={mdpi:1,hdpi:1.5,xhdpi:2,xxhdpi:3,xxxhdpi:4}[density],legacy=f.name.includes("/mipmap-"),n=(legacy?48:108)*factor;
+    const img=await createImageBitmap(new Blob([bytes],{type:"image/png"}));dimensions&&=img.width===n&&img.height===n;
+    const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);img.close();
+    const rgba=ctx.getImageData(0,0,n,n).data;pixels&&=rgba[3]===(legacy?255:0)&&rgba[(n*n-1)*4+3]===(legacy?255:0);
+    if(f.name.includes("monochrome"))for(let i=0;i<rgba.length;i+=4)if(rgba[i+3]&& (rgba[i]||rgba[i+1]||rgba[i+2]))monochrome=false;
+   }
+   const xml26=dec.decode(files.get("res/mipmap-anydpi-v26/gc_candidate_launcher.xml")),xml33=dec.decode(files.get("res/mipmap-anydpi-v33/gc_candidate_launcher.xml"));
+   const result={done,filename:name==="identity-android-draft.zip",count:files.size===20,verified,dimensions,pixels,monochrome,qualifiers:!xml26.includes("<monochrome")&&xml33.includes("<monochrome"),fit:document.documentElement.scrollWidth<=innerWidth};
+   if(${width}===1440){let binary="";for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));result.archive=btoa(binary);}
+   return result;
+  })()`);
+  const {archive,...androidChecks}=android;
+  for(const [key,value] of Object.entries(androidChecks))assert.equal(value,true,"android "+key);
+  if(archive&&process.env.GC_ANDROID_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_ANDROID_ICON_EVIDENCE,Buffer.from(archive,"base64"));}
+  const apple=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Apple kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"apple");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft Apple catalog prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false,error:r.querySelector('[role=status]').textContent};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const read=n=>JSON.parse(dec.decode(files.get(n))),m=read("manifest.json"),root="Assets.xcassets/",ios=root+"GCandidateIOS.appiconset/",mac=root+"GCandidateMac.appiconset/";
+   let verified=true,dimensions=true,opaque=true;
+   for(const f of m.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   for(const dir of [ios,mac])for(const slot of read(dir+"Contents.json").images){
+    const bytes=files.get(dir+slot.filename),n=Number(slot.size.split("x")[0])*Number(slot.scale?.[0]??1);
+    const img=await createImageBitmap(new Blob([bytes],{type:"image/png"}));dimensions&&=img.width===n&&img.height===n;
+    const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);img.close();
+    const rgba=ctx.getImageData(0,0,n,n).data;opaque&&=bytes[25]===2&&bytes[24]===8&&rgba[0]===24&&rgba[1]===35&&rgba[2]===61;
+    for(let i=3;i<rgba.length;i+=4)if(rgba[i]!==255)opaque=false;
+   }
+   const result={done,filename:name==="identity-apple-draft.zip",count:files.size===16,verified,dimensions,opaque,slots:read(ios+"Contents.json").images.length===1&&read(mac+"Contents.json").images.length===10,draft:m.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
+   if(${width}===1440){let binary="";for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));result.archive=btoa(binary);}
+   return result;
+  })()`);
+  const {archive:appleArchive,...appleChecks}=apple;
+  for(const [key,value] of Object.entries(appleChecks))assert.equal(value,true,"apple "+key);
+  if(appleArchive&&process.env.GC_APPLE_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_APPLE_ICON_EVIDENCE,Buffer.from(appleArchive,"base64"));}
+  const windows=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Windows kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"windows");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft Windows resources prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false,error:r.querySelector('[role=status]').textContent};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const m=JSON.parse(dec.decode(files.get("manifest.json")));let verified=true,dimensions=true,transparent=true,iconEntries=true;
+   const decode=async(bytes,n)=>{const im=await createImageBitmap(new Blob([bytes],{type:"image/png"}));dimensions&&=im.width===n&&im.height===n;const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(im,0,0);im.close();transparent&&=ctx.getImageData(0,0,1,1).data[3]===0&&ctx.getImageData(n-1,n-1,1,1).data[3]===0;};
+   for(const f of m.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   for(const [role,base] of [["Square44x44Logo",44],["Square150x150Logo",150],["StoreLogo",50]])for(const scale of m.scales)await decode(files.get("Assets/"+role+(scale===100?"":".scale-"+scale)+".png"),base*scale/100);
+   for(const n of m.targetSizes)await decode(files.get("Assets/Square44x44Logo.targetsize-"+n+".png"),n);
+   const ico=files.get("desktop/application.ico"),iv=new DataView(ico.buffer,ico.byteOffset,ico.byteLength);iconEntries=iv.getUint16(2,true)===1&&iv.getUint16(4,true)===7;
+   for(const [i,n] of m.icoSizes.entries()){const k=6+16*i,off=iv.getUint32(k+12,true),len=iv.getUint32(k+8,true);iconEntries&&=ico[k]===(n===256?0:n)&&off+len<=ico.length;await decode(ico.slice(off,off+len),n);}
+   const result={done,filename:name==="identity-windows-draft.zip",count:files.size===17,verified,dimensions,transparent,iconEntries,draft:m.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
+   if(${width}===1440){let binary="";for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));result.archive=btoa(binary);}
+   return result;
+  })()`);
+  const {archive:windowsArchive,...windowsChecks}=windows;
+  for(const [key,value] of Object.entries(windowsChecks))assert.equal(value,true,"windows "+key);
+  if(windowsArchive&&process.env.GC_WINDOWS_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_WINDOWS_ICON_EVIDENCE,Buffer.from(windowsArchive,"base64"));}
+  await browser.evaluate('document.querySelector(".windows-kit").scrollIntoView({block:"center"})');
+  const singleProfile=await browser.evaluate('document.querySelectorAll(".export-center .foundry-kit:not([hidden])").length===1 && !document.querySelector(".windows-kit").hidden');
+  assert.equal(singleProfile,true,"single visible export profile");
+  await browser.screenshot(join(directory,"gc-ui-web-windows-"+width+".png"));
+  await browser.evaluate(`(async()=>{const s=document.querySelector('select[aria-label="Export platform"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"apple");s.dispatchEvent(new Event("change",{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector(".apple-kit").scrollIntoView({block:"center"});})()`);
+  await browser.screenshot(join(directory,"gc-ui-web-apple-"+width+".png"));
+  await browser.evaluate(`(async()=>{const s=document.querySelector('select[aria-label="Export platform"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"android");s.dispatchEvent(new Event("change",{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector(".android-kit").scrollIntoView({block:"center"});})()`);
+  await browser.screenshot(join(directory,"gc-ui-web-android-"+width+".png"));
+  await browser.evaluate(`(async()=>{const s=document.querySelector('select[aria-label="Export platform"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"general");s.dispatchEvent(new Event("change",{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector(".foundry-kit").scrollIntoView({block:"center"});})()`);
+  await browser.screenshot(join(directory,"gc-ui-web-compiler-"+width+".png"));
   await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
   await browser.screenshot(join(directory,"gc-ui-web-foundry-"+width+".png"));
   await browser.evaluate('document.querySelector(".foundry-inspector").scrollIntoView({block:"start"})');
