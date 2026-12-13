@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.5 |
+| Internal document revision | rev.6 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T21:43:25+00:00 |
+| Last edited | 2026-12-13T21:46:25+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -91,3 +91,10 @@ The shared toast message uses native automatic text direction so localized
 LTR and RTL sentences retain their punctuation order independently of the
 host layout. This does not translate the message or dismiss label; consumers
 remain responsible for localized copy and actual assistive technology review.
+
+Toast typography explicitly resolves the existing scalable body token. This
+prevents a newly inserted notification retaining the previous inherited font
+size on WebKit after dynamic root text resizing. The regression inserts a new
+notice at 100%, 200%, 400%, then 100% and checks computed message and dismiss
+sizes against body text. This is CSS root text scaling, not native browser
+zoom or complete extreme-scale layout acceptance.

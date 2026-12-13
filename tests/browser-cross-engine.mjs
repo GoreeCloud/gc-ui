@@ -254,6 +254,30 @@ try{
             assert.equal(await availabilityPage.locator("#effect-count").textContent(),"0");
             await availabilityPage.getByRole("button",{name:"Working action"}).click();
             assert.equal(await availabilityPage.locator("#effect-count").textContent(),"1");
+            if(scenario.rootFontScale===2) {
+              // Insert a fresh toast immediately after each root size change.
+              // WebKit previously retained the preceding inherited size.
+              for(const scale of [100,200,400,100]){
+                const sizes=await availabilityPage.evaluate(async scale=>{
+                  const {toast}=await import("/src/elements.js");
+                  const region=document.querySelector("[data-gc-toasts]");
+                  region.replaceChildren();
+                  document.documentElement.style.fontSize=scale+"%";
+                  const item=toast("Backup automation is in development.",{region,duration:0});
+                  await new Promise(requestAnimationFrame);
+                  await new Promise(requestAnimationFrame);
+                  const read=el=>parseFloat(getComputedStyle(el).fontSize);
+                  const result={root:read(document.documentElement),body:read(document.body),toast:read(item),
+                    message:read(item.querySelector("span")),dismiss:read(item.querySelector("button"))};
+                  item.remove();
+                  return result;
+                },scale);
+                assert.equal(sizes.root,16*scale/100,engine+" unexpected test root size");
+                assert.deepEqual([sizes.toast,sizes.message,sizes.dismiss],[sizes.body,sizes.body,sizes.body],
+                  engine+" toast lost enlarged text at "+scale+"% "+JSON.stringify(sizes));
+              }
+              console.log(engine+" dynamic toast text scaling 100/200/400/100% passed");
+            }
           } finally {await availabilityPage.close();}
           // The planned-form notice is correctly auto-expiring. Create a second,
           // explicit local-only notice with no timer so actual pointer behavior
