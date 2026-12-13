@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.3 |
+| Internal document revision | rev.4 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T00:52:52+00:00 |
+| Last edited | 2026-12-13T21:39:31+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -25,7 +25,9 @@ Author a **native** keyboard-operable action and identify its state:
 <button type="button" class="gc-button"
   data-gc-availability="planned"
   data-gc-feature="Mesh integrations">
-  Mesh integrations · Coming soon
+  <span class="gc-availability-copy" dir="auto">
+    Mesh integrations · <span data-status-label>Coming Soon</span>
+  </span>
 </button>
 <div class="gc-toast-region" data-gc-toasts aria-live="polite"></div>
 ~~~
@@ -72,3 +74,15 @@ The reduced-motion mobile scenario exposed a near-zero CSS transition racing
 the opacity observation. Disable transitions/animations only on the mutated
 synthetic label; restore its prior inline style and allow two animation frames
 before re-observing. Production motion behavior remains unchanged.
+
+
+### Readable availability copy
+
+Use the opt-in `gc-availability-copy` wrapper for feature and status text.
+The phrase participates in normal wrapping as one flex item, and dir=auto
+preserves the language direction of the localized phrase inside an RTL shell.
+This avoids competing narrow flex columns that split ordinary words at large
+text sizes. Emergency wrapping remains available for unbroken long strings.
+Use localized complete phrases, not separately reversed status fragments.
+Browser acceptance checks actual word ranges at the known fixture sizes;
+this does not certify arbitrary translations or real browser zoom.

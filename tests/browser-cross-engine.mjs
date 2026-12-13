@@ -91,6 +91,7 @@ try{
           const response=await page.goto(base+"/lab/",{waitUntil:"networkidle",timeout:15000});
           assert.equal(response?.status(),200,engine+" did not open the actual UI lab");
           await page.locator("#accent").waitFor();
+          await page.waitForFunction(()=>document.documentElement.dataset.gcStudioThemeReady==="true");
           await page.locator("#appearance").selectOption(scenario.appearance);
           await page.locator("#accent").selectOption(scenario.accent);
           if(scenario.rtl||scenario.rootFontScale){
@@ -187,6 +188,27 @@ try{
             },scenario);
             assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
               await availabilityPage.evaluate(observeAvailabilityFixture)),[]);
+            // Known fixture words must occupy a single line each, even at
+            // enlarged RTL text. Check rendered word ranges, not outer boxes.
+            const copyGeometry=await availabilityPage.evaluate(()=>{
+              const rows=[];
+              for(const label of document.querySelectorAll(".gc-availability-copy")){
+                const walker=document.createTreeWalker(label,NodeFilter.SHOW_TEXT);
+                for(let node=walker.nextNode();node;node=walker.nextNode()){
+                  for(const match of node.textContent.matchAll(/\S+/g)){
+                    const range=document.createRange();
+                    range.setStart(node,match.index);range.setEnd(node,match.index+match[0].length);
+                    const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+                    const box=label.closest("button").getBoundingClientRect();
+                    rows.push({word:match[0],lines:new Set(rects.map(r=>Math.round(r.top))).size,
+                      inside:rects.length>0&&rects.every(r=>r.left>=box.left-1&&r.right<=box.right+1)});
+                  }
+                }
+              }
+              return rows;
+            });
+            assert.ok(copyGeometry.length>0&&copyGeometry.every(row=>row.lines===1&&row.inside),
+              engine+"/"+scenario.name+" availability copy word breaks "+JSON.stringify(copyGeometry));
             // Explicitly constrain the collapsed flex item in both axes; a
             // plain width/height declaration is not a portable flex fixture.
             for (const [name, value] of [
