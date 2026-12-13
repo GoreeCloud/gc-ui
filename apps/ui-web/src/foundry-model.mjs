@@ -75,3 +75,21 @@ export function parseProject(text){
  if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==4||data.format!=='goreecloud-identity-project'||data.version!==1||data.artboard!==100||!Array.isArray(data.layers))throw Error('Unsupported project format or version');
  return canonical(data.layers);
 }
+
+// Return a translation only; preserve size, rotation and paint.
+export function placeLayer(shape,x,y,{snap=false,step=5}={}){
+ validate([shape]);
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(step)||step<=0)throw Error('Invalid placement');
+ const e=extent(shape);
+ const coord=n=>Math.max(e,Math.min(100-e,Math.round(n/(snap?step:.5))*(snap?step:.5)));
+ const next={...shape,x:coord(x),y:coord(y)};
+ validate([next]);return next;
+}
+export function alignLayer(shape,axis,edge){
+ validate([shape]);
+ if(!['x','y'].includes(axis)||!['start','center','end'].includes(edge))throw Error('Invalid alignment');
+ const e=extent(shape);
+ const pos=edge==='center'?50:edge==='start'?e:100-e;
+ const next={...shape,[axis]:pos};
+ validate([next]);return next;
+}

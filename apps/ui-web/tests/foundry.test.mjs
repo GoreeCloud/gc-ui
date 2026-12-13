@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES} from '../src/foundry-model.mjs';
+import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer} from '../src/foundry-model.mjs';
 test('flat vector export deterministic, transparent, guide-free, and valid for all six primitives',()=>{
  const shapes=KINDS.map((kind,i)=>({...INITIAL[0],id:i+1,kind,x:50,y:50}));
  const svg=serializeSvg(shapes);
@@ -52,4 +52,16 @@ test('rotation bounds constrain a layer and export matching transforms',()=>{
  assert.match(serializeSvg([rotated]),/transform="rotate\(45 /);
  assert.equal(normalize({...rotated,angle:-45}).angle,315);
  assert.equal(geometry({id:2,kind:'hexagon',x:50,y:50,size:40,color:'#000000'}).attrs.points.split(' ').length,6);
+});
+
+test('direct placement preserves geometry, snaps and clamps without resizing',()=>{
+ const s={id:1,kind:'rect',size:60,x:50,y:50,color:'#123456',angle:45};
+ const moved=placeLayer(s,54,47,{snap:true});
+ assert.deepEqual(moved,{...s,x:55,y:45});
+ const clamped=placeLayer(s,-100,200);
+ assert.equal(clamped.x,extent(s));assert.equal(clamped.y,100-extent(s));
+ assert.equal(clamped.size,s.size);assert.equal(clamped.angle,s.angle);
+ assert.equal(alignLayer(s,'x','start').x,extent(s));
+ assert.equal(alignLayer(s,'y','end').y,100-extent(s));
+ assert.throws(()=>placeLayer(s,NaN,0));assert.throws(()=>alignLayer(s,'z','start'));
 });
