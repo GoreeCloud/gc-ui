@@ -26,7 +26,7 @@ export component GoreeUnavailableAction inherits VerticalLayout {
     changed status-label => { activated = false; }
     changed explanation => { activated = false; }
 
-    spacing: 4px;
+    spacing: 8px;
     Text {
         text: root.valid ? root.feature-label : @tr("Unavailable");
         color: Palette.foreground;
@@ -36,6 +36,7 @@ export component GoreeUnavailableAction inherits VerticalLayout {
         text: root.valid ? root.status-label : @tr("Unavailable");
         enabled: root.valid;
         min-height: 44px;
+        min-width: 44px;
         accessible-label: root.valid ? root.feature-label + " · " + root.status-label : @tr("Unavailable");
         accessible-description: root.valid ? root.explanation : "";
         clicked => {

@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | Not assigned (unpublished source) |
-| Last edited | 2026-12-12T13:01:47+00:00 |
+| Last edited | 2026-12-13T22:37:15+00:00 |
 
 Source-level development candidate for the approved Slint Linux primary UI
 framework. This is not a native SDK release or migration certificate.
@@ -66,3 +66,5 @@ Run from repository root with an isolated development toolchain:
 
 Do not substitute test-backend results for actual GNOME/KDE/Orca, keyboard,
 scaling, visual, packaging, or consumer acceptance.
+
+The native status button retains a minimum 44 × 44 logical-pixel target, with 8px separation between feature, action and feedback. The standard widget style controls its actual radius and padding; the generic Button interface does not expose overrides. This adapter intentionally preserves native interaction semantics rather than emulate a button. Localized Arabic name and feedback are covered by the test backend; visual direction, font scaling, approved rounded theme parity and desktop AT remain independent acceptance gates.

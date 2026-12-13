@@ -61,6 +61,7 @@ mod tests {
         assert!(ui.get_valid());
         assert!(!ui.get_feedback_visible());
         assert!(button.size().height >= 44.0);
+        assert!(button.size().width >= 44.0);
         button.mock_single_click(PointerEventButton::Left);
         assert!(ui.get_feedback_visible());
         button.mock_single_click(PointerEventButton::Left);
@@ -104,6 +105,22 @@ mod tests {
             ui.get_feedback_visible(),
             "keyboard activation after native pointer focus"
         );
+        ui.set_label("النسخ الاحتياطي".into());
+        ui.set_status("قيد التطوير".into());
+        ui.set_explanation("النسخ الاحتياطي قيد التطوير.".into());
+        ui.set_state("in-development".into());
+        assert!(ui.get_valid());
+        assert!(!ui.get_feedback_visible());
+        let localized_button = ElementHandle::find_by_accessible_label(
+            &ui, "النسخ الاحتياطي · قيد التطوير",
+        ).next().expect("localized accessible button");
+        assert!(localized_button.size().width >= 44.0);
+        assert!(localized_button.size().height >= 44.0);
+        localized_button.invoke_accessible_default_action();
+        assert!(ui.get_feedback_visible());
+        assert!(ElementHandle::find_by_accessible_label(
+            &ui, "النسخ الاحتياطي قيد التطوير.",
+        ).next().is_some());
         ui.set_state("implemented".into());
         assert!(!ui.get_valid());
         assert!(!ui.get_feedback_visible());
