@@ -25,3 +25,26 @@ test('editable settings round trip and unsupported inputs fail closed',()=>{
  assert.throws(()=>parseWordmark('{"version":2}'));
  assert.throws(()=>parseWordmark(' '.repeat(16385)));
 });
+test('individual gaps shift subsequent outlines and preserve prior letters',()=>{
+ const v={...WORDMARK_DEFAULT,text:'AVA'};
+ const plain=wordmarkGeometry(v),adjusted=wordmarkGeometry({...v,pairSpacing:[100,-50]});
+ assert.equal(adjusted.paths[0].x,plain.paths[0].x);
+ assert.ok(Math.abs(adjusted.paths[1].x-plain.paths[1].x-10)<1e-5);
+ assert.ok(Math.abs(adjusted.paths[2].x-plain.paths[2].x-5)<1e-5);
+ for(const pairSpacing of [[1],[1,151],[1,-101],[1,0.5],null])assert.throws(()=>validateWordmark({...v,pairSpacing}));
+ assert.equal(JSON.parse(serializeWordmark({...v,pairSpacing:[0,0]})).version,1);
+ const saved=serializeWordmark({...v,pairSpacing:[100,-50]});
+ assert.equal(JSON.parse(saved).version,2);
+ assert.deepEqual(parseWordmark(saved).pairSpacing,[100,-50]);
+ assert.throws(()=>parseWordmark(saved.replace('"version": 2','"version": 1')));
+});
+test('stacked lockup uses a centered symbol above outlined text',()=>{
+ const v={...WORDMARK_DEFAULT,layout:'stacked'},svg=wordmarkSvg(v,INITIAL);
+ const [,w,h]=svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+ assert.ok(Number(w)>150&&Number(h)>175);
+ assert.match(svg,/translate\(25 25\)/);
+ assert.doesNotMatch(svg,/<text|font-family|href=/);
+ assert.equal(JSON.parse(serializeWordmark(v)).version,2);
+ assert.equal(parseWordmark(serializeWordmark(v)).layout,'stacked');
+ assert.throws(()=>wordmarkSvg(v,[]));
+});

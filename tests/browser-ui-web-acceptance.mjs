@@ -314,6 +314,34 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {ready,exported,portable,settings,reopened,invalid,untouched:root.querySelector(".foundry-edit-surface").innerHTML===before,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(typography))assert.equal(value,true,"typography "+key);
+  const spacing=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-typography"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const change=(el,v)=>{Object.getOwnPropertyDescriptor((el.tagName==="SELECT"?HTMLSelectElement:HTMLInputElement).prototype,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML;
+   r.querySelector(".typography-spacing").open=true;
+   const gaps=r.querySelectorAll(".typography-pair-strip button");
+   gaps[1].click();await wait(()=>gaps[1].getAttribute("aria-pressed")==="true");
+   change(r.querySelector(".typography-spacing input"),"75");
+   const adjusted=await wait(()=>r.querySelector(".typography-spacing output").textContent==="75‰");
+   change(r.querySelectorAll("select")[1],"stacked");await wait(()=>r.querySelectorAll("select")[1].value==="stacked");
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let svg="",project="";
+   URL.createObjectURL=function(b){if(b.type==="image/svg+xml")void b.text().then(t=>svg=t);if(b.type==="application/json")void b.text().then(t=>project=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(!this.download)return oldClick.call(this);};
+   btn("Save lettering project").click();const saved=await wait(()=>project.includes("pairSpacing"));
+   const persisted=saved&&JSON.parse(project).version===2&&JSON.parse(project).lettering.pairSpacing[1]===75&&JSON.parse(project).lettering.layout==="stacked";
+   btn("Export outlined SVG").click();const exported=await wait(()=>svg.includes("<path")&&svg.includes('translate(25 25)'));
+   btn("Reset gap").click();const reset=await wait(()=>r.querySelector(".typography-spacing output").textContent==="0‰");
+   const t=new DataTransfer();t.items.add(new File([project],"wordmark.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Open lettering project"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));
+   const reopened=await wait(()=>r.querySelector(".typography-spacing summary").textContent.includes("1 adjusted"));
+   r.querySelectorAll(".typography-pair-strip button")[1].click();const restored=await wait(()=>r.querySelector(".typography-spacing output").textContent==="75‰");
+   change(r.querySelector(".typography-name input"),"AVA");const textReset=await wait(()=>!r.querySelector(".typography-spacing summary").textContent.includes("adjusted"));
+   change(r.querySelector(".typography-name input"),"North & Co.");await wait(()=>r.querySelector(".typography-name input").value==="North & Co.");
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   return {adjusted,persisted,exported,reset,reopened,restored,textReset,untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(spacing))assert.equal(value,true,"spacing "+key);
+
   await browser.evaluate('document.querySelector(".identity-typography").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-typography-"+width+".png"));
   const kit=await browser.evaluate(`(async()=>{
