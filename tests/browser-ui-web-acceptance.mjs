@@ -228,8 +228,30 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {rotated,undone,rejected,scaled,scaleUndo,scaleRedo,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(transform))assert.equal(value,true,"transform "+key);
+  const optics=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".identity-optics");
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   btn("Inspect artwork").click();
+   const ready=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   const values=[...r.querySelectorAll("tbody tr")].map(tr=>[...tr.cells].map(td=>td.textContent));
+   const sizes=values.map(v=>v[0]).join(",")==="16px,24px,32px,64px";
+   const measured=values.every(v=>parseFloat(v[1])>0&&parseFloat(v[1])<=100&&v[3]==="0");
+   btn("Dark").click();const stale=await wait(()=>!r.querySelector("table")&&r.textContent.includes("Inspect again"));
+   btn("Inspect artwork").click();const refreshed=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   const dark=[...r.querySelectorAll("tbody tr")].map(tr=>tr.cells[2].textContent);
+   const contrastChanged=dark.some((n,i)=>n!==values[i][2]);
+   return {ready,sizes,measured,stale,refreshed,contrastChanged,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(optics))assert.equal(value,true,"optics "+key);
+  await browser.evaluate('document.querySelector(".identity-optics").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-optics-"+width+".png"));
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"general");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
    const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
    URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
@@ -252,6 +274,10 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(kit))assert.equal(value,true,"kit "+key);
   const android=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Android kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"android");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
    const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
    URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
@@ -281,6 +307,10 @@ export async function verifyUiWeb({browser,base,directory,join}){
   if(archive&&process.env.GC_ANDROID_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_ANDROID_ICON_EVIDENCE,Buffer.from(archive,"base64"));}
   const apple=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Apple kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"apple");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
    const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
    URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
@@ -309,6 +339,10 @@ export async function verifyUiWeb({browser,base,directory,join}){
   if(appleArchive&&process.env.GC_APPLE_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_APPLE_ICON_EVIDENCE,Buffer.from(appleArchive,"base64"));}
   const windows=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Windows kit");
+   const selector=r.querySelector('select[aria-label="Export platform"]');
+   Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(selector,"windows");selector.dispatchEvent(new Event("change",{bubbles:true}));
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
    const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
    URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
@@ -333,12 +367,14 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(windowsChecks))assert.equal(value,true,"windows "+key);
   if(windowsArchive&&process.env.GC_WINDOWS_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_WINDOWS_ICON_EVIDENCE,Buffer.from(windowsArchive,"base64"));}
   await browser.evaluate('document.querySelector(".windows-kit").scrollIntoView({block:"center"})');
+  const singleProfile=await browser.evaluate('document.querySelectorAll(".export-center .foundry-kit:not([hidden])").length===1 && !document.querySelector(".windows-kit").hidden');
+  assert.equal(singleProfile,true,"single visible export profile");
   await browser.screenshot(join(directory,"gc-ui-web-windows-"+width+".png"));
-  await browser.evaluate('document.querySelector(".apple-kit").scrollIntoView({block:"center"})');
+  await browser.evaluate(`(async()=>{const s=document.querySelector('select[aria-label="Export platform"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"apple");s.dispatchEvent(new Event("change",{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector(".apple-kit").scrollIntoView({block:"center"});})()`);
   await browser.screenshot(join(directory,"gc-ui-web-apple-"+width+".png"));
-  await browser.evaluate('document.querySelector(".android-kit").scrollIntoView({block:"center"})');
+  await browser.evaluate(`(async()=>{const s=document.querySelector('select[aria-label="Export platform"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"android");s.dispatchEvent(new Event("change",{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector(".android-kit").scrollIntoView({block:"center"});})()`);
   await browser.screenshot(join(directory,"gc-ui-web-android-"+width+".png"));
-  await browser.evaluate('document.querySelector(".foundry-kit").scrollIntoView({block:"center"})');
+  await browser.evaluate(`(async()=>{const s=document.querySelector('select[aria-label="Export platform"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"general");s.dispatchEvent(new Event("change",{bubbles:true}));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));document.querySelector(".foundry-kit").scrollIntoView({block:"center"});})()`);
   await browser.screenshot(join(directory,"gc-ui-web-compiler-"+width+".png"));
   await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
   await browser.screenshot(join(directory,"gc-ui-web-foundry-"+width+".png"));
