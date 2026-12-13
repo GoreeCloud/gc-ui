@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer,subtractCircleAbove,apertureLimit,selectionBounds,translateSelection,alignSelection,distributeSelection} from '../src/foundry-model.mjs';
+import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer,subtractCircleAbove,apertureLimit,selectionBounds,translateSelection,alignSelection,distributeSelection,transformSelection} from '../src/foundry-model.mjs';
 test('flat vector export deterministic, transparent, guide-free, and valid for all seven primitives',()=>{
  const shapes=KINDS.map((kind,i)=>({...INITIAL[0],id:i+1,kind,x:50,y:50}));
  const svg=serializeSvg(shapes);
@@ -148,4 +148,20 @@ test('group nudge preserves fractional positions on the unmoved axis',()=>{
  const shapes=[{...INITIAL[0],x:25.25,y:30.125,size:20},{...INITIAL[1],x:70.25,y:60.125,size:20}];
  const next=translateSelection(shapes,[1,2],1,0);
  assert.deepEqual(next.map(s=>[s.x,s.y]),[[26.25,30.125],[71.25,60.125]]);
+});
+
+test('group scale and rotation share a pivot and preserve unselected layers',()=>{
+ const shapes=[{id:1,kind:'circle',x:30,y:50,size:20,color:'#123456'},{id:2,kind:'rect',x:70,y:50,size:20,color:'#abcdef',angle:0},{id:3,kind:'ring',x:80,y:80,size:12,color:'#123456'}];
+ const next=transformSelection(shapes,[1,2],{scale:50,rotation:90});
+ assert.deepEqual(next.slice(0,2).map(s=>[s.x,s.y,s.size,s.angle]),[[50,40,10,90],[50,60,10,90]]);
+ assert.equal(next[2],shapes[2]);
+ assert.equal(serializeSvg(parseProject(serializeProject(next))),serializeSvg(next));
+ assert.equal(transformSelection(shapes,[1,2]),shapes);
+});
+test('invalid collective transforms fail atomically without resizing individual layers',()=>{
+ const shapes=[{...INITIAL[0],x:20,y:50,size:20},{...INITIAL[1],x:80,y:50,size:20}];
+ assert.throws(()=>transformSelection(shapes,[1,2],{scale:200}),/exceed/);
+ assert.throws(()=>transformSelection(shapes,[1,2],{scale:10}),/exceed/);
+ assert.throws(()=>transformSelection(shapes,[1,2],{rotation:360}),/Invalid/);
+ assert.deepEqual(shapes.map(s=>[s.x,s.size]),[[20,20],[80,20]]);
 });

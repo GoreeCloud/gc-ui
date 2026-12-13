@@ -201,3 +201,20 @@ export function distributeSelection(shapes,ids,axis){
  for(const s of chosen){const e=extent(s);positions.set(s.id,Math.max(e,Math.min(100-e,cursor+e)));cursor+=2*e+gap;}
  return validate(shapes.map(s=>positions.has(s.id)?{...s,[axis]:positions.get(s.id)}:s));
 }
+
+// Apply one uniform transformation about the selection's enclosing center.
+// Integer layer sizes are retained for compatibility with existing project files.
+// Reject an invalid transform atomically instead of clamping individual layers.
+export function transformSelection(shapes,ids,{scale=100,rotation=0}={}){
+ const b=selectionBounds(shapes,ids);
+ if(!Number.isInteger(scale)||scale<10||scale>200||!Number.isInteger(rotation)||rotation<-359||rotation>359)throw Error('Invalid selection transform');
+ if(scale===100&&rotation===0)return shapes;
+ const px=(b.left+b.right)/2,py=(b.top+b.bottom)/2,f=scale/100;
+ const a=rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ const next=shapes.map(layer=>{
+  if(!ids.includes(layer.id))return layer;
+  const x=(layer.x-px)*f,y=(layer.y-py)*f;
+  return {...layer,x:round(px+x*c-y*s),y:round(py+x*s+y*c),size:Math.round(layer.size*f),angle:((layer.angle??0)+rotation+360)%360};
+ });
+ try{return validate(next);}catch{throw Error('Transform would exceed the artboard or supported layer size. Choose a smaller scale or move the selection.');}
+}
