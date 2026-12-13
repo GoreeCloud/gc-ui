@@ -453,6 +453,41 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(library))assert.equal(value,true,"library "+key);
   await browser.evaluate('document.querySelector(".identity-library").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-library-"+width+".png"));
+  const governance=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-governance"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const change=(el,v)=>{const proto=el.tagName==="SELECT"?HTMLSelectElement.prototype:el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML;
+   const fields=r.querySelectorAll(".review-meta input");
+   change(fields[0],"synthetic-test");change(fields[1],"r1");change(fields[2],"Test fixture");
+   const dimensions=[...r.querySelectorAll(".review-dimensions details")];
+   dimensions[0].open=true;
+   change(dimensions[0].querySelector("select"),"1");change(dimensions[0].querySelector("textarea"),"Synthetic test: correction required");
+   const correction=await wait(()=>r.querySelector(".review-state").textContent==="Corrections required");
+   change(dimensions[0].querySelector("select"),"2");const incomplete=await wait(()=>r.querySelector(".review-state").textContent==="Evidence incomplete");
+   for(const d of dimensions){change(d.querySelector("select"),"2");change(d.querySelector("textarea"),"Synthetic test evidence, not a real brand review");}
+   const ready=await wait(()=>r.querySelector(".review-state").textContent==="Ready for external review");
+   btn("Prepare review record").click();const prepared=await wait(()=>!btn("Download review record").disabled&&r.querySelector(".review-hash").textContent.includes("SHA-256"));
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data="",name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>data=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Download review record").click();const downloaded=await wait(()=>data.includes("goreecloud-identity-review"));
+   const record=JSON.parse(data),draft=record.disposition==="draft-not-approved"&&record.rows.length===8&&name==="identity-review.gcreview.json";
+   const open=value=>{const t=new DataTransfer();t.items.add(new File([JSON.stringify(value)],"review.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Verify review file"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));};
+   open(record);const verified=await wait(()=>r.textContent.includes("Matches workspace at verification"));
+   open({...record,assetSha256:"0".repeat(64)});const rejected=await wait(()=>r.textContent.includes("Review hash or outcome does not match"));
+   btn("Prepare review record").click();await wait(()=>!btn("Download review record").disabled);
+   change(fields[1],"r2");const stale=await wait(()=>btn("Download review record").disabled);
+   const lettering=root.querySelector(".typography-name input"),prior=lettering.value;
+   change(lettering,"Changed source");const sourceStale=await wait(()=>btn("Prepare review record").disabled&&r.querySelector(".review-state").textContent.includes("Workspace changed"));
+   change(lettering,prior);const sourceRestored=await wait(()=>!btn("Prepare review record").disabled);
+
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   return {correction,incomplete,ready,prepared,downloaded,draft,verified,rejected,stale,sourceStale,sourceRestored,untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(governance))assert.equal(value,true,"governance "+key);
+  await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
    const selector=r.querySelector('select[aria-label="Export platform"]');

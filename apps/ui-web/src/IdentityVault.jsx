@@ -1,5 +1,6 @@
 import React,{useState,useRef,useEffect} from 'react';
 import IdentityLibrary from './IdentityLibrary.jsx';
+import IdentityGovernance from './IdentityGovernance.jsx';
 import {serializeVault,parseVault,VAULT_BYTES} from './identity-vault.mjs';
 export default function IdentityVault({snapshot,download,onReplace,onRecover,hasRecovery,disabled}){
  const [pending,setPending]=useState(null),[status,setStatus]=useState('Local draft workspace · no cloud sync'),[reading,setReading]=useState(false);
@@ -27,5 +28,6 @@ export default function IdentityVault({snapshot,download,onReplace,onRecover,has
  <IdentityLibrary snapshot={snapshot} download={download} disabled={disabled} onStage={(name,data)=>{ticket.current++;setReading(false);setPending({name,data});setStatus("Saved draft staged. Current workspace is unchanged.");}}/>
  {pending&&<div className="vault-pending" ref={confirmation} tabIndex={-1}><h3>Ready to open</h3><p className="vault-filename">{pending.name}</p><p className="muted">{pending.data.master.length} master layers · {pending.data.micro.length} micro layers · {pending.data.lettering.text}</p><p className="muted">Opening replaces the current draft and resets individual edit histories. The current workspace is retained in one in-memory recovery slot.</p><div className="vault-actions"><button className="action vault-primary" disabled={disabled} onClick={()=>{if(onReplace(pending.data)){setPending(null);setStatus('Workspace opened. Previous draft available through Recover.');}}}>Open validated workspace</button><button className="action" onClick={()=>{setPending(null);setStatus('Open cancelled. Current workspace unchanged.');}}>Cancel open</button></div></div>}
  <p aria-live="polite" className="muted optics-note">{reading?'Reading workspace…':status}</p><p className="muted optics-note">Recovery is session-only and keeps one previous workspace. Save files before closing or replacing the recovery slot. Individual project files remain compatible. No automatic publication or approval.</p>
+ <IdentityGovernance snapshot={snapshot} download={download} disabled={disabled}/>
  </section>;
 }
