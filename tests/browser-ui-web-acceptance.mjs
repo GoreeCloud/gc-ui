@@ -246,6 +246,26 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(optics))assert.equal(value,true,"optics "+key);
   await browser.evaluate('document.querySelector(".identity-optics").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-optics-"+width+".png"));
+  const preview=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".identity-preview"),btn=()=>[...r.querySelectorAll("button")].find(b=>b.textContent==="Inspect fitted artwork");
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const select=(label,v)=>{const e=r.querySelector('select[aria-label="'+label+'"]');Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(e,v);e.dispatchEvent(new Event("change",{bubbles:true}));};
+   const ready=await wait(()=>[...r.querySelectorAll("img")].length===5&&[...r.querySelectorAll("img")].every(e=>e.complete&&e.naturalWidth>0));
+   btn().click();const measured=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   const coverage=[...r.querySelectorAll("tbody tr")].map(tr=>parseFloat(tr.cells[1].textContent));
+   const loss=[...r.querySelectorAll("tbody tr")].map(tr=>parseFloat(tr.cells[3].textContent));
+   select("Preview mask","squircle");const stale=await wait(()=>!r.querySelector("table")&&r.textContent.includes("Inspect again"));
+   select("Preview platform","apple");await wait(()=>r.querySelector('select[aria-label="Preview mask"]').value==="rounded");
+   btn().click();const apple=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   select("Preview platform","windows");await wait(()=>r.querySelector('select[aria-label="Preview mask"]').value==="square");
+   btn().click();const windows=await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   select("Preview platform","android");await wait(()=>r.querySelector('select[aria-label="Preview mask"]').value==="circle");
+   btn().click();await wait(()=>r.querySelectorAll("tbody tr").length===4);
+   return {ready,measured,coverage:coverage.every(n=>n>0&&n<=100),loss:loss.every(n=>n>=0&&n<=100),stale,apple,windows,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(preview))assert.equal(value,true,"preview "+key);
+  await browser.evaluate('document.querySelector(".identity-preview").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-platform-preview-"+width+".png"));
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
    const selector=r.querySelector('select[aria-label="Export platform"]');
