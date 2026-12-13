@@ -3,7 +3,7 @@ export const ICON_SIZES=Object.freeze([16,24,32,48,64,128,180,192,256,512,1024])
 export const ICO_SIZES=Object.freeze([16,32,48,64,128,256]);
 const encoder=new TextEncoder();
 const pngSignature=[137,80,78,71,13,10,26,10];
-function checkPng(bytes,size){
+export function checkPng(bytes,size){
  if(!(bytes instanceof Uint8Array)||bytes.length<33||!pngSignature.every((b,i)=>bytes[i]===b))throw Error('Invalid PNG payload');
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
  if(v.getUint32(8)!==13||v.getUint32(12)!==0x49484452||v.getUint32(16)!==size||v.getUint32(20)!==size)throw Error('PNG dimensions do not match');
@@ -60,7 +60,7 @@ export function encodeZip(files){
  u32(q,0x06054b50);u16(q+8,entries.length);u16(q+10,entries.length);u32(q+12,central);u32(q+16,local);
  return out;
 }
-async function sha256(bytes){
+export async function sha256(bytes){
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
 export async function compileIconKit(shapes,mono,{rasterize,progress=()=>{}}){

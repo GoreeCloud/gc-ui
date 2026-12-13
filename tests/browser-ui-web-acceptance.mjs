@@ -250,6 +250,37 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {done,filename:name==="identity-candidate-kit.zip",count:files.size===14,verified,dimensions,transparent,iconEntries,draft:manifest.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(kit))assert.equal(value,true,"kit "+key);
+  const android=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Android kit");
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft Android resources prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const manifest=JSON.parse(dec.decode(files.get("manifest.json")));let verified=true,dimensions=true,pixels=true,monochrome=true;
+   for(const f of manifest.files){
+    const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;
+    if(!f.name.endsWith(".png"))continue;
+    const density=f.name.split("/")[1].split("-")[1],factor={mdpi:1,hdpi:1.5,xhdpi:2,xxhdpi:3,xxxhdpi:4}[density],legacy=f.name.includes("/mipmap-"),n=(legacy?48:108)*factor;
+    const img=await createImageBitmap(new Blob([bytes],{type:"image/png"}));dimensions&&=img.width===n&&img.height===n;
+    const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);img.close();
+    const rgba=ctx.getImageData(0,0,n,n).data;pixels&&=rgba[3]===(legacy?255:0)&&rgba[(n*n-1)*4+3]===(legacy?255:0);
+    if(f.name.includes("monochrome"))for(let i=0;i<rgba.length;i+=4)if(rgba[i+3]&& (rgba[i]||rgba[i+1]||rgba[i+2]))monochrome=false;
+   }
+   const xml26=dec.decode(files.get("res/mipmap-anydpi-v26/gc_candidate_launcher.xml")),xml33=dec.decode(files.get("res/mipmap-anydpi-v33/gc_candidate_launcher.xml"));
+   const result={done,filename:name==="identity-android-draft.zip",count:files.size===20,verified,dimensions,pixels,monochrome,qualifiers:!xml26.includes("<monochrome")&&xml33.includes("<monochrome"),fit:document.documentElement.scrollWidth<=innerWidth};
+   if(${width}===1440){let binary="";for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));result.archive=btoa(binary);}
+   return result;
+  })()`);
+  const {archive,...androidChecks}=android;
+  for(const [key,value] of Object.entries(androidChecks))assert.equal(value,true,"android "+key);
+  if(archive&&process.env.GC_ANDROID_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_ANDROID_ICON_EVIDENCE,Buffer.from(archive,"base64"));}
+  await browser.evaluate('document.querySelector(".android-kit").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-android-"+width+".png"));
   await browser.evaluate('document.querySelector(".foundry-kit").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-compiler-"+width+".png"));
   await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
