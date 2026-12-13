@@ -279,6 +279,36 @@ export async function verifyUiWeb({browser,base,directory,join}){
   const {archive,...androidChecks}=android;
   for(const [key,value] of Object.entries(androidChecks))assert.equal(value,true,"android "+key);
   if(archive&&process.env.GC_ANDROID_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_ANDROID_ICON_EVIDENCE,Buffer.from(archive,"base64"));}
+  const apple=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export Apple kit");
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft Apple catalog prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false,error:r.querySelector('[role=status]').textContent};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const read=n=>JSON.parse(dec.decode(files.get(n))),m=read("manifest.json"),root="Assets.xcassets/",ios=root+"GCandidateIOS.appiconset/",mac=root+"GCandidateMac.appiconset/";
+   let verified=true,dimensions=true,opaque=true;
+   for(const f of m.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   for(const dir of [ios,mac])for(const slot of read(dir+"Contents.json").images){
+    const bytes=files.get(dir+slot.filename),n=Number(slot.size.split("x")[0])*Number(slot.scale?.[0]??1);
+    const img=await createImageBitmap(new Blob([bytes],{type:"image/png"}));dimensions&&=img.width===n&&img.height===n;
+    const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);img.close();
+    const rgba=ctx.getImageData(0,0,n,n).data;opaque&&=bytes[25]===2&&bytes[24]===8&&rgba[0]===24&&rgba[1]===35&&rgba[2]===61;
+    for(let i=3;i<rgba.length;i+=4)if(rgba[i]!==255)opaque=false;
+   }
+   const result={done,filename:name==="identity-apple-draft.zip",count:files.size===16,verified,dimensions,opaque,slots:read(ios+"Contents.json").images.length===1&&read(mac+"Contents.json").images.length===10,draft:m.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
+   if(${width}===1440){let binary="";for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));result.archive=btoa(binary);}
+   return result;
+  })()`);
+  const {archive:appleArchive,...appleChecks}=apple;
+  for(const [key,value] of Object.entries(appleChecks))assert.equal(value,true,"apple "+key);
+  if(appleArchive&&process.env.GC_APPLE_ICON_EVIDENCE){const {writeFile}=await import("node:fs/promises");await writeFile(process.env.GC_APPLE_ICON_EVIDENCE,Buffer.from(appleArchive,"base64"));}
+  await browser.evaluate('document.querySelector(".apple-kit").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-apple-"+width+".png"));
   await browser.evaluate('document.querySelector(".android-kit").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-android-"+width+".png"));
   await browser.evaluate('document.querySelector(".foundry-kit").scrollIntoView({block:"center"})');
