@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer,subtractCircleAbove,apertureLimit} from '../src/foundry-model.mjs';
+import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES,placeLayer,alignLayer,subtractCircleAbove,apertureLimit,selectionBounds,translateSelection,alignSelection,distributeSelection} from '../src/foundry-model.mjs';
 test('flat vector export deterministic, transparent, guide-free, and valid for all seven primitives',()=>{
  const shapes=KINDS.map((kind,i)=>({...INITIAL[0],id:i+1,kind,x:50,y:50}));
  const svg=serializeSvg(shapes);
@@ -120,4 +120,32 @@ test('opening validation is conservative across supported contours',()=>{
  assert.throws(()=>subtractCircleAbove([{...host,kind:'ring'}, {...cutter,x:50}],1));
  assert.throws(()=>subtractCircleAbove([host,{...cutter,kind:'rect'}],1));
  for(const cutout of [null,{x:0,y:0,radius:.001},{x:0,y:0,radius:NaN},{x:0,y:0,radius:.25,extra:1}])assert.throws(()=>validate([{...host,cutout}]));
+});
+
+test('group translation keeps relative geometry and clamps the entire selection',()=>{
+ const shapes=[{...INITIAL[0],x:25,y:30,size:20},{...INITIAL[1],x:70,y:60,size:20},{id:3,kind:'circle',x:80,y:80,size:12,color:'#123456'}];
+ const ids=[1,2],moved=translateSelection(shapes,ids,12,7,{snap:true,anchorId:1});
+ assert.equal(moved[0].x,35);assert.equal(moved[1].x,80);assert.equal(moved[0].y,35);assert.equal(moved[1].y,65);
+ assert.equal(moved[2],shapes[2]);assert.equal(moved[0].size,shapes[0].size);
+ const clamped=translateSelection(shapes,ids,90,90);
+ assert.equal(selectionBounds(clamped,ids).right,100);assert.equal(selectionBounds(clamped,ids).bottom,100);
+ assert.equal(clamped[1].x-clamped[0].x,45);
+ assert.equal(selectionBounds(alignSelection(shapes,ids,'x','start'),ids).left,0);
+ assert.equal(selectionBounds(alignSelection(shapes,ids,'y','end'),ids).bottom,100);
+ assert.throws(()=>translateSelection(shapes,[],1,2));assert.throws(()=>translateSelection(shapes,ids,NaN,2));
+});
+test('distribution uses equal edge gaps with unequal geometry and retains layer order',()=>{
+ const shapes=[{id:1,kind:'circle',x:80,y:50,size:20,color:'#123456'},{id:2,kind:'circle',x:15,y:50,size:10,color:'#123456'},{id:3,kind:'circle',x:35,y:50,size:30,color:'#123456'}];
+ const ids=[1,2,3],next=distributeSelection(shapes,ids,'x');
+ assert.deepEqual(next.map(s=>s.id),[1,2,3]);
+ assert.equal(next[1].x,15);assert.equal(next[2].x,45);assert.equal(next[0].x,80);
+ assert.equal(next[2].x-extent(next[2])-next[1].x-extent(next[1]),next[0].x-extent(next[0])-next[2].x-extent(next[2]));
+ assert.throws(()=>distributeSelection(shapes,[1,2],'x'));
+ assert.throws(()=>distributeSelection(shapes.map(s=>({...s,x:50})),ids,'x'));
+});
+
+test('group nudge preserves fractional positions on the unmoved axis',()=>{
+ const shapes=[{...INITIAL[0],x:25.25,y:30.125,size:20},{...INITIAL[1],x:70.25,y:60.125,size:20}];
+ const next=translateSelection(shapes,[1,2],1,0);
+ assert.deepEqual(next.map(s=>[s.x,s.y]),[[26.25,30.125],[71.25,60.125]]);
 });

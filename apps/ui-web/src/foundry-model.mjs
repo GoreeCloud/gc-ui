@@ -155,3 +155,49 @@ export function alignLayer(shape,axis,edge){
  const next={...shape,[axis]:pos};
  validate([next]);return next;
 }
+
+// Selection bounds are conservative, matching individual layer constraints.
+export function selectionBounds(shapes,ids){
+ validate(shapes);
+ const chosen=shapes.filter(s=>ids.includes(s.id));
+ if(!chosen.length)throw Error('Select at least one layer');
+ return {left:Math.min(...chosen.map(s=>s.x-extent(s))),
+ right:Math.max(...chosen.map(s=>s.x+extent(s))),
+ top:Math.min(...chosen.map(s=>s.y-extent(s))),
+ bottom:Math.max(...chosen.map(s=>s.y+extent(s)))};
+}
+export function translateSelection(shapes,ids,dx,dy,{snap=false,anchorId=ids[0]}={}){
+ const b=selectionBounds(shapes,ids);
+ if(!Number.isFinite(dx)||!Number.isFinite(dy))throw Error('Invalid translation');
+ const anchor=shapes.find(s=>s.id===anchorId&&ids.includes(s.id));
+ if(!anchor)throw Error('Invalid selection anchor');
+ const step=snap?5:.5;
+ const x=Math.max(-b.left,Math.min(100-b.right,snap?Math.round((anchor.x+dx)/step)*step-anchor.x:Math.round(dx/step)*step));
+ const y=Math.max(-b.top,Math.min(100-b.bottom,snap?Math.round((anchor.y+dy)/step)*step-anchor.y:Math.round(dy/step)*step));
+ return shiftSelection(shapes,ids,x,y);
+}
+function shiftSelection(shapes,ids,dx,dy){
+ // Clamp tiny floating-point overshoots only; all layers share one translation.
+ const next=shapes.map(s=>{if(!ids.includes(s.id))return s;const e=extent(s);
+ return {...s,x:Math.max(e,Math.min(100-e,s.x+dx)),y:Math.max(e,Math.min(100-e,s.y+dy))};});
+ return validate(next);
+}
+export function alignSelection(shapes,ids,axis,edge){
+ if(!['x','y'].includes(axis)||!['start','center','end'].includes(edge))throw Error('Invalid alignment');
+ const b=selectionBounds(shapes,ids);
+ const [lo,hi]=axis==='x'?[b.left,b.right]:[b.top,b.bottom];
+ const shift=edge==='start'?-lo:edge==='end'?100-hi:50-(lo+hi)/2;
+ return shiftSelection(shapes,ids,axis==='x'?shift:0,axis==='y'?shift:0);
+}
+export function distributeSelection(shapes,ids,axis){
+ if(!['x','y'].includes(axis))throw Error('Invalid distribution axis');
+ validate(shapes);
+ const chosen=shapes.filter(s=>ids.includes(s.id)).sort((a,b)=>a[axis]-b[axis]||a.id-b.id);
+ if(chosen.length<3)throw Error('Select at least three layers');
+ const first=Math.min(...chosen.map(s=>s[axis]-extent(s))),last=Math.max(...chosen.map(s=>s[axis]+extent(s)));
+ const gap=(last-first-chosen.reduce((sum,s)=>sum+2*extent(s),0))/(chosen.length-1);
+ if(gap<0)throw Error('Not enough space for equal gaps');
+ let cursor=first;const positions=new Map();
+ for(const s of chosen){const e=extent(s);positions.set(s.id,Math.max(e,Math.min(100-e,cursor+e)));cursor+=2*e+gap;}
+ return validate(shapes.map(s=>positions.has(s.id)?{...s,[axis]:positions.get(s.id)}:s));
+}
