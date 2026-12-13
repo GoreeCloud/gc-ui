@@ -6,6 +6,8 @@ import {resolve,extname,sep} from "node:path";
 import {pathToFileURL} from "node:url";
 import {createStudioDraft,importStudioTheme} from "../lab/theme-studio.js";
 import {vaultKey} from "../lab/theme-vault.js";
+import {themeKey} from "../lab/theme-continuum.js";
+import {HARMONY_CONTEXT} from "../lab/theme-harmony-context.js";
 const root=process.cwd(),modulePath=process.env.GC_PLAYWRIGHT_MODULE;
 if(!modulePath?.startsWith("/"))throw Error("Supply absolute Playwright module");
 const core=await import(pathToFileURL(modulePath).href),engine=process.env.GC_ACTION_ENGINE||"chromium";
@@ -92,6 +94,76 @@ try{
    await selection.selectOption("Vault Desert");await remove.click();
    assert.equal(await page.evaluate(key=>localStorage.getItem(key),vaultKey),null);
    assert.equal(await page.evaluate(()=>localStorage.getItem("unrelated-test")),"keep");
+   // Use the actual Review workspace with a qualified Vault record and a prior curated choice.
+   await save.click();assert.match(await vs.textContent(),/1 of 12/);
+   const review=await c.newPage();review.on("pageerror",e=>errors.push(e.message));
+   await review.goto(url+"/lab/action-workspace.html");
+   if(rtl)await review.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   const q=id=>review.locator("#"+id);
+   await review.locator(".aw-theme > summary").click();
+   await q("atlas-family").selectOption("tidal");await q("atlas-mode").selectOption("dark");await q("atlas-save").click();
+   await q("row-navigation").check();
+   const read=()=>review.evaluate(()=>{const st=getComputedStyle(document.documentElement);return Object.fromEntries(["canvas","surface","surface-tonal","text","text-soft","outline","outline-soft","lens-solid","lens-fill","focus-ring","brand","positive","warning","negative","wcn-crimson"].map(k=>[k,st.getPropertyValue("--gc-"+k).trim()]));});
+   const initialStyle=await review.evaluate(()=>document.documentElement.style.cssText);
+   const curated=await read(),savedRaw=await review.evaluate(key=>localStorage.getItem(key),themeKey),vaultRaw=await review.evaluate(key=>localStorage.getItem(key),vaultKey);
+   await review.locator(".aw-custom > summary").click();
+   await q("custom-family").selectOption("Vault Desert");
+   const captureReview=async suffix=>{
+    if(suffix!=="forced"){
+     const expected=await read();
+     await review.waitForFunction(expected=>{
+      const rgb=hex=>"rgb("+hex.slice(1).match(/../g).map(v=>parseInt(v,16)).join(", ")+")";
+      return getComputedStyle(document.body).backgroundColor===rgb(expected.canvas)&&
+       getComputedStyle(document.querySelector(".aw-heading h1")).color===rgb(expected.text)&&
+       getComputedStyle(document.querySelector(".aw-heading .gc-support")).color===rgb(expected["text-soft"])&&
+       getComputedStyle(document.querySelector(".aw-theme > summary")).color===rgb(expected.text);
+     },expected);
+    }else assert.equal(await review.evaluate(()=>matchMedia("(forced-colors: active)").matches),true);
+    await review.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    if(shots)await review.screenshot({path:resolve(shots,engine+"-"+name+"-custom-"+suffix+".png"),fullPage:true,animations:"disabled"});
+   };
+   await q("custom-mode").selectOption("light");
+   await q("custom-apply").focus();await review.keyboard.press("Enter");
+   assert.match(await q("custom-status").textContent(),/Applied Vault Desert/);
+   const dune=createStudioDraft("dune");
+   assert.equal((await read()).canvas,dune.light.canvas);
+   assert.equal((await read()).brand,HARMONY_CONTEXT.accents.lagoon.light.brand);
+   assert.equal(await q("atlas-save").isEnabled(),false);assert.equal(await q("row-navigation").isChecked(),true);
+   await captureReview("light");
+   await q("custom-mode").selectOption("dark");await q("custom-apply").click();
+   assert.equal((await read()).canvas,dune.dark.canvas);
+   for(const k of ["brand","positive","warning","negative","wcn-crimson"])assert.equal((await read())[k],curated[k]);
+   await captureReview("dark");
+   await review.locator(".aw-theme > summary").click();await captureReview("workspace");await review.locator(".aw-theme > summary").click();
+   await q("custom-mode").selectOption("auto");await q("custom-apply").click();
+   for(const colorScheme of ["light","dark"]){
+    await review.emulateMedia({colorScheme});
+    await review.waitForFunction(expected=>getComputedStyle(document.documentElement).getPropertyValue("--gc-canvas").trim()===expected,dune[colorScheme].canvas);
+   }
+   await review.evaluate(()=>{document.documentElement.dataset.gcContrast="more";document.documentElement.dataset.gcTransparency="reduce";});
+   const fallback=await read();assert.equal(fallback["lens-fill"],fallback["lens-solid"]);assert.equal(fallback["outline-soft"],fallback.outline);
+   await review.evaluate(()=>{delete document.documentElement.dataset.gcContrast;delete document.documentElement.dataset.gcTransparency;});
+   if(engine==="chromium"){await review.emulateMedia({contrast:"more"});const high=await read();assert.equal(high["lens-fill"],high["lens-solid"]);assert.equal(high["outline-soft"],high.outline);await review.emulateMedia({contrast:"no-preference"});await review.emulateMedia({forcedColors:"active"});const forced=await read();assert.equal(forced["lens-fill"],forced["lens-solid"]);await captureReview("forced");await review.emulateMedia({forcedColors:"none"});}
+   await q("custom-return").click();assert.deepEqual(await read(),curated);assert.equal(await q("atlas-save").isEnabled(),true);
+   assert.equal(await review.evaluate(()=>document.documentElement.style.cssText),initialStyle);
+   assert.equal(await q("row-navigation").isChecked(),true);
+   assert.equal(await review.evaluate(key=>localStorage.getItem(key),themeKey),savedRaw);
+   assert.equal(await review.evaluate(key=>localStorage.getItem(key),vaultKey),vaultRaw);
+   // A stale selection is rejected even if the same name was removed externally.
+   await page.evaluate(key=>localStorage.removeItem(key),vaultKey);
+   await q("custom-apply").click();assert.match(await q("custom-status").textContent(),/Collection changed/);assert.deepEqual(await read(),curated);
+   await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:vaultKey,raw:vaultRaw});
+   await q("custom-refresh").click();await q("custom-family").selectOption("Vault Desert");await q("custom-apply").click();
+   await q("atlas-reset").click();assert.equal(await q("atlas-family").inputValue(),"default");assert.equal(await review.evaluate(()=>document.documentElement.hasAttribute("data-gc-custom-preview")),false);
+   assert.equal(await review.evaluate(key=>localStorage.getItem(key),themeKey),savedRaw);
+   await review.reload();if(rtl)await review.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
+   assert.equal(await q("atlas-family").inputValue(),"tidal");assert.equal(await review.evaluate(()=>document.documentElement.hasAttribute("data-gc-custom-preview")),false);
+   await review.locator(".aw-theme > summary").click();await review.locator(".aw-custom > summary").click();
+   assert.equal(await q("custom-apply").isEnabled(),false);assert.equal(await q("atlas-save").isEnabled(),true);
+   assert.ok(await review.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   await review.close();
+   await page.evaluate(key=>localStorage.removeItem(key),themeKey);
+   console.log("PASS",engine,name,"Custom appearance qualified apply, system, accessibility, stale rejection, return and reload");
    await page.evaluate(key=>localStorage.setItem(key,'{"version":2,"themes":[]}'),vaultKey);
    await page.reload();await $("status").waitFor();
    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);

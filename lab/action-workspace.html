@@ -5,7 +5,7 @@
 <title>Action workspace — GoreeCloud UI</title>
 <link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./action-workspace.css">
 <link rel="stylesheet" href="./action-trail.css">
-<link rel="stylesheet" href="./theme-atlas.css">
+<link rel="stylesheet" href="./theme-atlas.css"><link rel="stylesheet" href="./custom-appearance.css">
 <script type="module" src="./action-workspace.js"></script>
 </head>
 <body class="gc-app gc-content-first">
@@ -29,6 +29,20 @@
  </div>
  <p class="gc-support" id="atlas-status" role="status" aria-live="polite" aria-atomic="true"></p>
  <p class="gc-support">Save only the family and appearance in this browser. App accent stays independent. <a href="./theme-harmony.html" target="_blank" rel="noopener">Check a theme draft (new tab)</a>.</p>
+ <details class="aw-custom">
+ <summary>Custom themes</summary>
+ <p class="gc-support">Preview a qualified theme from Theme Vault in this session. Your saved Atlas preference is unchanged.</p>
+ <div class="aw-theme-fields">
+ <label>Saved custom theme<select id="custom-family" class="gc-select"><option value="">Choose a saved theme</option></select></label>
+ <label>Preview appearance<select id="custom-mode" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ </div>
+ <div class="aw-theme-actions">
+ <button class="gc-button gc-button--outline" id="custom-apply" type="button" disabled>Apply preview</button>
+ <button class="gc-button gc-button--quiet" id="custom-return" type="button" disabled>Return to Atlas</button>
+ <button class="gc-button gc-button--quiet" id="custom-refresh" type="button">Refresh collection</button>
+ </div>
+ <p id="custom-status" role="status" aria-live="polite" aria-atomic="true" class="gc-support"></p>
+ </details>
 </details></header>
 <main class="aw-main">
 <header class="aw-heading"><div><p class="aw-overline">LOCAL REVIEW WORKSPACE</p><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>

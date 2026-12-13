@@ -97,3 +97,9 @@
 .aw-theme-actions {display:flex;flex-wrap:wrap;gap:var(--gc-space-2);padding-block:var(--gc-space-2);}
 .aw-theme-actions button {min-inline-size:44px;min-block-size:44px;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;}
 #atlas-status {font-weight:600;color:var(--gc-text);}
+
+/* Custom collection controls remain in the existing preference flow. */
+.aw-custom{border-block-start:1px solid var(--gc-outline-soft);padding-block-start:var(--gc-space-2);min-inline-size:0;}
+.aw-custom summary{min-block-size:44px;align-content:center;cursor:pointer;font-weight:650;overflow-wrap:anywhere;}
+.aw-custom[open] .aw-theme-fields{padding-block-start:var(--gc-space-2);}
+#custom-status{font-weight:600;color:var(--gc-text);}

@@ -1,4 +1,6 @@
 import {ATLAS,applyAtlasTheme} from "./theme-atlas.js";
+import {createCustomAppearance} from "./custom-appearance.js";
+import {createThemeVault} from "./theme-vault.js";
 import {createThemeContinuum} from "./theme-continuum.js";
 import {renderActionTrail} from "./action-trail.js";
 import {createPulseDeadline} from "./pulse-deadline.js";
@@ -22,11 +24,31 @@ for(const [key,palette] of Object.entries(ATLAS)){
  option.value=key;option.textContent=palette.label;atlasFamily.append(option);
 }
 const appTheme=Object.freeze({family:document.documentElement.dataset.gcPalette||"default",mode:document.documentElement.dataset.gcTheme||"auto"});
+const custom=createCustomAppearance(document.documentElement),vault=createThemeVault(()=>window.localStorage);
+const customFamily=byId("custom-family"),customMode=byId("custom-mode"),customApply=byId("custom-apply"),customReturn=byId("custom-return"),customRefresh=byId("custom-refresh"),customStatus=byId("custom-status");
+let vaultSnapshot=vault.read(),priorAtlas=null;
+const customControls=()=>{
+ customFamily.disabled=vaultSnapshot.status!=="ready"||vaultSnapshot.themes.length===0;
+ customApply.disabled=customFamily.disabled||!vaultSnapshot.themes.some(t=>t.name===customFamily.value);
+ customReturn.disabled=!custom.active;
+ for(const c of [atlasFamily,atlasMode,atlasSave,atlasForget])c.disabled=!!custom.active;
+};
+const refreshCustom=(message="")=>{
+ const previous=customFamily.value;vaultSnapshot=vault.read();customFamily.replaceChildren();
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved theme";customFamily.append(placeholder);
+ for(const t of vaultSnapshot.themes){const opt=document.createElement("option");opt.value=t.name;opt.textContent=t.name;customFamily.append(opt);}
+ customFamily.value=vaultSnapshot.themes.some(t=>t.name===previous)?previous:"";
+ const state=vaultSnapshot.status==="ready"?vaultSnapshot.themes.length+" qualified saved themes.":vaultSnapshot.status==="invalid"?"Saved collection invalid; original data preserved.":"Local collection unavailable.";
+ customStatus.textContent=(message?message+" ":"")+state+(custom.active?" Active session preview: "+custom.active.name+".":"");
+ customControls();
+};
 const restoredTheme=themeStore.read();
 let savedTheme=restoredTheme.preference;
 let storageKnown=restoredTheme.status==="empty"||restoredTheme.status==="restored";
 const showTheme=p=>{
+ custom.clear();priorAtlas=null;
  applyAtlasTheme(document.documentElement,p);atlasFamily.value=p.family;atlasMode.value=p.mode;
+ customControls();
 };
 const currentTheme=()=>({family:atlasFamily.value,mode:atlasMode.value});
 const description=p=>(p.family==="default"?"App default":ATLAS[p.family].label)+" · "+({auto:"System",light:"Light",dark:"Dark"}[p.mode]);
@@ -41,13 +63,34 @@ showTheme(savedTheme||appTheme);
 if(restoredTheme.status==="invalid")atlasStatus.textContent="Saved theme invalid. App default restored; no data changed.";
 else if(restoredTheme.status==="unavailable")atlasStatus.textContent="Local storage unavailable. App default restored.";
 else previewStatus();
+refreshCustom();
+const onCustomSelection=()=>customControls();
+const onCustomRefresh=()=>refreshCustom();
+const onCustomApply=()=>{
+ const current=vault.read();
+ if(current.status!=="ready"||current.revision!==vaultSnapshot.revision){refreshCustom("Collection changed or unavailable. No theme applied.");return;}
+ const draft=current.themes.find(t=>t.name===customFamily.value);if(!draft)return;
+ const previous=priorAtlas||currentTheme();
+ if(!custom.apply(draft,customMode.value)){refreshCustom("Theme did not qualify. No theme applied.");return;}
+ priorAtlas=previous;customControls();
+ atlasStatus.textContent="Custom session preview active. Curated preference unchanged.";
+ customStatus.textContent="Applied "+draft.name+" · "+({auto:"System",light:"Light",dark:"Dark"}[customMode.value])+". Session only.";
+};
+const onCustomReturn=()=>{
+ if(!custom.active)return;
+ showTheme(priorAtlas||appTheme);previewStatus();refreshCustom("Returned to Atlas.");
+};
+customFamily.addEventListener("change",onCustomSelection);
+customApply.addEventListener("click",onCustomApply);
+customReturn.addEventListener("click",onCustomReturn);
+customRefresh.addEventListener("click",onCustomRefresh);
 const updateAtlas=()=>{showTheme(currentTheme());previewStatus();};
 const saveAtlas=()=>{
  const p=currentTheme();
  if(themeStore.save(p.family,p.mode)==="saved"){savedTheme=p;storageKnown=true;previewStatus();}
  else{storageKnown=false;atlasStatus.textContent="Save could not be verified. Preview unchanged.";}
 };
-const resetAtlas=()=>{showTheme(appTheme);previewStatus();};
+const resetAtlas=()=>{showTheme(appTheme);previewStatus();refreshCustom();};
 const forgetAtlas=()=>{
  if(themeStore.forget()==="forgotten"){savedTheme=null;storageKnown=true;atlasStatus.textContent="Saved theme forgotten. Preview unchanged.";}
  else{storageKnown=false;atlasStatus.textContent="Removal could not be verified. Preview unchanged.";}
@@ -58,6 +101,8 @@ atlasSave.addEventListener("click",saveAtlas);
 atlasReset.addEventListener("click",resetAtlas);
 atlasForget.addEventListener("click",forgetAtlas);
 const disposeAtlas=()=>{
+ customFamily.removeEventListener("change",onCustomSelection);customApply.removeEventListener("click",onCustomApply);
+ customReturn.removeEventListener("click",onCustomReturn);customRefresh.removeEventListener("click",onCustomRefresh);
  atlasFamily.removeEventListener("change",updateAtlas);atlasMode.removeEventListener("change",updateAtlas);
  atlasSave.removeEventListener("click",saveAtlas);atlasReset.removeEventListener("click",resetAtlas);atlasForget.removeEventListener("click",forgetAtlas);
 };
