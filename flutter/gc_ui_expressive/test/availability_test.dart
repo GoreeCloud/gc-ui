@@ -58,6 +58,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('localized copy direction is independent of the RTL shell',
+      (tester) async {
+    await render(
+        tester,
+        const GoreeCloudUnavailableAction(
+          state: GoreeUnavailableState.inDevelopment,
+          label: 'Backup automation',
+          status: 'In Development',
+          message: 'Backup automation is in development.',
+          copyDirection: TextDirection.ltr,
+        ));
+    final label = find.text('Backup automation · In Development');
+    expect(tester.widget<Text>(label).textDirection, TextDirection.ltr);
+    expect(Directionality.of(tester.element(label)), TextDirection.rtl);
+    await tester.tap(find.byType(OutlinedButton));
+    await tester.pump();
+    final message = find.text('Backup automation is in development.');
+    expect(tester.widget<Text>(message).textDirection, TextDirection.ltr);
+    expect(tester.takeException(), isNull);
+    await render(tester, action);
+    expect(tester.widget<Text>(label).textDirection, isNull);
+  });
+
   testWidgets(
       'state changes clear previous feedback and preserve the new label',
       (tester) async {

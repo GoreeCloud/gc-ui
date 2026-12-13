@@ -12,12 +12,17 @@ class GoreeCloudUnavailableAction extends StatefulWidget {
   final String status;
   final String message;
 
+  /// Direction of the localized copy, if different from the interface.
+  /// Null preserves the ambient Directionality.
+  final TextDirection? copyDirection;
+
   const GoreeCloudUnavailableAction({
     super.key,
     required this.state,
     required this.label,
     required this.status,
     required this.message,
+    this.copyDirection,
   });
 
   @override
@@ -55,12 +60,15 @@ class _GoreeCloudUnavailableActionState
           onPressed: () {
             if (!_announced) setState(() => _announced = true);
           },
-          child: Text('${widget.label} · ${widget.status}'),
+          child: Text(
+            '${widget.label} · ${widget.status}',
+            textDirection: widget.copyDirection,
+          ),
         ),
         if (_announced)
           Semantics(
             liveRegion: true,
-            child: Text(widget.message),
+            child: Text(widget.message, textDirection: widget.copyDirection),
           ),
       ],
     );
