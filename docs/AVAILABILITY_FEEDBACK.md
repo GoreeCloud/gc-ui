@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.8 |
+| Internal document revision | rev.9 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T21:57:43+00:00 |
+| Last edited | 2026-12-13T22:02:53+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -110,3 +110,10 @@ token to avoid WebKit retaining stale inherited font sizes after dynamic root
 resizing. Both phrase and status must match the standard fixture button at
 100%, 200%, 400% and back to 100%. The wrapper is intended for standard
 body-size buttons; arbitrary custom button size variants are not certified.
+
+The notification region bounds the entire stack to the viewport and scrolls
+when necessary. Timed messages pause while keyboard focus or pointer hover
+remains inside them, and restart a full configured reading interval only
+after both leave. Explicit dismissal clears the timer; duration zero remains
+persistent. This is not a guarantee of screen-reader virtual cursor detection,
+user-adjustable timing or acceptance of every extreme viewport.

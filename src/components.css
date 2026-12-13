@@ -1465,3 +1465,14 @@
   }
   .gc-app .gc-toast > span:focus-visible { outline-offset:-3px; }
 }
+
+/* Bound the complete notification stack, not just an individual message.
+   Keep the empty fixed region transparent to interaction. */
+.gc-app .gc-toast-region {
+  max-block-size:calc(100vh - 48px);
+  max-block-size:calc(100dvh - 48px);
+  grid-auto-rows:max-content;
+  overflow-y:auto;
+  overscroll-behavior-block:contain;
+}
+.gc-app .gc-toast-region:has(> .gc-toast) { pointer-events:auto; }

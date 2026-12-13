@@ -337,6 +337,58 @@ try{
               });
               assert.ok(headingFits,engine+" extreme fixture heading clips text");
               console.log(engine+" extreme notification viewport, keyboard scrolling and dismissal passed");
+              // Two persistent notices must remain reachable even when the
+              // complete stack exceeds the available viewport.
+              await availabilityPage.evaluate(async()=>{
+                const {toast}=await import("/src/elements.js");
+                const region=document.querySelector("[data-gc-toasts]");
+                toast("First notification remains available for reading.",{region,duration:0});
+                toast("Second notification remains available for reading.",{region,duration:0});
+              });
+              const stack=availabilityPage.locator("[data-gc-toasts]");
+              const stackSize=await stack.evaluate(el=>({height:el.clientHeight,scroll:el.scrollHeight,top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,viewport:innerHeight}));
+              assert.ok(stackSize.scroll>stackSize.height&&stackSize.top>=0&&stackSize.bottom<=stackSize.viewport,
+                engine+" notification stack escaped viewport "+JSON.stringify(stackSize));
+              for(const item of [stack.locator(".gc-toast").last(),stack.locator(".gc-toast").first()]){
+                const action=item.getByRole("button",{name:"Dismiss notification"});
+                await action.focus();
+                await action.click();
+              }
+              assert.equal(await stack.locator(".gc-toast").count(),0);
+              await availabilityPage.mouse.move(0,0);
+              // Hold a timed message through its original expiry, move focus
+              // within it, then allow a new full interval after leaving.
+              await availabilityPage.evaluate(async()=>{
+                const {toast}=await import("/src/elements.js");
+                document.documentElement.style.fontSize="100%";
+                const item=toast("Timed reading notice",{region:document.querySelector("[data-gc-toasts]"),duration:350});
+                item.querySelector("span").focus();
+              });
+              const timed=stack.locator(".gc-toast");
+              await availabilityPage.waitForTimeout(500);
+              assert.equal(await timed.count(),1,engine+" notice expired during message focus");
+              await timed.getByRole("button",{name:"Dismiss notification"}).focus();
+              await availabilityPage.waitForTimeout(500);
+              assert.equal(await timed.count(),1,engine+" notice expired during internal focus transfer");
+              await availabilityPage.locator("#working-action").focus();
+              await timed.waitFor({state:"detached",timeout:3000});
+              await availabilityPage.evaluate(async()=>{
+                const {toast}=await import("/src/elements.js");
+                const item=toast("Pointer and keyboard reading notice",{region:document.querySelector("[data-gc-toasts]"),duration:800});
+                item.querySelector("span").focus();
+              });
+              await timed.hover();
+              await availabilityPage.locator("#working-action").focus();
+              await availabilityPage.waitForTimeout(1000);
+              assert.equal(await timed.count(),1,engine+" pointer protection lost after focus left");
+              await timed.locator("span").focus();
+              await availabilityPage.mouse.move(0,0);
+              await availabilityPage.waitForTimeout(1000);
+              assert.equal(await timed.count(),1,engine+" focus protection lost after pointer left");
+              await availabilityPage.locator("#working-action").focus();
+              await timed.waitFor({state:"detached",timeout:3000});
+              console.log(engine+" stacked notices and reading-time expiry passed");
+
 
             }
           } finally {await availabilityPage.close();}

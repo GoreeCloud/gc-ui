@@ -127,10 +127,33 @@ export function toast(message, { region, kind = "info", duration = 5000 } = {}) 
   dismiss.className = "gc-button gc-button--quiet gc-button--sm";
   dismiss.textContent = "Dismiss";
   dismiss.setAttribute("aria-label", "Dismiss notification");
-  dismiss.addEventListener("click", () => item.remove());
+  // Restart the full reading interval after interaction ends. Focus and
+  // pointer are independent: leaving either alone must not expire a notice.
+  const delay = Number.isFinite(duration) && duration > 0 ? Math.min(duration, 60000) : 0;
+  let timer = null, focused = false, hovered = false;
+  const pause = () => {
+    if (timer !== null) globalThis.clearTimeout(timer);
+    timer = null;
+  };
+  const close = () => { pause(); item.remove(); };
+  const schedule = () => {
+    pause();
+    if (delay && !focused && !hovered && item.isConnected) {
+      timer = globalThis.setTimeout(close, delay);
+    }
+  };
+  item.addEventListener("focusin", () => { focused = true; pause(); });
+  item.addEventListener("focusout", event => {
+    if (event.relatedTarget && item.contains(event.relatedTarget)) return;
+    focused = false;
+    schedule();
+  });
+  item.addEventListener("pointerenter", () => { hovered = true; pause(); });
+  item.addEventListener("pointerleave", () => { hovered = false; schedule(); });
+  dismiss.addEventListener("click", close);
   item.append(label, dismiss);
   target.append(item);
-  if (duration > 0 && Number.isFinite(duration)) globalThis.setTimeout(() => item.remove(), Math.min(duration, 60000));
+  schedule();
   return item;
 }
 export function bindThemeControls(root, modeElement, accentElement) {
