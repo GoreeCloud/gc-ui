@@ -1,0 +1,27 @@
+[
+  {
+    "id": "navigation",
+    "title": "Navigation specification",
+    "detail": "Interaction design · 6 sections"
+  },
+  {
+    "id": "motion",
+    "title": "Motion guidelines",
+    "detail": "Experience design · 4 sections"
+  },
+  {
+    "id": "palette",
+    "title": "Semantic color contract",
+    "detail": "Design tokens · 8 sections"
+  },
+  {
+    "id": "native",
+    "title": "Native adapter checklist",
+    "detail": "Platform integration · 5 sections"
+  },
+  {
+    "id": "privacy",
+    "title": "Local state and privacy",
+    "detail": "Architecture · 3 sections"
+  }
+]
