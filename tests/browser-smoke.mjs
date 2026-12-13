@@ -18,6 +18,8 @@ import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailab
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
+import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -205,6 +207,9 @@ async function startBrowser() {
       }));
     };
     return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
+      async pointer(type,x,y,modifiers=0){
+        return command("Input.dispatchMouseEvent",{type,x,y,button:type==="mouseMoved"?"none":"left",buttons:type==="mouseReleased"?0:1,clickCount:type==="mouseMoved"?0:1,pointerType:"mouse",modifiers});
+      },
       dispatchHorizontalWheel:async(x,y,deltaX)=>{
         // CDP mouse-wheel delivery can race viewport emulation until a real
         // pointer-move has established the hit-test target.
@@ -232,6 +237,18 @@ async function startBrowser() {
   }
 }
 
+if(process.env.GC_UI_WEB_ONLY==="1"){
+  const {createAppServer}=await import("../apps/ui-web/server.mjs");
+  const {verifyUiWeb}=await import("./browser-ui-web-acceptance.mjs");
+  const app=await createAppServer();
+  await new Promise((r,j)=>{app.once("error",j);app.listen(0,"127.0.0.1",r);});
+  let webBrowser;
+  try{
+    webBrowser=await startBrowser();
+    const directory=join(root,"qa/screenshots");await mkdir(directory,{recursive:true});
+    await verifyUiWeb({browser:webBrowser,base:"http://127.0.0.1:"+app.address().port,directory,join});
+  }finally{if(webBrowser)await webBrowser.close();await new Promise(r=>app.close(r));}
+}else{
 await listen();
 const base = "http://127.0.0.1:" + server.address().port;
 let browser;
@@ -2448,8 +2465,12 @@ try {
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
+  await verifyIdentityStudio({browser,base,directory,join});
+  await verifyIdentityAtlas({browser,base,directory,join});
 
 } finally {
   if (browser) await browser.close();
   await closeServer();
+}
+
 }

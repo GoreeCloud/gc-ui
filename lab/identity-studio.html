@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Identity Studio · GoreeCloud UI</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="./identity-studio.css">
+<script type="module" src="./identity-studio.js"></script>
+</head>
+<body>
+<header class="studio-bar"><a href="./index.html#identity"><img src="../assets/identity/app-icon.svg" width="28" height="28" alt=""> <span>UI Studio</span></a><span class="bar-context">Identity / Review</span><label>Appearance <select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
+<main>
+<header class="intro"><p class="kicker">FLAT IDENTITY / 1.1</p><h1>Identity Studio</h1><p>Inspect the mark, not the decoration. Compare local artwork at real sizes, on different backgrounds and under launcher masks.</p><p class="muted">Local review session · no upload or automatic approval</p></header>
+<div class="workbench">
+<section class="work" aria-labelledby="preview-heading">
+<div class="section-head"><div><p class="kicker">01 / COMPARISON</p><h2 id="preview-heading">Optical workbench</h2></div><button id="reset" type="button">Reset</button></div>
+<div class="controls">
+<label>Background<select id="background"><option value="paper">Light</option><option value="ink">Dark</option><option value="checker">Transparency</option><option value="blue">Blue</option><option value="amber">Warm</option></select></label>
+<label>Mask<select id="mask"><option value="none">Unmasked</option><option value="circle">Circle</option><option value="rounded">Rounded square</option><option value="square">Square</option></select></label>
+<label>Rendering<select id="mode"><option value="original">Original</option><option value="gray">Grayscale</option><option value="silhouette">Alpha silhouette</option></select></label>
+<label class="check"><input id="grid" type="checkbox" checked> Optical guides</label>
+</div>
+<p class="muted guide-note">Guides show the centered 76% reference area. Masks and alpha silhouettes are illustrative, not native package validation.</p>
+<div class="comparison" id="comparison" data-background="paper" data-mask="none" data-mode="original" data-guides="true">
+<section class="slot" aria-labelledby="title-a"><div class="slot-heading"><h3 id="title-a">A / Reference</h3><label class="file-label">Open local file<input id="file-a" type="file" accept=".svg,.png"></label></div><p id="name-a" class="asset-name">Approved GC UI symbol</p><div class="stage"><div class="art"><img id="image-a" alt="Reference artwork"><div class="guides" aria-hidden="true"></div></div></div><div id="sizes-a" class="sizes"></div><p id="hash-a" class="hash"></p></section>
+<section class="slot" aria-labelledby="title-b"><div class="slot-heading"><h3 id="title-b">B / Comparison</h3><label class="file-label">Open local file<input id="file-b" type="file" accept=".svg,.png"></label></div><p id="name-b" class="asset-name">Approved GC UI app icon</p><div class="stage"><div class="art"><img id="image-b" alt="Comparison artwork"><div class="guides" aria-hidden="true"></div></div></div><div id="sizes-b" class="sizes"></div><p id="hash-b" class="hash"></p></section>
+</div>
+<p id="status" role="status" class="muted">Loading pinned reference assets…</p>
+</section>
+<aside class="inspector" aria-labelledby="review-heading">
+<p class="kicker">02 / EVIDENCE</p><h2 id="review-heading">Review notes</h2><p class="muted">Rate the selected artwork. Scores are draft observations, never acceptance.</p>
+<label>Review asset<select id="review-slot"><option value="a">A / Reference</option><option value="b">B / Comparison</option></select></label>
+<label>Reviewer<input id="reviewer" type="text" maxlength="100" placeholder="Reviewer name"></label>
+<div id="criteria"></div>
+<label>Findings and evidence references<textarea id="notes" rows="4" maxlength="6000" placeholder="Observed issues, evidence paths, correction required…"></textarea></label>
+<p id="review-status" role="status" class="muted"></p>
+<button id="export" type="button" class="primary" disabled>Export draft review JSON</button>
+<p class="muted small">The export includes the exact asset SHA-256, settings and notes. It does not contain the artwork, certify compliance or save to the repository.</p>
+</aside>
+</div>
+</main>
+<footer><a href="./keyline.html">Functional Glyph Atlas</a><span>GoreeCloud UI · Identity review reference</span></footer>
+</body>
+</html>
