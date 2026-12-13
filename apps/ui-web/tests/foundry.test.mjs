@@ -1,13 +1,13 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {INITIAL,validate,normalize,geometry,serializeSvg,moveLayer} from '../src/foundry-model.mjs';
-test('flat vector export deterministic, transparent, guide-free, and valid for all four primitives',()=>{
- const shapes=['rect','circle','diamond','ring'].map((kind,i)=>({...INITIAL[0],id:i+1,kind,x:50,y:50}));
+import {INITIAL,KINDS,validate,normalize,geometry,serializeSvg,moveLayer,extent,serializeProject,parseProject,PROJECT_BYTES} from '../src/foundry-model.mjs';
+test('flat vector export deterministic, transparent, guide-free, and valid for all six primitives',()=>{
+ const shapes=KINDS.map((kind,i)=>({...INITIAL[0],id:i+1,kind,x:50,y:50}));
  const svg=serializeSvg(shapes);
  assert.equal(svg,serializeSvg(shapes));
  assert.match(svg,/viewBox="0 0 100 100"/);assert.match(svg,/fill-rule="evenodd"/);
  assert.doesNotMatch(svg,/gradient|filter|script|href|stroke|opacity|url\(/i);
- assert.equal((serializeSvg(shapes,true).match(/fill="#000000"/g)||[]).length,4);
+ assert.equal((serializeSvg(shapes,true).match(/fill="#000000"/g)||[]).length,6);
  assert.throws(()=>serializeSvg([]));
 });
 test('invalid paint, geometry, duplicate IDs and non-finite values fail closed',()=>{
@@ -22,4 +22,34 @@ test('layer order preserves data and respects bounds',()=>{
  assert.equal(moveLayer(INITIAL,1,-1),INITIAL);
  assert.equal(moveLayer(INITIAL,99,1),INITIAL);
  assert.equal(geometry(INITIAL[1]).attrs['fill-rule'],'evenodd');
+});
+
+test('versioned editable project round trips and canonicalizes paint and angle',()=>{
+ const shapes=KINDS.map((kind,i)=>({id:i+1,kind,x:50,y:50,size:48,color:'#AABBCC',angle:45}));
+ const text=serializeProject(shapes), imported=parseProject(text);
+ assert.equal(imported.length,6);
+ assert.deepEqual(imported,shapes.map(s=>({...s,color:'#aabbcc'})));
+ assert.equal(serializeProject(imported),text);
+ assert.equal(serializeSvg(imported),serializeSvg(shapes));
+ assert.deepEqual(parseProject(serializeProject([])),[]);
+ assert.equal(parseProject(serializeProject(INITIAL))[0].angle,0);
+});
+test('project import rejects malformed, unbounded and unknown content',()=>{
+ const valid=JSON.parse(serializeProject(INITIAL));
+ for(const x of [null,[],{...valid,version:2},{...valid,extra:1},{...valid,artboard:200},
+  {...valid,layers:[{...INITIAL[0],color:'url(x)'}]},{...valid,layers:[{...INITIAL[0],extra:'x'}]},
+  {...valid,layers:[{...INITIAL[0],angle:360}]},{...valid,layers:[{...INITIAL[0],id:1e9+1}]},
+  {...valid,layers:[{...INITIAL[0],kind:'rect',size:80,x:50,y:50,angle:45}]}]){
+  assert.throws(()=>parseProject(JSON.stringify(x)));
+ }
+ assert.throws(()=>parseProject('{'));
+ assert.throws(()=>parseProject(' '.repeat(PROJECT_BYTES+1)));
+});
+test('rotation bounds constrain a layer and export matching transforms',()=>{
+ const rotated=normalize({id:1,kind:'rect',x:90,y:90,size:100,color:'#3559d5',angle:405});
+ assert.equal(rotated.angle,45);assert.equal(rotated.size,70);
+ assert.ok(rotated.x<=100-extent(rotated)&&rotated.y<=100-extent(rotated));
+ assert.match(serializeSvg([rotated]),/transform="rotate\(45 /);
+ assert.equal(normalize({...rotated,angle:-45}).angle,315);
+ assert.equal(geometry({id:2,kind:'hexagon',x:50,y:50,size:40,color:'#000000'}).attrs.points.split(' ').length,6);
 });
