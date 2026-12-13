@@ -233,6 +233,18 @@ async function startBrowser() {
   }
 }
 
+if(process.env.GC_UI_WEB_ONLY==="1"){
+  const {createAppServer}=await import("../apps/ui-web/server.mjs");
+  const {verifyUiWeb}=await import("./browser-ui-web-acceptance.mjs");
+  const app=await createAppServer();
+  await new Promise((r,j)=>{app.once("error",j);app.listen(0,"127.0.0.1",r);});
+  let webBrowser;
+  try{
+    webBrowser=await startBrowser();
+    const directory=join(root,"qa/screenshots");await mkdir(directory,{recursive:true});
+    await verifyUiWeb({browser:webBrowser,base:"http://127.0.0.1:"+app.address().port,directory,join});
+  }finally{if(webBrowser)await webBrowser.close();await new Promise(r=>app.close(r));}
+}else{
 await listen();
 const base = "http://127.0.0.1:" + server.address().port;
 let browser;
@@ -2406,4 +2418,6 @@ try {
 } finally {
   if (browser) await browser.close();
   await closeServer();
+}
+
 }
