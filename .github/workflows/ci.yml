@@ -27,7 +27,7 @@ jobs:
       - name: Validate JavaScript and token contracts
         run: npm run check
       - name: Test flat identity SVG source preflight
-        run: python3 -m unittest discover -s tests -p test_flat_identity_preflight.py
+        run: python3 -B -m unittest discover -s tests -p test_flat_identity_preflight.py
       - name: Verify isolated offline package consumer
         run: |
           mkdir -p qa

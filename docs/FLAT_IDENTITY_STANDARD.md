@@ -98,6 +98,8 @@ Run from the repository checkout:
 
     python3 scripts/audit-flat-identity.py path/to/symbol.svg path/to/logo.svg
     python3 scripts/audit-flat-identity.py --json path/to/app-icon.svg
-    python3 -m unittest discover -s tests -p 'test_flat_identity_preflight.py'
+    python3 -B -m unittest discover -s tests -p 'test_flat_identity_preflight.py'
 
 The dependency-free source screening accepts a deliberately narrow SVG subset: a positive viewBox, basic vector geometry, groups, opaque literal solid paint or none, and optional plain title/description. New masters should flatten styles, masks, references and effects into ordinary vector geometry and outline lettering. It rejects unsupported constructs and reports file-level source hashes, explicit colors, and findings. It never renders, rewrites, loads external references or promotes assets. This is **not** a general SVG sanitizer, path geometry validator, color-contrast measurement, copyright review, or visual acceptance. Existing pinned assets may be screened for migration inventory only and must not be changed automatically; a flagged legacy file is a review item, not authorization to replace it.
+
+Initial source-only inventory: [December 13 migration baseline](FLAT_IDENTITY_BASELINE_20261213.md).
