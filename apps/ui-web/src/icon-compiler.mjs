@@ -1,5 +1,6 @@
 import {serializeSvg} from './foundry-model.mjs';
 export const ICON_SIZES=Object.freeze([16,24,32,48,64,128,180,192,256,512,1024]);
+export const MICRO_SIZES=Object.freeze([16,24,32]);
 export const ICO_SIZES=Object.freeze([16,32,48,64,128,256]);
 const encoder=new TextEncoder();
 const pngSignature=[137,80,78,71,13,10,26,10];
@@ -63,17 +64,19 @@ export function encodeZip(files){
 export async function sha256(bytes){
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export async function compileIconKit(shapes,mono,{rasterize,progress=()=>{}}){
+export async function compileIconKit(shapes,mono,{rasterize,progress=()=>{},micro=null}){
  const svg=serializeSvg(shapes,mono);
+ const microSvg=micro===null?null:serializeSvg(micro,mono);
  const master=encoder.encode(svg),files=[{name:'identity.svg',bytes:master}];
+ if(microSvg)files.push({name:"identity-micro.svg",bytes:encoder.encode(microSvg)});
  const images=[];
  for(const size of ICON_SIZES){
-  const bytes=await rasterize(svg,size);checkPng(bytes,size);
+  const bytes=await rasterize(microSvg&&MICRO_SIZES.includes(size)?microSvg:svg,size);checkPng(bytes,size);
   images.push({size,bytes});files.push({name:'png/icon-'+size+'.png',bytes});
   progress(size);
  }
  files.push({name:'favicon.ico',bytes:encodeIco(images.filter(i=>ICO_SIZES.includes(i.size)))});
- const manifest={format:'goreecloud-identity-kit',version:1,disposition:'draft-not-approved',artboard:100,monochrome:!!mono,pngSizes:ICON_SIZES,icoSizes:ICO_SIZES,files:[]};
+ const manifest={format:'goreecloud-identity-kit',version:microSvg?2:1,disposition:'draft-not-approved',artboard:100,monochrome:!!mono,pngSizes:ICON_SIZES,icoSizes:ICO_SIZES,...(microSvg?{variants:{master:'identity.svg',micro:'identity-micro.svg',microPngSizes:MICRO_SIZES,microIcoSizes:ICO_SIZES.filter(n=>MICRO_SIZES.includes(n))}}:{}),files:[]};
  for(const {name,bytes} of files)manifest.files.push({name,bytes:bytes.length,sha256:await sha256(bytes)});
  files.push({name:'manifest.json',bytes:encoder.encode(JSON.stringify(manifest,null,2)+'\n')});
  return encodeZip(files);

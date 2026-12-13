@@ -344,6 +344,47 @@ export async function verifyUiWeb({browser,base,directory,join}){
 
   await browser.evaluate('document.querySelector(".identity-typography").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-typography-"+width+".png"));
+  const variants=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-variants"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<160;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML;
+   const layers=()=>r.querySelectorAll(".variant-fields select option").length;
+   const change=(el,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   btn("Copy master to micro").click();const copied=await wait(()=>layers()===3);
+   btn("Remove micro layer").click();const removed=await wait(()=>layers()===2);
+   btn("Undo micro").click();const undone=await wait(()=>layers()===3);
+   btn("Redo micro").click();const redone=await wait(()=>layers()===2);
+   const range=r.querySelector(".variant-fields input[type=range]");change(range,"40");const resized=await wait(()=>range.value==="40");
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let project="",data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>project=t);if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Save micro project").click();const saved=await wait(()=>project.includes("goreecloud-identity-project"));
+   const separate=saved&&JSON.parse(project).layers.length===2;
+   btn("Replace micro from master").click();await wait(()=>layers()===3);
+   const t=new DataTransfer();t.items.add(new File([project],"micro.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Open micro project"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));
+   const reopened=await wait(()=>layers()===2);
+   btn("Export variant kit").click();const done=await wait(()=>data&&r.textContent.includes("Variant kit prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const m=JSON.parse(dec.decode(files.get("manifest.json")));let routed=true,verified=true;
+   for(const f of m.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   const pixels=async(blob,n)=>{const u=URL.createObjectURL(blob);try{const im=new Image();im.src=u;await im.decode();const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(im,0,0,n,n);return ctx.getImageData(0,0,n,n).data;}finally{URL.revokeObjectURL(u);}};
+   // SVG image decoding uses an explicit output viewport. Compare source rendering with every PNG.
+   for(const n of m.pngSizes){
+    const svg=dec.decode(files.get(n<=32?"identity-micro.svg":"identity.svg"));
+    const expected=await pixels(new Blob([svg],{type:"image/svg+xml"}),n);
+    const actual=await pixels(new Blob([files.get("png/icon-"+n+".png")],{type:"image/png"}),n);
+    // Browser SVG decode routes can differ slightly at antialiased edges; compare alpha coverage.
+    const sum=a=>{let s=0;for(let i=3;i<a.length;i+=4)s+=a[i];return s;};
+    routed&&=Math.abs(sum(expected)-sum(actual))<=n*n*255*.015;
+   }
+   return {copied,removed,undone,redone,resized,separate,reopened,done,routed,verified,filename:name==="identity-variants-draft.zip",manifest:m.version===2&&files.size===15&&m.variants.microPngSizes.join(",")==="16,24,32",distinct:dec.decode(files.get("identity.svg"))!==dec.decode(files.get("identity-micro.svg")),untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(variants))assert.equal(value,true,"variants "+key);
+  await browser.evaluate('document.querySelector(".identity-variants").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-variants-"+width+".png"));
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
    const selector=r.querySelector('select[aria-label="Export platform"]');
