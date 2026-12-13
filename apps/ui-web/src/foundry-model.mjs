@@ -1,4 +1,4 @@
-export const KINDS=['rect','circle','diamond','ring','triangle','hexagon'];
+export const KINDS=['rect','circle','diamond','ring','triangle','hexagon','curve'];
 export const LIMIT=24;
 export const PROJECT_BYTES=65536;
 export const COLORS=['#3559d5','#008779','#cd6345','#9b51be','#18233d','#ffffff'];
@@ -7,10 +7,16 @@ export const INITIAL=[
  {id:2,kind:'ring',x:50,y:65,size:38,color:'#008779'}
 ];
 const round=n=>Math.round(n*1e6)/1e6;
-const fields=['id','kind','x','y','size','color','angle'];
+const fields=['id','kind','x','y','size','color','angle','detail'];
+export const DETAILS={
+ rect:{label:'Corner radius (% of half-size)',min:0,max:100,initial:33},
+ ring:{label:'Opening (% of outer radius)',min:10,max:90,initial:48},
+ curve:{label:'Curve tension',min:0,max:100,initial:55}
+};
+export function shapeDetail(s){return Object.hasOwn(DETAILS,s.kind)?DETAILS[s.kind]:null;}
 export function extent(s){
  const r=s.size/2,a=(s.angle??0)*Math.PI/180;
- if(s.kind==='rect')return round(r*(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))));
+ if(s.kind==='rect'||s.kind==='curve')return round(r*(Math.abs(Math.cos(a))+Math.abs(Math.sin(a))));
  if(s.kind==='diamond')return round(r*Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a))));
  return r; // all other primitives lie inside the circumscribed circle
 }
@@ -19,6 +25,8 @@ export function validate(shapes){
  const ids=new Set();
  for(const s of shapes){
   if(!s||typeof s!=='object'||Array.isArray(s)||Object.keys(s).some(k=>!fields.includes(k))||!Number.isSafeInteger(s.id)||s.id<1||s.id>1e9||ids.has(s.id)||!KINDS.includes(s.kind)||typeof s.color!=='string'||!/^#[0-9a-f]{6}$/i.test(s.color)||!Number.isInteger(s.size)||s.size<8||s.size>100||!Number.isFinite(s.x)||!Number.isFinite(s.y)||(s.angle!==undefined&&(!Number.isInteger(s.angle)||s.angle<0||s.angle>359)))throw Error('Invalid geometry or solid paint');
+  const detail=shapeDetail(s);
+  if(s.detail!==undefined&&(!detail||!Number.isInteger(s.detail)||s.detail<detail.min||s.detail>detail.max))throw Error('Invalid shape detail');
   const e=extent(s);
   if(e>50||s.x<e||s.x>100-e||s.y<e||s.y>100-e)throw Error('Layer exceeds the artboard');
   ids.add(s.id);
@@ -40,14 +48,24 @@ export function geometry(s){
  const {x,y,size,kind}=s,r=size/2;
  const transform=s.angle?{transform:`rotate(${s.angle} ${x} ${y})`}:{};
  if(kind==='circle')return {tag:'circle',attrs:{cx:x,cy:y,r,...transform}};
- if(kind==='rect')return {tag:'rect',attrs:{x:x-r,y:y-r,width:size,height:size,rx:size/6,...transform}};
+ if(kind==='rect')return {tag:'rect',attrs:{x:x-r,y:y-r,width:size,height:size,rx:s.detail===undefined?size/6:r*s.detail/100,...transform}};
  if(kind==='diamond')return {tag:'path',attrs:{d:`M${x} ${y-r} L${x+r} ${y} L${x} ${y+r} L${x-r} ${y} Z`,...transform}};
  if(kind==='triangle'||kind==='hexagon'){
   const count=kind==='triangle'?3:6;
   const points=Array.from({length:count},(_,i)=>{const a=i*2*Math.PI/count-Math.PI/2;return round(x+r*Math.cos(a))+','+round(y+r*Math.sin(a));}).join(' ');
   return {tag:'polygon',attrs:{points,...transform}};
  }
- const inner=r*.48;
+ if(kind==='curve'){
+  // Cardinal anchors with symmetric tangents: 0 = straight diamond edges,
+  // ~55 = circle-like; 100 = fuller rounded contour. Every control point
+  // stays inside the local square; its rotated enclosing square is safe.
+  const h=r*(s.detail??55)/100;
+  const pts=[['M',x,y-r],['C',x+h,y-r,x+r,y-h,x+r,y],
+   ['C',x+r,y+h,x+h,y+r,x,y+r],['C',x-h,y+r,x-r,y+h,x-r,y],
+   ['C',x-r,y-h,x-h,y-r,x,y-r],['Z']];
+  return {tag:'path',attrs:{d:pts.map(([cmd,...nums])=>[cmd,...nums.map(round)].join(' ')).join(' '),...transform}};
+ }
+ const inner=s.detail===undefined?r*.48:r*s.detail/100;
  return {tag:'path',attrs:{d:`M${x-r} ${y} a${r} ${r} 0 1 0 ${size} 0 a${r} ${r} 0 1 0 -${size} 0 Z M${x-inner} ${y} a${inner} ${inner} 0 1 0 ${inner*2} 0 a${inner} ${inner} 0 1 0 -${inner*2} 0 Z`,'fill-rule':'evenodd',...transform}};
 }
 export function serializeSvg(shapes,mono=false){
@@ -64,16 +82,20 @@ export function moveLayer(shapes,id,delta){
  const next=[...shapes];[next[i],next[j]]=[next[j],next[i]];return next;
 }
 function canonical(shapes){
- return validate(shapes).map(s=>({id:s.id,kind:s.kind,x:s.x,y:s.y,size:s.size,color:s.color.toLowerCase(),angle:s.angle??0}));
+ return validate(shapes).map(s=>({id:s.id,kind:s.kind,x:s.x,y:s.y,size:s.size,color:s.color.toLowerCase(),angle:s.angle??0,...(s.detail!==undefined?{detail:s.detail}:{})}));
 }
 export function serializeProject(shapes){
- return JSON.stringify({format:'goreecloud-identity-project',version:1,artboard:100,layers:canonical(shapes)},null,2)+'\n';
+ const layers=canonical(shapes);
+ const version=layers.some(s=>s.kind==='curve'||s.detail!==undefined)?2:1;
+ return JSON.stringify({format:'goreecloud-identity-project',version,artboard:100,layers},null,2)+'\n';
 }
 export function parseProject(text){
  if(typeof text!=='string'||new TextEncoder().encode(text).length>PROJECT_BYTES)throw Error('Project exceeds 64 KiB');
  let data;try{data=JSON.parse(text);}catch{throw Error('Invalid project JSON');}
- if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==4||data.format!=='goreecloud-identity-project'||data.version!==1||data.artboard!==100||!Array.isArray(data.layers))throw Error('Unsupported project format or version');
- return canonical(data.layers);
+ if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length!==4||data.format!=='goreecloud-identity-project'||![1,2].includes(data.version)||data.artboard!==100||!Array.isArray(data.layers))throw Error('Unsupported project format or version');
+ const layers=canonical(data.layers);
+ if(data.version===1&&layers.some(s=>s.kind==='curve'||s.detail!==undefined))throw Error('Shape requires project format version 2');
+ return layers;
 }
 
 // Return a translation only; preserve size, rotation and paint.
