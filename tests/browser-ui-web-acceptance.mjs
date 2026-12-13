@@ -344,6 +344,183 @@ export async function verifyUiWeb({browser,base,directory,join}){
 
   await browser.evaluate('document.querySelector(".identity-typography").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-typography-"+width+".png"));
+  const variants=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-variants"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<160;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML;
+   const layers=()=>r.querySelectorAll(".variant-fields select option").length;
+   const change=(el,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   btn("Copy master to micro").click();const copied=await wait(()=>layers()===3);
+   btn("Remove micro layer").click();const removed=await wait(()=>layers()===2);
+   btn("Undo micro").click();const undone=await wait(()=>layers()===3);
+   btn("Redo micro").click();const redone=await wait(()=>layers()===2);
+   const range=r.querySelector(".variant-fields input[type=range]");change(range,"40");const resized=await wait(()=>range.value==="40");
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let project="",data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>project=t);if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Save micro project").click();const saved=await wait(()=>project.includes("goreecloud-identity-project"));
+   const separate=saved&&JSON.parse(project).layers.length===2;
+   btn("Replace micro from master").click();await wait(()=>layers()===3);
+   const t=new DataTransfer();t.items.add(new File([project],"micro.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Open micro project"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));
+   const reopened=await wait(()=>layers()===2);
+   btn("Export variant kit").click();const done=await wait(()=>data&&r.textContent.includes("Variant kit prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const m=JSON.parse(dec.decode(files.get("manifest.json")));let routed=true,verified=true;
+   for(const f of m.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   const pixels=async(blob,n)=>{const u=URL.createObjectURL(blob);try{const im=new Image();im.src=u;await im.decode();const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(im,0,0,n,n);return ctx.getImageData(0,0,n,n).data;}finally{URL.revokeObjectURL(u);}};
+   // SVG image decoding uses an explicit output viewport. Compare source rendering with every PNG.
+   for(const n of m.pngSizes){
+    const svg=dec.decode(files.get(n<=32?"identity-micro.svg":"identity.svg"));
+    const expected=await pixels(new Blob([svg],{type:"image/svg+xml"}),n);
+    const actual=await pixels(new Blob([files.get("png/icon-"+n+".png")],{type:"image/png"}),n);
+    // Browser SVG decode routes can differ slightly at antialiased edges; compare alpha coverage.
+    const sum=a=>{let s=0;for(let i=3;i<a.length;i+=4)s+=a[i];return s;};
+    routed&&=Math.abs(sum(expected)-sum(actual))<=n*n*255*.015;
+   }
+   return {copied,removed,undone,redone,resized,separate,reopened,done,routed,verified,filename:name==="identity-variants-draft.zip",manifest:m.version===2&&files.size===15&&m.variants.microPngSizes.join(",")==="16,24,32",distinct:dec.decode(files.get("identity.svg"))!==dec.decode(files.get("identity-micro.svg")),untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(variants))assert.equal(value,true,"variants "+key);
+  await browser.evaluate('document.querySelector(".identity-variants").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-variants-"+width+".png"));
+  const vault=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-vault"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML;
+   const lettering=()=>root.querySelector(".typography-name input").value;
+   const microCount=()=>root.querySelectorAll(".variant-fields select option").length;
+   const beforeText=lettering(),beforeMicro=microCount();
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let saved="",name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>saved=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Save workspace").click();const exported=await wait(()=>saved.includes("goreecloud-identity-vault"));
+   const d=JSON.parse(saved),complete=exported&&name==="identity-workspace.gcvault.json"&&d.master.layers.length===3&&d.micro.layers.length===beforeMicro&&d.lettering.lettering.text===beforeText;
+   const open=(data)=>{const t=new DataTransfer();t.items.add(new File([JSON.stringify(data)],"vault.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Open workspace"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));};
+   open({...d,disposition:"approved"});const rejected=await wait(()=>r.textContent.includes("Unsupported vault format"));
+   const unchanged=lettering()===beforeText&&microCount()===beforeMicro&&root.querySelector(".foundry-edit-surface").innerHTML===original;
+   const replacement={...d,master:{...d.master,layers:[{id:1,kind:"circle",x:50,y:50,size:60,color:"#123456",angle:0}]},micro:null,lettering:{...d.lettering,lettering:{text:"Vault Test",weight:"bold",tracking:0,color:"#abcdef",layout:"wordmark"}},settings:{mono:true,androidBackground:"#abcdef",appleBackground:"#123456"}};
+   open(replacement);const staged=await wait(()=>!!btn("Open validated workspace"));
+   const stagedSafe=lettering()===beforeText&&microCount()===beforeMicro;
+   btn("Cancel open").click();const cancelled=await wait(()=>!btn("Open validated workspace")&&lettering()===beforeText);
+   open(replacement);await wait(()=>!!btn("Open validated workspace"));btn("Open validated workspace").click();
+   const replaced=await wait(()=>lettering()==="Vault Test"&&microCount()===0&&root.querySelectorAll(".foundry-layer").length===1);
+   saved="";btn("Save workspace").click();await wait(()=>saved.includes("Vault Test"));
+   const opts=JSON.parse(saved).settings,settings=opts.mono===true&&opts.androidBackground==="#abcdef"&&opts.appleBackground==="#123456";
+   btn("Recover previous workspace").click();
+   const recovered=await wait(()=>lettering()===beforeText&&microCount()===beforeMicro&&root.querySelectorAll(".foundry-layer").length===3);
+   saved="";btn("Save workspace").click();await wait(()=>saved.includes("goreecloud-identity-vault"));const restored=JSON.stringify(JSON.parse(saved))===JSON.stringify(d);
+   open(replacement);await wait(()=>!!btn("Open validated workspace"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   return {complete,rejected,unchanged,staged,stagedSafe,cancelled,replaced,settings,recovered,restored,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(vault))assert.equal(value,true,"vault "+key);
+  await browser.evaluate('document.querySelector(".identity-vault").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-vault-"+width+".png"));
+  await browser.evaluate('[...document.querySelectorAll(".identity-vault button")].find(b=>b.textContent==="Cancel open").click()');
+  const library=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-library"),vault=root.querySelector(".identity-vault"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t),vbtn=t=>[...vault.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const change=(el,v)=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   const key="goreecloud.identity.library.v1",original=root.querySelector(".foundry-edit-surface").innerHTML;
+   await wait(()=>r.textContent.includes("Local library loaded"));
+   localStorage.removeItem(key);btn("Refresh library").click();await wait(()=>r.querySelectorAll(".library-row").length===0);
+   const name=r.querySelector(".library-add input");
+   change(name,"First draft");await wait(()=>!btn("Save checkpoint").disabled);btn("Save checkpoint").click();const saved=await wait(()=>r.querySelectorAll(".library-row").length===1);
+   change(name,"Second draft");await wait(()=>!btn("Save checkpoint").disabled);btn("Save checkpoint").click();const separate=await wait(()=>r.querySelectorAll(".library-row").length===2);
+   const stored=JSON.parse(localStorage.getItem(key)),independent=stored.entries.length===2&&stored.entries.every(e=>e.workspace.disposition==="draft-not-approved");
+   btn("Refresh library").click();await wait(()=>!r.querySelector(".library-entry"));const refreshed=r.querySelectorAll(".library-row").length===2;
+   r.querySelector(".library-row").click();await wait(()=>r.querySelector(".library-entry"));
+   change(r.querySelector(".library-entry input"),"Second renamed");btn("Rename draft").click();const renamed=await wait(()=>r.querySelector(".library-row-name").textContent==="Second renamed");
+   btn("Stage saved draft").click();const staged=await wait(()=>!!vbtn("Open validated workspace")&&document.activeElement===vault.querySelector(".vault-pending"));vbtn("Cancel open").click();
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let backup="",filename="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>backup=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)filename=this.download;else return oldClick.call(this);};
+   btn("Download library backup").click();const backed=await wait(()=>backup.includes("goreecloud-identity-library"));const backupName=filename==="identity-library-backup.gclibrary.json";
+   btn("Remove draft").click();await wait(()=>!!btn("Cancel removal"));btn("Cancel removal").click();const cancelRemove=r.querySelectorAll(".library-row").length===2;
+   btn("Remove draft").click();await wait(()=>!!btn("Confirm removal"));btn("Confirm removal").click();const removed=await wait(()=>r.querySelectorAll(".library-row").length===1);
+   const open=data=>{const t=new DataTransfer();t.items.add(new File([data],"library.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Open library backup"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));};
+   open(backup);const offered=await wait(()=>!!btn("Replace library"));const restoreSafe=r.querySelectorAll(".library-row").length===1;
+   btn("Replace library").click();const restored=await wait(()=>r.querySelectorAll(".library-row").length===2);
+   const exact=JSON.stringify(JSON.parse(localStorage.getItem(key)))===JSON.stringify(JSON.parse(backup));
+   open('{"format":"bad"}');const rejected=await wait(()=>r.textContent.includes("Unsupported library"));
+   const untouched=root.querySelector(".foundry-edit-surface").innerHTML===original;
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   btn("Refresh library").click();await wait(()=>r.textContent.includes("Local library loaded"));r.querySelector(".library-row").click();await wait(()=>!!btn("Download draft"));
+   return {saved,separate,independent,refreshed,renamed,staged,backed,backupName,cancelRemove,removed,offered,restoreSafe,restored,exact,rejected,untouched,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(library))assert.equal(value,true,"library "+key);
+  await browser.evaluate('document.querySelector(".identity-library").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-library-"+width+".png"));
+  const governance=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-governance"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const change=(el,v)=>{const proto=el.tagName==="SELECT"?HTMLSelectElement.prototype:el.tagName==="TEXTAREA"?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML;
+   const fields=r.querySelectorAll(".review-meta input");
+   change(fields[0],"synthetic-test");change(fields[1],"r1");change(fields[2],"Test fixture");
+   const dimensions=[...r.querySelectorAll(".review-dimensions details")];
+   dimensions[0].open=true;
+   change(dimensions[0].querySelector("select"),"1");change(dimensions[0].querySelector("textarea"),"Synthetic test: correction required");
+   const correction=await wait(()=>r.querySelector(".review-state").textContent==="Corrections required");
+   change(dimensions[0].querySelector("select"),"2");const incomplete=await wait(()=>r.querySelector(".review-state").textContent==="Evidence incomplete");
+   for(const d of dimensions){change(d.querySelector("select"),"2");change(d.querySelector("textarea"),"Synthetic test evidence, not a real brand review");}
+   const ready=await wait(()=>r.querySelector(".review-state").textContent==="Ready for external review");
+   btn("Prepare review record").click();const prepared=await wait(()=>!btn("Download review record").disabled&&r.querySelector(".review-hash").textContent.includes("SHA-256"));
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data="",name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>data=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Download review record").click();const downloaded=await wait(()=>data.includes("goreecloud-identity-review"));
+   const record=JSON.parse(data),draft=record.disposition==="draft-not-approved"&&record.rows.length===8&&name==="identity-review.gcreview.json";
+   const open=value=>{const t=new DataTransfer();t.items.add(new File([JSON.stringify(value)],"review.json",{type:"application/json"}));const f=r.querySelector('input[aria-label="Verify review file"]');f.files=t.files;f.dispatchEvent(new Event("change",{bubbles:true}));};
+   open(record);const verified=await wait(()=>r.textContent.includes("Matches workspace at verification"));
+   open({...record,assetSha256:"0".repeat(64)});const rejected=await wait(()=>r.textContent.includes("Review hash or outcome does not match"));
+   btn("Prepare review record").click();await wait(()=>!btn("Download review record").disabled);
+   change(fields[1],"r2");const stale=await wait(()=>btn("Download review record").disabled);
+   const lettering=root.querySelector(".typography-name input"),prior=lettering.value;
+   change(lettering,"Changed source");const sourceStale=await wait(()=>btn("Prepare review record").disabled&&r.querySelector(".review-state").textContent.includes("Workspace changed"));
+   change(lettering,prior);const sourceRestored=await wait(()=>!btn("Prepare review record").disabled);
+
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   return {correction,incomplete,ready,prepared,downloaded,draft,verified,rejected,stale,sourceStale,sourceRestored,untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(governance))assert.equal(value,true,"governance "+key);
+  await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
+  const collection=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");
+   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML,lettering=root.querySelector(".typography-name input").value;
+   const choices=[...r.querySelectorAll(".collection-row")];const count=choices.length===3;
+   choices[2].click();const selected=await wait(()=>r.querySelector("h3").textContent==="Relay Pair");
+   btn("Mono").click();const mono=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="mono");
+   btn("Reverse").click();const reverse=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="reverse");
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data="",name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>data=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Download candidate").click();const downloaded=await wait(()=>data.includes("goreecloud-identity-vault"));
+   const file=JSON.parse(data),draft=file.disposition==="draft-not-approved"&&file.micro.layers.length===2&&file.lettering.lettering.text==="AI Chatroom"&&name==="ai-chatroom-relay-pair.gcvault.json";
+   btn("Stage candidate").click();const staged=await wait(()=>!!vbtn("Open validated workspace")&&v.querySelector(".vault-pending").textContent.includes("Relay Pair"));
+   const safe=root.querySelector(".foundry-edit-surface").innerHTML===original;
+   vbtn("Open validated workspace").click();const opened=await wait(()=>root.querySelector(".typography-name input").value==="AI Chatroom");
+   vbtn("Recover previous workspace").click();const recovered=await wait(()=>root.querySelector(".typography-name input").value===lettering);
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   return {count,selected,mono,reverse,downloaded,draft,staged,safe,opened,recovered,untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(collection))assert.equal(value,true,"collection "+key);
+  await browser.evaluate('document.querySelector(".identity-collection").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-web-collection-"+width+".png"));
+  if(width===1440){
+   for(const [i,name] of ["index-leaf","margin-fold","relay-pair"].entries()){
+    for(const appearance of ["Color","Mono","Reverse"]){
+     await browser.evaluate(`(async()=>{const r=document.querySelector(".identity-collection");r.querySelectorAll(".collection-row")[${i}].click();[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent==="${appearance}").click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));r.querySelector(".collection-detail").scrollIntoView({block:"center"});})()`);
+     await browser.screenshot(join(directory,"gc-ui-collection-"+name+"-"+appearance.toLowerCase()+".png"));
+    }
+   }
+  }
+
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
    const selector=r.querySelector('select[aria-label="Export platform"]');
