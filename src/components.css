@@ -151,7 +151,9 @@
 @keyframes gc-shimmer { to { transform:translateX(100%); } }
 .gc-empty { display:grid; justify-items:center; text-align:center; gap:var(--gc-space-3); padding:var(--gc-space-12) var(--gc-space-6); }
 .gc-toast-region { position:fixed; inset-block-end:max(var(--gc-space-6),env(safe-area-inset-bottom)); inset-inline-end:max(var(--gc-space-6),env(safe-area-inset-right)); z-index:var(--gc-z-toast); display:grid; gap:var(--gc-space-3); inline-size:min(400px,calc(100vw - 32px)); pointer-events:none; }
-.gc-toast { display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-3); padding:var(--gc-space-3) var(--gc-space-4); background:var(--gc-lens-solid); color:var(--gc-text); border:1px solid var(--gc-outline); border-inline-start:4px solid var(--gc-brand); border-radius:var(--gc-radius-md); box-shadow:var(--gc-shadow-3); pointer-events:auto; }
+/* Resolve newly inserted toast typography against the scalable body token.
+   WebKit can otherwise retain a previous inherited root size. */
+.gc-toast { font-size:var(--gc-type-body); display:flex; align-items:center; justify-content:space-between; gap:var(--gc-space-3); padding:var(--gc-space-3) var(--gc-space-4); background:var(--gc-lens-solid); color:var(--gc-text); border:1px solid var(--gc-outline); border-inline-start:4px solid var(--gc-brand); border-radius:var(--gc-radius-md); box-shadow:var(--gc-shadow-3); pointer-events:auto; }
 /* Preserve a readable dismiss action when notification copy wraps on compact
    viewports. The message yields space; the action never breaks mid-word. */
 .gc-toast > span { flex:1 1 auto; min-inline-size:0; overflow-wrap:anywhere; }
@@ -1416,3 +1418,61 @@
 @media (forced-colors:active) {
   .gc-tooltip.gc-tooltip--anchored { color:CanvasText; background:Canvas; border:1px solid CanvasText; box-shadow:none; }
 }
+
+
+/* Opt-in availability copy: treat the feature and status as one wrapping
+   phrase, rather than competing flex columns. Preserve unmarked buttons. */
+/* Explicit scalable type avoids stale nested inline inheritance after
+   dynamic root resizing in WebKit. Only opted-in availability copy. */
+.gc-app .gc-button > .gc-availability-copy {
+  font-size:var(--gc-type-body);
+  display:block;
+  min-inline-size:0;
+  max-inline-size:100%;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.gc-app .gc-button > .gc-availability-copy > [data-status-label] {
+  font-size:var(--gc-type-body);
+  display:inline;
+  white-space:normal;
+  word-break:normal;
+}
+
+
+/* Compact notifications keep their action visible while large messages
+   scroll independently. Relative type is never reduced to fit the viewport. */
+@media (max-width:480px) {
+  .gc-app .gc-toast {
+    flex-direction:column;
+    flex-wrap:nowrap;
+    max-block-size:min(calc(100vh - 48px),max(60vh,4em));
+    max-block-size:min(calc(100dvh - 48px),max(60dvh,4em));
+  }
+  .gc-app .gc-toast > span {
+    flex:1 1 auto;
+    align-self:stretch;
+    min-block-size:0;
+    max-inline-size:100%;
+    overflow-y:auto;
+    scrollbar-width:thin;
+  }
+  .gc-app .gc-toast > .gc-button {
+    flex:0 0 auto;
+    max-inline-size:100%;
+    min-block-size:var(--gc-touch-min);
+  }
+  .gc-app .gc-toast > span:focus-visible { outline-offset:-3px; }
+}
+
+/* Bound the complete notification stack, not just an individual message.
+   Keep the empty fixed region transparent to interaction. */
+.gc-app .gc-toast-region {
+  max-block-size:calc(100vh - 48px);
+  max-block-size:calc(100dvh - 48px);
+  grid-auto-rows:max-content;
+  overflow-y:auto;
+  overscroll-behavior-block:contain;
+}
+.gc-app .gc-toast-region:has(> .gc-toast) { pointer-events:auto; }

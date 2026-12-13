@@ -34,6 +34,7 @@ transparency.addEventListener("change", updateTheme);
 customEnabled.addEventListener("change", () => { customColor.disabled = !customEnabled.checked; updateTheme(); });
 customColor.addEventListener("input", updateTheme);
 updateTheme();
+root.dataset.gcStudioThemeReady = "true";
 initTabs(document.querySelector('[role="tablist"]'));
 const dialog = document.querySelector("#demo-dialog");
 const region = document.querySelector("[data-gc-toasts]");
