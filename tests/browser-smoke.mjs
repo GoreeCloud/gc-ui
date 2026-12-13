@@ -496,8 +496,11 @@ try {
       label.style.opacity = "0";
       results.opacity = observe();
       label.removeAttribute("style");
-      label.style.cssText = "display:inline-block;width:0;height:0;overflow:hidden";
+      label.style.cssText = "display:block!important;flex:none!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;width:0!important;height:0!important;padding:0!important;border:0!important;overflow:hidden!important";
       results.zeroArea = observe();
+      label.removeAttribute("style");
+      label.style.cssText = "display:block!important;flex:none!important;box-sizing:content-box!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;padding:0!important;border:1px solid transparent!important;overflow:hidden!important";
+      results.zeroContentBox = observe();
       label.removeAttribute("style");
       button.setAttribute("aria-disabled","true");
       results.ariaDisabled = observe();

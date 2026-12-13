@@ -187,16 +187,26 @@ try{
             },scenario);
             assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
               await availabilityPage.evaluate(observeAvailabilityFixture)),[]);
-            // Mutate only this synthetic fixture and restore before actual interaction.
-            for (const [attribute, value] of [
-              ["style","opacity:0"],["style","display:inline-block;width:0;height:0;overflow:hidden"]
+            // Explicitly constrain the collapsed flex item in both axes; a
+            // plain width/height declaration is not a portable flex fixture.
+            for (const [name, value] of [
+              ["opacity", "opacity:0!important"],
+              ["zero-area", "display:block!important;flex:none!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;width:0!important;height:0!important;padding:0!important;border:0!important;overflow:hidden!important"],
+              ["zero-content-box", "display:block!important;flex:none!important;box-sizing:content-box!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;padding:0!important;border:1px solid transparent!important;overflow:hidden!important"]
             ]) {
-              await availabilityPage.locator("[data-feature-id=backup] [data-status-label]").evaluate((el, [a,v])=>el.setAttribute(a,v),[attribute,value]);
+              const label=availabilityPage.locator("[data-feature-id=backup] [data-status-label]");
+              const previous=await label.getAttribute("style");
+              await label.evaluate((el, css)=>el.style.cssText=css,value);
               try {
-                assert.ok(auditAvailabilityInventory(availabilityFixtureInventory,
-                  await availabilityPage.evaluate(observeAvailabilityFixture)).some(error=>error.startsWith("backup:")));
+                const rows=await availabilityPage.evaluate(observeAvailabilityFixture);
+                const evidence=await label.evaluate(el=>{
+                  const style=getComputedStyle(el), rect=el.getBoundingClientRect();
+                  return {width:rect.width,height:rect.height,clientWidth:el.clientWidth,clientHeight:el.clientHeight,opacity:style.opacity,overflowX:style.overflowX,overflowY:style.overflowY};
+                });
+                assert.ok(auditAvailabilityInventory(availabilityFixtureInventory,rows).includes("backup: missing or hidden status label"),
+                  engine+"/"+scenario.name+"/"+name+": "+JSON.stringify({evidence,observed:rows.find(row=>row.id==="backup")}));
               } finally {
-                await availabilityPage.locator("[data-feature-id=backup] [data-status-label]").evaluate(el=>el.removeAttribute("style"));
+                await label.evaluate((el, style)=>style===null?el.removeAttribute("style"):el.setAttribute("style",style),previous);
               }
             }
             assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,

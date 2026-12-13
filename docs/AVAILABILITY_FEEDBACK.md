@@ -59,3 +59,11 @@ For a **planned form**, mark the `<form data-gc-availability="planned" data-gc-f
 The test-only inventory helper in `tests/availability-inventory.mjs` compares an independently declared list of expected planned native buttons with observations from the rendered UI. Missing, duplicate, unexpected, hidden, incorrectly labelled, non-focusable and non-native controls fail the comparison. The dedicated fixture runs through the existing Chromium and Firefox/WebKit runners and checks blocked activation, status feedback and normal working-action behavior. The inventory is deliberately limited to the three synthetic feature controls; use a reviewed product-specific inventory and verify real user workflows before claiming application compliance. DOM inspection does not prove screen-reader behavior, backend permission enforcement, absence of arbitrary JavaScript handlers or actual product adoption.
 
 The fixture auditor requires literal boolean evidence, nonzero layout area for controls and status text, checks ancestor content suppression and effective native disabled state, and rejects aria-disabled controls and inline/property click handlers. Synthetic browser negative cases cover opacity, zero-area labels, and Chromium disabled/handler mutations; the restored positive fixture is checked again. This is not a general visibility, occlusion, contrast, keyboard-order, listener or security proof.
+
+
+The cross-engine negative fixture explicitly constrains flex sizing and tests
+both zero border-box area and a zero content box with a nonzero border.
+Range rectangles may include clipped glyphs; an empty clipped client box
+must not count as visible status text. Negative assertions identify engine,
+scenario, mutation and measured geometry. This bounded check is not a general
+occlusion, clipping, contrast or human visual acceptance algorithm.

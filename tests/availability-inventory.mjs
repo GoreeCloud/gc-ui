@@ -43,6 +43,13 @@ export function observeAvailabilityFixture() {
       const range = document.createRange();
       range.selectNodeContents(el);
       if (![...range.getClientRects()].some(rect => rect.width > 0 && rect.height > 0)) return false;
+      // Range geometry can include clipped glyphs even when the element's
+      // content box is empty. Reject this bounded zero-area clipping case
+      // explicitly; this is not a general occlusion or clipping algorithm.
+      const style = getComputedStyle(el);
+      const clips = value => ["hidden", "clip", "scroll", "auto"].includes(value);
+      if ((clips(style.overflowX) && el.clientWidth <= 0) ||
+          (clips(style.overflowY) && el.clientHeight <= 0)) return false;
     }
     for (let node = el; node; node = node.parentElement) {
       const style = getComputedStyle(node);
