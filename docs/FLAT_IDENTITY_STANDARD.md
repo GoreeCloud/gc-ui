@@ -61,3 +61,43 @@ For each applicable product: canonical SVG symbol, app-icon master, horizontal/c
 External references: [Apple app icons](https://developer.apple.com/design/human-interface-guidelines/app-icons/), [Android adaptive icons](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive), [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast). Platform guidance changes; review before packaging.
 
 Machine-readable design rules: [registry/flat-identity.v1.json](../registry/flat-identity.v1.json).
+
+## 1.1 refinement — Identity craftsmanship and construction profiles
+
+Flat is a rendering discipline, not a template. Follow the OpenCloud Exceptional UI Craftsmanship and Mandatory Professional Visual-Quality Audit standards. Never use a uniform rounded-square background plus a stock glyph as the default product family. The launcher container is an adaptation, not the identity itself.
+
+| Profile | Intended use | Construction |
+| --- | --- | --- |
+| Signature silhouette | Primary product identity | Original filled or carefully outlined symbol; distinct when all colors and backgrounds are removed. |
+| Flat color-block | Product launcher | Two-dimensional opaque regions; no simulated lighting, edge glints or stacked fake depth. |
+| Micro mark | Favicon, small tray, compact navigation | Purposefully simplified geometry derived from the signature, not an unrelated replacement. |
+| Wordmark | Header, publication and login | Optical kerning, stable baseline and approved lettering; ship outlined vector artwork for reproducible logo rendering. |
+| Monochrome / reverse | System, accessibility and constrained media | Preserve distinguishing negative space and outline; avoid loss of meaning when color is absent. |
+| Functional glyph | Interface actions and states | Existing rounded-stroke family, not a product identity substitute. |
+
+### Signature construction and optical review
+
+- Start with the product purpose in one sentence, then create a black-on-white silhouette without a launcher tile. Compare it with related and unrelated products in the central identity library. A recolored twin fails.
+- Use a deliberate geometric vocabulary per product: arcs, cuts, joins, proportional relationships or a characteristic negative-space motif. Repeating the same motif across unrelated products requires a documented family rationale.
+- On the 100-unit reference canvas, target a minimum essential feature and negative-space gap of 6.25 units for a 16px micro rendition (one nominal pixel); prefer larger where antialiasing weakens a shape. This is a review heuristic, not an automatic guarantee. Make purpose-built optical variants instead of adding arbitrary stroke weight.
+- Inspect at 16/24/32/48px at actual size and at enlarged size for path quality. Compare optical area, apparent mass, baseline, shape centering, curves, joins, edge tangencies, counters and whitespace with neighboring marks.
+- Use product-specific approved colors. Avoid relying on identical hue/saturation shifts between different products, generic sparkle/cloud/shield/letter motifs, or stock-icon-plus-background composition. Compare in grayscale and on mixed backgrounds. Require an explicit reason for additional chromatic colors.
+- Maintain a separate canonical transparent symbol, launcher-layer derivatives, wordmark lockups and approved small optical variant when needed. Do not bake a platform mask, simulated shadow or surface treatment into the transparent master.
+- Keep live text and external font dependencies out of new distributable logo masters; preserve editable lettering source and license separately. Use optical rather than purely geometric wordmark spacing and allow only approved lockups.
+- App icons and logos remain static by default; optional animated branding uses a separate asset and reduced-motion fallback, never the canonical launcher master.
+
+### Non-compensatory visual acceptance
+
+Review eight dimensions from [the identity review registry](../registry/flat-identity-review.v1.json): product meaning, distinctiveness, flat craft, optical geometry, small-size clarity, palette/appearance, typography/lockup, and provenance/platform integrity. Each applicable dimension is graded 0 (fails), 1 (correction required), 2 (meets standard), or 3 (exceptional). Every applicable dimension must be at least 2; no average can hide a failed dimension. Any missing evidence remains unreviewed. A documented nonapplicable reason is required for excluded dimensions. An approved replacement decision remains independent.
+
+Evidence must include the canonical revision/hash, actual rendered comparisons at relevant sizes and backgrounds, a grayscale comparison strip with related products, mask/launcher captures where supported, findings with severity and remediation, reviewer/date and disposition. Record evidence per product and variant; never infer device acceptance from source checks.
+
+### Developer preflight (new flat vector masters)
+
+Run from the repository checkout:
+
+    python3 scripts/audit-flat-identity.py path/to/symbol.svg path/to/logo.svg
+    python3 scripts/audit-flat-identity.py --json path/to/app-icon.svg
+    python3 -m unittest discover -s tests -p 'test_flat_identity_preflight.py'
+
+The dependency-free source screening accepts a deliberately narrow SVG subset: a positive viewBox, basic vector geometry, groups, opaque literal solid paint or none, and optional plain title/description. New masters should flatten styles, masks, references and effects into ordinary vector geometry and outline lettering. It rejects unsupported constructs and reports file-level source hashes, explicit colors, and findings. It never renders, rewrites, loads external references or promotes assets. This is **not** a general SVG sanitizer, path geometry validator, color-contrast measurement, copyright review, or visual acceptance. Existing pinned assets may be screened for migration inventory only and must not be changed automatically; a flagged legacy file is a review item, not authorization to replace it.

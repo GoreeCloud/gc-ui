@@ -21,3 +21,17 @@ test('flat identity rules are linked, preserve approved identities, and keep gly
   assert.match(read(policy.document), /Aperture Weave/);
   for (const p of ['README.md','docs/ICONOGRAPHY.md','docs/OFFICIAL_IDENTITY.md']) assert.match(read(p), /FLAT_IDENTITY_STANDARD\.md/);
 });
+
+test('visual quality is evidence-based and not averaged across failed dimensions', () => {
+  const policy = JSON.parse(read('registry/flat-identity.v1.json'));
+  const review = JSON.parse(read(policy.reviewRegistry));
+  assert.equal(review.revision, policy.refinementRevision);
+  assert.equal(review.minimumApplicableScore, 2);
+  assert.equal(review.averagingAllowed, false);
+  assert.equal(review.visualAcceptanceIndependent, true);
+  assert.equal(review.approvedIdentityReplacementRequiresApplicableApproval, true);
+  assert.equal(new Set(review.dimensions.map(d => d.id)).size, 8);
+  assert.ok(review.dimensions.every(d => d.evidence));
+  assert.match(read(policy.document), /Non-compensatory visual acceptance/);
+  assert.ok(read(policy.sourcePreflight).includes('not-reviewed'));
+});
