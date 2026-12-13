@@ -8,8 +8,8 @@ function Art({shapes,mono,size,label}){
  return React.createElement(tag,props);
  })}</svg>;
 }
-export default function IdentityVariants({shapes,mono,download}){
- const [history,setHistory]=useState({past:[],present:[],future:[]}),[selection,setSelection]=useState(null),[busy,setBusy]=useState(false),[status,setStatus]=useState('No independent micro mark yet.'),[dark,setDark]=useState(false);
+export default function IdentityVariants({shapes,mono,download,history,setHistory}){
+ const [selection,setSelection]=useState(null),[busy,setBusy]=useState(false),[status,setStatus]=useState('No independent micro mark yet.'),[dark,setDark]=useState(false);
  const revision=useRef(0),ticket=useRef(0),running=useRef(false);
  const micro=history.present,selected=micro.find(s=>s.id===selection)||micro.at(-1);
  function commit(next){
