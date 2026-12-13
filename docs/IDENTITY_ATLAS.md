@@ -10,3 +10,7 @@ Reproduce without a network call from an already available local brand-assets Gi
     cmp /tmp/identity-atlas.json lab/identity-atlas-snapshot.json
 
 The generator reads exact Git objects, not working-tree files, and emits metadata, never artwork. A future snapshot update requires a deliberate revision change and review; no automatic source replacement. The existing source preflight is narrow and does not certify SVG safety or visual quality.
+
+## Local development evidence — December 13, 2026
+
+Exact snapshot reproduction matched byte for byte. Isolated Chromium headless-shell scenarios at 1440px light, 390px dark and 320px light passed inventory totals, query and status filters, missing and empty states, exact source navigation targets, same-size hash-mismatch rejection, valid local image decoding, preview invalidation, focus navigation and horizontal fit (including the full verified hash). The Studio scenarios were rerun alongside the Atlas after the merge integration; all six passed. Initial top-of-page screenshots were inspected and mobile spacing and inspector navigation refined; the updated top and inspector screenshots were reinspected at all three widths. Full source check passed 373 tests. No native, physical-device, complete screen-reader, cross-engine or hosted qualification of this Atlas increment claimed.
