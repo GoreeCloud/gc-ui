@@ -277,6 +277,59 @@ try{
                   engine+" toast lost enlarged text at "+scale+"% "+JSON.stringify(sizes));
               }
               console.log(engine+" dynamic toast text scaling 100/200/400/100% passed");
+              // Verify an extreme-size, persistent notice can be read with
+              // keyboard scrolling and dismissed without reducing its text.
+              await availabilityPage.evaluate(async()=>{
+                const {toast}=await import("/src/elements.js");
+                const region=document.querySelector("[data-gc-toasts]");
+                region.replaceChildren();
+                document.documentElement.style.fontSize="400%";
+                toast("Backup automation is in development.",{region,duration:0});
+                await new Promise(requestAnimationFrame);
+                await new Promise(requestAnimationFrame);
+              });
+              const extremeNotice=availabilityPage.locator(".gc-toast[role=status]");
+              const extremeGeometry=await extremeNotice.evaluate(item=>{
+                const message=item.querySelector("span"),button=item.querySelector("button");
+                const outer=item.getBoundingClientRect(),action=button.getBoundingClientRect();
+                return {height:outer.height,viewport:innerHeight,top:outer.top,bottom:outer.bottom,
+                  scroll:message.scrollHeight,client:message.clientHeight,
+                  messageSize:getComputedStyle(message).fontSize,tabIndex:message.tabIndex,
+                  dismissVisible:action.top>=outer.top-1&&action.bottom<=outer.bottom+1&&
+                    action.left>=outer.left-1&&action.right<=outer.right+1,
+                  pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};
+              });
+              assert.ok(extremeGeometry.height<=extremeGeometry.viewport*.61&&extremeGeometry.top>=0&&
+                extremeGeometry.bottom<=extremeGeometry.viewport&&extremeGeometry.dismissVisible&&
+                extremeGeometry.scroll>extremeGeometry.client&&extremeGeometry.client>0&&
+                extremeGeometry.messageSize==="64px"&&extremeGeometry.tabIndex===0&&!extremeGeometry.pageOverflow,
+                engine+" extreme notification geometry "+JSON.stringify(extremeGeometry));
+              const extremeMessage=extremeNotice.locator("span");
+              await extremeMessage.focus();
+              await extremeMessage.press("ArrowDown");
+              await availabilityPage.waitForFunction(()=>document.querySelector(".gc-toast > span").scrollTop>0,null,{timeout:3000});
+              await extremeMessage.press("End");
+              await availabilityPage.waitForFunction(()=>{
+                const el=document.querySelector(".gc-toast > span");
+                return el.scrollTop>=el.scrollHeight-el.clientHeight-1;
+              },null,{timeout:3000});
+              const endVisible=await extremeMessage.evaluate(el=>{
+                const node=el.firstChild,range=document.createRange();
+                range.setStart(node,node.length-1);range.setEnd(node,node.length);
+                const r=range.getBoundingClientRect(),b=el.getBoundingClientRect();
+                return r.bottom<=b.bottom+1&&r.top>=b.top-1;
+              });
+              assert.ok(endVisible,engine+" last message character unreachable");
+              await extremeNotice.getByRole("button",{name:"Dismiss notification"}).click();
+              assert.equal(await extremeNotice.count(),0);
+              const headingFits=await availabilityPage.locator("h1").evaluate(el=>{
+                const r=document.createRange();r.selectNodeContents(el);
+                const b=el.getBoundingClientRect();
+                return [...r.getClientRects()].every(x=>x.left>=b.left-1&&x.right<=b.right+1);
+              });
+              assert.ok(headingFits,engine+" extreme fixture heading clips text");
+              console.log(engine+" extreme notification viewport, keyboard scrolling and dismissal passed");
+
             }
           } finally {await availabilityPage.close();}
           // The planned-form notice is correctly auto-expiring. Create a second,

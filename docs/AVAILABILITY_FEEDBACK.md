@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.6 |
+| Internal document revision | rev.7 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T21:46:25+00:00 |
+| Last edited | 2026-12-13T21:51:17+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -98,3 +98,9 @@ size on WebKit after dynamic root text resizing. The regression inserts a new
 notice at 100%, 200%, 400%, then 100% and checks computed message and dismiss
 sizes against body text. This is CSS root text scaling, not native browser
 zoom or complete extreme-scale layout acceptance.
+
+Compact notifications bound the message viewport at enlarged text sizes
+without shrinking type. Their message is keyboard-focusable for scrolling,
+including in engines without native scroll-focus support. The dismiss action
+remains separate. This adds a message tab stop; native zoom, multiple stacked
+notices, long localized dismiss labels and human AT still need review.

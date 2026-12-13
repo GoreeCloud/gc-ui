@@ -1435,3 +1435,29 @@
   white-space:normal;
   word-break:normal;
 }
+
+
+/* Compact notifications keep their action visible while large messages
+   scroll independently. Relative type is never reduced to fit the viewport. */
+@media (max-width:480px) {
+  .gc-app .gc-toast {
+    flex-direction:column;
+    flex-wrap:nowrap;
+    max-block-size:min(calc(100vh - 48px),max(60vh,4em));
+    max-block-size:min(calc(100dvh - 48px),max(60dvh,4em));
+  }
+  .gc-app .gc-toast > span {
+    flex:1 1 auto;
+    align-self:stretch;
+    min-block-size:0;
+    max-inline-size:100%;
+    overflow-y:auto;
+    scrollbar-width:thin;
+  }
+  .gc-app .gc-toast > .gc-button {
+    flex:0 0 auto;
+    max-inline-size:100%;
+    min-block-size:var(--gc-touch-min);
+  }
+  .gc-app .gc-toast > span:focus-visible { outline-offset:-3px; }
+}

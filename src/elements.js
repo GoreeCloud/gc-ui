@@ -118,6 +118,9 @@ export function toast(message, { region, kind = "info", duration = 5000 } = {}) 
   const label = document.createElement("span");
   // Isolate the message direction from the host shell, including punctuation.
   label.setAttribute("dir", "auto");
+  // Compact messages may be scrollable at enlarged text sizes.
+  // Keep them keyboard reachable even in engines without native scroll focus.
+  label.tabIndex = 0;
   label.textContent = String(message);
   const dismiss = document.createElement("button");
   dismiss.type = "button";
