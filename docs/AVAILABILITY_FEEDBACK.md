@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.4 |
+| Internal document revision | rev.5 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T21:39:31+00:00 |
+| Last edited | 2026-12-13T21:43:25+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -86,3 +86,8 @@ text sizes. Emergency wrapping remains available for unbroken long strings.
 Use localized complete phrases, not separately reversed status fragments.
 Browser acceptance checks actual word ranges at the known fixture sizes;
 this does not certify arbitrary translations or real browser zoom.
+
+The shared toast message uses native automatic text direction so localized
+LTR and RTL sentences retain their punctuation order independently of the
+host layout. This does not translate the message or dismiss label; consumers
+remain responsible for localized copy and actual assistive technology review.

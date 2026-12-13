@@ -244,6 +244,10 @@ try{
             await action.focus();
             await action.press("Enter");
             await availabilityPage.getByRole("status").filter({hasText:"Backup automation is in development."}).waitFor();
+            const notice=availabilityPage.getByRole("status").filter({hasText:"Backup automation is in development."});
+            const direction=await notice.locator("span").evaluate(el=>({dir:el.getAttribute("dir"),computed:getComputedStyle(el).direction,text:el.textContent}));
+            assert.deepEqual(direction,{dir:"auto",computed:"ltr",text:"Backup automation is in development."},engine+" notification lost message direction");
+
             assert.equal(await availabilityPage.locator("#effect-count").textContent(),"0");
             await availabilityPage.getByRole("button",{name:/Export.*Unavailable/}).click();
             await availabilityPage.getByRole("status").filter({hasText:"Export is not available yet."}).waitFor();
@@ -260,6 +264,15 @@ try{
               region:document.querySelector("[data-gc-toasts]"),duration:0
             });
           });
+          // Verify native first-strong direction detection in both directions
+          // without modifying the shell or the dismiss control's ordering.
+          await page.evaluate(async()=>{
+            const {toast}=await import("/src/elements.js");
+            toast("الميزة غير متاحة بعد.",{region:document.querySelector("[data-gc-toasts]"),duration:0});
+          });
+          const rtlNotice=page.locator(".gc-toast[role=status]").filter({hasText:"الميزة غير متاحة بعد."});
+          assert.equal(await rtlNotice.locator("span").evaluate(el=>getComputedStyle(el).direction),"rtl");
+          await rtlNotice.locator('button[aria-label="Dismiss notification"]').click();
           const tracked=page.locator(".gc-toast[role=status]").filter({
             hasText:"Synthetic persistent dismiss interaction"
           });
