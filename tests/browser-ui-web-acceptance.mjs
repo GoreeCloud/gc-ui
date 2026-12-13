@@ -35,6 +35,29 @@ export async function verifyUiWeb({browser,base,directory,join}){
   await browser.evaluate('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))');
   await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
   await browser.screenshot(join(directory,"gc-ui-web-comparison-"+width+".png"));
+  const foundry=await browser.evaluate(`(async()=>{
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const nav=[...document.querySelectorAll("nav button")];nav.find(b=>b.getAttribute("aria-label")==="Identity Foundry").click();
+   const ready=await wait(()=>document.querySelector("h1").textContent==="Identity Foundry");
+   const root=document.querySelector(".foundry"),btn=t=>[...root.querySelectorAll("button")].find(b=>b.textContent===t),count=()=>root.querySelectorAll(".foundry-layer").length;
+   const initial=count()===2;btn("+ Circle").click();const added=await wait(()=>count()===3);btn("Undo").click();const undone=await wait(()=>count()===2);btn("Redo").click();const redone=await wait(()=>count()===3);
+   btn("Duplicate").click();const duplicated=await wait(()=>count()===4);btn("Lower").click();await new Promise(r=>requestAnimationFrame(r));btn("Delete").click();const removed=await wait(()=>count()===3);
+   btn("Center layer").click();const fit=document.documentElement.scrollWidth<=innerWidth;
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let svg="",png=null;
+   URL.createObjectURL=function(b){if(b.type==="image/svg+xml")void b.text().then(t=>svg=t);if(b.type==="image/png")void b.arrayBuffer().then(a=>png=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(!this.download)return oldClick.call(this);};
+   btn("Export SVG").click();const svgOK=await wait(()=>svg.includes('viewBox="0 0 100 100"')&&svg.includes('fill-rule="evenodd"'));
+   btn("Export PNG").click();const pngOK=await wait(()=>png?.length>24);const pngDims=pngOK&&new DataView(png.buffer).getUint32(16)===256&&new DataView(png.buffer).getUint32(20)===256;
+   const bitmap=await createImageBitmap(new Blob([png],{type:"image/png"}));const canvas=document.createElement("canvas");canvas.width=canvas.height=256;const ctx=canvas.getContext("2d");ctx.drawImage(bitmap,0,0);const transparent=ctx.getImageData(0,0,1,1).data[3]===0;bitmap.close();
+   root.querySelector(".foundry-jump").click();const jump=document.activeElement.id==="foundry-layers-title";
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   document.activeElement.blur();window.scrollTo(0,0);
+   return {ready,initial,added,undone,redone,duplicated,removed,fit,svgOK,pngOK,pngDims,transparent,jump,guideFree:!svg.includes("stroke")};
+  })()`);
+  for(const [key,value] of Object.entries(foundry))assert.equal(value,true,key);
+  await browser.screenshot(join(directory,"gc-ui-web-foundry-"+width+".png"));
+  await browser.evaluate('document.querySelector(".foundry-inspector").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-web-foundry-inspector-"+width+".png"));
   console.log("React workspace Chromium "+width+": inventory, local files, modes, reset, tokens and fit passed");
  }
 }
