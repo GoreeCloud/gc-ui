@@ -187,6 +187,21 @@ try{
             },scenario);
             assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
               await availabilityPage.evaluate(observeAvailabilityFixture)),[]);
+            // Mutate only this synthetic fixture and restore before actual interaction.
+            for (const [attribute, value] of [
+              ["style","opacity:0"],["style","display:inline-block;width:0;height:0;overflow:hidden"]
+            ]) {
+              await availabilityPage.locator("[data-feature-id=backup] [data-status-label]").evaluate((el, [a,v])=>el.setAttribute(a,v),[attribute,value]);
+              try {
+                assert.ok(auditAvailabilityInventory(availabilityFixtureInventory,
+                  await availabilityPage.evaluate(observeAvailabilityFixture)).some(error=>error.startsWith("backup:")));
+              } finally {
+                await availabilityPage.locator("[data-feature-id=backup] [data-status-label]").evaluate(el=>el.removeAttribute("style"));
+              }
+            }
+            assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
+              await availabilityPage.evaluate(observeAvailabilityFixture)),[]);
+
             const action=availabilityPage.getByRole("button",{name:/Backup automation.*In Development/});
             await action.focus();
             await action.press("Enter");

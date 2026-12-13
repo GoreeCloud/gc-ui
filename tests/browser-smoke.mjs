@@ -487,6 +487,37 @@ try {
   assert.equal(await browser.evaluate('document.documentElement.dataset.availabilityReady'),"true");
   const observed=await browser.evaluate("("+observeAvailabilityFixture.toString()+")()");
   assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,observed),[]);
+  const probeScript = `(() => {
+    const observe = (${observeAvailabilityFixture.toString()});
+    const button = document.querySelector("[data-feature-id=backup]");
+    const label = button.querySelector("[data-status-label]");
+    const results = {};
+    try {
+      label.style.opacity = "0";
+      results.opacity = observe();
+      label.removeAttribute("style");
+      label.style.cssText = "display:inline-block;width:0;height:0;overflow:hidden";
+      results.zeroArea = observe();
+      label.removeAttribute("style");
+      button.setAttribute("aria-disabled","true");
+      results.ariaDisabled = observe();
+      button.removeAttribute("aria-disabled");
+      button.onclick = () => {};
+      results.propertyHandler = observe();
+    } finally {
+      label.removeAttribute("style");
+      button.removeAttribute("aria-disabled");
+      button.onclick = null;
+    }
+    return results;
+  })()`;
+  const negative = await browser.evaluate(probeScript);
+  for (const [name, rows] of Object.entries(negative)) {
+    assert.ok(auditAvailabilityInventory(availabilityFixtureInventory, rows).some(error=>error.startsWith("backup:")), name);
+  }
+  assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
+    await browser.evaluate("("+observeAvailabilityFixture.toString()+")()")),[]);
+
   await browser.evaluate('document.querySelector("[data-feature-id=backup]").focus()');
   await browser.pressSpace();
   assert.equal(await browser.evaluate('document.querySelector("#effect-count").value'),"0");

@@ -21,3 +21,13 @@ test("audit detects invisible status, missing focus, and unsafe controls", () =>
   assert.throws(() => audit([],rows),TypeError);
   assert.throws(() => audit([...inventory,inventory[0]],rows),TypeError);
 });
+
+test("inventory observations require literal boolean evidence, not truthy placeholders", () => {
+  for (const field of ["visible", "labelVisible", "focusable", "safeButton"]) {
+    for (const value of ["true", "false", 1, [], {}, null, undefined]) {
+      const rows = fixture();
+      rows[0][field] = value;
+      assert.notEqual(audit(inventory, rows).length, 0, field + ": " + String(value));
+    }
+  }
+});

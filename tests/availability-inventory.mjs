@@ -26,9 +26,9 @@ export function auditAvailabilityInventory(expected, observed) {
     }
     const item = matches[0];
     if (item.state !== feature.state) errors.push(feature.id + ": incorrect state");
-    if (item.label !== feature.label || !item.labelVisible) errors.push(feature.id + ": missing or hidden status label");
-    if (!item.visible || !item.focusable) errors.push(feature.id + ": not visible and keyboard-operable");
-    if (!item.safeButton) errors.push(feature.id + ": not an inert native button");
+    if (item.label !== feature.label || item.labelVisible !== true) errors.push(feature.id + ": missing or hidden status label");
+    if (item.visible !== true || item.focusable !== true) errors.push(feature.id + ": not visible and keyboard-operable");
+    if (item.safeButton !== true) errors.push(feature.id + ": not an inert native button");
   }
   for (const item of observed) if (!ids.has(item?.id)) errors.push("Unexpected feature: " + String(item?.id));
   return errors;
@@ -37,12 +37,18 @@ export function auditAvailabilityInventory(expected, observed) {
 // Serializable browser-side observation function: no imports or external state.
 export function observeAvailabilityFixture() {
   const visible = el => {
-    if (!el || !el.getClientRects().length) return false;
+    if (!el || ![...el.getClientRects()].some(rect => rect.width > 0 && rect.height > 0)) return false;
+    // Text must have nonzero layout area, not merely a nonempty DOM value.
+    if (el.hasAttribute("data-status-label")) {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      if (![...range.getClientRects()].some(rect => rect.width > 0 && rect.height > 0)) return false;
+    }
     for (let node = el; node; node = node.parentElement) {
       const style = getComputedStyle(node);
       if (node.hidden || node.inert || node.getAttribute("aria-hidden") === "true" ||
           style.display === "none" || style.visibility !== "visible" ||
-          Number(style.opacity) === 0) return false;
+          Number(style.opacity) === 0 || style.contentVisibility === "hidden") return false;
     }
     return true;
   };
@@ -50,8 +56,8 @@ export function observeAvailabilityFixture() {
     const label = el.querySelector("[data-status-label]");
     return {id: el.dataset.featureId, state: el.dataset.gcAvailability,
       label: label?.textContent.trim(), labelVisible: visible(label), visible: visible(el),
-      focusable: el.tabIndex >= 0 && !el.disabled,
+      focusable: el.tabIndex >= 0 && !el.matches(":disabled") && el.getAttribute("aria-disabled") !== "true",
       safeButton: el.tagName === "BUTTON" && el.type === "button" && !el.form &&
-        !el.hasAttribute("onclick")};
+        !el.hasAttribute("onclick") && typeof el.onclick !== "function"};
   });
 }

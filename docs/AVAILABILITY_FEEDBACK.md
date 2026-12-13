@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-11T23:16:46+00:00 |
+| Last edited | 2026-12-13T00:52:52+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -57,3 +57,5 @@ For a **planned form**, mark the `<form data-gc-availability="planned" data-gc-f
 ### Planned-feature completeness acceptance (synthetic web fixture)
 
 The test-only inventory helper in `tests/availability-inventory.mjs` compares an independently declared list of expected planned native buttons with observations from the rendered UI. Missing, duplicate, unexpected, hidden, incorrectly labelled, non-focusable and non-native controls fail the comparison. The dedicated fixture runs through the existing Chromium and Firefox/WebKit runners and checks blocked activation, status feedback and normal working-action behavior. The inventory is deliberately limited to the three synthetic feature controls; use a reviewed product-specific inventory and verify real user workflows before claiming application compliance. DOM inspection does not prove screen-reader behavior, backend permission enforcement, absence of arbitrary JavaScript handlers or actual product adoption.
+
+The fixture auditor requires literal boolean evidence, nonzero layout area for controls and status text, checks ancestor content suppression and effective native disabled state, and rejects aria-disabled controls and inline/property click handlers. Synthetic browser negative cases cover opacity, zero-area labels, and Chromium disabled/handler mutations; the restored positive fixture is checked again. This is not a general visibility, occlusion, contrast, keyboard-order, listener or security proof.
