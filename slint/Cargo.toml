@@ -10,7 +10,7 @@ license = "MIT"
 slint = { version = "=1.19.0", default-features = false, features = ["std", "compat-1-2"] }
 
 [dev-dependencies]
-i-slint-backend-testing = "=1.19.0"
+i-slint-backend-testing = { version = "=1.19.0", features = ["renderer-software"] }
 
 [profile.dev]
 debug = 0

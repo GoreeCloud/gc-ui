@@ -26,6 +26,8 @@ export component GoreeUnavailableAction inherits VerticalLayout {
     changed status-label => { activated = false; }
     changed explanation => { activated = false; }
 
+    // Keep informational controls content-sized in tall consumer layouts.
+    alignment: start;
     spacing: 8px;
     Text {
         text: root.valid ? root.feature-label : @tr("Unavailable");

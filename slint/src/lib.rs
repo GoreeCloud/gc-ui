@@ -62,6 +62,10 @@ mod tests {
         assert!(!ui.get_feedback_visible());
         assert!(button.size().height >= 44.0);
         assert!(button.size().width >= 44.0);
+        assert!(
+            button.size().height < 96.0,
+            "ordinary status button must not stretch to fill the window"
+        );
         button.mock_single_click(PointerEventButton::Left);
         assert!(ui.get_feedback_visible());
         button.mock_single_click(PointerEventButton::Left);
@@ -111,16 +115,19 @@ mod tests {
         ui.set_state("in-development".into());
         assert!(ui.get_valid());
         assert!(!ui.get_feedback_visible());
-        let localized_button = ElementHandle::find_by_accessible_label(
-            &ui, "النسخ الاحتياطي · قيد التطوير",
-        ).next().expect("localized accessible button");
+        let localized_button =
+            ElementHandle::find_by_accessible_label(&ui, "النسخ الاحتياطي · قيد التطوير")
+                .next()
+                .expect("localized accessible button");
         assert!(localized_button.size().width >= 44.0);
         assert!(localized_button.size().height >= 44.0);
         localized_button.invoke_accessible_default_action();
         assert!(ui.get_feedback_visible());
-        assert!(ElementHandle::find_by_accessible_label(
-            &ui, "النسخ الاحتياطي قيد التطوير.",
-        ).next().is_some());
+        assert!(
+            ElementHandle::find_by_accessible_label(&ui, "النسخ الاحتياطي قيد التطوير.",)
+                .next()
+                .is_some()
+        );
         ui.set_state("implemented".into());
         assert!(!ui.get_valid());
         assert!(!ui.get_feedback_visible());
@@ -141,6 +148,60 @@ mod tests {
             assert!(!ui.get_valid());
             ui.set_explanation("Not available yet.".into());
             assert!(ui.get_valid());
+        }
+    }
+
+    #[test]
+    fn rendered_availability_stays_content_sized() {
+        slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+            i_slint_backend_testing::TestingBackendOptions {
+                mock_time: true,
+                threading: false,
+                renderer_name: Some("software".into()),
+            },
+        )))
+        .unwrap();
+        let ui = Fixture::new().unwrap();
+        ui.on_validate_copy(|feature, status, explanation| {
+            super::validate_availability_copy(
+                feature.as_str(),
+                status.as_str(),
+                explanation.as_str(),
+            )
+        });
+        for (label, status, explanation) in [
+            (
+                "Backup automation",
+                "In Development",
+                "Backup automation is in development.",
+            ),
+            (
+                "النسخ الاحتياطي",
+                "قيد التطوير",
+                "النسخ الاحتياطي قيد التطوير.",
+            ),
+        ] {
+            ui.set_label(label.into());
+            ui.set_status(status.into());
+            ui.set_explanation(explanation.into());
+            ui.show().unwrap();
+            ui.window()
+                .dispatch_event(WindowEvent::WindowActiveChanged(true));
+            let button =
+                ElementHandle::find_by_accessible_label(&ui, &format!("{label} · {status}"))
+                    .next()
+                    .unwrap();
+            assert!(button.size().height >= 44.0 && button.size().height < 96.0);
+            assert!(button.size().width >= 44.0);
+            button.mock_single_click(PointerEventButton::Left);
+            assert!(ui.get_feedback_visible());
+            let snapshot = ui.window().take_snapshot().unwrap();
+            assert_eq!((snapshot.width(), snapshot.height()), (320, 480));
+            let pixels = snapshot.as_slice();
+            assert!(
+                pixels.iter().any(|pixel| *pixel != pixels[0]),
+                "render must not be blank"
+            );
         }
     }
 
