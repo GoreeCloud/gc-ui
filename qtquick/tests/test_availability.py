@@ -37,7 +37,7 @@ class AvailabilityTests(unittest.TestCase):
         if hasattr(self, "window"):
             self.window.close()
         qInstallMessageHandler(self.old_handler)
-        self.assertFalse([m for m in self.messages if "ReferenceError" in m or "TypeError" in m or "Unable to assign" in m], str(self.messages))
+        self.assertFalse([m for m in self.messages if "ReferenceError" in m or "TypeError" in m or "Unable to assign" in m or "Binding loop detected" in m], str(self.messages))
 
     def test_accessible_label_keyboard_and_deduplication(self):
         self.assertTrue(self.subject.property("valid"))
@@ -89,6 +89,44 @@ class AvailabilityTests(unittest.TestCase):
         self.assertTrue(self.subject.property("feedbackVisible"))
         self.assertGreater(self.feedback.property("height"), 0)
         self.assertLessEqual(self.feedback.property("width"), self.window.width())
+
+    def test_rounded_clearance_dark_and_enlarged_text(self):
+        self.window.setWidth(280)
+        self.window.setProperty("reviewDark", True)
+        self.window.setProperty("reviewRtl", True)
+        self.window.setProperty("reviewPixelSize", 32)
+        QTest.qWait(60)
+        content = self.button.property("contentItem")
+        background = self.button.property("background")
+        self.assertEqual(background.property("radius"), 18)
+        self.assertGreaterEqual(content.property("x"), 15.5)
+        self.assertGreaterEqual(content.property("y"), 11.5)
+        self.assertGreaterEqual(self.button.property("width") -
+                                content.property("x") - content.property("width"), 15.5)
+        self.assertGreaterEqual(self.button.property("height") -
+                                content.property("y") - content.property("height"), 11.5)
+        self.assertGreaterEqual(content.property("height") + 0.5, content.property("contentHeight"))
+        self.assertGreaterEqual(content.property("width") + 0.5, content.property("contentWidth"))
+        self.assertEqual(content.property("font").pixelSize(), 32)
+        self.assertEqual(background.property("color").name(), "#303236")
+        self.assertEqual(content.property("color").name(), "#f4f4f4")
+        self.button.forceActiveFocus()
+        QTest.keyClick(self.window, Qt.Key.Key_Space)
+        QTest.qWait(60)
+        self.assertTrue(self.subject.property("feedbackVisible"))
+        self.assertGreaterEqual(self.feedback.property("y") -
+                                self.button.property("y") - self.button.property("height"), 7.5)
+        self.assertEqual(self.feedback.property("font").pixelSize(), 32)
+        self.assertEqual(self.feedback.property("color").name(), "#f4f4f4")
+        self.assertGreaterEqual(self.feedback.property("height") + 0.5, self.feedback.property("contentHeight"))
+        self.subject.setVisible(False)
+        QTest.qWait(20)
+        self.assertTrue(self.subject.property("feedbackVisible"))
+        self.subject.setVisible(True)
+        QTest.qWait(20)
+        self.assertTrue(self.feedback.property("visible"))
+        self.subject.setProperty("explanation", "Changed explanation.")
+        self.assertFalse(self.subject.property("feedbackVisible"))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -54,3 +54,5 @@ They do not certify Orca, human visual acceptance, actual installed Linux
 runtime, packaging, consumer adoption or all layout/scaling combinations.
 Do not promote other approved frameworks or consumers to compliant based on
 this test. For Qt announcement API see the [Qt Accessible documentation](https://doc.qt.io/qt-6/qml-qtquick-accessible.html).
+
+The action uses an 18px logical corner radius, 16px horizontal and 12px vertical content clearance, 8px feedback spacing, a native palette and explicit focus outline. Feedback shares the button font and persists when an ancestor is temporarily hidden, resetting only on changed feature data. The Basic-style synthetic fixture tests explicit light/dark palettes, enlarged text, clearance and RTL shell geometry; this does not certify platform fonts, other control styles or human AT delivery.

@@ -12,18 +12,33 @@ ColumnLayout {
     readonly property bool valid: ["planned", "in-development", "unavailable"].includes(availabilityState)
         && featureLabel.trim().length > 0 && statusLabel.trim().length > 0
         && explanation.trim().length > 0
-    readonly property bool feedbackVisible: feedback.visible
-    spacing: 4
-    onAvailabilityStateChanged: feedback.visible = false
-    onFeatureLabelChanged: feedback.visible = false
-    onStatusLabelChanged: feedback.visible = false
-    onExplanationChanged: feedback.visible = false
+    property bool announced: false
+    readonly property bool feedbackVisible: announced
+    spacing: 8
+    onAvailabilityStateChanged: announced = false
+    onFeatureLabelChanged: announced = false
+    onStatusLabelChanged: announced = false
+    onExplanationChanged: announced = false
 
     Button {
         id: action
         objectName: "availabilityAction"
         Layout.fillWidth: true
         Layout.minimumHeight: 44
+        Layout.minimumWidth: 44
+        leftPadding: 16
+        rightPadding: 16
+        topPadding: 12
+        bottomPadding: 12
+        background: Rectangle {
+            implicitWidth: 44
+            implicitHeight: 44
+            radius: 18
+            color: action.palette.button
+            border.color: action.activeFocus || action.hovered || action.down
+                ? action.palette.highlight : action.palette.mid
+            border.width: action.activeFocus || action.down ? 2 : 1
+        }
         enabled: root.valid
         focusPolicy: Qt.StrongFocus
         text: root.valid ? root.featureLabel + " · " + root.statusLabel : qsTr("Unavailable")
@@ -39,8 +54,8 @@ ColumnLayout {
             verticalAlignment: Text.AlignVCenter
         }
         onClicked: {
-            if (root.valid && !feedback.visible) {
-                feedback.visible = true
+            if (root.valid && !root.announced) {
+                root.announced = true
                 Accessible.announce(root.explanation, Accessible.Polite)
             }
         }
@@ -49,7 +64,9 @@ ColumnLayout {
         id: feedback
         objectName: "availabilityFeedback"
         Layout.fillWidth: true
-        visible: false
+        visible: root.announced
+        font: action.font
+        color: action.palette.windowText
         text: root.valid ? root.explanation : ""
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
