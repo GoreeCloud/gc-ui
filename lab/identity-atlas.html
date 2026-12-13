@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Identity Atlas · GoreeCloud UI</title>
+<link rel="icon" href="../assets/identity/app-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="./identity-atlas.css">
+<script type="module" src="./identity-atlas.js"></script>
+</head>
+<body>
+<header class="top"><a href="./index.html#identity"><img src="../assets/identity/app-icon.svg" alt="" width="28" height="28"> UI Studio</a><span>Identity / Inventory</span><label>Appearance<select id="theme"><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
+<main>
+<header class="intro"><p class="eyebrow">FLAT IDENTITY / INVENTORY</p><h1>Identity Atlas</h1><p>Trace every recognized product mark to its exact source. Identify migration gaps without confusing file presence with visual approval.</p><p id="revision" class="muted">Loading source snapshot…</p></header>
+<div class="overview" aria-label="App icon inventory"><div><span id="count">—</span><small>Product directories</small></div><div><span id="passed">—</span><small>Source subset passed</small></div><div><span id="flagged">—</span><small>Review required</small></div><div><span id="missing">—</span><small>App icon not found</small></div></div>
+<p class="muted scope">All visual acceptance remains unreviewed. Counts describe a pinned source snapshot, not deployment or full ecosystem coverage.</p>
+<div class="workspace">
+<section class="inventory" aria-labelledby="inventory-title"><h2 id="inventory-title" tabindex="-1">Product inventory</h2><div class="controls"><label>Find a product<input id="search" type="search" placeholder="Search product ID" autocomplete="off"></label><label>App icon status<select id="filter"><option value="all">All products</option><option value="review-required">Review required</option><option value="source-pass">Source subset passed</option><option value="not-found">App icon not found</option></select></label></div><div class="result-line"><p id="results" class="muted" role="status"></p><a id="jump-inspector" class="mobile-jump" href="#detail-title" hidden>Inspect selected</a></div><ul id="products" aria-label="Matching product directories"></ul></section>
+<aside aria-labelledby="detail-title"><p class="eyebrow">SOURCE INSPECTOR</p><h2 id="detail-title" tabindex="-1">Select a product</h2><p id="detail-status" class="muted"></p><a id="source-link" hidden rel="noopener noreferrer" target="_blank">Open pinned source directory</a><div id="asset-list"></div>
+<a class="mobile-jump" id="back-inventory" href="#inventory-title">Back to inventory</a><div id="preview-section" hidden><h3>Verify local artwork</h3><p class="muted">Select an inventoried role, then open its exact local SVG. No remote artwork is loaded.</p><label>Asset<select id="asset"></select></label><label class="file-label">Open exact SVG<input id="file" type="file" accept=".svg"></label><p id="verify" role="status" class="muted">No file verified.</p><div id="preview" hidden><div class="artwork"><img id="art" alt="Hash-verified local asset preview"></div><p class="muted">Source hash matched. Rendering is not visual acceptance.</p></div></div>
+</aside></div>
+</main><footer><a href="./keyline.html">Functional Glyph Atlas</a><span>Read-only snapshot · no upload or publication</span></footer>
+</body></html>
