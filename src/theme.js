@@ -1,5 +1,5 @@
 /**
- * Neutral light is the default; chromatic accents are opt-in.
+ * Neutral light is the unconfigured library fallback, not a compliant product identity.
  * Consumers may choose per-app presets or authorized custom colors independently.
  */
 /** Browser/SSR safe GoreeCloud UI theme utilities. No telemetry or persistence. */
