@@ -1,0 +1,1055 @@
+{
+  "schemaVersion": 1,
+  "repository": "GoreeCloud/brand-assets",
+  "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+  "scope": "Direct recognized SVG roles in product directories; not full coverage or approval.",
+  "products": [
+    {
+      "id": "ai-chatroom",
+      "path": "products/ai-chatroom",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/ai-chatroom/app-icon.svg",
+          "gitBlob": "1923dbad5a3f4f97dc80c1f4caf824a03eaa2e8f",
+          "sha256": "c8fad5ce480439fb8a31754b300d574597edbe7e88db241c363643687c00efaf",
+          "bytes": 2020,
+          "sourceStatus": "review-required",
+          "findingsCount": 37,
+          "gradient": true,
+          "explicitColors": [
+            "#00697a",
+            "#5146c8",
+            "#8be7f1",
+            "#a9e0b3",
+            "#bfb8ff",
+            "#f2f4fb"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/ai-chatroom/logo.svg",
+          "gitBlob": "59906d77a9c8c5192acea3e59ab4280687fd8068",
+          "sha256": "f1f2526286bf1139a5dc73468d1a8125fe3eae4ace43942b58e8c2b451d41d22",
+          "bytes": 2529,
+          "sourceStatus": "review-required",
+          "findingsCount": 50,
+          "gradient": true,
+          "explicitColors": [
+            "#00697a",
+            "#1b2030",
+            "#505b70",
+            "#5146c8",
+            "#8be7f1",
+            "#a9e0b3",
+            "#bfb8ff",
+            "#f2f4fb"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/ai-chatroom/logo-dark.svg",
+          "gitBlob": "b5338b6546927fae0936c7d1269124adf0ddf4b8",
+          "sha256": "7a4eb3fb7b8752a8555ea3593d4ef5c69ab4917c4c24cc510fb575a4d264dfbe",
+          "bytes": 2529,
+          "sourceStatus": "review-required",
+          "findingsCount": 50,
+          "gradient": true,
+          "explicitColors": [
+            "#00697a",
+            "#5146c8",
+            "#8be7f1",
+            "#a9e0b3",
+            "#bfb8ff",
+            "#ced5e5",
+            "#f2f4fb"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "browser",
+      "path": "products/browser",
+      "assets": [
+        {
+          "role": "logo-light",
+          "path": "products/browser/logo.svg",
+          "gitBlob": "5380ea8aebdddc1415ad20742b0b94c5793d3755",
+          "sha256": "e81394fbe5a1eec8f99a22dd7eec6f0648e0b0b0b3000f5a99e1985b1634ce4d",
+          "bytes": 3751,
+          "sourceStatus": "review-required",
+          "findingsCount": 79,
+          "gradient": true,
+          "explicitColors": [
+            "#101b39",
+            "#1b2544",
+            "#318a9f",
+            "#5769d1",
+            "#83c8ce",
+            "#e8ffff",
+            "#eef8ff",
+            "#f6fcff",
+            "#f6ffff",
+            "#f7eeff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/browser/logo-dark.svg",
+          "gitBlob": "734348ecd3d7464d6254a6342a7e2c34fec4844e",
+          "sha256": "87fca3aa1aecd52e433cb29961f896a00568ce41e3e6dc19c58d74984f3f2fd3",
+          "bytes": 3750,
+          "sourceStatus": "review-required",
+          "findingsCount": 79,
+          "gradient": true,
+          "explicitColors": [
+            "#101b39",
+            "#318a9f",
+            "#83c8ce",
+            "#a8bcff",
+            "#e8ffff",
+            "#eef8ff",
+            "#f3f6ff",
+            "#f6fcff",
+            "#f6ffff",
+            "#f7eeff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "not-found",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "browser-mobile",
+      "path": "products/browser-mobile",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/browser-mobile/app-icon.svg",
+          "gitBlob": "c82371aa6fadd45eb26610bf4907e64122d15b12",
+          "sha256": "d99784423ac237a01b520153953842cbfecf1a838f2d2fcfaa9a0d2eff704769",
+          "bytes": 3828,
+          "sourceStatus": "review-required",
+          "findingsCount": 71,
+          "gradient": true,
+          "explicitColors": [
+            "#318a9f",
+            "#83c8ce",
+            "#bfcff6",
+            "#e8ffff",
+            "#eef8ff",
+            "#f6fcff",
+            "#f6ffff",
+            "#f7eeff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "symbol",
+          "path": "products/browser-mobile/symbol.svg",
+          "gitBlob": "d5f96e5dfac25588f4c4a95ac3277adc33d3cafa",
+          "sha256": "d1e357d9d2f64a3319e817f6d1a6606c7902ba7f3c6d5cbd66f8c5e1cf5f2af7",
+          "bytes": 3592,
+          "sourceStatus": "review-required",
+          "findingsCount": 68,
+          "gradient": true,
+          "explicitColors": [
+            "#318a9f",
+            "#83c8ce",
+            "#e8ffff",
+            "#eef8ff",
+            "#f6fcff",
+            "#f6ffff",
+            "#f7eeff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/browser-mobile/logo.svg",
+          "gitBlob": "f21054e801b5ed909004d69220418153e0367961",
+          "sha256": "e03477a1f0445fd3cc3fe562351f1966140de739a082074f43fa61f80762c590",
+          "bytes": 3765,
+          "sourceStatus": "review-required",
+          "findingsCount": 79,
+          "gradient": true,
+          "explicitColors": [
+            "#101b39",
+            "#1b2544",
+            "#318a9f",
+            "#5769d1",
+            "#83c8ce",
+            "#e8ffff",
+            "#eef8ff",
+            "#f6fcff",
+            "#f6ffff",
+            "#f7eeff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/browser-mobile/logo-dark.svg",
+          "gitBlob": "2bdf175bc963e437717294283de5fc88df230d2b",
+          "sha256": "460b391112a998c9b0e0d0704af590bc9ddbe9d96c601bf6378f43df8a97d520",
+          "bytes": 3764,
+          "sourceStatus": "review-required",
+          "findingsCount": 79,
+          "gradient": true,
+          "explicitColors": [
+            "#101b39",
+            "#318a9f",
+            "#83c8ce",
+            "#a8bcff",
+            "#e8ffff",
+            "#eef8ff",
+            "#f3f6ff",
+            "#f6fcff",
+            "#f6ffff",
+            "#f7eeff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "monochrome",
+          "path": "products/browser-mobile/monochrome.svg",
+          "gitBlob": "56fd59404c83ac8c26416c3a824f8511cf2191d2",
+          "sha256": "632edf68a0e090c5bed5dad366b669131bcc4dce4766800fcdd9ccf6c5a3c410",
+          "bytes": 903,
+          "sourceStatus": "review-required",
+          "findingsCount": 2,
+          "gradient": false,
+          "explicitColors": [
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "chatgpt-enhancer",
+      "path": "products/chatgpt-enhancer",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/chatgpt-enhancer/app-icon.svg",
+          "gitBlob": "5a84e7156d89c25c4ceb50d05e692310f64dab20",
+          "sha256": "12d96d847925cbe8dee0c94d0587d0b5e055dabcec73fcebceabbd2cca237077",
+          "bytes": 709,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#202020",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "cli-adm",
+      "path": "products/cli-adm",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/cli-adm/app-icon.svg",
+          "gitBlob": "0dd7b9b2d62b329d8bba258b6f8582960179af63",
+          "sha256": "8913c6c28f0ea03f8b5d7d3847d17d600b0297097a8fe06adde942f314267191",
+          "bytes": 759,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#00697a",
+            "#c4f2f4",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "monochrome",
+          "path": "products/cli-adm/monochrome.svg",
+          "gitBlob": "8b688cea0bf566de4e5008afdb9754f4c8cc5475",
+          "sha256": "1975f8770c32d288c209dca36e37f6b94afa0f3f912cdcf7b8673a9985d9f0c4",
+          "bytes": 514,
+          "sourceStatus": "review-required",
+          "findingsCount": 2,
+          "gradient": false,
+          "explicitColors": [],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "contacts",
+      "path": "products/contacts",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/contacts/app-icon.svg",
+          "gitBlob": "2281264bda184023bb4586bc6ea590a4833aa9b4",
+          "sha256": "b41cbaae13ec5139576961ca34bcd15b9793663ef82a573c6890febb30a22bd3",
+          "bytes": 509,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#00697a",
+            "#064d58",
+            "#c4f2f4",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "favicon-svg",
+          "path": "products/contacts/favicon.svg",
+          "gitBlob": "2281264bda184023bb4586bc6ea590a4833aa9b4",
+          "sha256": "b41cbaae13ec5139576961ca34bcd15b9793663ef82a573c6890febb30a22bd3",
+          "bytes": 509,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#00697a",
+            "#064d58",
+            "#c4f2f4",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "dialer",
+      "path": "products/dialer",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/dialer/app-icon.svg",
+          "gitBlob": "a7569453f2a30cc11fee5eb8f758e95f21ec98ef",
+          "sha256": "02d27c623b21075fac48fe1221d63f9e151809b1c3c48e1a314520488cd24f43",
+          "bytes": 549,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#00697a",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "files",
+      "path": "products/files",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/files/app-icon.svg",
+          "gitBlob": "0d25e72358ad7d413258f76094cc56ecd772cdec",
+          "sha256": "a3b78671721529317a844809027ff3a10bf4f31346b268e05102ba560a70fdaa",
+          "bytes": 1109,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#76270f",
+            "#a43f1d",
+            "#ffb79f",
+            "#ffe1d4",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "gallery",
+      "path": "products/gallery",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/gallery/app-icon.svg",
+          "gitBlob": "67e993571fffbe0044c3ff1339a5e0c6c1e0afe4",
+          "sha256": "06012fb81357df6bdaf44f30174b7b3cb64924304634798bc8446b3536d081d5",
+          "bytes": 703,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#30266f",
+            "#5146c8",
+            "#bfb8ff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "gc-ui",
+      "path": "products/gc-ui",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/gc-ui/app-icon.svg",
+          "gitBlob": "f931dada18f8743706981ea6eb1e61f426d96170",
+          "sha256": "a1bf6370761f247a56666c0d61ba615dce3e5789c6e7845c630caecf6d9de418",
+          "bytes": 2879,
+          "sourceStatus": "review-required",
+          "findingsCount": 79,
+          "gradient": true,
+          "explicitColors": [
+            "#f7faff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "symbol",
+          "path": "products/gc-ui/gc-ui-symbol.svg",
+          "gitBlob": "a38257a5242cd9741dfd1c5c87285b56cddeb868",
+          "sha256": "78794bc48907ddd822b42d96cd0be0061bd1b1b4fe168384e5a3818afef50078",
+          "bytes": 1803,
+          "sourceStatus": "review-required",
+          "findingsCount": 39,
+          "gradient": true,
+          "explicitColors": [
+            "#f7faff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/gc-ui/gc-ui-logo.svg",
+          "gitBlob": "6522c7955a227490408e453fd23845af2bbeffc1",
+          "sha256": "4e40c93337c84de16560b26d701a3334d3b448bc7e04a2efe189944eac680682",
+          "bytes": 2214,
+          "sourceStatus": "review-required",
+          "findingsCount": 52,
+          "gradient": true,
+          "explicitColors": [
+            "#14213a",
+            "#536585",
+            "#f7faff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/gc-ui/gc-ui-logo-dark.svg",
+          "gitBlob": "46ce79ed0d6200dd6a49f1f2f02c2fa57c8adb89",
+          "sha256": "dcdd57b18d94673973f1771f91752ece56d93737679b56bed4b8339719d1eb66",
+          "bytes": 2213,
+          "sourceStatus": "review-required",
+          "findingsCount": 52,
+          "gradient": true,
+          "explicitColors": [
+            "#abbbd7",
+            "#f5f8ff",
+            "#f7faff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "github-access",
+      "path": "products/github-access",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/github-access/app-icon.svg",
+          "gitBlob": "85761dfc25ea4b3ced8562f90ca3419a99ed3f69",
+          "sha256": "697d5a70e13f75f076bbb6697b0d1ec453ced1a4f65377a69d9714d69ac9eb4c",
+          "bytes": 502,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#1e3a8a",
+            "#dbeafe",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "favicon-svg",
+          "path": "products/github-access/favicon.svg",
+          "gitBlob": "85761dfc25ea4b3ced8562f90ca3419a99ed3f69",
+          "sha256": "697d5a70e13f75f076bbb6697b0d1ec453ced1a4f65377a69d9714d69ac9eb4c",
+          "bytes": 502,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#1e3a8a",
+            "#dbeafe",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "keyboard",
+      "path": "products/keyboard",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/keyboard/app-icon.svg",
+          "gitBlob": "dea0623051a0f7d53258ec3c152a6a69693b9c60",
+          "sha256": "68e0c930e0384f70c9a6985ccaefdae57e18be519b3a0b19e9f1ce050e386c11",
+          "bytes": 514,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#303030",
+            "#f7f7f7"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "launcher",
+      "path": "products/launcher",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/launcher/app-icon.svg",
+          "gitBlob": "b5e770929366868eb44da44e1278417309ff5a69",
+          "sha256": "a0d488ab5b2ac80ff1d5457ce1f9ed760764f9fd7916a84e0a70c9b2555ba758",
+          "bytes": 672,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#1e3a8a",
+            "#dbeafe",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "messenger",
+      "path": "products/messenger",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/messenger/app-icon.svg",
+          "gitBlob": "3422fc05429233a22b7f543a69cb9d78c2fd91d4",
+          "sha256": "1fa6d183e65af4a51b944e466392731ad11cd023cf4c745f8ccb9b536373f196",
+          "bytes": 1629,
+          "sourceStatus": "review-required",
+          "findingsCount": 30,
+          "gradient": true,
+          "explicitColors": [
+            "#193557",
+            "#1a3b57",
+            "#312b75",
+            "#abb7f1"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/messenger/logo.svg",
+          "gitBlob": "2169ba4d003fa36beb4c6ff6ec2c66a2d9e4cd5d",
+          "sha256": "6b692e62f47b3160029ab4b2e712a177325b16b16a7ed05e6471c29054b8777b",
+          "bytes": 2001,
+          "sourceStatus": "review-required",
+          "findingsCount": 43,
+          "gradient": true,
+          "explicitColors": [
+            "#18243e",
+            "#193557",
+            "#1a3b57",
+            "#312b75",
+            "#5b627f",
+            "#abb7f1"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/messenger/logo-dark.svg",
+          "gitBlob": "61195af10615b917438fab22eb6357b0e2e86fa6",
+          "sha256": "d2c315ad9b808fbd94798b3874e942b29ef1a9ebae5f8607c6b66828b6800a29",
+          "bytes": 2001,
+          "sourceStatus": "review-required",
+          "findingsCount": 43,
+          "gradient": true,
+          "explicitColors": [
+            "#193557",
+            "#1a3b57",
+            "#312b75",
+            "#abb7f1",
+            "#c9ceee",
+            "#faf9ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "music",
+      "path": "products/music",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/music/app-icon.svg",
+          "gitBlob": "95584a3859a6bde32161892eed1302ac544369d7",
+          "sha256": "1bb8e7a79e50fd0fd9b22b203b6350a121cbedf26a42564a1a94e524bfe8460e",
+          "bytes": 1903,
+          "sourceStatus": "review-required",
+          "findingsCount": 45,
+          "gradient": true,
+          "explicitColors": [
+            "#142b49",
+            "#152943",
+            "#47618c",
+            "#a2b8f5",
+            "#b3cef7",
+            "#f8fcff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/music/logo.svg",
+          "gitBlob": "bc474645bc8d8372bf60fc252c8228a995ef4034",
+          "sha256": "5a749aa0d24e0f56a016538d2a6ea5b462043e019f5b81fac8982a0b52118192",
+          "bytes": 2276,
+          "sourceStatus": "review-required",
+          "findingsCount": 58,
+          "gradient": true,
+          "explicitColors": [
+            "#142b49",
+            "#152943",
+            "#17263f",
+            "#47618c",
+            "#495c76",
+            "#a2b8f5",
+            "#b3cef7",
+            "#f8fcff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/music/logo-dark.svg",
+          "gitBlob": "2e5b625d95e7db214257cf8c5b1d1834abef447b",
+          "sha256": "1b746f384535fce245f6de2a34cf4c24a3b55fa8107580b16fd704480e45ae24",
+          "bytes": 2276,
+          "sourceStatus": "review-required",
+          "findingsCount": 58,
+          "gradient": true,
+          "explicitColors": [
+            "#142b49",
+            "#152943",
+            "#47618c",
+            "#a2b8f5",
+            "#b3cef7",
+            "#bbd0ea",
+            "#f5f9ff",
+            "#f8fcff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "notes",
+      "path": "products/notes",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/notes/app-icon.svg",
+          "gitBlob": "f9be4e8246aa3d702a81f65649bdb4434b30ea89",
+          "sha256": "940fbe5c18c293ba166fb93c97a1b299d045bda3d97ea7fac75c16c55e9dd419",
+          "bytes": 2230,
+          "sourceStatus": "review-required",
+          "findingsCount": 38,
+          "gradient": true,
+          "explicitColors": [
+            "#00697a",
+            "#4a437e",
+            "#5146c8",
+            "#8be7f1",
+            "#9e98df",
+            "#bfb8ff",
+            "#f0fffc",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/notes/logo.svg",
+          "gitBlob": "15b4a9ef877505ed4f9d2f54bfb4f5a8d406b854",
+          "sha256": "297ec3141a03b99d4023e7c0ca92139d0e8ffc1cfb5a72f714775578be09ffe7",
+          "bytes": 2758,
+          "sourceStatus": "review-required",
+          "findingsCount": 51,
+          "gradient": true,
+          "explicitColors": [
+            "#00697a",
+            "#1b2030",
+            "#4a437e",
+            "#505b70",
+            "#5146c8",
+            "#8be7f1",
+            "#9e98df",
+            "#bfb8ff",
+            "#f0fffc",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/notes/logo-dark.svg",
+          "gitBlob": "c9c4fbb36bbcda36468c07e72971eba84b69042b",
+          "sha256": "32a01ac21ad7f95cebe8e75a308968000a97f0a52d8a7fc456f07936b6ff1d53",
+          "bytes": 2758,
+          "sourceStatus": "review-required",
+          "findingsCount": 51,
+          "gradient": true,
+          "explicitColors": [
+            "#00697a",
+            "#4a437e",
+            "#5146c8",
+            "#8be7f1",
+            "#9e98df",
+            "#bfb8ff",
+            "#ced5e5",
+            "#f0fffc",
+            "#f2f4fb",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "notify",
+      "path": "products/notify",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/notify/app-icon.svg",
+          "gitBlob": "cd95f8f3e578b70691e738f63646ff9c06e2d7f3",
+          "sha256": "988c05e4b517754dee64548a2a1141be59919ac1519ac13861b8c7a1ee734f93",
+          "bytes": 739,
+          "sourceStatus": "review-required",
+          "findingsCount": 9,
+          "gradient": true,
+          "explicitColors": [
+            "#4b62c8",
+            "#b7ffdb",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/notify/logo.svg",
+          "gitBlob": "3b292de275815b855e06010b3cd83fccc146063e",
+          "sha256": "57ae9b5879524120f6952ec4f114299f78a01810211d04063c18c0fb0ab143df",
+          "bytes": 1222,
+          "sourceStatus": "review-required",
+          "findingsCount": 22,
+          "gradient": true,
+          "explicitColors": [
+            "#182740",
+            "#4b62c8",
+            "#53637a",
+            "#b7ffdb",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/notify/logo-dark.svg",
+          "gitBlob": "ff09790832571536c5db62f08df3fd52678a9e0d",
+          "sha256": "20e45eb1d8eaa82daff33c878d546918f12efe6e9a232ff3f3fb0f416e9f50f3",
+          "bytes": 1222,
+          "sourceStatus": "review-required",
+          "findingsCount": 22,
+          "gradient": true,
+          "explicitColors": [
+            "#4b62c8",
+            "#b7ffdb",
+            "#bcd2ea",
+            "#f7faff",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "photos",
+      "path": "products/photos",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/photos/app-icon.svg",
+          "gitBlob": "3231d720b1ae17a2c49f4d58e98c60acd331118a",
+          "sha256": "cedeb508dc4a68875bfd40d495ae38ef9869bf615c0b02d4e2b569b6473bb3fb",
+          "bytes": 374,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#302f64",
+            "#7975da",
+            "#e2e1ff",
+            "#f1f1ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/photos/logo.svg",
+          "gitBlob": "88091928819ba91539240fc024d3d0dc54eab1fb",
+          "sha256": "5955b3f5653f48302d18b1ffbd173b2adce1211d531b7f81da892f6e5bf2d6e0",
+          "bytes": 846,
+          "sourceStatus": "review-required",
+          "findingsCount": 13,
+          "gradient": false,
+          "explicitColors": [
+            "#222342",
+            "#302f64",
+            "#545477",
+            "#7975da",
+            "#e2e1ff",
+            "#f1f1ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/photos/logo-dark.svg",
+          "gitBlob": "9195bb3dfcdd545c8beae0e9a8d8d61452a07b5f",
+          "sha256": "f549bcb33ae0962bafa0d1e7e7bab635e42a54835e46999daff0bf97467be302",
+          "bytes": 846,
+          "sourceStatus": "review-required",
+          "findingsCount": 13,
+          "gradient": false,
+          "explicitColors": [
+            "#302f64",
+            "#7975da",
+            "#ceceed",
+            "#e2e1ff",
+            "#f1f1ff",
+            "#faf9ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "search",
+      "path": "products/search",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/search/app-icon.svg",
+          "gitBlob": "2a0b808f2f9afa28f4f77b5bfd80abd7071d08eb",
+          "sha256": "98f3b651d20a7368f91ce8d3e1a0ef3b1c78cb5b48c83e14d49220abef2fd59e",
+          "bytes": 370,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#111b32",
+            "#f3f8ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/search/logo.svg",
+          "gitBlob": "226c223f4880a313eebc0cf3c5a960b9b2dc45fd",
+          "sha256": "9e9c81d3863eb61d4f1fa546945856be077a3ec2841c6ae1786942909ce0a43f",
+          "bytes": 836,
+          "sourceStatus": "review-required",
+          "findingsCount": 13,
+          "gradient": false,
+          "explicitColors": [
+            "#111b32",
+            "#1d2b46",
+            "#45556f",
+            "#f3f8ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/search/logo-dark.svg",
+          "gitBlob": "16ee4f1bfea7017186d5d2792c555e61b116af5f",
+          "sha256": "c24e5e7c2524f19466a5ed587697344ddbd34d734f81fea488c6f23234f257d1",
+          "bytes": 836,
+          "sourceStatus": "review-required",
+          "findingsCount": 13,
+          "gradient": false,
+          "explicitColors": [
+            "#111b32",
+            "#c6d4e7",
+            "#f3f8ff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "monochrome",
+          "path": "products/search/monochrome.svg",
+          "gitBlob": "3e70e9c236375c654247da2a61af519cee372ecb",
+          "sha256": "eb9cbb1413b91eb13b45a8617e6375b3d9ff4390ee5a70af0799c76a43dade2a",
+          "bytes": 316,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#000000"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "system-manager",
+      "path": "products/system-manager",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/system-manager/app-icon.svg",
+          "gitBlob": "83943d59f2884b2b3e9544bbb55b847ef8b530a2",
+          "sha256": "3069fb4c7d7d70cf5e0c051a6ad295cf9de180af98290b8c72179e4a5f2e358c",
+          "bytes": 567,
+          "sourceStatus": "source-pass",
+          "findingsCount": 0,
+          "gradient": false,
+          "explicitColors": [
+            "#202020",
+            "#ffffff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "source-pass",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
+      "id": "tv-launcher",
+      "path": "products/tv-launcher",
+      "assets": [
+        {
+          "role": "app-icon",
+          "path": "products/tv-launcher/app-icon.svg",
+          "gitBlob": "9368731b84fec549f9821537533dfffcea2f4c42",
+          "sha256": "15f9bee790cbd22fb99d9b9c74770bb8fae68604b3d37002fa26982681640fdd",
+          "bytes": 925,
+          "sourceStatus": "review-required",
+          "findingsCount": 20,
+          "gradient": true,
+          "explicitColors": [
+            "#6defdf",
+            "#f6ecff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-light",
+          "path": "products/tv-launcher/logo.svg",
+          "gitBlob": "aa3ab1c28d8fd9eb02087fae0f6c80a9f25e5add",
+          "sha256": "abefd0bc7cb27a6d27790beeb2dcc4355b80cff679d998e591e5f52b37696820",
+          "bytes": 1151,
+          "sourceStatus": "review-required",
+          "findingsCount": 29,
+          "gradient": true,
+          "explicitColors": [
+            "#1b2846",
+            "#485571",
+            "#6defdf",
+            "#f6ecff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        },
+        {
+          "role": "logo-dark",
+          "path": "products/tv-launcher/logo-dark.svg",
+          "gitBlob": "be200ffe097ecbc62ff1b7a4f166c72bfe7404a6",
+          "sha256": "abd07fb056d9549646d65c14681e7a8690dbbbf49138f030f6056f282ef064d6",
+          "bytes": 1151,
+          "sourceStatus": "review-required",
+          "findingsCount": 29,
+          "gradient": true,
+          "explicitColors": [
+            "#6defdf",
+            "#d8daee",
+            "#f6ecff",
+            "#f8faff"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "review-required",
+      "visualAcceptance": "not-reviewed"
+    }
+  ]
+}
