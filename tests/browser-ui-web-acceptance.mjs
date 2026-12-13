@@ -64,6 +64,48 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {ready,initial,added,undone,redone,duplicated,removed,fit,svgOK,pngOK,pngDims,transparent,jump,addedHex,rotated,saved,projectOK,invalidProject,clearedProject,reopened,importUndo,importRedo,guideFree:!svg.includes("stroke")};
   })()`);
   for(const [key,value] of Object.entries(foundry))assert.equal(value,true,key);
+  const pointer=await browser.evaluate(`(async()=>{
+    const root=document.querySelector(".foundry"),surface=root.querySelector(".foundry-edit-surface");
+    surface.scrollIntoView({block:"center"});
+    await new Promise(r=>requestAnimationFrame(r));
+    const m=surface.getScreenCTM(),p=new DOMPoint(50,50).matrixTransform(m),q=new DOMPoint(62,55).matrixTransform(m);
+    return {x:p.x,y:p.y,toX:q.x,toY:q.y};
+  })()`);
+  await browser.pointer("mousePressed",pointer.x,pointer.y);
+  await browser.pointer("mouseMoved",pointer.toX,pointer.toY);
+  await browser.pointer("mouseReleased",pointer.toX,pointer.toY);
+  const movement=await browser.evaluate(`(async()=>{
+    const root=document.querySelector(".foundry"),surface=root.querySelector(".foundry-edit-surface"),btn=t=>[...root.querySelectorAll("button")].find(b=>b.textContent===t);
+    const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+    const coord=()=>[...root.querySelectorAll(".geometry-fields input")].slice(0,2).map(e=>Number(e.value));
+    const moved=await wait(()=>coord()[0]===62&&coord()[1]===55);
+    btn("Undo").click();const undone=await wait(()=>coord()[0]===50&&coord()[1]===50);
+    btn("Redo").click();const redone=await wait(()=>coord()[0]===62&&coord()[1]===55);
+    surface.focus();surface.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true,shiftKey:true}));const keyboard=await wait(()=>coord()[0]===57);
+    btn("Left").click();const left=await wait(()=>coord()[0]===18);
+    btn("Center X").click();await wait(()=>coord()[0]===50);btn("Center Y").click();const centered=await wait(()=>coord()[0]===50&&coord()[1]===50);
+    return {moved,undone,redone,keyboard,left,centered};
+  })()`);
+  for(const [key,value] of Object.entries(movement))assert.equal(value,true,key);
+  const points=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),s=r.querySelector(".foundry-edit-surface");
+   [...r.querySelectorAll("label")].find(l=>l.textContent.includes("Snap 5u")).querySelector("input").click();
+   s.scrollIntoView({block:"center"});await new Promise(r=>requestAnimationFrame(r));
+   const m=s.getScreenCTM(),p=(x,y)=>{const q=new DOMPoint(x,y).matrixTransform(m);return [q.x,q.y];};
+   return {from:p(50,50),to:p(57,53),snapped:p(55,55),cancel:p(65,60)};
+  })()`);
+  await browser.pointer("mousePressed",...points.from);
+  await browser.pointer("mouseMoved",...points.to);
+  await browser.pointer("mouseReleased",...points.to);
+  const snapResult=await browser.evaluate(`(async()=>{const r=document.querySelector(".foundry"),coord=()=>[...r.querySelectorAll(".geometry-fields input")].slice(0,2).map(e=>Number(e.value));for(let i=0;i<40;i++){if(coord().join(",")==="55,55")return true;await new Promise(r=>setTimeout(r,40));}return false;})()`);
+  assert.equal(snapResult,true,"snap");
+  await browser.pointer("mousePressed",...points.snapped);
+  await browser.pointer("mouseMoved",...points.cancel);
+  await browser.evaluate('document.querySelector(".foundry-edit-surface").dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))');
+  await browser.pointer("mouseReleased",...points.cancel);
+  const canceled=await browser.evaluate(`(async()=>{const r=document.querySelector(".foundry"),coord=()=>[...r.querySelectorAll(".geometry-fields input")].slice(0,2).map(e=>Number(e.value));for(let i=0;i<40;i++){if(coord().join(",")==="55,55")return true;await new Promise(r=>setTimeout(r,40));}return false;})()`);
+  assert.equal(canceled,true,"cancel");
+  await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
   await browser.screenshot(join(directory,"gc-ui-web-foundry-"+width+".png"));
   await browser.evaluate('document.querySelector(".foundry-inspector").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-foundry-inspector-"+width+".png"));
