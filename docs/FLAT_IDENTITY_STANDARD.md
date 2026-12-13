@@ -105,3 +105,7 @@ The dependency-free source screening accepts a deliberately narrow SVG subset: a
 Initial source-only inventory: [December 13 migration baseline](FLAT_IDENTITY_BASELINE_20261213.md).
 
 Search and verify the source inventory with [Identity Atlas](IDENTITY_ATLAS.md).
+
+## 1.2 — Mandatory application icon semantic recognition
+
+The [Application Icon Semantic Recognition Standard](APPLICATION_ICON_SEMANTICS.md) is normative. Every application icon must visibly represent the application's purpose: Notes resembles a note, Tasks a checklist, Messenger a message. Recognition must survive monochrome and small-size reductions without labels or color. Purpose is a non-waivable review dimension; abstract-only application marks and ambiguous motifs require correction. This does not silently replace approved canonical artwork.

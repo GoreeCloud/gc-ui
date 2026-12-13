@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "revision": "1.0",
+  "effectiveDate": "2026-12-13",
+  "status": "mandatory",
+  "scope": "All GoreeCloud application and service icons; applicable product symbols, launcher icons, favicons and optical variants.",
+  "recognitionRequired": true,
+  "purposeMayBeNotApplicable": false,
+  "meaningBeforeDecoration": true,
+  "abstractOnlyMarksAllowed": false,
+  "colorOnlyRecognitionAllowed": false,
+  "approvedIdentityReplacementRequiresApplicableApproval": true,
+  "recognitionEvidence": [
+    "unlabeled rendered mark",
+    "monochrome silhouette",
+    "16/24/32/48px proofs",
+    "comparison with related products",
+    "independent reviewer explanation of intended function"
+  ],
+  "motifs": {
+    "notes": "Note sheet or notepad with writing lines",
+    "tasks": "Checklist with visibly recognizable check marks or task rows",
+    "messenger": "Speech or message bubble",
+    "ai-chatroom": "Conversation bubbles with a recognizable multi-participant cue",
+    "calendar": "Calendar page with date or date grid",
+    "contacts": "Person or address book",
+    "dialer": "Telephone handset or recognizable call motif",
+    "photos": "Photograph, camera or clearly recognizable photographic frame",
+    "gallery": "Collection of photographs or media frames",
+    "music": "Musical note, record or audio playback motif",
+    "files": "Folder or document",
+    "search": "Magnifying glass or unmistakable search motif",
+    "notify": "Bell or notification motif",
+    "keyboard": "Keyboard or recognizable key arrangement",
+    "settings": "Gear or recognizable adjustment controls",
+    "browser": "Recognizable web-navigation motif",
+    "system-manager": "Recognizable system-management controls",
+    "banking": "Recognizable banking or financial motif"
+  },
+  "referenceArtworkDisposition": "educational-draft-not-approved",
+  "document": "docs/APPLICATION_ICON_SEMANTICS.md"
+}
