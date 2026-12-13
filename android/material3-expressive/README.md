@@ -50,7 +50,7 @@ Use the shared native control for intended functionality that is not yet impleme
         )
     )
 
-Localize all copy together. The Material button reveals a persistent polite live-region explanation and has no operational callback. The state is not a permission boundary. Keep real setup and beta controls on their operational paths with separate authorization. Unit tests check the data contract; compile and device/TalkBack acceptance are separate, and consumer integration is not implied.
+Localize all copy together. Supply optional `copyDirection` (Compose TextDirection) when the localized copy differs from the surrounding interface; null preserves the ambient text style. The action uses the medium theme shape (18dp under GoreeCloudExpressiveTheme), 16dp horizontal and 12dp vertical content padding, centered wrapping, 8dp feedback separation and a minimum 48dp target. Consumers must allow vertical growth. Direction is not automatic translation; device rendering and TalkBack remain separate acceptance gates. The Material button reveals a persistent polite live-region explanation and has no operational callback. The state is not a permission boundary. Keep real setup and beta controls on their operational paths with separate authorization. Unit tests check the data contract; compile and device/TalkBack acceptance are separate, and consumer integration is not implied.
 
 ## Contracts
 

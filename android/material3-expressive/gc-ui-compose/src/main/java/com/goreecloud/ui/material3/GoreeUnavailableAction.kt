@@ -2,7 +2,10 @@ package com.goreecloud.ui.material3
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 
 /** Explicitly unfinished actions, never permission or authentication states. */
@@ -26,7 +31,9 @@ data class GoreeUnavailableFeature(
     val state: GoreeUnavailableState,
     val label: String,
     val status: String,
-    val message: String
+    val message: String,
+    /** Optional direction of localized copy; null preserves the ambient text style. */
+    val copyDirection: TextDirection? = null
 ) {
     init {
         require(label.isNotBlank() && status.isNotBlank() && message.isNotBlank()) {
@@ -46,16 +53,27 @@ fun GoreeCloudUnavailableAction(
     modifier: Modifier = Modifier
 ) {
     var announced by remember(feature) { mutableStateOf(false) }
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = { announced = true },
-            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
+            shape = MaterialTheme.shapes.medium,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
         ) {
-            Text("${feature.label} · ${feature.status}")
+            Text(
+                text = "${feature.label} · ${feature.status}",
+                textAlign = TextAlign.Center,
+                style = LocalTextStyle.current.let { style ->
+                    feature.copyDirection?.let { style.copy(textDirection = it) } ?: style
+                }
+            )
         }
         if (announced) {
             Text(
                 text = feature.message,
+                style = LocalTextStyle.current.let { style ->
+                    feature.copyDirection?.let { style.copy(textDirection = it) } ?: style
+                },
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
             )
         }

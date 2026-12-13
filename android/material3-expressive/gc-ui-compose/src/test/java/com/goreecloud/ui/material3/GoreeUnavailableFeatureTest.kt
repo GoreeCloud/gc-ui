@@ -2,6 +2,8 @@ package com.goreecloud.ui.material3
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import androidx.compose.ui.text.style.TextDirection
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -28,6 +30,20 @@ class GoreeUnavailableFeatureTest {
                 GoreeUnavailableFeature(GoreeUnavailableState.Planned, "Sync", "Soon", blank)
             }
         }
+    }
+
+    @Test fun optionalDirectionPreservesCopyAndResetsFeedbackIdentity() {
+        val ambient = GoreeUnavailableFeature(GoreeUnavailableState.InDevelopment,
+            "Backup automation", "In Development", "Backup automation is in development.")
+        assertNull(ambient.copyDirection)
+        val english = ambient.copy(copyDirection = TextDirection.Ltr)
+        val arabic = ambient.copy(label = "النسخ الاحتياطي", status = "قيد التطوير",
+            message = "النسخ الاحتياطي قيد التطوير.", copyDirection = TextDirection.Rtl)
+        assertEquals(TextDirection.Ltr, english.copyDirection)
+        assertEquals(TextDirection.Rtl, arabic.copyDirection)
+        assertEquals(ambient.message, english.message)
+        assertNotEquals(ambient, english)
+        assertNotEquals(english, arabic)
     }
 
     @Test fun changedStateOrCopyProducesNewFeedbackIdentity() {
