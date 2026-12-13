@@ -165,3 +165,9 @@ Apps embedded in one document can choose light/dark/auto appearance, accents and
 ## Flutter Android Material 3 expressive-equivalent adapter
 
 The source-level [Flutter adapter](flutter/gc_ui_expressive/README.md) now shares canonical GC UI light/dark palettes and the four accent families with Android Compose, using rounded Material 3 widgets and inset floating navigation. This is an **expressive-equivalent Flutter baseline**, not the full native Jetpack Compose Expressive component/motion library, a published package or verified device adoption.
+
+## Flat icon and logo direction
+
+See [GC UI Flat Identity Standard 1.0](docs/FLAT_IDENTITY_STANDARD.md) and its [machine-readable rules](registry/flat-identity.v1.json). The standard governs new and revised first-party identities without replacing existing approved artwork or certifying consumer adoption.
+
+Interactive review reference: [Identity Studio](docs/IDENTITY_STUDIO.md).
