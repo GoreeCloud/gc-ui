@@ -169,3 +169,5 @@ The source-level [Flutter adapter](flutter/gc_ui_expressive/README.md) now share
 ## Flat icon and logo direction
 
 See [GC UI Flat Identity Standard 1.0](docs/FLAT_IDENTITY_STANDARD.md) and its [machine-readable rules](registry/flat-identity.v1.json). The standard governs new and revised first-party identities without replacing existing approved artwork or certifying consumer adoption.
+
+Interactive review reference: [Identity Studio](docs/IDENTITY_STUDIO.md).
