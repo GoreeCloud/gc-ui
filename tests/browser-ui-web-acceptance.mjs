@@ -266,6 +266,27 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(preview))assert.equal(value,true,"preview "+key);
   await browser.evaluate('document.querySelector(".identity-preview").scrollIntoView({block:"center"})');
   await browser.screenshot(join(directory,"gc-ui-web-platform-preview-"+width+".png"));
+  const refinement=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-refinement");
+   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t),undo=[...root.querySelectorAll("button")].find(b=>b.textContent==="Undo");
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const art=()=>root.querySelector(".foundry-edit-surface").innerHTML,original=art();
+   btn("Preview fit").click();const proposed=await wait(()=>r.querySelectorAll(".refinement-sample").length===2);
+   const untouched=art()===original;
+   btn("Apply refinement").click();const applied=await wait(()=>art()!==original&&btn("Apply refinement").disabled);
+   undo.click();const undone=await wait(()=>art()===original);
+   btn("Preview alpha centering").click();const centered=await wait(()=>r.querySelectorAll(".refinement-sample").length===2&&r.querySelector(".refinement-status").textContent.includes("Alpha center correction"));
+   const nonDestructive=art()===original;
+   btn("Discard proposal").click();const discarded=await wait(()=>btn("Apply refinement").disabled&&r.querySelectorAll(".refinement-sample").length===1);
+   btn("Preview fit").click();await wait(()=>!btn("Apply refinement").disabled);
+   const select=r.querySelector("select");Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(select,"88");select.dispatchEvent(new Event("change",{bubbles:true}));
+   const stale=await wait(()=>btn("Apply refinement").disabled);
+   btn("Preview fit").click();await wait(()=>r.querySelectorAll(".refinement-sample").length===2);
+   return {proposed,untouched,applied,undone,centered,nonDestructive,discarded,stale,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(refinement))assert.equal(value,true,"refinement "+key);
+  await browser.evaluate('document.querySelector(".identity-refinement").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-refinement-"+width+".png"));
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
    const selector=r.querySelector('select[aria-label="Export platform"]');

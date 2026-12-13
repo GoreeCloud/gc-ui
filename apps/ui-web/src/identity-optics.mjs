@@ -18,6 +18,7 @@ export function inspectRaster(rgba,size,background){
  }
  return {size,coverage:100*alpha/(size*size),painted,lowContrast:painted?100*low/painted:null,border,
   bounds:painted?{width:maxX-minX+1,height:maxY-minY+1}:null,
+  center:alpha?{x:100*weightX/alpha/size,y:100*weightY/alpha/size}:null,
   centerOffset:alpha?100*Math.hypot(weightX/alpha-size/2,weightY/alpha-size/2)/size:null};
 }
 export async function inspectArtwork(svg,background){
