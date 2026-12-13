@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-12-08",
+  "ecosystem": [
+    {
+      "id": "website",
+      "label": "GoreeCloud website",
+      "url": "https://www.goreecloud.com",
+      "status": "confirmed"
+    },
+    {
+      "id": "github",
+      "label": "GoreeCloud GitHub",
+      "url": "https://github.com/GoreeCloud",
+      "status": "confirmed"
+    }
+  ],
+  "social": [
+    {
+      "id": "instagram",
+      "label": "Instagram",
+      "handle": "@goreecloud",
+      "url": null,
+      "status": "pending"
+    },
+    {
+      "id": "threads",
+      "label": "Threads",
+      "handle": "@goreecloud",
+      "url": null,
+      "status": "pending"
+    },
+    {
+      "id": "tiktok",
+      "label": "TikTok",
+      "handle": "@goreecloud",
+      "url": null,
+      "status": "pending"
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "handle": "@GoreeCloud",
+      "url": null,
+      "status": "pending"
+    },
+    {
+      "id": "reddit",
+      "label": "Reddit",
+      "handle": "u/goreecloud",
+      "url": null,
+      "status": "pending"
+    },
+    {
+      "id": "pinterest",
+      "label": "Pinterest",
+      "handle": "@goreecloud",
+      "url": "https://www.pinterest.com/goreecloud/",
+      "status": "documented"
+    }
+  ],
+  "products": [
+    {
+      "id": "launcher",
+      "label": "GoreeCloud Launcher",
+      "repository": "GoreeCloud/launcher",
+      "url": "https://github.com/GoreeCloud/launcher"
+    },
+    {
+      "id": "gc-ui",
+      "label": "GoreeCloud UI",
+      "repository": "GoreeCloud/gc-ui",
+      "url": "https://github.com/GoreeCloud/gc-ui"
+    }
+  ]
+}
