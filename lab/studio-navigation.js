@@ -241,3 +241,32 @@ export function initStudioViewportNavigation(rail, { dock, dockController } = {}
     }
   });
 }
+
+/** Two compact rows at moderate enlarged text; retain native single-row
+ * scrolling at extreme scale or short viewports. Only Studio opts in. */
+export function studioDockLayout(width, height, fontPx) {
+  return width >= 320 && width <= 600 && height >= 480 &&
+    fontPx >= 24 && fontPx <= 40 ? "paired" : "scroll";
+}
+
+export function initStudioDockLayout(dock) {
+  const doc = dock.ownerDocument, win = doc.defaultView;
+  let disposed = false;
+  function sync() {
+    if (disposed) return;
+    const layout = studioDockLayout(doc.documentElement.clientWidth, win.innerHeight,
+      Number.parseFloat(win.getComputedStyle(doc.documentElement).fontSize));
+    if (dock.dataset.gcStudioDockLayout !== layout) dock.dataset.gcStudioDockLayout = layout;
+  }
+  sync();
+  const observer = new win.ResizeObserver(sync);
+  observer.observe(doc.documentElement);
+  observer.observe(dock);
+  win.addEventListener("resize", sync);
+  return () => {
+    disposed = true;
+    observer.disconnect();
+    win.removeEventListener("resize", sync);
+    delete dock.dataset.gcStudioDockLayout;
+  };
+}

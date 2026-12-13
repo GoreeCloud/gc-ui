@@ -242,3 +242,29 @@ test('a transient listener removal failure can be retried on repeated disposal',
   dispose();
   assert.equal(active.size, 0, 'a second disposal should retry the failed removal');
 });
+
+
+test('in-development actions and forms block activation and announce their actual state', () => {
+  const f = fixture();
+  const button = node('BUTTON', {'data-gc-availability':'in-development','data-gc-feature':'Backup automation'}, f.root);
+  const form = node('FORM', {'data-gc-availability':'in-development'}, f.root);
+  const submitter = node('BUTTON', {'data-gc-availability':'in-development','data-gc-feature':'Export'}, form);
+  for (const event of [f.fire(button), f.fire(form, 'submit'), f.fire(form, 'submit', submitter)]) {
+    assert.equal(event.prevented, true);
+    assert.equal(event.stopped, true);
+  }
+  assert.deepEqual(f.messages, ['Backup automation is in development.', 'In development.', 'Export is in development.']);
+  f.dispose();
+});
+
+test('operational beta and setup workflows are not blocked by the availability controller', () => {
+  const f = fixture();
+  for (const state of ['beta', 'setup-required', 'implemented', 'available']) {
+    const button = node('BUTTON', {'data-gc-availability':state}, f.root);
+    const event = f.fire(button);
+    assert.equal(event.prevented, false);
+    assert.equal(event.stopped, false);
+  }
+  assert.deepEqual(f.messages, []);
+  f.dispose();
+});
