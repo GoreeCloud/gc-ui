@@ -76,6 +76,11 @@ test("hosted runtime uses a fresh emulator and verified APK, not a real device",
   assert.match(workflow,/getprop ro.build.version.sdk/);
   assert.match(workflow,/test -z .*devices/);
   assert.match(workflow,/-no-snapshot -no-metrics -read-only/);
+  assert.match(workflow,/else\s+[^]*?export ANDROID_I_WANT_MY_TCG=yes/);
+  assert.match(workflow,/deadline=\$\(\(SECONDS \+ boot_seconds\)\)/);
+  assert.match(workflow,/boot_seconds=720/);
+  assert.match(workflow,/boot_seconds=480/);
+  assert.match(workflow,/tail -60 .*emulator\.log/);
   assert.match(workflow,/--availability "\$variant"/);
   assert.match(workflow,/exec-out screencap -p/);
   assert.doesNotMatch(workflow,/sudo (chmod|usermod|gpasswd)|chmod .*\/dev\/kvm/);

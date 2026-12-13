@@ -142,14 +142,27 @@ jobs:
           printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n GC_UI_AVAILABILITY_CI -k "system-images;android-36;default;x86_64"
           # No chmod, sudo, group changes or host permission workarounds.
           accel=off
-          if test -r /dev/kvm && test -w /dev/kvm && "$emulator" -accel-check; then accel=on; fi
+          boot_seconds=720
+          if test -r /dev/kvm && test -w /dev/kvm && "$emulator" -accel-check; then
+            accel=on
+            boot_seconds=480
+          else
+            # Emulator 37.3+ requires explicit opt-in for CPU software emulation.
+            # See https://developer.android.com/studio/run/emulator-commandline
+            # This is a software backend, not an attempt to obtain KVM access.
+            export ANDROID_I_WANT_MY_TCG=yes
+          fi
+          echo "Disposable emulator: accel=$accel, boot deadline=${boot_seconds}s"
           "$emulator" -avd GC_UI_AVAILABILITY_CI -port 5566 -accel "$accel" -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -read-only -gpu swiftshader_indirect -memory 2048 -skin 1080x1920 -dpi-device 420 > "$RUNNER_TEMP/gc-ui-availability-evidence/emulator.log" 2>&1 &
           emulator_pid=$!
           trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
           # Bounded boot, including the slower software-only path.
-          deadline=$((SECONDS + 480))
+          deadline=$((SECONDS + boot_seconds))
           while (( SECONDS < deadline )); do
-            kill -0 "$emulator_pid"
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              tail -60 "$RUNNER_TEMP/gc-ui-availability-evidence/emulator.log" >&2
+              exit 1
+            fi
             if [[ "$(timeout 5 "$adb" -s "$serial" shell getprop sys.boot_completed 2>/dev/null || true)" == 1 ]]; then break; fi
             sleep 5
           done

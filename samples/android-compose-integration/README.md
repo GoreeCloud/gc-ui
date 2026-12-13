@@ -65,6 +65,9 @@ a separate fresh Ubuntu runner; it verifies the artifact hash, starts its own
 disposable API 36 emulator, checks QEMU and API identity, runs the existing
 counter and all four availability cases, and captures screenshots. No host
 permission changes, user device access, account, or live services. If KVM is
-unavailable, boot uses software acceleration with a bounded deadline.
+unavailable, boot explicitly opts into the documented TCG software CPU backend
+(ANDROID_I_WANT_MY_TCG=yes, required by emulator 37.3+), with a 720-second
+boot deadline instead of 480 seconds for hardware acceleration. No change to
+KVM access. Early emulator termination prints the diagnostic log.
 This is a proposed runtime qualification path until the hosted job and visual
 review actually pass, not evidence of a physical device or TalkBack.
