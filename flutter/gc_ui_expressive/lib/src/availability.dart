@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../goreecloud_ui_expressive.dart' show GoreeCloudFlutterTheme;
+
 /// Explicitly unfinished native actions. These are not authorization states.
 enum GoreeUnavailableState { planned, inDevelopment, unavailable }
 
@@ -56,20 +58,31 @@ class _GoreeCloudUnavailableActionState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: const Size(44, 44)),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(44, 44),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(
+                Radius.circular(GoreeCloudFlutterTheme.radiusButton),
+              ),
+            ),
+          ),
           onPressed: () {
             if (!_announced) setState(() => _announced = true);
           },
           child: Text(
             '${widget.label} · ${widget.status}',
             textDirection: widget.copyDirection,
+            textAlign: TextAlign.center,
           ),
         ),
-        if (_announced)
+        if (_announced) ...[
+          const SizedBox(height: 8),
           Semantics(
             liveRegion: true,
             child: Text(widget.message, textDirection: widget.copyDirection),
           ),
+        ],
       ],
     );
   }

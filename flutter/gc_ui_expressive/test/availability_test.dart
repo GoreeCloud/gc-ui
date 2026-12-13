@@ -47,6 +47,37 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('enlarged labels retain rounded outline clearance',
+      (tester) async {
+    await render(tester, action);
+    final button = find.byType(OutlinedButton);
+    final label = find.text('Backup automation · In Development');
+    final material =
+        find.descendant(of: button, matching: find.byType(Material));
+    expect(material, findsOneWidget);
+    final outline = tester.getRect(material);
+    final copy = tester.getRect(label);
+    final shape = tester.widget<Material>(material).shape;
+    expect(shape, isA<RoundedRectangleBorder>());
+    expect(
+        (shape! as RoundedRectangleBorder).borderRadius,
+        const BorderRadius.all(
+            Radius.circular(GoreeCloudFlutterTheme.radiusButton)));
+    expect(outline.width, greaterThanOrEqualTo(44));
+    expect(outline.height, greaterThanOrEqualTo(44));
+    expect(copy.left - outline.left, greaterThanOrEqualTo(15.5));
+    expect(outline.right - copy.right, greaterThanOrEqualTo(15.5));
+    expect(copy.top - outline.top, greaterThanOrEqualTo(11.5));
+    expect(outline.bottom - copy.bottom, greaterThanOrEqualTo(11.5));
+    await tester.tap(button);
+    await tester.pump();
+    final feedback =
+        tester.getRect(find.text('Backup automation is in development.'));
+    expect(feedback.top - tester.getRect(button).bottom,
+        greaterThanOrEqualTo(7.5));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('native keyboard focus activates informational feedback',
       (tester) async {
     await render(tester, action);

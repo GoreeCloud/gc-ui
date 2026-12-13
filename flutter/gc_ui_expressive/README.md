@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.2 |
+| Internal document revision | rev.3 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T22:16:07+00:00 |
+| Last edited | 2026-12-13T22:20:04+00:00 |
 
 This Flutter package is a **source-level, unpublished** adapter for the
 founder-approved Flutter Android stack (and its shared Linux/iOS targets).
@@ -52,7 +52,7 @@ Use the shared availability action for a planned, in-development or unavailable 
       message: 'Backup automation is in development.',
     )
 
-Localize the label, status and explanation consistently. Supply optional `copyDirection` when the localized phrase and explanation use a different direction from the interface (for example, English fallback copy in an RTL shell). It preserves the ambient direction when omitted; it does not automatically detect or translate language. Use the existing operational controls for functioning beta, setup and implemented actions, and enforce authorization separately. The widget is not a permission gate or proof of a working feature. The source-level widget tests exercise tap, keyboard, semantics, repeat activation, status changes, RTL and enlarged text. Android/Linux physical-device and assistive-technology acceptance, real consumer integration and platform packaging remain separate obligations.
+Localize the label, status and explanation consistently. Supply optional `copyDirection` when the localized phrase and explanation use a different direction from the interface (for example, English fallback copy in an RTL shell). It preserves the ambient direction when omitted; it does not automatically detect or translate language. Use the existing operational controls for functioning beta, setup and implemented actions, and enforce authorization separately. The native action uses the shared 18dp button radius, 16dp horizontal and 12dp vertical content padding, centered wrapping label, and 8dp clearance before inline feedback. Consumer containers must allow vertical growth. The widget is not a permission gate or proof of a working feature. The source-level widget tests exercise tap, keyboard, semantics, repeat activation, status changes, RTL and enlarged text. Android/Linux physical-device and assistive-technology acceptance, real consumer integration and platform packaging remain separate obligations.
 
 ## Token authority and testing
 
