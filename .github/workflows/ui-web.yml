@@ -1,0 +1,37 @@
+name: UI web application qualification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  web-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - name: Install pinned application dependencies
+        working-directory: apps/ui-web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify local preview server
+        working-directory: apps/ui-web
+        run: |
+          npm run build
+          npm test
+      - name: Test compiled application in Chromium
+        run: GC_UI_WEB_ONLY=1 node tests/browser-smoke.mjs
+      - name: Preserve nonpublishing screenshots
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: gc-ui-web-preview-evidence
+          path: qa/screenshots/gc-ui-web-*.png
+          if-no-files-found: warn
+          retention-days: 7
