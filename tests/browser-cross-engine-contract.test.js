@@ -70,3 +70,17 @@ test("compact toasts stack long text above native dismiss without fragmenting th
  assert.match(runner,/toastGeometry\.stacked/);
  assert.match(runner,/persistent synthetic notification could not be dismissed by an actual pointer click/);
 });
+
+test("desktop visual evidence waits for the actual Overview state around each screenshot",()=>{
+  const code=source("tests/browser-cross-engine.mjs");
+  assert.match(code,/window\.scrollY<=1/);
+  assert.match(code,/getAttribute\("href"\)==="#overview"/);
+  assert.match(code,/waitForFunction\(desktopOverviewSettled/);
+  assert.equal((code.match(/await settleDesktopOverview\(page\);/g)||[]).length,2);
+  assert.equal((code.match(/await page.evaluate\(desktopOverviewSettled\)/g)||[]).length,2);
+  const focus=code.indexOf("await action.focus()");
+  const initial=code.indexOf("await settleDesktopOverview(page);");
+  const dismiss=code.indexOf("await toast.locator(");
+  const clean=code.lastIndexOf("await settleDesktopOverview(page);");
+  assert.ok(focus>=0&&focus<initial&&initial<dismiss&&dismiss<clean);
+});

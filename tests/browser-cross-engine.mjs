@@ -51,6 +51,19 @@ const base="http://127.0.0.1:"+server.address().port;
 const shots=join(root,"qa/screenshots");
 await mkdir(shots,{recursive:true});
 const observedVersions={};
+const desktopOverviewSettled=()=>window.scrollY<=1&&
+  document.querySelector('#gc-lab-rail-links [aria-current="page"]')?.getAttribute("href")==="#overview"&&
+  document.querySelector("#gc-lab-current-section")?.textContent.trim()==="Overview";
+
+async function settleDesktopOverview(page){
+  // Focus and real pointer actions can scroll, and the rail's animation-frame
+  // update can lag behind scrollTo. Capture a named state, not that transition.
+  await page.evaluate(()=>{
+    document.activeElement?.blur();
+    scrollTo({top:0,left:0,behavior:"instant"});
+  });
+  await page.waitForFunction(desktopOverviewSettled,null,{timeout:3000});
+}
 const cases=[
   {name:"desktop-light",width:900,height:800,appearance:"light",accent:"iris"},
   {name:"mobile-dark",width:390,height:844,appearance:"dark",accent:"lagoon",
@@ -192,7 +205,10 @@ try{
           // Capture the initial source lab before starting any expiring toast.
           // This screenshot cannot delay the required real dismiss click.
           if(scenario.name!=="compact-light") {
+            if(scenario.name==="desktop-light") await settleDesktopOverview(page);
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+".png")});
+            if(scenario.name==="desktop-light") assert.ok(await page.evaluate(desktopOverviewSettled),
+              engine+" desktop evidence changed section during capture");
           }
           const submit=await page.evaluate(()=>{
             const form=document.querySelector("#demo-planned-form");
@@ -254,7 +270,10 @@ try{
           assert.equal(await page.locator(".gc-toast").count(),0);
           if(scenario.name!=="compact-light") {
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
+            if(scenario.name==="desktop-light") await settleDesktopOverview(page);
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
+            if(scenario.name==="desktop-light") assert.ok(await page.evaluate(desktopOverviewSettled),
+              engine+" desktop evidence changed section during capture");
           }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
