@@ -37,9 +37,18 @@
 </section>
 </section>
 </div>
+<section class="ts-portable" aria-labelledby="vault-title">
+<h2 class="gc-heading" id="vault-title">Theme Vault</h2>
+<p class="gc-support">Keep up to 12 qualified themes in this browser. Use a unique name to save another version. Loading replaces the draft; removing a saved theme leaves the draft intact.</p>
+<div class="ts-vault-controls">
+<label>Saved themes<select id="vault-selection" class="gc-select"></select></label>
+<div class="th-actions"><button class="gc-button gc-button--outline" id="vault-save" type="button" disabled>Save qualified theme</button><button class="gc-button gc-button--outline" id="vault-load" type="button" disabled>Load saved draft</button><button class="gc-button gc-button--quiet" id="vault-remove" type="button" disabled>Remove selected theme</button><button class="gc-button gc-button--quiet" id="vault-refresh" type="button">Refresh collection</button></div>
+</div>
+<p id="vault-status" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
 <section class="ts-portable" aria-labelledby="studio-portable-title">
 <h2 class="gc-heading" id="studio-portable-title">Portable theme</h2>
-<p class="gc-support">Export a qualified draft as JSON or paste a theme to import. Import replaces the draft only when both variants qualify. No automatic saving or network transfer.</p>
+<p class="gc-support">Export a qualified draft as JSON or paste a theme to import. This text is a separate transfer buffer; export refreshes it. Import replaces the draft only when both variants qualify. No automatic saving or network transfer.</p>
 <label for="studio-json">Theme JSON (up to 4096 characters)</label>
 <textarea id="studio-json" class="gc-textarea" rows="8" dir="ltr" spellcheck="false" autocomplete="off"></textarea>
 <div class="th-actions"><button class="gc-button gc-button--outline" id="studio-export" type="button" disabled>Export JSON</button><button class="gc-button gc-button--outline" id="studio-import" type="button">Import JSON</button></div>

@@ -8,3 +8,9 @@
 .ts-positive{color:var(--gc-positive);}
 #studio-load{align-self:end;}
 @media(forced-colors:active){#studio-specimen{background:Canvas;color:CanvasText;border-color:CanvasText;}.ts-positive{color:CanvasText;}}
+
+.ts-vault-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+.ts-vault-controls label{display:grid;gap:4px;min-inline-size:0;max-inline-size:32rem;}
+.ts-vault-controls select{min-inline-size:0;max-inline-size:100%;}
+.ts-vault-controls .th-actions{margin-block:4px;}
+#vault-status{font-weight:650;}
