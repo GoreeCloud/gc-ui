@@ -268,13 +268,21 @@ try{
                   await new Promise(requestAnimationFrame);
                   const read=el=>parseFloat(getComputedStyle(el).fontSize);
                   const result={root:read(document.documentElement),body:read(document.body),toast:read(item),
-                    message:read(item.querySelector("span")),dismiss:read(item.querySelector("button"))};
+                    message:read(item.querySelector("span")),dismiss:read(item.querySelector("button")),
+                    phrases:[...document.querySelectorAll(".gc-availability-copy")].map(el=>({
+                      button:read(el.closest("button")),phrase:read(el),status:read(el.querySelector("[data-status-label]"))
+                    }))};
                   item.remove();
                   return result;
                 },scale);
                 assert.equal(sizes.root,16*scale/100,engine+" unexpected test root size");
                 assert.deepEqual([sizes.toast,sizes.message,sizes.dismiss],[sizes.body,sizes.body,sizes.body],
                   engine+" toast lost enlarged text at "+scale+"% "+JSON.stringify(sizes));
+                assert.equal(sizes.phrases.length,3);
+                for(const phrase of sizes.phrases){
+                  assert.deepEqual([phrase.button,phrase.phrase,phrase.status],[sizes.body,sizes.body,sizes.body],
+                    engine+" availability status lost text scale at "+scale+"% "+JSON.stringify(phrase));
+                }
               }
               console.log(engine+" dynamic toast text scaling 100/200/400/100% passed");
               // Verify an extreme-size, persistent notice can be read with

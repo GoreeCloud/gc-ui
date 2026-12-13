@@ -2,9 +2,9 @@
 
 | Document control | Value |
 | --- | --- |
-| Internal document revision | rev.7 |
+| Internal document revision | rev.8 |
 | External document version | Not assigned — prior edition unnumbered |
-| Last edited | 2026-12-13T21:51:17+00:00 |
+| Last edited | 2026-12-13T21:57:43+00:00 |
 
 This browser progressive-enhancement utility implements the founder's requirement that intended but not-yet-implemented controls remain visible and respond truthfully. It is **not** a replacement for application permissions, backend enforcement or a complete application inventory.
 
@@ -104,3 +104,9 @@ without shrinking type. Their message is keyboard-focusable for scrolling,
 including in engines without native scroll-focus support. The dismiss action
 remains separate. This adds a message tab stop; native zoom, multiple stacked
 notices, long localized dismiss labels and human AT still need review.
+
+Availability phrases and nested status labels explicitly use the scalable body
+token to avoid WebKit retaining stale inherited font sizes after dynamic root
+resizing. Both phrase and status must match the standard fixture button at
+100%, 200%, 400% and back to 100%. The wrapper is intended for standard
+body-size buttons; arbitrary custom button size variants are not certified.
