@@ -228,6 +228,30 @@ export async function verifyUiWeb({browser,base,directory,join}){
    return {rotated,undone,rejected,scaled,scaleUndo,scaleRedo,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(transform))assert.equal(value,true,"transform "+key);
+  const kit=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
+   const wait=async f=>{for(let i=0;i<200;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data=null,name="";
+   URL.createObjectURL=function(b){if(b.type==="application/zip")void b.arrayBuffer().then(a=>data=new Uint8Array(a));return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn.click();const done=await wait(()=>data&&r.querySelector('[role=status]').textContent.startsWith("Draft icon kit prepared"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   if(!done)return {done:false};
+   const v=new DataView(data.buffer),dec=new TextDecoder(),files=new Map();let p=0;
+   while(v.getUint32(p,true)===0x04034b50){const n=v.getUint16(p+26,true),z=v.getUint32(p+18,true),start=p+30+n;files.set(dec.decode(data.slice(p+30,start)),data.slice(start,start+z));p=start+z;}
+   const manifest=JSON.parse(dec.decode(files.get("manifest.json")));
+   let verified=true;
+   for(const f of manifest.files){const bytes=files.get(f.name);const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");verified&&=hash===f.sha256&&bytes.length===f.bytes;}
+   let dimensions=true,transparent=true;
+   for(const n of manifest.pngSizes){const img=await createImageBitmap(new Blob([files.get("png/icon-"+n+".png")],{type:"image/png"}));dimensions&&=img.width===n&&img.height===n;const c=document.createElement("canvas");c.width=c.height=n;const ctx=c.getContext("2d");ctx.drawImage(img,0,0);transparent&&=ctx.getImageData(n-1,n-1,1,1).data[3]===0;img.close();}
+   const ico=files.get("favicon.ico"),iv=new DataView(ico.buffer,ico.byteOffset,ico.byteLength);
+   let iconEntries=iv.getUint16(2,true)===1&&iv.getUint16(4,true)===6;
+   for(const [i,n] of manifest.icoSizes.entries()){const k=6+16*i,off=iv.getUint32(k+12,true),length=iv.getUint32(k+8,true);const expected=files.get("png/icon-"+n+".png");iconEntries&&=ico[k]===(n===256?0:n)&&length===expected.length&&ico.slice(off,off+length).every((x,j)=>x===expected[j]);}
+   return {done,filename:name==="identity-candidate-kit.zip",count:files.size===14,verified,dimensions,transparent,iconEntries,draft:manifest.disposition==="draft-not-approved",fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(kit))assert.equal(value,true,"kit "+key);
+  await browser.evaluate('document.querySelector(".foundry-kit").scrollIntoView({block:"center"})');
+  await browser.screenshot(join(directory,"gc-ui-web-compiler-"+width+".png"));
   await browser.evaluate('document.activeElement.blur();window.scrollTo(0,0)');
   await browser.screenshot(join(directory,"gc-ui-web-foundry-"+width+".png"));
   await browser.evaluate('document.querySelector(".foundry-inspector").scrollIntoView({block:"start"})');
