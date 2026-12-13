@@ -28,3 +28,5 @@
 .foundry-group-transform{margin-top:16px;padding:12px 0;border-block:1px solid var(--gc-outline-soft)}.foundry-group-transform h3{font-size:14px;margin:0}.foundry-group-transform p{margin:4px 0 10px}.group-transform-fields,.group-transform-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.group-transform-fields input{width:100%;min-width:0;padding:6px}.foundry-group-transform>.action{width:100%;margin:8px 0}.group-transform-quick .action{font-size:12px;min-width:0}
 .foundry-kit{border-top:1px solid var(--gc-outline-soft);margin-top:18px;padding-top:16px;display:flex;align-items:center;gap:16px;justify-content:space-between}.foundry-kit>div{min-width:0;flex:1}.foundry-kit p{font-size:13px;margin:5px 0}.foundry-kit>.action{flex:none}
 @media(max-width:700px){.foundry-kit{display:block}.foundry-kit>.action{width:100%;margin-top:10px}}
+.android-kit label{min-width:110px}.android-kit input[type=color]{width:100%;padding:4px;border:1px solid var(--gc-outline-soft);border-radius:12px;background:var(--gc-surface)}
+@media(max-width:700px){.android-kit label{margin-top:12px}}
