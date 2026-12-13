@@ -488,6 +488,39 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(governance))assert.equal(value,true,"governance "+key);
   await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
+  const collection=await browser.evaluate(`(async()=>{
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");
+   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const original=root.querySelector(".foundry-edit-surface").innerHTML,lettering=root.querySelector(".typography-name input").value;
+   const choices=[...r.querySelectorAll(".collection-row")];const count=choices.length===3;
+   choices[2].click();const selected=await wait(()=>r.querySelector("h3").textContent==="Relay Pair");
+   btn("Mono").click();const mono=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="mono");
+   btn("Reverse").click();const reverse=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="reverse");
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data="",name="";
+   URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>data=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Download candidate").click();const downloaded=await wait(()=>data.includes("goreecloud-identity-vault"));
+   const file=JSON.parse(data),draft=file.disposition==="draft-not-approved"&&file.micro.layers.length===2&&file.lettering.lettering.text==="AI Chatroom"&&name==="ai-chatroom-relay-pair.gcvault.json";
+   btn("Stage candidate").click();const staged=await wait(()=>!!vbtn("Open validated workspace")&&v.querySelector(".vault-pending").textContent.includes("Relay Pair"));
+   const safe=root.querySelector(".foundry-edit-surface").innerHTML===original;
+   vbtn("Open validated workspace").click();const opened=await wait(()=>root.querySelector(".typography-name input").value==="AI Chatroom");
+   vbtn("Recover previous workspace").click();const recovered=await wait(()=>root.querySelector(".typography-name input").value===lettering);
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   return {count,selected,mono,reverse,downloaded,draft,staged,safe,opened,recovered,untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(collection))assert.equal(value,true,"collection "+key);
+  await browser.evaluate('document.querySelector(".identity-collection").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-web-collection-"+width+".png"));
+  if(width===1440){
+   for(const [i,name] of ["index-leaf","margin-fold","relay-pair"].entries()){
+    for(const appearance of ["Color","Mono","Reverse"]){
+     await browser.evaluate(`(async()=>{const r=document.querySelector(".identity-collection");r.querySelectorAll(".collection-row")[${i}].click();[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent==="${appearance}").click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));r.querySelector(".collection-detail").scrollIntoView({block:"center"});})()`);
+     await browser.screenshot(join(directory,"gc-ui-collection-"+name+"-"+appearance.toLowerCase()+".png"));
+    }
+   }
+  }
+
   const kit=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".foundry"),btn=[...r.querySelectorAll("button")].find(b=>b.textContent==="Export icon kit");
    const selector=r.querySelector('select[aria-label="Export platform"]');
