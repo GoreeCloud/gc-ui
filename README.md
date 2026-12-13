@@ -9,7 +9,7 @@
 
 GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled applications, websites, dashboards and future operating-system interfaces. It synthesizes ergonomic layout, adaptive semantic color and purposeful translucent depth into an original visual system.
 
-> **Published Stable 1.0.0:** [GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0), source `31513cd3fd72c760b4540cd864fd0e0d87446d95`. The narrow web foundation is Stable; this branch is the unpublished exact-version 1.1.0 stabilization candidate. No npm registry publication is implied.
+> **Published Stable 1.0.0:** [GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0), source `31513cd3fd72c760b4540cd864fd0e0d87446d95`. The narrow web foundation is Stable. [Stable 1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0) remains published at source `62ba36999a7adde2636e69a6492d129012029a38`. This separate private 1.1.1-dev.1 maintenance lane is development-only and publication-locked. No npm registry publication is implied.
 
 ## Targeted release strategy — web-first Stable 1.1
 

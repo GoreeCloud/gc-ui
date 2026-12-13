@@ -1,5 +1,6 @@
 # GoreeCloud UI — Offline package contract verification
 
+Revision: 2 · Last edited: 2026-12-13T19:54:54Z
 This is **source and package-integrity QA**, not registry publication, Stable acceptance, legal certification or full threat modeling.
 
 `npm run verify:package` now:
@@ -63,3 +64,20 @@ An offline installed file digest is a **test receipt**, not a signed provenance 
 Source revision evidence requires a **clean Git working tree**, not merely a valid `git rev-parse HEAD`. The offline package verifier now checks before and after packaging that the checkout has no modified or untracked files (except explicitly ignored local outputs), and that HEAD did not change. A generated or uncommitted file can no longer silently enter the packed archive while the receipt asserts the old Git SHA. The local CI output `qa/package-evidence.json` is explicitly ignored so shell redirection does not itself create a false dirty-state failure. The read-only check emits a generic error without leaking untracked filenames/secret content.
 
 Disposable Git-fixture tests prove tracked modifications and untracked files are rejected. This complements per-file hashes, but does not constitute a signed source attestation or guarantee that the GitHub registry ultimately publishes the same bytes. A clean checkout is required at the exact candidate revision; the release remains blocked while eight final gates are open.
+
+### Exact supplied archive verification
+
+From a clean checkout of the candidate, compare a separately obtained archive
+with the offline source pack before installation:
+
+```sh
+node scripts/verify-package.mjs --json --archive /path/to/package.tgz --expect-version <package-version>
+```
+
+The version must match the checked-out manifest. The supplied archive is read
+as opaque bytes and must match the freshly packed archive byte for byte. The
+existing generator, offline install, export, type graph, and file digest
+audits then apply to those same bytes. Use the same Node/npm versions as the
+candidate evidence if archive serialization differs. The optional JSON field
+`checks.suppliedArchiveMatchesSourcePack` records a successful comparison.
+This command does not approve, sign, publish, or relax any release gate.

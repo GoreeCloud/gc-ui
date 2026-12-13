@@ -15,6 +15,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
+import {verifyRailDivider} from "./browser-rail-divider.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
@@ -419,6 +420,8 @@ try {
     }
     if(scenario.percent===400) {
       const dockFit=JSON.parse(await browser.evaluate(`(()=>{const n=document.querySelector("#demo-bottom-nav");const r=n.getBoundingClientRect();const link=n.querySelector("a");return JSON.stringify({height:r.height,viewport:innerHeight,layout:getComputedStyle(link).flexDirection,touch:link.getBoundingClientRect().height});})()`));
+      const allFit=JSON.parse(await browser.evaluate(`(()=>{const n=document.querySelector("#demo-bottom-nav"),b=n.getBoundingClientRect();return JSON.stringify({overflow:n.scrollWidth>n.clientWidth+1,items:[...n.querySelectorAll("a")].map(a=>{const r=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a.querySelector("span"));return {label:a.textContent,w:r.width,h:r.height,lines:range.getClientRects().length,contained:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1)}})});})()`));
+      assert.ok(!allFit.overflow&&allFit.items.length===4&&allFit.items.every(a=>a.contained&&a.w>=44&&a.h>=44&&a.lines===1),"Actual 400% dock must contain all destinations: "+JSON.stringify(allFit));
       assert.equal(dockFit.layout,"row");assert.ok(dockFit.touch>=44&&dockFit.height<dockFit.viewport*.33,"Short-viewport dock consumes excessive space "+JSON.stringify(dockFit));
       const shot=await browser.screenshot(join(zoomShots,"gc-ui-actual-browser-zoom-"+scenario.name+".png"));
       assert.equal(shot.width,scenario.width,
@@ -680,6 +683,8 @@ try {
   assert.deepEqual(railUnknown,{cold:0,known:["#forms"],missing:0},
     "Chromium optional rail synchronization announced an unknown destination");
   console.log("Chromium optional rail: unmatched routes clear, recognized routes restore");
+
+  await verifyRailDivider({browser,base,directory,join});
 
   // Navigation rail: real Chromium geometry, native focus/links, and tablet behavior.
   for (const [width,height,expectCollapsed] of [[1440,900,false],[820,900,true],[390,844,null]]) {
@@ -1218,33 +1223,33 @@ try {
       "400% multi-mode dock escaped "+mode.name+": "+JSON.stringify(results));
     const shot=await browser.screenshot(join(directory,"gc-ui-full-400-"+mode.name+".png"));
     assert.equal(shot.width,mode.width);
-    // Full-page 400% root-font stress and forced colors must not leave
-    // focusable destinations inaccessible behind the horizontal dock clip.
-    // Internal scrolling is allowed; page-level x overflow is not.
+    // The adaptive Studio dock now fits its four destinations. Verify simultaneous
+    // containment and actual focus traversal here. The dedicated dock fixture below
+    // still requires overflow and verifies scrolling, including RTL and wheel input.
     if(mode.name==="forced-colors") {
-      const qa=JSON.parse(await browser.evaluate(
-        '(async()=>{const root=document.documentElement,dock=document.querySelector("#demo-bottom-nav"),'+
-        'links=[...dock.querySelectorAll("a.gc-bottom-nav__link")];'+
-        'const frame=()=>dock.getBoundingClientRect();'+
-        'const visible=el=>{const r=el.getBoundingClientRect(),f=frame();'+
-        'return r.left>=f.left-2&&r.right<=f.right+2};'+
-        'const settle=async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)};'+
-        'links[0].focus();await settle();const firstVisible=visible(links[0]);'+
-        'const start=dock.scrollLeft;links.at(-1).focus();await settle();'+
-        'const lastFocused=document.activeElement===links.at(-1),lastVisible=visible(links.at(-1));'+
-        'const end=dock.scrollLeft;links[0].focus();await settle();'+
-        'return JSON.stringify({count:links.length,overflow:dock.scrollWidth>dock.clientWidth,'+
-        'firstVisible,lastFocused,lastVisible,start,end,returnScroll:dock.scrollLeft,'+
-        'returnFocused:document.activeElement===links[0],returnVisible:visible(links[0]),'+
-        'pageOverflow:root.scrollWidth>root.clientWidth+1})})()'));
+      const qa=JSON.parse(await browser.evaluate(`(async()=>{
+        const root=document.documentElement,dock=document.querySelector("#demo-bottom-nav");
+        const links=[...dock.querySelectorAll("a.gc-bottom-nav__link")];
+        const visible=el=>{
+          const r=el.getBoundingClientRect(),f=dock.getBoundingClientRect();
+          const range=document.createRange();range.selectNodeContents(el.querySelector("span"));
+          return r.left>=f.left-1&&r.right<=f.right+1&&r.top>=f.top-1&&r.bottom<=f.bottom+1&&
+            r.width>=44&&r.height>=44&&range.getClientRects().length===1&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1);
+        };
+        const settle=async()=>{await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)};
+        const initial=links.every(visible),focused=[];
+        for(const link of [...links,links[0]]){
+          link.focus();await settle();
+          focused.push(document.activeElement===link&&visible(link)&&links.every(visible));
+        }
+        return JSON.stringify({count:links.length,initial,focused,
+          overflow:dock.scrollWidth>dock.clientWidth+1,pageOverflow:root.scrollWidth>root.clientWidth+1});
+      })()`));
       assert.equal(qa.count,4,"Expected four reachable lab destinations");
-      assert.equal(qa.overflow,true,"Forced-colors 400% must actually exercise clipped dock overflow");
-      assert.ok(qa.firstVisible&&qa.lastVisible&&qa.lastFocused&&qa.returnFocused&&qa.returnVisible,
-        "Dock keyboard focus failed to bring every destination into view "+JSON.stringify(qa));
-      assert.ok(qa.end>qa.start&&qa.returnScroll<qa.end,
-        "Keyboard focus did not scroll to final link then back "+JSON.stringify(qa));
+      assert.ok(qa.initial&&!qa.overflow&&qa.focused.every(Boolean),
+        "Adaptive Studio dock must contain every full label and retain keyboard focus "+JSON.stringify(qa));
       assert.equal(qa.pageOverflow,false,"Dock focus widened the document outside its viewport");
-      console.log("Chromium full-lab forced-colors 400%: all dock destinations keyboard reachable");
+      console.log("Chromium full-lab forced-colors 400%: adaptive dock contained all destinations and retained focus");
     }
     console.log("Chromium full 400% "+mode.name+": text and layout pass");
   }
@@ -1454,6 +1459,17 @@ try {
   assert.equal(forced.active,true,"Chromium forced-colors media emulation did not activate");
   assert.notEqual(forced.border,"none","Treeview lost its boundary in forced colors");
   assert.ok(forced.scrollWidth<=forced.clientWidth+1,"Forced-colors mobile layout overflow");
+  const brandFallback=JSON.parse(await browser.evaluate(`(()=>{
+    const brand=document.querySelector(".gc-ui-wordmark-accessible"),probe=document.createElement("span");
+    probe.style.cssText="color:CanvasText;background:Canvas";document.body.append(probe);
+    const css=getComputedStyle(brand),expected=getComputedStyle(probe);
+    const result={visible:brand.getClientRects().length>0,text:brand.textContent,
+      hidden:[...document.querySelectorAll(".gc-ui-official-wordmark img")].every(i=>getComputedStyle(i).display==="none"),
+      foreground:css.color===expected.color,background:css.backgroundColor===expected.backgroundColor};
+    probe.remove();return JSON.stringify(result);
+  })()`));
+  assert.deepEqual(brandFallback,{visible:true,text:"GoreeCloud UI",hidden:true,foreground:true,background:true},
+    "Forced-colors identity must use readable system text, not fixed-palette artwork");
   const forcedShot=await browser.screenshot(join(directory,"gc-ui-forced-colors-mobile.png"));
   assert.equal(forcedShot.width,390);
   console.log("Chromium forced-colors @ 390px: semantic boundary and layout passed");
@@ -1790,7 +1806,10 @@ try {
       'const css=getComputedStyle(lens),cards=[...board.querySelectorAll("[data-gc-signal-list] > li")];'+
       'return JSON.stringify({width:root.clientWidth,scroll:root.scrollWidth,'+
       'rect:{left:r.left,right:r.right,width:r.width},'+
-      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden})),'+
+      'cards:cards.map(c=>({width:c.scrollWidth,client:c.clientWidth,hidden:c.hidden,radius:getComputedStyle(c).borderTopLeftRadius,shadow:getComputedStyle(c).boxShadow})),'+
+      'rowLayout:getComputedStyle(board.querySelector(".gc-signal-board__list")).display,'+
+      'counts:[...board.querySelectorAll(".gc-signal-board__counts > div")].map(c=>{const r=c.getBoundingClientRect(),d=c.querySelector("dt"),v=c.querySelector("dd"),a=d.getBoundingClientRect(),b=v.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,label:d.textContent,value:v.textContent,labelFit:d.scrollWidth<=d.clientWidth+1,numberFit:b.left>=r.left-1&&b.right<=r.right+1,disjoint:a.right<=b.left+1||b.right<=a.left+1}}),'+
+
       'filters:board.querySelectorAll("[data-gc-signal-filter]").length,'+
       'text:board.querySelector(".gc-signal-board__description").textContent,'+
       'blur:css.backdropFilter||css.webkitBackdropFilter,'+
@@ -1801,6 +1820,14 @@ try {
     assert.equal(visual.filters,4,"Live design lab signal filters are missing "+scenario.name);
     assert.ok(visual.cards.every(card=>!card.hidden&&card.width<=card.client+1),
       "Signal card content hidden or clipped "+scenario.name);
+    assert.equal(visual.rowLayout,"block","Studio status records must form continuous rows");
+    if(scenario.zoom){
+      assert.deepEqual(visual.counts.map(c=>c.value),["4","2","1","1"]);
+      assert.ok(visual.counts.every(c=>c.labelFit&&c.numberFit&&c.disjoint),"Enlarged count labels/numbers must fit without overlap");
+      for(let i=1;i<visual.counts.length;i++)assert.ok(visual.counts[i].top>=visual.counts[i-1].bottom-1,"Enlarged counts must reflow in reading order");
+    }
+
+    assert.ok(visual.cards.every(c=>c.radius==="0px"&&c.shadow==="none"),"Studio status rows regained card chrome");
     assert.match(visual.text,/illustrative local records/i,"Preview is misrepresented as live");
     if(scenario.forcedColors) {
       assert.equal(visual.blur,"none","Forced-colors signal header retained blur");
@@ -1872,6 +1899,17 @@ try {
       "Fresh lab must default to light neutral regardless of OS appearance");
     await selectLabAppearance(dark);
     await delay(200);
+    if(width===320){
+      const nav=JSON.parse(await browser.evaluate(`(()=>{
+        const n=document.querySelector("#demo-bottom-nav"),b=n.getBoundingClientRect();
+        return JSON.stringify({overflow:n.scrollWidth>n.clientWidth+1,labels:[...n.querySelectorAll("a")].map(a=>{
+          const r=a.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(a.querySelector("span"));
+          return {text:a.textContent,lines:range.getClientRects().length,contained:r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.width>=44&&r.height>=44&&[...range.getClientRects()].every(t=>t.left>=r.left-1&&t.right<=r.right+1)};
+        })});
+      })()`));
+      assert.ok(!nav.overflow&&nav.labels.length===4&&nav.labels.every(a=>a.lines===1&&a.contained),
+        "Normal 320px Studio dock must preserve whole labels "+JSON.stringify(nav));
+    }
     const screenshot=await browser.screenshot(join(directory,filename));
     assert.equal(screenshot.width,width,"PNG pixel width does not match tested viewport");
     assert.equal(screenshot.height,height,"PNG pixel height does not match tested viewport");
@@ -2237,7 +2275,16 @@ try {
       'stage:{width:rect.width,left:rect.left,right:rect.right},'+
       'translucent:[...stage.querySelectorAll("[data-gc-translucent=true]")].length,'+
       'base:role(".gc-glass-elevated"),overlay:role(".gc-glass-overlay"),solid:role(".gc-glass-solid"),'+
-      'ambient:getComputedStyle(stage,"::before").display})})()'));
+      'ambient:getComputedStyle(stage,"::before").display,'+
+      'connected:[...stage.querySelectorAll(".gc-frost-panel")].map(el=>{const r=el.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}}),'+
+      'actions:[...stage.querySelectorAll(".gc-frost-actions a")].map(a=>a.getAttribute("href"))})})()'));
+    assert.deepEqual(scene.actions,["#patterns","#forms"],"Material action strip lost real destinations");
+    assert.equal(scene.connected.length,3);
+    for(let i=1;i<scene.connected.length;i++){
+      const previous=scene.connected[i-1],next=scene.connected[i];
+      assert.ok(Math.abs(previous.bottom-next.top)<=1&&Math.abs(previous.left-next.left)<=1&&Math.abs(previous.right-next.right)<=1,
+        "Material specimen disconnected into isolated tiles "+scenario.name);
+    }
     assert.equal(scene.translucent,2,"Frost scene must opt into exactly two real translucent panels");
     assert.ok(scene.stage.width>0&&scene.stage.left>=0&&scene.stage.right<=scene.documentWidth+1,
       "Signature frosted scene escaped the viewport "+scenario.name);

@@ -323,7 +323,7 @@
 }
 .gc-ui-identity-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); align-items:center; gap:clamp(20px,4vw,55px); }
 .gc-ui-identity-copy { min-inline-size:0; max-inline-size:60ch; }
-.gc-ui-identity-copy .gc-title { margin-block:8px 18px; text-wrap:balance; }
+.gc-ui-identity-copy .gc-title { margin-block:8px 18px; color:var(--gc-text); }
 .gc-ui-identity-copy .gc-support { font-size:16px; line-height:1.7; }
 .gc-ui-identity-copy .gc-link { display:inline-flex; margin-block-start:12px; min-block-size:44px; align-items:center; text-decoration:underline; text-underline-offset:4px; }
 .gc-ui-identity-artwork { margin:0; overflow:hidden; border:1px solid var(--gc-outline-soft); border-radius:var(--gc-radius-xl,36px); background:#111a37; }
