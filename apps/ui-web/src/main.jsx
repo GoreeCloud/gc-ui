@@ -2,14 +2,15 @@ import React,{useState,useEffect,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import '../../../src/tokens.css';
 import './workspace.css';
+import Foundry from './Foundry.jsx';
 import snapshot from '../../../lab/identity-atlas-snapshot.json';
 import mark from '../../../assets/identity/app-icon.svg';
 import symbol from '../../../assets/identity/symbol.svg';
 
 const labels={'source-pass':'Source subset passed','review-required':'Review required','not-found':'App icon not found'};
 const roles={'app-icon':'App icon','logo-light':'Light logo','logo-dark':'Dark logo','symbol':'Symbol','monochrome':'Monochrome','favicon-svg':'SVG favicon'};
-const glyphs={inventory:'M4 6h16M4 12h16M4 18h16 M7 4v4 M7 10v4 M7 16v4',compare:'M3 5h8v14H3z M15 5h6v14h-6z M11 12h4',tokens:'M12 3 21 8l-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5'};
-const pages=[['inventory','Identity inventory'],['compare','Optical comparison'],['tokens','Design tokens']];
+const glyphs={foundry:'M4 20 20 4 M4 20l2-7 5 5z M13 4h7v7',inventory:'M4 6h16M4 12h16M4 18h16 M7 4v4 M7 10v4 M7 16v4',compare:'M3 5h8v14H3z M15 5h6v14h-6z M11 12h4',tokens:'M12 3 21 8l-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5'};
+const pages=[['inventory','Identity inventory'],['compare','Optical comparison'],['tokens','Design tokens'],['foundry','Identity Foundry']];
 function Glyph({name}){return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={glyphs[name]}/></svg>}
 function App(){
  const [page,setPage]=useState('inventory'),[theme,setTheme]=useState('light');
@@ -18,10 +19,10 @@ function App(){
  function navigate(next){setPage(next);requestAnimationFrame(()=>titleRef.current?.focus());}
  return <><a className="skip" href="#main">Skip to workspace</a><div className="shell">
  <aside className="rail"><div className="brand"><img src={mark} width="40" height="40" alt=""/><div><strong>GoreeCloud UI</strong><span>DESIGN WORKSPACE</span></div></div>
- <nav aria-label="Workspace">{pages.map(([id,name])=><button key={id} aria-label={name} aria-current={page===id?'page':undefined} onClick={()=>navigate(id)}><Glyph name={id}/><span className="nav-long">{name}</span><span className="nav-short" aria-hidden="true">{id==="inventory"?"Identity":id==="compare"?"Compare":"Tokens"}</span></button>)}</nav><div className="rail-foot">Local development reference<br/>Independent installation</div></aside>
+ <nav aria-label="Workspace">{pages.map(([id,name])=><button key={id} aria-label={name} aria-current={page===id?'page':undefined} onClick={()=>navigate(id)}><Glyph name={id}/><span className="nav-long">{name}</span><span className="nav-short" aria-hidden="true">{id==="inventory"?"Identity":id==="compare"?"Compare":id==="tokens"?"Tokens":"Foundry"}</span></button>)}</nav><div className="rail-foot">Local development reference<br/>Independent installation</div></aside>
  <div className="workspace"><header className="top"><span>Workspace / {pages.find(p=>p[0]===page)[1]}</span><label>Appearance <select value={theme} onChange={e=>setTheme(e.target.value)}><option value="light">Light</option><option value="dark">Dark</option></select></label></header>
  <main id="main" tabIndex="-1"><div className="heading"><p className="kicker">GOREECLOUD UI / WEB PREVIEW</p><h1 ref={titleRef} tabIndex="-1">{pages.find(p=>p[0]===page)[1]}</h1><p>Private-by-design tools. Local artwork stays in this browser.</p></div>
- <section hidden={page!=='inventory'}><Inventory/></section><section hidden={page!=='compare'}><Comparison/></section><section hidden={page!=='tokens'}><Tokens/></section></main></div></div></>;
+ <section hidden={page!=='inventory'}><Inventory/></section><section hidden={page!=='compare'}><Comparison/></section><section hidden={page!=='tokens'}><Tokens/></section><section hidden={page!=='foundry'}><Foundry/></section></main></div></div></>;
 }
 function Inventory(){
  const [query,setQuery]=useState(''),[filter,setFilter]=useState('all'),[selected,setSelected]=useState('gc-ui');
