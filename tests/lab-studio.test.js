@@ -223,3 +223,12 @@ test("compact preferences keep their native labels together without hiding setti
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
 });
+
+test("Studio rail boundary maps to its local dark material rather than page outline",()=>{
+ const dark=tokens.semantic.dark;
+ assert.ok(studio.includes("--gc-studio-ink-outline: "+dark.outline));
+ assert.ok(studio.includes("--gc-studio-ink-outline-soft: "+dark["outline-soft"]));
+ assert.ok(studio.includes("border-inline-end:1px solid var(--gc-studio-ink-outline-soft)"));
+ assert.ok(studio.includes(':root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }'));
+ assert.ok(contrastRatio(dark.outline,dark.surface)>=3);
+});
