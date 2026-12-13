@@ -1,8 +1,8 @@
 import React,{useEffect,useState,useRef} from 'react';
 import license from '../licenses/lato-OFL.txt?raw';
-import {WORDMARK_DEFAULT,wordmarkSvg,serializeWordmark,parseWordmark} from './wordmark-model.mjs';
-export default function IdentityTypography({shapes,download}){
- const [value,setValue]=useState(WORDMARK_DEFAULT),[status,setStatus]=useState('Draft lettering · not an approved identity'),[url,setUrl]=useState(null),[dark,setDark]=useState(false),[pair,setPair]=useState(0);
+import {wordmarkSvg,serializeWordmark,parseWordmark} from './wordmark-model.mjs';
+export default function IdentityTypography({shapes,download,value,setValue}){
+ const [status,setStatus]=useState('Draft lettering · not an approved identity'),[url,setUrl]=useState(null),[dark,setDark]=useState(false),[pair,setPair]=useState(0);
  const revision=useRef(0),ticket=useRef(0);
  const patch=p=>{revision.current++;setValue(v=>({...v,...p}));};
  const text=value.text.trim(),pairCount=Math.max(0,text.length-1),activePair=Math.min(pair,Math.max(0,pairCount-1));

@@ -56,3 +56,14 @@ test('kit manifest accounts for every payload with exact SHA-256, and raster siz
  await assert.rejects(compileIconKit(INITIAL,false,{rasterize:async()=>pngHeader(1)}),/dimensions/);
  await assert.rejects(compileIconKit([],false,{rasterize:async()=>pngHeader(16)}));
 });
+
+test('optional micro artwork is routed only to small PNG and ICO entries',async()=>{
+ const micro=[{id:1,kind:'circle',x:50,y:50,size:80,color:'#abcdef'}],calls=[];
+ const kit=await compileIconKit(INITIAL,false,{micro,rasterize:async(svg,n)=>{calls.push([n,svg]);return pngHeader(n);}});
+ const files=entries(kit),m=JSON.parse(dec.decode(files.get('manifest.json')));
+ assert.equal(files.size,15);assert.equal(m.version,2);
+ assert.deepEqual(m.variants.microPngSizes,[16,24,32]);assert.deepEqual(m.variants.microIcoSizes,[16,32]);
+ for(const [n,svg] of calls)assert.equal(svg,dec.decode(files.get(n<=32?'identity-micro.svg':'identity.svg')));
+ for(const f of m.files)assert.equal(createHash('sha256').update(files.get(f.name)).digest('hex'),f.sha256);
+ await assert.rejects(compileIconKit(INITIAL,false,{micro:[],rasterize:async(s,n)=>pngHeader(n)}));
+});
