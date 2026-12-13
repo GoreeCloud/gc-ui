@@ -2,11 +2,11 @@ import {serializeSvg,selectionBounds} from './foundry-model.mjs';
 import {checkPng,encodeZip,sha256} from './icon-compiler.mjs';
 const enc=new TextEncoder();
 export const MAC_POINTS=Object.freeze([16,32,128,256,512]);
-export function appleArtwork(shapes,{background='#18233d',mono=false}={}){
+export function appleArtwork(shapes,{background='#18233d',mono=false,transparent=false}={}){
  if(typeof background!=='string'||!/^#[0-9a-f]{6}$/i.test(background))throw Error('Choose a solid Apple icon background');
  const b=selectionBounds(shapes,shapes.map(s=>s.id)),span=Math.max(b.right-b.left,b.bottom-b.top);
  const body=serializeSvg(shapes,mono).split('\n').slice(1,-2).join('\n');
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n<rect width="100" height="100" fill="'+background+'"/>\n<g transform="translate(50 50) scale('+(72/span)+') translate('+(-(b.left+b.right)/2)+' '+(-(b.top+b.bottom)/2)+')">\n'+body+'\n</g>\n</svg>\n';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'+(transparent?'':'<rect width="100" height="100" fill="'+background+'"/>\n')+'<g transform="translate(50 50) scale('+(72/span)+') translate('+(-(b.left+b.right)/2)+' '+(-(b.top+b.bottom)/2)+')">\n'+body+'\n</g>\n</svg>\n';
 }
 export async function rasterizeOpaque(svg,size){
  const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
