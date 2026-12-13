@@ -102,16 +102,26 @@ try{
               if(scale)root.style.fontSize=(scale*100)+"%";
             },{rtl:scenario.rtl,scale:scenario.rootFontScale});
           }
-          // Semantic ink must update with the actual theme, including WebKit's
-          // first style resolution immediately after a theme change.
-          const identityInk=await page.evaluate(()=>{
+          // Check rendered-frame ink, not a style read between two native
+          // change events. Capture both the first frame and the next frame;
+          // do not poll for a passing color or retry failed assertions.
+          const identityInk=await page.evaluate(async()=>{
+            await new Promise(requestAnimationFrame);
             const heading=document.getElementById("identity-heading");
-            return {heading:getComputedStyle(heading).color,body:getComputedStyle(document.body).color,
-              opacity:getComputedStyle(heading).opacity,theme:document.documentElement.dataset.gcTheme};
+            const read=()=>({heading:getComputedStyle(heading).color,body:getComputedStyle(document.body).color,
+              opacity:getComputedStyle(heading).opacity,theme:document.documentElement.dataset.gcTheme,
+              transitionProperty:getComputedStyle(heading).transitionProperty,
+              transitionDuration:getComputedStyle(heading).transitionDuration});
+            const first=read();
+            await new Promise(requestAnimationFrame);
+            return [first,read()];
           });
-          assert.equal(identityInk.heading,identityInk.body,
-            engine+"/"+scenario.name+" stale identity heading foreground "+JSON.stringify(identityInk));
-          assert.equal(identityInk.opacity,"1",engine+" identity heading opacity");
+          for(const frame of identityInk){
+            assert.equal(frame.heading,frame.body,
+              engine+"/"+scenario.name+" stale identity heading foreground "+JSON.stringify(identityInk));
+            assert.equal(frame.opacity,"1",engine+" identity heading opacity");
+            assert.equal(frame.transitionProperty,"none",engine+" identity heading must not interpolate");
+          }
           const info=await page.evaluate(()=>{
             const root=document.documentElement;
             const keys=["foundations","components","patterns","forms"].map(id=>{
@@ -146,7 +156,9 @@ try{
               const outer=el.getBoundingClientRect();
               const links=[...el.querySelectorAll("a[href]")].map(link=>{
                 const rect=link.getBoundingClientRect(), label=link.querySelector("span").getBoundingClientRect();
+                const text=link.querySelector("span");
                 return {name:link.textContent.trim(),top:rect.top,width:rect.width,height:rect.height,
+                  textFits:text.scrollWidth<=text.clientWidth+1,
                   inside:rect.left>=outer.left-1&&rect.right<=outer.right+1&&
                     label.left>=outer.left-1&&label.right<=outer.right+1};
               });
@@ -164,7 +176,7 @@ try{
             assert.equal(new Set(initialDock.links.map(item=>Math.round(item.top))).size,expectedLayout==="paired"?2:1,
               engine+"/"+scenario.name+" incorrect dock row count");
 
-            assert.ok(initialDock.scroll<=initialDock.client+1&&initialDock.links.every(item=>item.inside&&item.width>=43.5&&item.height>=43.5),
+            assert.ok(initialDock.scroll<=initialDock.client+1&&initialDock.links.every(item=>item.inside&&item.textFits&&item.width>=43.5&&item.height>=43.5),
               engine+"/"+scenario.name+" compact dock clips a known destination or target "+JSON.stringify(initialDock));
             assert.ok(initialDock.clearance>=initialDock.height+16,
               engine+" insufficient end-of-document dock clearance "+JSON.stringify(initialDock));
