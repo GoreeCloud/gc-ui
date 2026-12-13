@@ -58,3 +58,35 @@ References:
 ## Canonical text contrast and motion tests
 
 Source-level Flutter tests now verify **WCAG 2 AA 4.5:1 or better** for seven opaque reading/text semantic color pairs in every Iris/Lagoon/Ember/Moss light/dark palette. Additional widget tests check the OS disabled-animation preference helper and the inset, floating navigation container. These tests require no network or customer data and run with the dedicated Flutter CI workflow. This is **token and widget-level evidence** only: rendered large-font, right-to-left, TalkBack, screenreader, high-contrast settings, navigation keyboard focus and physical-device appearance still require downstream acceptance.
+
+## Task feedback — advanced native source preview
+
+Use GoreeTaskFeedback and GoreeCloudTaskFeedback to render a real operation's
+phase, measured count (when available), and optional recovery action in a
+content-first flow. The model rejects invalid measurements and requires
+explicit confirmation for completion. Example:
+
+    GoreeCloudTaskFeedback(
+      state: GoreeTaskFeedback(
+        phase: GoreeFeedbackPhase.failed, done: 1, total: 3,
+      ),
+      label: 'Document review',
+      status: 'Unable to load the next document',
+      actionLabel: 'Retry',
+      onAction: retryFromConsumer,
+    )
+
+All copy is supplied and localized by the consumer; it must describe the
+actual phase. The adapter does not execute tasks, authenticate, persist,
+deliver system notifications, or implement retries itself. Unknown-duration
+animation is restricted to active work and omitted when reduced motion or
+accessible navigation is requested. Visible counts and status text are not
+dependent on color; high-contrast mode outlines the track. Consumers own
+screen-reader announcements and actual operation cancellation.
+
+Local Flutter 3.27.4 / Dart 3.6.2 analyzer and all 24 unit/widget tests passed,
+including measurement validation, a 280-logical-pixel surface with 200% text,
+RTL and high contrast, reduced motion, semantics label and real retry callback.
+Dependency resolution used the existing offline cache; no dependencies added.
+This is widget-level evidence, not actual platform execution, screenshot
+acceptance, human AT testing, or a published native SDK.

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'src/generated/gc_ui_palettes.g.dart';
 
+export 'src/feedback.dart';
+
 /// Accent identity remains a product/user choice, never a forced global hue.
 enum GoreeAccent { iris, lagoon, ember, moss }
 

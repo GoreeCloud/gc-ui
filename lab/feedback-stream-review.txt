@@ -1,0 +1,6 @@
+Review workflow
+
+Read the guide before recording your review.
+A selected document is not a completed review.
+Only the reader can explicitly mark the local guide reviewed.
+Review activity is local to this session and does not prove external delivery.

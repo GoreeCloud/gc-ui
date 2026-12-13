@@ -1,0 +1,2 @@
+Keep native keyboard navigation and visible focus.
+Do not use color alone to communicate completion, failure or selection.
