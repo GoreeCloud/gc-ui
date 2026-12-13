@@ -196,7 +196,9 @@ try{
             ]) {
               const label=availabilityPage.locator("[data-feature-id=backup] [data-status-label]");
               const previous=await label.getAttribute("style");
-              await label.evaluate((el, css)=>el.style.cssText=css,value);
+              // Reduced-motion CSS uses a near-zero transition duration, not
+              // no transition. Make this synthetic mutation instantaneous.
+              await label.evaluate((el, css)=>el.style.cssText="transition:none!important;animation:none!important;"+css,value);
               try {
                 const rows=await availabilityPage.evaluate(observeAvailabilityFixture);
                 const evidence=await label.evaluate(el=>{
@@ -206,7 +208,11 @@ try{
                 assert.ok(auditAvailabilityInventory(availabilityFixtureInventory,rows).includes("backup: missing or hidden status label"),
                   engine+"/"+scenario.name+"/"+name+": "+JSON.stringify({evidence,observed:rows.find(row=>row.id==="backup")}));
               } finally {
-                await label.evaluate((el, style)=>style===null?el.removeAttribute("style"):el.setAttribute("style",style),previous);
+                await label.evaluate((el, style)=>{
+                  if(style===null)el.removeAttribute("style");else el.setAttribute("style",style);
+                  // Let the restored style settle before the next observation.
+                  return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+                },previous);
               }
             }
             assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,

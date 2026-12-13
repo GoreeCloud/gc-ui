@@ -67,3 +67,8 @@ Range rectangles may include clipped glyphs; an empty clipped client box
 must not count as visible status text. Negative assertions identify engine,
 scenario, mutation and measured geometry. This bounded check is not a general
 occlusion, clipping, contrast or human visual acceptance algorithm.
+
+The reduced-motion mobile scenario exposed a near-zero CSS transition racing
+the opacity observation. Disable transitions/animations only on the mutated
+synthetic label; restore its prior inline style and allow two animation frames
+before re-observing. Production motion behavior remains unchanged.
