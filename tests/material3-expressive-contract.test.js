@@ -16,7 +16,9 @@ test("Expressive motion, privacy-friendly dynamic-color default and floating nav
   const theme=read(base+"src/main/java/com/goreecloud/ui/material3/GoreeCloudExpressiveTheme.kt");
   const nav=read(base+"src/main/java/com/goreecloud/ui/material3/GoreeFloatingNavigationBar.kt");
   assert.match(read(base+"build.gradle.kts"),/androidx\.compose\.material3:material3:1\.5\.0/);
-  assert.match(theme,/MotionScheme\.expressive\(\)/);
+  const motion=read(base+"src/main/java/com/goreecloud/ui/material3/GoreeMotion.kt");
+  assert.match(theme,/GoreeMotion\.scheme\(reduceMotion\)/);
+  assert.match(motion,/MotionScheme\.expressive\(\)/);
   assert.match(theme,/dynamicWallpaperColors: Boolean = false/);
   assert.match(theme,/GeneratedGoreePalettes\.palettes/);
   assert.match(nav,/navigationBarsPadding\(\)/);
