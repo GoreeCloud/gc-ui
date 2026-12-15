@@ -85,3 +85,18 @@ the prescribed line metrics. Prefer bodyLarge for reading, use small labels
 only for secondary information, and never disable platform font scaling.
 Real layouts must still be tested at large font sizes, in RTL and with TalkBack;
 unit tests do not establish rendered fit or accessibility acceptance.
+
+## Adaptive Android navigation
+
+`GoreeAdaptiveNavigation` hosts one selected destination state and switches
+between the existing floating bottom bar and a rounded leading Material rail.
+The initial rail threshold is a bounded available width and height of at least
+600 dp and font scale no higher than 1.3. Smaller or shorter windows, larger
+font scales, and an explicit `preferBottom` use the bottom bar. Host apps retain
+routing, back behavior and hinge/posture handling; supply the usable pane bounds.
+The wrapper applies and consumes Scaffold content insets; its content should
+not repeat them. The bottom bar also consumes horizontal safe-area and IME
+insets. Use 3–5 concise, meaningful destination labels. These layout
+candidates need rendered tests at real sizes, including very narrow windows,
+large text, RTL, IME and physical foldables; automatic hinge handling and
+accessibility certification are not claimed.
