@@ -1,6 +1,7 @@
 package com.goreecloud.ui.samples.interop
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,12 +40,12 @@ class IntegrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { IntegrationScreen() }
+        setContent { IntegrationScreen { startActivity(Intent(this, ExpressiveLabActivity::class.java)) } }
     }
 }
 
 @Composable
-private fun IntegrationScreen() {
+private fun IntegrationScreen(onOpenLab: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val sharedColors = GoreeCloudTokens.colors(SharedAccent.Iris, dark)
     var tapCount by remember { mutableIntStateOf(0) }
@@ -113,6 +115,7 @@ private fun IntegrationScreen() {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+                TextButton(onClick = onOpenLab) { Text("Open Android visual lab") }
             }
         }
     }
