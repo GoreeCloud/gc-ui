@@ -61,7 +61,9 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     // Restart only our test fixture; no changes to other apps, system theme,
     // emulator settings, camera, accounts or user data.
     adb("shell","am","force-stop",pkg);
-    assert.match(adb("shell","am","start","-n",activity,...(availability?["--es","gc_availability_fixture",variant]:[])),/Starting:|Warning:/);
+    const launch=adb("shell","am","start","-W","-n",activity,...(availability?["--es","gc_availability_fixture",variant]:[]));
+    assert.match(launch,/^Status: ok\s*$/m,"Synthetic Activity did not complete launch");
+    assert.match(launch,/^Activity: com\.goreecloud\.ui\.samples\.interop\/(?:\.IntegrationActivity|com\.goreecloud\.ui\.samples\.interop\.IntegrationActivity)\s*$/m,"Unexpected launched Activity");
     const snapshot=async()=>{
       // AOSP UIAutomator may need a short moment after Activity recreation.
       for(let attempt=0;attempt<3;attempt++){
@@ -70,10 +72,16 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
         const remote="/data/local/tmp/gc_ui_smoke_"+randomUUID()+".xml";
         try{
           const dump=adb("shell","uiautomator","dump",remote);
-          assert.ok(dump.includes("dumped to: "+remote),"UIAutomator did not report a fresh hierarchy at the requested path");
+          assert.ok(dump.includes("dumped to: "+remote),"UIAutomator did not report a fresh hierarchy at the requested path"+(slow?": "+dump.replace(/\s+/g," ").slice(0,160):""));
           const xml=adb("exec-out","cat",remote);
           assert.match(xml,/<hierarchy\b[\s\S]*<\/hierarchy>/,"Incomplete accessibility hierarchy");
           if(xml.includes('text="'+title+'"'))return xml;
+          // Do not log raw hierarchy text. Report only known fixture markers.
+          if(slow) console.log("Hierarchy missing expected fixture title: nodes="+
+            (xml.match(/<node\b/g)||[]).length+
+            ", counter="+xml.includes('text="GoreeCloud UI integration"')+
+            ", availability="+xml.includes('text="Availability runtime fixture"')+
+            ", fixturePackage="+xml.includes('package="'+pkg+'"'));
         }catch(e){if(attempt===2)throw e;if(slow)console.log("Hierarchy attempt "+(attempt+1)+" failed: "+e.message);}
         finally{
           // Remove only this invocation's generated temporary file. Cleanup failure

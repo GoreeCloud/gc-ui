@@ -90,3 +90,13 @@ External storage is not required. Cleanup failure fails qualification.
 This addresses the observed external-storage preparation failure after
 successful boot, APK installation and fixture launch; actual runtime
 qualification still requires a successful hosted execution.
+
+
+The next runtime increment requires a completed, exact Activity launch
+(`am start -W`), reports only known fixture markers when a hierarchy lacks
+its expected title, and applies safe drawing insets to the availability
+fixture. The disposable hosted job captures failed case screens and attempts
+all four variants independently, preserving a failing aggregate result.
+The earlier run passed the actual counter tap (0→1) and snapshot cleanup
+but did not qualify the first availability screen. No local-user screenshots
+are collected by this workflow.

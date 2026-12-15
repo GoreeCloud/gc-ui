@@ -64,6 +64,7 @@ test("Android runtime fixture is opt-in and uses native availability component",
   assert.match(kotlin,/GoreeCloudUnavailableAction\(feature/);
   assert.match(kotlin,/LocalDensity provides Density\(density, fontScale = if \(large\) 2f else 1f\)/);
   assert.match(kotlin,/LocalLayoutDirection provides if/);
+  assert.match(kotlin,/safeDrawingPadding\(\)/);
   assert.match(kotlin,/TextDirection.Rtl/);
   assert.match(kotlin,/TextDirection.Ltr/);
 });
@@ -87,5 +88,7 @@ test("hosted runtime uses a fresh emulator and verified APK, not a real device",
   assert.match(workflow,/tail -60 .*emulator\.log/);
   assert.match(workflow,/--availability "\$variant"/);
   assert.match(workflow,/exec-out screencap -p/);
+  assert.match(workflow,/capture "\$variant-failed"/);
+  assert.match(workflow,/test "\$failed" = 0/);
   assert.doesNotMatch(workflow,/sudo (chmod|usermod|gpasswd)|chmod .*\/dev\/kvm/);
 });

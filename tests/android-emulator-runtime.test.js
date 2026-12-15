@@ -38,9 +38,9 @@ else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop")done(
   "Package: com.goreecloud.ui.samples.interop\nversionName=0.0.0-dev\nrequested permissions:\n"+
   s.permissions.map(p=>"    "+p+"\n").join("")+"install permissions:\n");
 else if(cmd==="shell am force-stop com.goreecloud.ui.samples.interop"){s.taps=0;done();}
-else if(cmd==="shell am start -n com.goreecloud.ui.samples.interop/.IntegrationActivity")done("Starting: Intent { cmp=... }");
-else if(cmd.startsWith("shell am start -n com.goreecloud.ui.samples.interop/.IntegrationActivity --es gc_availability_fixture ")){
-  s.variant=a.at(-1);done("Starting: Intent { cmp=... }");
+else if(cmd==="shell am start -W -n com.goreecloud.ui.samples.interop/.IntegrationActivity")done(s.badLaunch?"Status: timeout":"Status: ok\nActivity: com.goreecloud.ui.samples.interop/.IntegrationActivity");
+else if(cmd.startsWith("shell am start -W -n com.goreecloud.ui.samples.interop/.IntegrationActivity --es gc_availability_fixture ")){
+  s.variant=a.at(-1);done(s.badLaunch?"Status: timeout":"Status: ok\nActivity: com.goreecloud.ui.samples.interop/.IntegrationActivity");
 }
 else if(cmd.startsWith("shell uiautomator dump /data/local/tmp/gc_ui_smoke_")){
   s.dumps??=[];s.dumps.push(a.at(-1));
@@ -48,6 +48,7 @@ else if(cmd.startsWith("shell uiautomator dump /data/local/tmp/gc_ui_smoke_")){
 }
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&!s.dumps?.includes(a.at(-1))){done();process.exit(8);}
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.partialXml)done("<hierarchy><node");
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.wrongScreen)done('<hierarchy><node text="GoreeCloud UI integration"/></hierarchy>');
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.variant){
   const ar=s.variant.includes("-ar"),label=ar?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development",message=ar?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
   done('<hierarchy><node text="Availability runtime fixture"/>'+
@@ -176,4 +177,19 @@ test("incomplete hierarchy and cleanup failures cannot qualify",()=>{
   assert.equal(cleanup.result.status,1);
   assert.match(cleanup.result.stderr,/synthetic cleanup failure/);
   assert.equal(cleanup.state.taps,0);
+});
+
+test("fixture launch must complete and identify the exact Activity",()=>{
+  const {result,state}=runWithMock({badLaunch:true},["--availability","light-en"]);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/did not complete launch/);
+  assert.equal(state.taps,0);
+  assert.equal(state.commands.some(c=>c.startsWith("shell uiautomator dump")),false);
+});
+test("a hierarchy from the wrong fixture cannot qualify availability",()=>{
+  const {result,state}=runWithMock({wrongScreen:true},["--availability","light-en"]);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/Synthetic UI did not become accessible/);
+  assert.equal(state.taps,0);
+  assert.deepEqual(state.cleaned,state.dumps);
 });

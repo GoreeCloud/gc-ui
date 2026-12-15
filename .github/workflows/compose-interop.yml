@@ -186,14 +186,28 @@ jobs:
           "$adb" -s "$serial" install "$apk_dir/app-debug.apk"
           "$adb" -s "$serial" shell input keyevent 82
           export GC_ADB_BIN="$adb"
+          evidence="$RUNNER_TEMP/gc-ui-availability-evidence"
+          capture() {
+            timeout 120 "$adb" -s "$serial" exec-out screencap -p > "$evidence/$1.png" &&
+              test -s "$evidence/$1.png"
+          }
           echo "Testing existing counter fixture"
-          node scripts/verify-android-emulator.mjs --serial "$serial"
+          if ! node scripts/verify-android-emulator.mjs --serial "$serial"; then
+            capture counter-failed || true
+            exit 1
+          fi
+          failed=0
           for variant in light-en dark-en-large light-ar-large dark-ar; do
             echo "Testing availability fixture: $variant"
-            node scripts/verify-android-emulator.mjs --serial "$serial" --availability "$variant"
-            "$adb" -s "$serial" exec-out screencap -p > "$RUNNER_TEMP/gc-ui-availability-evidence/$variant.png"
-            test -s "$RUNNER_TEMP/gc-ui-availability-evidence/$variant.png"
+            if node scripts/verify-android-emulator.mjs --serial "$serial" --availability "$variant"; then
+              if ! capture "$variant"; then failed=1; fi
+            else
+              # Fresh disposable CI emulator only; never capture a local user device.
+              failed=1
+              capture "$variant-failed" || true
+            fi
           done
+          test "$failed" = 0
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: always()
         with:
