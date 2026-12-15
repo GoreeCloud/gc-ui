@@ -80,3 +80,18 @@ budget change. These are regression limits, not performance guarantees or
 a new Stable qualification. No public exports or runtime assets are removed.
 Separate optional distribution remains a follow-up requiring compatibility,
 license and consumer acceptance. Existing published releases remain unchanged.
+
+
+## Read-only Keyline subset planning
+
+The existing offline selective exporter now accepts
+`node scripts/export-keyline-pack.mjs --plan --pack finance,photos` or explicit
+`--names` values. It validates source sprite and license hashes, selects the
+same exact symbol geometry as the existing exporter, and reports all eight
+variants with raw/gzip level-9 sprite sizes, source sprite sizes, license and
+manifest bytes, counts and SHA-256. No files are created by planning. Use the
+existing explicit `--variant ... --out NEW_DIRECTORY` export only after a
+variant is chosen. Gzip sizes are reproducible measurements in the executing
+Node runtime, not guaranteed HTTP transfer sizes or browser timing. The full
+npm distribution and public export map remain unchanged; the plan supports
+smaller application-specific asset deployment, not smaller npm installs.
