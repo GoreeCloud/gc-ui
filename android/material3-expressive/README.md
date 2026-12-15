@@ -100,3 +100,18 @@ focus, semantics or actions. Keep essential state changes immediate even when
 motion is enabled. These are source/JVM guarantees about the supplied specs;
 components with independent animation specs, system motion settings, runtime
 transitions and device visual acceptance still need separate verification.
+
+## Adaptive Android navigation
+
+`GoreeAdaptiveNavigation` hosts one selected destination state and switches
+between the existing floating bottom bar and a rounded leading Material rail.
+The initial rail threshold is a bounded available width and height of at least
+600 dp and font scale no higher than 1.3. Smaller or shorter windows, larger
+font scales, and an explicit `preferBottom` use the bottom bar. Host apps retain
+routing, back behavior and hinge/posture handling; supply the usable pane bounds.
+The wrapper applies and consumes Scaffold content insets; its content should
+not repeat them. The bottom bar also consumes horizontal safe-area and IME
+insets. Use 3–5 concise, meaningful destination labels. These layout
+candidates need rendered tests at real sizes, including very narrow windows,
+large text, RTL, IME and physical foldables; automatic hinge handling and
+accessibility certification are not claimed.
