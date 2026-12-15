@@ -146,7 +146,11 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                     Text("Menus and settings", style = MaterialTheme.typography.titleLarge)
                     Box {
                         GoreeExpressiveButton("Open local actions", { menuOpen = true })
-                        GoreeExpressiveMenu(menuOpen, actions, { menuOpen = false }, onLocalAction)
+                        GoreeExpressiveMenu(menuOpen, listOf(
+                            GoreeMenuAction("inspect", "Inspect from menu"),
+                            GoreeMenuAction("reset", "Reset from menu"),
+                            GoreeMenuAction("unavailable", "Unavailable menu action", enabled = false)
+                        ), { menuOpen = false }, onLocalAction)
                     }
                     GoreeSettingsAction("Open sample sheet", { sheetOpen = true },
                         description = "Inspect a local modal surface")
