@@ -42,3 +42,10 @@ test("RTL focus and large text add four provenance-verified PNGs without weakeni
  assert.match(manifest,/outputs\.length,12/);
  assert.match(read("docs/CROSS_ENGINE_BROWSER_QA.md"),/twelve SHA-256-validated CI screenshot files/);
 });
+
+test("focused table evidence adds six mandatory cases without dropping baseline captures",()=>{
+ const manifest=read("scripts/record-cross-engine-evidence.mjs");
+ assert.match(manifest,/outputs\.length,18/);
+ assert.match(manifest,/runtime\.tableFocusCases/);
+ assert.match(read("tests/browser-cross-engine.mjs"),/keyboard.press\("Shift\+Tab"\)/);
+});
