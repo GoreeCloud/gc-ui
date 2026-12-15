@@ -88,3 +88,14 @@ jobs:
           fi
           "$signer" verify "$apk"
           sha256sum "$apk"
+          mkdir -p qa/android-interop
+          cp "$apk" qa/android-interop/app-debug.apk
+          (cd qa/android-interop && sha256sum app-debug.apk > SHA256SUMS)
+          git rev-parse HEAD > qa/android-interop/SOURCE_COMMIT
+      - name: Retain verified synthetic fixture for opt-in runtime QA
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: gc-ui-android-interop-debug
+          path: qa/android-interop/
+          if-no-files-found: error
+          retention-days: 7
