@@ -1,0 +1,23 @@
+# Hosted Android runtime QA
+
+GitHub-hosted Linux runners provide Android hardware acceleration. The
+opt-in hosted runtime workflow is an alternative to inaccessible local KVM
+sessions; no self-hosted runner, personal device, account, or production service
+is involved. It uses a disposable AOSP API 36 AVD and the same source-linked
+debug fixture, not a published SDK. Runner-local KVM access, if necessary, is
+granted only to the current ephemeral runner user. No server permissions change.
+
+The workflow runs when its own files change in a PR or by manual dispatch.
+It builds and inspects the debug APK, verifies the installed digest, executes
+the existing native integration counter smoke, opens the lab through the
+visible accessibility node and captures a tablet-light screenshot. Artifacts
+are bound to the build source SHA and APK/PNG digests. The AVD is stopped on
+exit. The first hosted run is experimental until observed successful.
+
+This is a single runtime smoke and screenshot, not the twelve-case baseline,
+a visual-quality decision, physical-device evidence, or TalkBack acceptance.
+Retain independent release gates; inspect actual artifacts before claiming
+appearance quality. For the full matrix see ANDROID_EMULATOR_RUNTIME_QA.md.
+
+References: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+and https://developer.android.com/studio/run/emulator-commandline.
