@@ -488,13 +488,26 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(governance))assert.equal(value,true,"governance "+key);
   await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
+  const semantics=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".semantic-references"),proof=r.querySelector(".semantic-proof"),buttons=[...r.querySelectorAll("button")];
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const decoded=await wait(()=>[...proof.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0));
+   buttons[1].click();const mono=await wait(()=>proof.dataset.appearance==="mono");
+   buttons[2].click();const reverse=await wait(()=>proof.dataset.appearance==="reverse");
+   buttons[0].click();await wait(()=>proof.dataset.appearance==="color");
+   const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');
+   return {decoded,mono,reverse,mandatory,subjects:proof.querySelectorAll(".semantic-row").length===4,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(semantics))assert.equal(value,true,"semantic icons "+key);
+  await browser.evaluate('document.querySelector(".semantic-references").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-semantic-icons-"+width+".png"));
   const collection=await browser.evaluate(`(async()=>{
    const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");
-   const btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
+   const btn=t=>[...r.querySelectorAll(".collection-detail button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const original=root.querySelector(".foundry-edit-surface").innerHTML,lettering=root.querySelector(".typography-name input").value;
    const choices=[...r.querySelectorAll(".collection-row")];const count=choices.length===3;
-   choices[2].click();const selected=await wait(()=>r.querySelector("h3").textContent==="Relay Pair");
+   choices[2].click();const selected=await wait(()=>r.querySelector(".collection-detail h3").textContent==="Relay Pair");
    btn("Mono").click();const mono=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="mono");
    btn("Reverse").click();const reverse=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="reverse");
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data="",name="";
@@ -515,7 +528,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
   if(width===1440){
    for(const [i,name] of ["index-leaf","margin-fold","relay-pair"].entries()){
     for(const appearance of ["Color","Mono","Reverse"]){
-     await browser.evaluate(`(async()=>{const r=document.querySelector(".identity-collection");r.querySelectorAll(".collection-row")[${i}].click();[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent==="${appearance}").click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));r.querySelector(".collection-detail").scrollIntoView({block:"center"});})()`);
+     await browser.evaluate(`(async()=>{const r=document.querySelector(".identity-collection");r.querySelectorAll(".collection-row")[${i}].click();[...r.querySelectorAll(".collection-detail .collection-controls button")].find(b=>b.textContent==="${appearance}").click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));r.querySelector(".collection-detail").scrollIntoView({block:"center"});})()`);
      await browser.screenshot(join(directory,"gc-ui-collection-"+name+"-"+appearance.toLowerCase()+".png"));
     }
    }

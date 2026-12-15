@@ -83,7 +83,9 @@
   "approvalAndRenderedEvidenceRequired": true,
   "consumerAdoptionStatus": "not-audited",
   "document": "docs/FLAT_IDENTITY_STANDARD.md",
-  "refinementRevision": "1.1",
+  "refinementRevision": "1.2",
   "reviewRegistry": "registry/flat-identity-review.v1.json",
-  "sourcePreflight": "scripts/audit-flat-identity.py"
+  "sourcePreflight": "scripts/audit-flat-identity.py",
+  "applicationIconSemantics": "registry/application-icon-semantics.v1.json",
+  "applicationIconRecognitionRequired": true
 }

@@ -1,24 +1,65 @@
 {
   "schemaVersion": 1,
-  "revision": "1.1",
-  "scoring": {"0":"fails","1":"correction-required","2":"meets-standard","3":"exceptional"},
+  "revision": "1.2",
+  "scoring": {
+    "0": "fails",
+    "1": "correction-required",
+    "2": "meets-standard",
+    "3": "exceptional"
+  },
   "minimumApplicableScore": 2,
   "averagingAllowed": false,
   "missingEvidenceDisposition": "not-adequately-audited",
   "dimensions": [
-    {"id":"purpose","evidence":"product-purpose statement and rendered recognition"},
-    {"id":"distinctiveness","evidence":"monochrome comparison against related product symbols"},
-    {"id":"flat-craft","evidence":"source preflight plus rendered shape/effect review"},
-    {"id":"optical-geometry","evidence":"actual-size and enlarged visual inspection"},
-    {"id":"small-size-clarity","evidence":"16/24/32/48px render comparison where applicable"},
-    {"id":"palette-appearance","evidence":"light, dark, grayscale, high contrast and supported backgrounds"},
-    {"id":"typography-lockup","evidence":"approved logo lockups and lettering provenance"},
-    {"id":"provenance-platform","evidence":"canonical revision, hashes, rights and applicable native/web packaging"}
+    {
+      "id": "purpose",
+      "evidence": "product-purpose statement; unlabeled rendered recognition, monochrome silhouette, 16/24/32/48px proofs, related-product comparison and independent reviewer explanation of intended function"
+    },
+    {
+      "id": "distinctiveness",
+      "evidence": "monochrome comparison against related product symbols"
+    },
+    {
+      "id": "flat-craft",
+      "evidence": "source preflight plus rendered shape/effect review"
+    },
+    {
+      "id": "optical-geometry",
+      "evidence": "actual-size and enlarged visual inspection"
+    },
+    {
+      "id": "small-size-clarity",
+      "evidence": "16/24/32/48px render comparison where applicable"
+    },
+    {
+      "id": "palette-appearance",
+      "evidence": "light, dark, grayscale, high contrast and supported backgrounds"
+    },
+    {
+      "id": "typography-lockup",
+      "evidence": "approved logo lockups and lettering provenance"
+    },
+    {
+      "id": "provenance-platform",
+      "evidence": "canonical revision, hashes, rights and applicable native/web packaging"
+    }
   ],
   "microFeatureTargetUnits": 6.25,
   "canonicalReferenceUnits": 100,
-  "requiredRecordFields": ["productId","assetRevision","assetSha256","reviewer","reviewDate","evidence","findings","disposition"],
+  "requiredRecordFields": [
+    "productId",
+    "assetRevision",
+    "assetSha256",
+    "reviewer",
+    "reviewDate",
+    "evidence",
+    "findings",
+    "disposition"
+  ],
   "sourcePreflight": "scripts/audit-flat-identity.py",
   "visualAcceptanceIndependent": true,
-  "approvedIdentityReplacementRequiresApplicableApproval": true
+  "approvedIdentityReplacementRequiresApplicableApproval": true,
+  "requiredApplicableDimensions": [
+    "purpose"
+  ]
 }

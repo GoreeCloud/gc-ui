@@ -110,3 +110,5 @@ Verification: `node --test tests/keyline-native.test.js` converts all 19,432 dra
 ## Icon and logo design direction
 
 Apply [GC UI Flat Identity Standard 1.0](FLAT_IDENTITY_STANDARD.md) to new and revised first-party identity work. Preserve existing approved identity and explicit replacement approval gates; functional glyph APIs and canonical brand ownership remain unchanged.
+
+Application identities must comply with the [mandatory semantic recognition standard](APPLICATION_ICON_SEMANTICS.md).
