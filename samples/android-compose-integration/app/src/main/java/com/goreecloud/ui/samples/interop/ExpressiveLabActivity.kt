@@ -88,7 +88,7 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                         selected, { selected = it }, Modifier.fillMaxWidth()
                     )
                     GoreeExpressiveSwitch("Local notifications", notifications, { notifications = it })
-                    GoreeExpressiveSlider("Intensity", level, { level = it }, steps = 4)
+                    GoreeExpressiveSlider("Intensity", level, { level = it }, steps = 3)
                     Text("Intensity: ${(level * 100).toInt()}%")
                     Surface(shape = goreeAnimatedShape(notifications), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text("Shape state: ${if (notifications) "emphasized" else "resting"}", Modifier.padding(16.dp))
@@ -134,12 +134,13 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineMedium)
                                 Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
+                                Text(if (dark) "Dark appearance active" else "Light appearance active", style = MaterialTheme.typography.labelMedium)
                             }
                             GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
                         }
                         HorizontalDivider()
                         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(key(section) { rememberScrollState() }), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 workspace()
                             }
                             VerticalDivider()
@@ -149,9 +150,10 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                         }
                     }
                 } else {
-                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxSize().verticalScroll(key(section) { rememberScrollState() }).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineSmall)
                         Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
+                                Text(if (dark) "Dark appearance active" else "Light appearance active", style = MaterialTheme.typography.labelMedium)
                         GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
                         GoreeExpressiveButton(if (settingsExpanded) "Hide lab configuration" else "Show lab configuration",
                             { settingsExpanded = !settingsExpanded }, variant = GoreeButtonVariant.Outline)

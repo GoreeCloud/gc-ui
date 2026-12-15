@@ -33,3 +33,10 @@ test('visual lab separates wide workspace and settings with compact disclosure f
  assert.match(lab,/if \(settingsExpanded\) configuration\(\)/);
  assert.match(lab,/VerticalDivider\(\)/);
 });
+
+test('fixture uses a step-aligned initial slider value',()=>{
+ const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
+ assert.match(lab,/mutableFloatStateOf\(0\.5f\)/);
+ assert.match(lab,/GoreeExpressiveSlider\("Intensity".*steps = 3\)/);
+ assert.match(lab,/Dark appearance active/);
+});

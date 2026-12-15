@@ -29,3 +29,15 @@ test('runtime smoke refuses ordinary local invocation and retains scoped receipt
   const denied=spawnSync('bash',[new URL('../scripts/hosted-android-lab-smoke.sh',import.meta.url).pathname],{env:{PATH:process.env.PATH}});
   assert.notEqual(denied.status,0);
 });
+
+test('hosted baseline captures 12 cases without claiming physical device acceptance',()=>{
+ const matrix=readFileSync(new URL('../scripts/hosted-android-visual-matrix.py',import.meta.url),'utf8');
+ assert.match(shell,/python3 scripts\/hosted-android-visual-matrix\.py/);
+ assert.match(matrix,/ephemeral-github-runner-only/);
+ assert.match(matrix,/capture-android-lab\.mjs/);
+ assert.match(matrix,/verify-android-visual-evidence\.mjs/);
+ assert.match(matrix,/verifiedCaptureFiles.*== 12/);
+ assert.match(matrix,/not verdict\["visualAcceptance"\]/);
+ const parse=spawnSync('python3',['-c','import ast,sys; ast.parse(open(sys.argv[1]).read())',new URL('../scripts/hosted-android-visual-matrix.py',import.meta.url).pathname]);
+ assert.equal(parse.status,0,String(parse.stderr));
+});
