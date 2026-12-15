@@ -143,3 +143,26 @@ integration requires fresh exact-head hosted qualification. No physical
 device, TalkBack, independent premium acceptance, consumer deployment,
 or Stable/Anchor designation is asserted. Keep the private 1.1.1
 maintenance/archive review separate.
+
+### Dedicated laboratory screenshot capture
+
+The owner explicitly installs the trusted development APK on an already-running,
+disposable GC_UI_QA_PHONE_API35 or GC_UI_QA_TABLET_API36 emulator and opens the
+visual lab manually. Use a private existing output directory outside the
+checkout. Supply the expected source SHA and APK digest from the build artifact.
+
+```sh
+GC_ANDROID_LAB_ACK=dedicated-synthetic-lab node scripts/capture-android-lab.mjs \
+  --serial emulator-5556 --source-sha "$SOURCE_COMMIT" --apk-sha "$APK_SHA256" \
+  --output /private/qa/gc-ui-android-controls-light.png
+```
+
+The tool verifies the dedicated AVD, installed APK digest, development package
+permissions and foreground visual-lab Activity before capture and checks the
+foreground and installed APK again afterward. It neither installs, launches,
+taps, changes settings nor overwrites existing files. The PNG and printed
+receipt are development evidence only. Record the actual appearance, selected
+section, density, font scale, navigation and motion configuration separately
+and review the screenshot; the filename is not proof of those settings.
+Never use on a personal or shared-use emulator. Foreground checks reduce but
+cannot eliminate race conditions; visually inspect and redact before sharing.
