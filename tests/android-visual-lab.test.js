@@ -11,8 +11,17 @@ test('visual lab is a non-exported, synthetic host using real native controls',(
  assert.match(integration,/Intent\(this, ExpressiveLabActivity::class.java\)/);
  assert.match(integration,/Open Android visual lab/);
  const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
- for(const name of ['GoreeExpressiveButton','GoreeExpressiveSwitch','GoreeExpressiveSegments','GoreeExpressiveSlider','GoreeExpressiveSearch','GoreeExpressiveComposer','goreeAnimatedShape']) assert.match(lab,new RegExp(name+'\\('));
+ for(const name of ['GoreeExpressiveButton','GoreeExpressiveSwitch','GoreeExpressiveSegments','GoreeExpressiveSlider','GoreeExpressiveSearch','GoreeExpressiveComposer','goreeAnimatedShape','GoreeAdaptiveNavigation','GoreeExpressiveMenu','GoreeCommandPalette','GoreeExpressiveBottomSheet','GoreeSettingsAction','GoreeExpressiveTextInput']) assert.match(lab,new RegExp(name+'\\('));
  assert.match(lab,/GoreeCloudExpressiveTheme\(darkTheme = dark, accent = accent, reduceMotion = reduced\)/);
  assert.match(lab,/GoreeAccent.entries/);
  assert.doesNotMatch(lab,/https?:\/\/|SharedPreferences|DataStore|HttpClient|Retrofit/);
+});
+
+test('lab exposes three actual navigation destinations and local menu actions',()=>{
+ const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
+ for(const route of ['controls','text','menus']) assert.ok(lab.includes('GoreeDestination("'+route+'"'));
+ assert.match(lab,/preferBottom = forceBottom/);
+ assert.match(lab,/onDestinationSelected:|onDestinationSelected =/);
+ assert.match(lab,/enabled = false/);
+ assert.match(lab,/Local review confirmed/);
 });

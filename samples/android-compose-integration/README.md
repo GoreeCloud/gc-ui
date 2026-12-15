@@ -81,3 +81,11 @@ is retained. Build the source-bound APK through the existing interop workflow.
 Rendering, accessibility traversal, keyboard interactions and screenshots need
 a separate disposable-emulator or physical-device acceptance receipt; this
 fixture is not that receipt and must never be shipped as a product.
+
+The expanded lab uses the actual adaptive navigation host with three destinations:
+Controls, Text and Menus. The explicit bottom-navigation preference enables
+comparison on wider windows. Menus includes a dropdown, searchable command
+list, disabled settings action and modal sheet; all receipts are local.
+The workspace consumes the adaptive host's insets rather than padding them
+twice. Verify phone/tablet layouts, menu dismissal, disabled rows, IME and
+large-text behavior on a dedicated emulator before claiming visual acceptance.
