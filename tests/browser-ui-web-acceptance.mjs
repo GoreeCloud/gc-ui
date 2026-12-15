@@ -511,6 +511,33 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(roster))assert.equal(value,true,"ecosystem roster "+key);
   await browser.evaluate('document.querySelector(".ecosystem-roster").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-ecosystem-roster-"+width+".png"));
+  const currentStudies=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".current-client-studies"),p=r.querySelector(".correction-proofs"),btn=t=>[...r.querySelectorAll("button")].find(b=>b.textContent===t);
+   const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const loaded=await wait(()=>[...p.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0));
+   const count=p.querySelectorAll(".correction-row").length===2, micro=()=>p.querySelectorAll('img[data-variant="micro"]').length;
+   const routed=micro()===4;
+   r.querySelector("input").click();const master=await wait(()=>micro()===0);
+   r.querySelector("input").click();const restored=await wait(()=>micro()===4);
+   btn("Mono").click();const mono=await wait(()=>p.dataset.appearance==="mono");
+   btn("Reverse").click();const reverse=await wait(()=>p.dataset.appearance==="reverse");
+   btn("Hide labels").click();const hidden=await wait(()=>p.dataset.labels==="false"&&!p.textContent.includes("Memos")&&!p.querySelector("button"));
+   btn("Show labels").click();await wait(()=>p.dataset.labels==="true");
+   const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let svg="",name="";
+   URL.createObjectURL=function(b){if(b.type==="image/svg+xml")void b.text().then(t=>svg=t);return oldURL.call(URL,b);};
+   HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
+   btn("Master SVG").click();const exported=await wait(()=>svg.includes("<path"));
+   URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
+   btn("Color").click();await wait(()=>p.dataset.appearance==="color");
+   return {loaded,count,routed,master,restored,mono,reverse,hidden,exported,filename:name==="memos-draft.svg",fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(currentStudies))assert.equal(value,true,"current studies "+key);
+  await browser.evaluate('document.querySelector(".current-client-studies").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-current-studies-"+width+".png"));
+  if(width===1440)for(const mode of ["Mono","Reverse"]){
+    await browser.evaluate(`(async()=>{const r=document.querySelector(".current-client-studies");[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent==="${mode}").click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));})()`);
+    await browser.screenshot(join(directory,"gc-ui-current-studies-"+mode.toLowerCase()+".png"));
+  }
   const correctionStudies=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".identity-corrections");r.open=true;const proof=r.querySelector(".correction-proofs"),btn=t=>[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};

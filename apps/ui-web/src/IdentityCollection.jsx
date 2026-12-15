@@ -5,6 +5,7 @@ import {serializeVault} from './identity-vault.mjs';
 import SemanticIconReferences from './SemanticIconReferences.jsx';
 import IdentityCorrections from './IdentityCorrections.jsx';
 import EcosystemRoster from './EcosystemRoster.jsx';
+import CurrentClientStudies from './CurrentClientStudies.jsx';
 function Mark({shapes,size,ink}){
  return <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">{shapes.map(s=>{
   const {tag,attrs}=geometry(s),props={...attrs,key:s.id,fill:ink||s.color};
@@ -19,6 +20,7 @@ export default function IdentityCollection({download,onStage,disabled}){
  return <section className="identity-collection" aria-labelledby="collection-title">
  <div className="optics-head"><div><h2 id="collection-title">Identity Collection</h2><p className="muted">Recognizable product subjects · draft studies only</p></div></div>
  <EcosystemRoster/>
+ <CurrentClientStudies download={download}/>
  <IdentityCorrections download={download}/>
  <SemanticIconReferences/>
  <details className="collection-legacy"><summary>Earlier studies — historical, not active products</summary>
