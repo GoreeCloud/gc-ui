@@ -44,8 +44,10 @@ Changing the destination list requires selecting a valid ID before composition.
   the light brand-container pair in both appearances; inverse colors use the
   opposite appearance. No ungoverned vendor hue is used for these roles.
 - Wallpaper color is **opt-in** on Android 12+ and may override GC UI brand colors.
-- Consumer-supplied reduceMotion uses standard Material motion instead of Expressive;
-  the consumer must additionally honor its Android user/system animation preferences.
+- Consumer-supplied reduceMotion selects zero-delay snap specs for all six
+  Material spatial/effect channels instead of standard animated motion.
+  Consumers must still honor Android user/system animation preferences and use
+  the same policy for app-owned animations outside the Material theme.
 - Keep Cloud Lens floating with a solid fallback; retain rounded shapes, safe insets,
   TalkBack and responsive layouts. No storage, telemetry, credential access or network.
 - Color candidates remain provisional until founder visual and device acceptance.
@@ -73,3 +75,16 @@ device behavior and accessibility. No consumer adoption is claimed.
 ## Functional glyph resources (preview)
 
 Use the [Keyline native vector exporter](../../docs/ICONOGRAPHY.md#native-vector-resource-export) to select vector XML resources for a consumer's drawable directory. Tint through the existing Material 3 Expressive theme, preserve upstream licensing, and label controls accurately. The converter and Android resource compile/link fixture do not certify consumer or device acceptance.
+
+## Expressive motion and shape transitions
+
+The outer theme selects `GoreeMotion.scheme(reduceMotion)`. The default uses
+Material Expressive springs; explicit reduced motion uses immediate finite
+animation specs for all three spatial and three effect speeds. The reusable
+`goreeAnimatedShape(emphasized)` helper animates only the corner radius from
+18 dp to 26 dp by default, inheriting the theme's fast spatial spec. It can be
+passed as a shape to a real stateful control. It never changes control size,
+focus, semantics or actions. Keep essential state changes immediate even when
+motion is enabled. These are source/JVM guarantees about the supplied specs;
+components with independent animation specs, system motion settings, runtime
+transitions and device visual acceptance still need separate verification.

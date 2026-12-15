@@ -86,7 +86,8 @@ internal fun paletteScheme(accent: GoreeAccent, dark: Boolean): ColorScheme {
 /**
  * Android Material 3 Expressive, driven by canonical GoreeCloud UI semantic tokens.
  * Dynamic wallpaper color is opt-in; reduced motion must be sourced from user/system
- * preferences by the consuming application. No storage, network or tracking here.
+ * preferences by the consuming application. Explicit reduction snaps theme motion
+ * to its final state. No storage, network or tracking here.
  */
 @Composable
 fun GoreeCloudExpressiveTheme(
@@ -116,7 +117,7 @@ fun GoreeCloudExpressiveTheme(
             colorScheme = scheme,
             typography = Typography(),
             shapes = GoreeShapes,
-            motionScheme = if (reduceMotion) MotionScheme.standard() else MotionScheme.expressive(),
+            motionScheme = GoreeMotion.scheme(reduceMotion),
             content = content
         )
     }
