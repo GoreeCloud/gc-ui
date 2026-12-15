@@ -73,3 +73,15 @@ device behavior and accessibility. No consumer adoption is claimed.
 ## Functional glyph resources (preview)
 
 Use the [Keyline native vector exporter](../../docs/ICONOGRAPHY.md#native-vector-resource-export) to select vector XML resources for a consumer's drawable directory. Tint through the existing Material 3 Expressive theme, preserve upstream licensing, and label controls accurately. The converter and Android resource compile/link fixture do not certify consumer or device acceptance.
+
+## Expressive type scale
+
+The outer native theme uses `GoreeExpressiveTypography`, a system-font Material
+type scale with 15 standard and 15 matching emphasized roles. Display sizes
+57/45/36 sp, headlines 32/28/24 sp, titles 22/16/14 sp, body 16/14/12 sp and
+labels 14/12/11 sp preserve familiar Material metrics; weight changes establish
+hierarchy. Emphasized roles retain size and leading so emphasis does not change
+the prescribed line metrics. Prefer bodyLarge for reading, use small labels
+only for secondary information, and never disable platform font scaling.
+Real layouts must still be tested at large font sizes, in RTL and with TalkBack;
+unit tests do not establish rendered fit or accessibility acceptance.
