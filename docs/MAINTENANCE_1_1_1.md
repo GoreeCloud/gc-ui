@@ -102,6 +102,23 @@ Predecessor 64db2fdfbf1f0c05e1b2c9aa0a10762f609eb29e passed all six hosted check
 
 Node 24 source suite 356/356; added source contract and hosted smoke assertions for enlarged count order, label/value containment, unchanged values and disjoint geometry. Final local Chromium 159.0.8154.6 four configurations, Firefox 159.0 three, WebKit 27.2 three: 20/20 before/after executions passed. Filter selection and native Home recovery retained in all ten corrected configurations; no horizontal page overflow or page errors. Measured eight type roles and 110 whitespace-delimited words within selected Signal/material text nodes, exact before/after computed font sizes and word counts unchanged. Count split via range rects is a diagnostic, not a general typography/accessibility score. At 320px RTL 400% CSS-root scale, split-word count 25 -> 23 in all three engines. Chromium Signal height 14123 -> 13307px; material 5563 -> 5037px; timeline 3995 -> 3822px. Forced-colors 390px 400% root Chromium split count 10 -> 8, board 11614 -> 11300px, material 4433 -> 4177px. Normal 390px and 200% root RTL measurements unchanged. Final 60 actual element captures inspected in contact sheets, long elements cropped to first 1000px; fixed dock and occasional skip-link can appear over scrolled content in captures. Not all long words can fit at extreme sizes, and large vertical scroll and navigation density remain significant review concerns. CSS root-font stress is not actual browser zoom. Full successor hosted CI, independent human/device/AT and legal acceptance remain outstanding. Offline package check and predecessor digest comparison after commit. All eight formal gates open, prior evidence remains tied to prior source. Plane invalid_id/write disabled; OpenCloud write sync outstanding. No Stable promotion, protected main change or deployment.
 
+## Maintenance inventory bound to an offline source pack
+
+The inventory command above now runs the existing offline package verifier before
+checking the gate record. The supplied archive must match a fresh pack of the
+clean checkout byte for byte. The verifier installs only the locally produced
+copy, with lifecycle scripts disabled, and checks its exports, types and file
+digests. The command then binds the record and its evidence to the verified
+version, Git revision and archive digest. Output includes
+`packageAuditVerified: true` only when that audit ran successfully.
+
+Exit 0 still means a complete metadata inventory, not an approved release.
+Exit 1 means a verified package with incomplete or invalid inventory metadata;
+exit 2 means the exact package or invocation/input could not be verified.
+There is no remote evidence fetch. An evidence link is not evidence of review.
+No signing, approval, publication or deployment is performed, and the release
+lock remains unconditional. Keep review evidence and archives outside the checkout.
+
 ### December 15 — sortable table keyboard focus correction
 
 Separate stacked maintenance fix based on a7dd342 preserves its existing
