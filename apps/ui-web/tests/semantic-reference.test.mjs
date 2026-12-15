@@ -74,3 +74,11 @@ test('all direct canonical assets and the shared Browser source have pinned prel
  assert.equal(desktop.sharedSource,'browser-mobile');assert.deepEqual(desktop.inspection,mobile.inspection);
  assert.equal(desktop.path,null);
 });
+
+test('historical asset presence never establishes current product scope',()=>{
+ const rows=semanticInventory();
+ assert.equal(rows.filter(r=>r.lifecycle.state==='repository-backed').length,8);
+ assert.equal(rows.filter(r=>r.lifecycle.state!=='repository-backed').length,13);
+ assert.equal(rows.find(r=>r.id==='cli-adm').lifecycle.state,'consolidated');
+ for(const id of ['messenger','ai-chatroom','tv-launcher','notes'])assert.equal(rows.find(r=>r.id===id).lifecycle.state,'unverified');
+});

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-15",
+  "atlasRevision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+  "disposition": "scope-screening-not-release-or-retirement-authority",
+  "products": {
+    "ai-chatroom": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "browser": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "browser-mobile": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "chatgpt-enhancer": {
+      "state": "project-only",
+      "evidence": "Current OpenCloud project directory exists; standalone current repository not listed. Confirm scope and ownership before identity development."
+    },
+    "cli-adm": {
+      "state": "consolidated",
+      "evidence": "Current UCLI-tools README identifies UCLI ADM in tools/adm; standalone CLI-ADM identity is not a current development target.",
+      "repository": "UCLI-tools"
+    },
+    "contacts": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/contacts repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "dialer": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/dialer repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "files": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "gallery": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "gc-ui": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/gc-ui repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "github-access": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/github-access repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "keyboard": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/keyboard repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "launcher": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/launcher repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "messenger": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "music": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "notes": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "notify": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/notify repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "photos": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    },
+    "search": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/search repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "system-manager": {
+      "state": "project-only",
+      "evidence": "Current OpenCloud project directory exists; standalone current repository not listed. Confirm scope and ownership before identity development."
+    },
+    "tv-launcher": {
+      "state": "unverified",
+      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
+    }
+  },
+  "newerRepositoryExamples": [
+    "memos",
+    "pdf",
+    "tasks",
+    "dispatch",
+    "maps",
+    "work",
+    "vault",
+    "ai",
+    "drive",
+    "viewer",
+    "paperless",
+    "compress"
+  ]
+}
