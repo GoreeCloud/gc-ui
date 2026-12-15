@@ -2,6 +2,7 @@ package com.goreecloud.ui.samples.interop
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Canvas
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.*
@@ -23,12 +25,18 @@ class ExpressiveLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ExpressiveLab { finish() } }
+        setContent {
+            ExpressiveLab(onAppearanceChanged = { dark, canvas ->
+                val style = if (dark) SystemBarStyle.dark(canvas) else SystemBarStyle.light(canvas, canvas)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(canvas))
+            }, onClose = { finish() })
+        }
     }
 }
 
 @Composable
-private fun ExpressiveLab(onClose: () -> Unit) {
+private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: () -> Unit) {
     var dark by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
     var accent by remember { mutableStateOf(GoreeAccent.Lagoon) }
@@ -58,6 +66,8 @@ private fun ExpressiveLab(onClose: () -> Unit) {
         }
     }
     GoreeCloudExpressiveTheme(darkTheme = dark, accent = accent, reduceMotion = reduced) {
+        val canvas = MaterialTheme.colorScheme.background.toArgb()
+        LaunchedEffect(dark, canvas) { onAppearanceChanged(dark, canvas) }
         GoreeAdaptiveNavigation(
             destinations = listOf(
                 GoreeDestination("controls", "Controls") { LabGlyph("controls") },
@@ -128,6 +138,7 @@ private fun ExpressiveLab(onClose: () -> Unit) {
             }
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth >= 900.dp && LocalDensity.current.fontScale <= 1.3f
+                val compactActionsInRow = maxWidth >= 360.dp && LocalDensity.current.fontScale <= 1.3f
                 if (wide) {
                     Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
@@ -151,12 +162,22 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                     }
                 } else {
                     Column(Modifier.fillMaxSize().verticalScroll(key(section) { rememberScrollState() }).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineSmall)
-                        Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
-                                Text(if (dark) "Dark appearance active" else "Light appearance active", style = MaterialTheme.typography.labelMedium)
-                        GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
-                        GoreeExpressiveButton(if (settingsExpanded) "Hide lab configuration" else "Show lab configuration",
-                            { settingsExpanded = !settingsExpanded }, variant = GoreeButtonVariant.Outline)
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineSmall)
+                            Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
+                            Text(if (dark) "Dark appearance active" else "Light appearance active", style = MaterialTheme.typography.labelMedium)
+                        }
+                        val configLabel = if (settingsExpanded) "Hide lab configuration" else "Show lab configuration"
+                        if (compactActionsInRow) {
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                GoreeExpressiveButton("Return to integration", onClose, Modifier.weight(1f), variant = GoreeButtonVariant.Quiet)
+                                GoreeExpressiveButton(configLabel, { settingsExpanded = !settingsExpanded },
+                                    Modifier.weight(1f), variant = GoreeButtonVariant.Quiet)
+                            }
+                        } else {
+                            GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
+                            GoreeExpressiveButton(configLabel, { settingsExpanded = !settingsExpanded }, variant = GoreeButtonVariant.Quiet)
+                        }
                         if (settingsExpanded) configuration()
                         HorizontalDivider()
                         workspace()
