@@ -79,6 +79,10 @@ test("hosted runtime uses a fresh emulator and verified APK, not a real device",
   assert.match(workflow,/else\s+[^]*?export ANDROID_I_WANT_MY_TCG=yes/);
   assert.match(workflow,/deadline=\$\(\(SECONDS \+ boot_seconds\)\)/);
   assert.match(workflow,/boot_seconds=720/);
+  assert.match(workflow,/export GC_ANDROID_SOFTWARE_EMULATION=1/);
+  assert.match(workflow,/timeout-minutes: 50/);
+  assert.match(workflow,/-skin 480x960/);
+  assert.match(workflow,/"hw.lcd.density":"160"/);
   assert.match(workflow,/boot_seconds=480/);
   assert.match(workflow,/tail -60 .*emulator\.log/);
   assert.match(workflow,/--availability "\$variant"/);

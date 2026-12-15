@@ -32,6 +32,8 @@ if(cmd==="get-state")done("device");
 else if(cmd==="shell getprop ro.kernel.qemu")done(s.isEmulator?"1":"0");
 else if(cmd==="shell getprop sys.boot_completed")done("1");
 else if(cmd==="shell pm path com.goreecloud.ui.samples.interop")done("package:/data/app/mock/base.apk");
+else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop"&&s.missingPermissions)done("versionName=0.0.0-dev");
+else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop"&&s.failPackage){done();process.exit(7);}
 else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop")done(
   "Package: com.goreecloud.ui.samples.interop\nversionName=0.0.0-dev\nrequested permissions:\n"+
   s.permissions.map(p=>"    "+p+"\n").join("")+"install permissions:\n");
@@ -40,7 +42,7 @@ else if(cmd==="shell am start -n com.goreecloud.ui.samples.interop/.IntegrationA
 else if(cmd.startsWith("shell am start -n com.goreecloud.ui.samples.interop/.IntegrationActivity --es gc_availability_fixture ")){
   s.variant=a.at(-1);done("Starting: Intent { cmp=... }");
 }
-else if(cmd.startsWith("shell uiautomator dump /sdcard/gc_ui_smoke_"))done("UI hierchary dumped");
+else if(cmd.startsWith("shell uiautomator dump /sdcard/gc_ui_smoke_"))done(s.badDump?"ERROR: could not get idle state":"UI hierarchy dumped");
 else if(cmd.startsWith("exec-out cat /sdcard/gc_ui_smoke_")&&s.variant){
   const ar=s.variant.includes("-ar"),label=ar?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development",message=ar?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
   done('<hierarchy><node text="Availability runtime fixture"/>'+
@@ -125,4 +127,24 @@ test("availability mode rejects missing or duplicated feedback",()=>{
 test("availability mode rejects arbitrary fixture names before ADB",()=>{
   const r=spawnSync(process.execPath,[runner.pathname,"--serial","emulator-5588","--availability","unknown"],{encoding:"utf8",timeout:5000,env:{...process.env,GC_ADB_BIN:"/missing-adb-intentionally"}});
   assert.equal(r.status,2);
+});
+
+
+test("runtime reports the failed ADB stage and refuses unverifiable permissions",()=>{
+  const failed=runWithMock({failPackage:true});
+  assert.equal(failed.result.status,1);
+  assert.match(failed.result.stderr,/ADB stage shell dumpsys package failed/);
+  for(const fault of [{missingPermissions:true},{permissions:["android.permission.INTERNET"]}]){
+    const {result,state}=runWithMock(fault);
+    assert.equal(result.status,1);
+    assert.match(result.stderr,/permissions/i);
+    assert.equal(state.commands.some(c=>c.includes("am force-stop")),false);
+  }
+});
+test("stale or failed hierarchy dumps cannot qualify the fixture",()=>{
+  const {result,state}=runWithMock({badDump:true});
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/fresh hierarchy/);
+  assert.equal(state.taps,0);
+  assert.equal(state.commands.some(c=>c.startsWith("exec-out cat")),false);
 });

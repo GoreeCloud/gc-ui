@@ -22,9 +22,21 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
   const label=arabic?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development";
   const feedback=arabic?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
   const adbBin=process.env.GC_ADB_BIN||"adb";
-  const adb=(...args)=>execFileSync(adbBin,["-s",serial,...args],{
-    encoding:"utf8",timeout:25_000,maxBuffer:4_000_000,stdio:["ignore","pipe","pipe"]
-  }).trim();
+  const slow=process.env.GC_ANDROID_SOFTWARE_EMULATION==="1";
+  const adb=(...args)=>{
+    const timeout=slow?120_000:25_000;
+    const stage=args.slice(0,args[0]==="shell"?3:2).join(" ");
+    const start=Date.now();
+    try {
+      const result=execFileSync(adbBin,["-s",serial,...args],{
+        encoding:"utf8",timeout,maxBuffer:4_000_000,stdio:["ignore","pipe","pipe"]
+      }).trim();
+      if(slow) console.log("ADB stage "+stage+" completed in "+(Date.now()-start)+"ms");
+      return result;
+    } catch(err) {
+      throw new Error("ADB stage "+stage+" failed after "+(Date.now()-start)+"ms: "+(err.code||err.signal||err.message),{cause:err});
+    }
+  };
   const remote="/sdcard/gc_ui_smoke_"+process.pid+"_"+Date.now()+".xml";
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const body=async()=>{
@@ -38,8 +50,9 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     const info=adb("shell","dumpsys","package",pkg);
     assert.match(info,/versionName=0\.0\.0-dev\b/,
       "Refusing to test anything except the synthetic development fixture");
-    const permissions=info.match(/requested permissions:\s*\n([\s\S]*?)\n\s*install permissions:/)?.[1]||"";
-    const requested=permissions.split("\n").map(s=>s.trim()).filter(Boolean);
+    const permissions=info.match(/requested permissions:[ \t]*\n([\s\S]*?)\n\s*install permissions:/);
+    assert.ok(permissions,"Unable to verify requested permissions in synthetic fixture");
+    const requested=permissions[1].split("\n").map(s=>s.trim()).filter(Boolean);
     assert.ok(requested.length<=1&&requested.every(s=>s===guard),
       "Unexpected merged Android permissions in synthetic fixture");
 
@@ -51,10 +64,12 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       // AOSP UIAutomator may need a short moment after Activity recreation.
       for(let attempt=0;attempt<3;attempt++){
         try{
-          adb("shell","uiautomator","dump",remote);
+          adb("shell","rm","-f",remote);
+          const dump=adb("shell","uiautomator","dump",remote);
+          assert.match(dump,/dumped/i,"UIAutomator did not report a fresh hierarchy");
           const xml=adb("exec-out","cat",remote);
           if(xml.includes('text="'+title+'"'))return xml;
-        }catch(e){if(attempt===2)throw e;}
+        }catch(e){if(attempt===2)throw e;if(slow)console.log("Hierarchy attempt "+(attempt+1)+" failed: "+e.message);}
         await delay(500);
       }
       throw Error("Synthetic UI did not become accessible");

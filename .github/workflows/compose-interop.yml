@@ -110,7 +110,7 @@ jobs:
   availability-emulator:
     needs: source-interop-compile
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -151,9 +151,21 @@ jobs:
             # See https://developer.android.com/studio/run/emulator-commandline
             # This is a software backend, not an attempt to obtain KVM access.
             export ANDROID_I_WANT_MY_TCG=yes
+            export GC_ANDROID_SOFTWARE_EMULATION=1
           fi
           echo "Disposable emulator: accel=$accel, boot deadline=${boot_seconds}s"
-          "$emulator" -avd GC_UI_AVAILABILITY_CI -port 5566 -accel "$accel" -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -read-only -gpu swiftshader_indirect -memory 2048 -skin 1080x1920 -dpi-device 420 > "$RUNNER_TEMP/gc-ui-availability-evidence/emulator.log" 2>&1 &
+          # A compact logical phone viewport, with fewer pixels to rasterize in TCG.
+          config="$ANDROID_AVD_HOME/GC_UI_AVAILABILITY_CI.avd/config.ini"
+          test -f "$config"
+          python3 - "$config" <<'PYAVD'
+          import sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          values={"hw.lcd.width":"480","hw.lcd.height":"960","hw.lcd.density":"160","hw.cpu.ncore":"2"}
+          lines=[line for line in p.read_text().splitlines() if line.split("=",1)[0].strip() not in values]
+          p.write_text("\n".join(lines+[f"{k}={v}" for k,v in values.items()])+"\n")
+          PYAVD
+          "$emulator" -avd GC_UI_AVAILABILITY_CI -port 5566 -accel "$accel" -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -read-only -gpu swiftshader_indirect -memory 3072 -skin 480x960 > "$RUNNER_TEMP/gc-ui-availability-evidence/emulator.log" 2>&1 &
           emulator_pid=$!
           trap 'kill "$emulator_pid" 2>/dev/null || true' EXIT
           # Bounded boot, including the slower software-only path.
@@ -174,8 +186,10 @@ jobs:
           "$adb" -s "$serial" install "$apk_dir/app-debug.apk"
           "$adb" -s "$serial" shell input keyevent 82
           export GC_ADB_BIN="$adb"
+          echo "Testing existing counter fixture"
           node scripts/verify-android-emulator.mjs --serial "$serial"
           for variant in light-en dark-en-large light-ar-large dark-ar; do
+            echo "Testing availability fixture: $variant"
             node scripts/verify-android-emulator.mjs --serial "$serial" --availability "$variant"
             "$adb" -s "$serial" exec-out screencap -p > "$RUNNER_TEMP/gc-ui-availability-evidence/$variant.png"
             test -s "$RUNNER_TEMP/gc-ui-availability-evidence/$variant.png"

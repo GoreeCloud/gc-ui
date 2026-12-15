@@ -71,3 +71,13 @@ boot deadline instead of 480 seconds for hardware acceleration. No change to
 KVM access. Early emulator termination prints the diagnostic log.
 This is a proposed runtime qualification path until the hosted job and visual
 review actually pass, not evidence of a physical device or TalkBack.
+
+
+The disposable software-emulated job uses a compact 480 × 960 logical-pixel
+viewport at 160dpi, a 50-minute overall job limit and explicit 120-second ADB
+command limits (normal emulator smoke retains 25 seconds). It logs each
+software-mode command stage and rejects missing permission reports and stale
+or failed UIAutomator dumps. These changes address performance/diagnostics;
+they do not waive any native interaction, localized feedback or screenshot
+assertion. The earlier software-mode run booted and installed the verified
+APK but timed out before its counter smoke passed.
