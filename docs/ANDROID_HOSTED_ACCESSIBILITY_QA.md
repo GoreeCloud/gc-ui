@@ -49,3 +49,24 @@ A keyboard visibility observation is recorded separately; injected text
 does not qualify actual IME composition, keyboard action keys, or TalkBack.
 The probe retains two additional source-bound captures and narrow receipts.
 First hosted execution and visual inspection are required.
+
+## Observed RTL and text smoke
+
+Run 49565282135 succeeded on checkout a02b4ec55ada3c82480815592e15547133c0232c.
+The downloaded APK and all sixteen capture digests were verified. Inspection
+of the mirrored controls screenshot confirmed right-side leading rail,
+left-side inspector, reversed segments and slider direction. The text
+interaction capture shows the empty draft and local receipt after submission.
+Software keyboard visibility was reported. Actual translated strings, system
+locale behavior, complex IME composition and TalkBack remain unqualified.
+
+## Native menu and modal interaction probe
+
+The follow-up hosted probe exercises actual dropdown selection and dismissal,
+disabled menu/settings semantics, modal close without changing the receipt,
+modal confirmation with dismissal, and local command filtering followed by
+an explicit action. Three additional captures and menu-interaction-smoke.json
+are bound to the same APK/source. Distinct synthetic dropdown labels avoid
+ambiguity with the command list. First hosted execution and screenshot review
+are required; gestures, assistive technology and physical devices remain
+separate. No release decision is inferred from this probe.

@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const root=new URL('../',import.meta.url);
+const matrix=readFileSync(new URL('scripts/hosted-android-visual-matrix.py',root),'utf8');
+const lab=readFileSync(new URL('samples/android-compose-integration/app/src/main/java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt',root),'utf8');
+test('hosted menus exercise explicit actions and retain separate evidence',()=>{
+ assert.match(lab,/GoreeMenuAction\("inspect", "Inspect from menu"\)/);
+ assert.match(matrix,/action_node\(nodes, "Unavailable menu action", enabled=False\)/);
+ assert.match(matrix,/tap\("Inspect from menu", width, height\)/);
+ assert.match(matrix,/wait\("Local details inspected"\)/);
+ assert.match(matrix,/tap\("Close", width, height\)/);
+ assert.match(matrix,/tap\("Confirm local review", width, height\)/);
+ assert.match(matrix,/wait\("Local review confirmed"\)/);
+ assert.match(matrix,/focus_and_type\("Find a local command", "Reset"\)/);
+ assert.match(matrix,/tap\("Reset sample", width, height\)/);
+ assert.match(matrix,/wait\("No menu action yet"\)/);
+ assert.match(matrix,/"sheetGestureAcceptance": False/);
+ assert.match(matrix,/"stableReleaseReady": False/);
+ const r=spawnSync('python3',['-c','import ast,sys; ast.parse(open(sys.argv[1]).read())',new URL('scripts/hosted-android-visual-matrix.py',root).pathname]);
+ assert.equal(r.status,0,String(r.stderr));
+});
