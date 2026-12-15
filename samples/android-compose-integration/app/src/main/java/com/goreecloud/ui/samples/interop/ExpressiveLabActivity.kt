@@ -65,6 +65,9 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
     var dark by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
     var accent by remember { mutableStateOf(GoreeAccent.Lagoon) }
+    var customAccent by remember { mutableStateOf<Color?>(null) }
+    var colorDraft by remember { mutableStateOf(TextFieldValue("")) }
+    var colorEditorOpen by remember { mutableStateOf(false) }
     var section by remember { mutableStateOf("controls") }
     var selected by remember { mutableStateOf("day") }
     var level by remember { mutableFloatStateOf(0.5f) }
@@ -91,12 +94,23 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
             "reset" -> menuReceipt = "No menu action yet"
         }
     }
-    GoreeCloudExpressiveTheme(darkTheme = dark, accent = accent, reduceMotion = reduced) {
+    val labContent: @Composable () -> Unit = {
         val canvas = MaterialTheme.colorScheme.background.toArgb()
         LaunchedEffect(dark, canvas) { onAppearanceChanged(dark, canvas) }
         CompositionLocalProvider(LocalLayoutDirection provides
             if (mirrorLayout) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         Box(Modifier.fillMaxSize()) {
+        if (colorEditorOpen) {
+            val parsed = labParseHex(colorDraft.text)
+            GoreeExpressiveBottomSheet("Custom color", "Close color editor", { colorEditorOpen = false }) {
+                GoreeExpressiveTextInput(colorDraft, { colorDraft = it }, "Six-digit RGB color",
+                    supportingText = "Any hue; optional # prefix",
+                    errorText = if (colorDraft.text.isNotBlank() && parsed == null) "Enter six hexadecimal digits" else null)
+                GoreeExpressiveButton("Apply custom color", {
+                    if (parsed != null) { customAccent = parsed; colorEditorOpen = false }
+                }, enabled = parsed != null && colorDraft.composition == null)
+            }
+        }
         GoreeAdaptiveNavigation(
             destinations = listOf(
                 GoreeDestination("controls", "Controls") { LabGlyph("controls") },
@@ -111,8 +125,22 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                 Text("Lab configuration", style = MaterialTheme.typography.titleMedium)
                 GoreeExpressiveSwitch("Dark appearance", dark, { dark = it })
                 GoreeExpressiveSwitch("Reduce motion", reduced, { reduced = it })
-                Text("Accent: ${accent.name}", style = MaterialTheme.typography.titleMedium)
-                GoreeExpressiveButton("Next accent", { accent = GoreeAccent.entries[(accent.ordinal + 1) % GoreeAccent.entries.size] }, variant = GoreeButtonVariant.Tonal)
+                Text(customAccent?.let { "Selected color: " + labHex(it) } ?: "Legacy example: ${accent.name}",
+                    style = MaterialTheme.typography.titleMedium)
+                if (customAccent != null) {
+                    Text("Action color: " + labHex(MaterialTheme.colorScheme.primary),
+                        style = MaterialTheme.typography.labelMedium)
+                }
+                GoreeExpressiveButton("Choose custom color", {
+                    colorDraft = TextFieldValue("")
+                    colorEditorOpen = true
+                }, variant = GoreeButtonVariant.Tonal)
+                if (customAccent == null) {
+                    GoreeExpressiveButton("Next legacy example", { accent = GoreeAccent.entries[(accent.ordinal + 1) % GoreeAccent.entries.size] },
+                        variant = GoreeButtonVariant.Quiet)
+                } else {
+                    GoreeExpressiveButton("Restore legacy example", { customAccent = null }, variant = GoreeButtonVariant.Quiet)
+                }
                 GoreeExpressiveSwitch("Prefer bottom navigation", forceBottom, { forceBottom = it })
                 GoreeExpressiveSwitch("Mirror layout (RTL)", mirrorLayout, { mirrorLayout = it })
             }
@@ -230,7 +258,22 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
         }
         }
     }
+    val chosen = customAccent
+    if (chosen == null) {
+        GoreeCloudExpressiveTheme(darkTheme = dark, accent = accent, reduceMotion = reduced, content = labContent)
+    } else {
+        GoreeCloudExpressiveTheme(customAccent = chosen, darkTheme = dark, reduceMotion = reduced, content = labContent)
+    }
 }
+
+private fun labParseHex(value: String): Color? {
+    val digits = value.trim().removePrefix("#")
+    if (!Regex("[0-9a-fA-F]{6}").matches(digits)) return null
+    return Color(0xff000000L or digits.toLong(16))
+}
+
+private fun labHex(color: Color): String =
+    "#" + (color.toArgb() and 0xffffff).toString(16).padStart(6, '0').uppercase()
 
 // Decorative, purpose-matched fixture glyphs; the navigation labels provide names.
 @Composable
