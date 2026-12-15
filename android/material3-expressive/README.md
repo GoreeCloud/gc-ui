@@ -37,7 +37,12 @@ Changing the destination list requires selecting a valid ID before composition.
 - Rebuild generated Kotlin: node scripts/generate-compose-tokens.mjs --write
   (run from the repository root).
 - Check reproducibility: node scripts/generate-compose-tokens.mjs --check.
-- Accents: Iris, Lagoon, Ember, Moss; light and dark are supported.
+- Accents: Iris, Lagoon, Ember, Moss, and explicitly selectable Neutral;
+  light and dark are supported. Lagoon remains the compatibility default.
+- With wallpaper colors disabled, Material tertiary, inverse, error-container,
+  fixed and surface roles also resolve to canonical palettes. Fixed colors use
+  the light brand-container pair in both appearances; inverse colors use the
+  opposite appearance. No ungoverned vendor hue is used for these roles.
 - Wallpaper color is **opt-in** on Android 12+ and may override GC UI brand colors.
 - Consumer-supplied reduceMotion uses standard Material motion instead of Expressive;
   the consumer must additionally honor its Android user/system animation preferences.
