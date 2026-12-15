@@ -516,8 +516,8 @@ export async function verifyUiWeb({browser,base,directory,join}){
    filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===8);
    filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===1&&queue.querySelector(".semantic-queue").textContent.includes("browser"));
    filter("subject");const completeSubjects=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===0);
-   filter("inspected");const visualFindings=await wait(()=>queue.querySelectorAll(".semantic-finding").length===6);
-   filter("correction");const correctionQueue=await wait(()=>queue.querySelectorAll(".semantic-finding").length===2);
+   filter("inspected");const visualFindings=await wait(()=>queue.querySelectorAll(".semantic-finding").length===21);
+   filter("correction");const correctionQueue=await wait(()=>queue.querySelectorAll(".semantic-finding").length===4);
    filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===all);
    queue.open=false;
    const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');

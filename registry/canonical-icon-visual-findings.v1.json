@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+  "disposition": "preliminary-not-approval",
+  "sharedSources": {
+    "browser": "browser-mobile"
+  },
+  "products": {
+    "ai-chatroom": {
+      "assetPath": "products/ai-chatroom/app-icon.svg",
+      "assetSha256": "c8fad5ce480439fb8a31754b300d574597edbe7e88db241c363643687c00efaf",
+      "handling": "visual-acceptance-pending",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "correction-required",
+        "finding": "Conversation shapes are recognizable at larger sizes, but overlapping translucent outlines and tiny dots weaken the 16px mark. Differentiate from Messenger with a meaningful participant cue and flatter geometry.",
+        "independentRecognition": "pending"
+      }
+    },
+    "browser-mobile": {
+      "assetPath": "products/browser-mobile/app-icon.svg",
+      "assetSha256": "d99784423ac237a01b520153953842cbfecf1a838f2d2fcfaa9a0d2eff704769",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "scope-specific-ambiguity",
+        "finding": "Layered tab panels communicate tab navigation in context, but can resemble folders or cards at small sizes. Preserve founder-approved Prism Tabs v5; assess themed derivatives separately.",
+        "independentRecognition": "pending"
+      }
+    },
+    "contacts": {
+      "assetPath": "products/contacts/app-icon.svg",
+      "assetSha256": "b41cbaae13ec5139576961ca34bcd15b9793663ef82a573c6890febb30a22bd3",
+      "handling": "visual-acceptance-pending",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Person silhouette inside an address book remains clear; binding details recede at 16px. Preserve the central person cue.",
+        "independentRecognition": "pending"
+      }
+    },
+    "dialer": {
+      "assetPath": "products/dialer/app-icon.svg",
+      "assetSha256": "02d27c623b21075fac48fe1221d63f9e151809b1c3c48e1a314520488cd24f43",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Handset silhouette is direct and readable. The square source is an unmasked Android preview, not a launcher-mask defect. Retain approved geometry and Material Icons attribution.",
+        "independentRecognition": "pending"
+      }
+    },
+    "files": {
+      "assetPath": "products/files/app-icon.svg",
+      "assetSha256": "a3b78671721529317a844809027ff3a10bf4f31346b268e05102ba560a70fdaa",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Folder and protruding document communicate file management. Small interior lines disappear at 16px; retain approved Folio Fold geometry.",
+        "independentRecognition": "pending"
+      }
+    },
+    "gallery": {
+      "assetPath": "products/gallery/app-icon.svg",
+      "assetSha256": "06012fb81357df6bdaf44f30174b7b3cb64924304634798bc8446b3536d081d5",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "scope-specific-ambiguity",
+        "finding": "Stacked mosaic reads as a collection, but the four tiles can resemble an application grid without context. Preserve approved Mosaic Stack; compare with Photos and Launcher.",
+        "independentRecognition": "pending"
+      }
+    },
+    "keyboard": {
+      "assetPath": "products/keyboard/app-icon.svg",
+      "assetSha256": "68e0c930e0384f70c9a6985ccaefdae57e18be519b3a0b19e9f1ce050e386c11",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Key rows and long spacebar communicate a keyboard; small key openings narrow at 16px. Preserve approved packaged geometry.",
+        "independentRecognition": "pending"
+      }
+    },
+    "messenger": {
+      "assetPath": "products/messenger/app-icon.svg",
+      "assetSha256": "1fa6d183e65af4a51b944e466392731ad11cd023cf4c745f8ccb9b536373f196",
+      "handling": "canonical-source-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "correction-required",
+        "finding": "Message bubbles communicate messaging, but overlap and blue-violet palette are close to AI Chatroom. Separate the messaging and multi-participant silhouettes; review flat treatment.",
+        "independentRecognition": "pending"
+      }
+    },
+    "music": {
+      "assetPath": "products/music/app-icon.svg",
+      "assetSha256": "1bb8e7a79e50fd0fd9b22b203b6350a121cbedf26a42564a1a94e524bfe8460e",
+      "handling": "canonical-source-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Musical note inside a circular disc is recognizable; secondary rings and gradients reduce small-size clarity. Future flat candidate should retain the note.",
+        "independentRecognition": "pending"
+      }
+    },
+    "notes": {
+      "assetPath": "products/notes/app-icon.svg",
+      "assetSha256": "940fbe5c18c293ba166fb93c97a1b299d045bda3d97ea7fac75c16c55e9dd419",
+      "handling": "visual-acceptance-pending",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Written page and writing lines clearly represent a note, unlike earlier abstract studies. At 16px the bookmark and tiny marks merge; flatten and simplify while retaining the page.",
+        "independentRecognition": "pending"
+      }
+    },
+    "notify": {
+      "assetPath": "products/notify/app-icon.svg",
+      "assetSha256": "988c05e4b517754dee64548a2a1141be59919ac1519ac13861b8c7a1ee734f93",
+      "handling": "canonical-source-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Bell silhouette is direct; small notification dot and thin outline weaken at 16px. Preserve existing source while reviewing a flat optical variant.",
+        "independentRecognition": "pending"
+      }
+    },
+    "photos": {
+      "assetPath": "products/photos/app-icon.svg",
+      "assetSha256": "cedeb508dc4a68875bfd40d495ae38ef9869bf615c0b02d4e2b569b6473bb3fb",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Framed landscape with sun and mountains is identifiable and distinct from a camera. Preserve approved Photos artwork; compare against Gallery.",
+        "independentRecognition": "pending"
+      }
+    },
+    "search": {
+      "assetPath": "products/search/app-icon.svg",
+      "assetSha256": "98f3b651d20a7368f91ce8d3e1a0ef3b1c78cb5b48c83e14d49220abef2fd59e",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Magnifying glass retains a strong circular lens and handle at all inspected sizes. Preserve approved Focus Lens.",
+        "independentRecognition": "pending"
+      }
+    },
+    "system-manager": {
+      "assetPath": "products/system-manager/app-icon.svg",
+      "assetSha256": "3069fb4c7d7d70cf5e0c051a6ad295cf9de180af98290b8c72179e4a5f2e358c",
+      "handling": "approved-mark-preserve",
+      "inspection": {
+        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
+        "assessment": "recognizable-subject",
+        "finding": "Monitor with waveform and stand communicates system activity; waveform compresses at 16px. Preserve approved Pulse Frame.",
+        "independentRecognition": "pending"
+      }
+    }
+  }
+}
