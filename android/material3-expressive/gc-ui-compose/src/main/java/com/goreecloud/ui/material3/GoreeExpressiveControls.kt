@@ -5,6 +5,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -148,16 +149,19 @@ fun GoreeExpressiveSlider(
 ) {
     validateControlLabel(label)
     validateSlider(value, valueRange, steps)
+    val sliderState = remember(valueRange.start, valueRange.endInclusive, steps) {
+        SliderState(value, steps, valueRange)
+    }
+    // Mirror the controlled Material overload: host remains source of truth.
+    sliderState.value = value
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.labelLarge)
         Slider(
-            value = value,
+            state = sliderState,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .semantics { contentDescription = label },
             enabled = enabled,
-            valueRange = valueRange,
-            steps = steps,
             onValueChangeFinished = onValueChangeFinished
         )
     }

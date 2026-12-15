@@ -21,3 +21,9 @@ Avoid constraining parents below the required touch size. Keep feedback,
 confirmation and authorization in the consuming application; the components
 perform no networking or storage. Device rendering, focus, TalkBack,
 large-text and reduced-motion acceptance remain unverified.
+
+The slider uses the current Material SliderState overload. The state is retained
+for the same range and step count; the externally controlled value is reapplied
+on composition. Range/step changes create a new state. Callers still own the
+value and completion callback; actual gesture and keyboard behavior need
+runtime acceptance.
