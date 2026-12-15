@@ -113,3 +113,33 @@ The previous November runtime record remains historical evidence only.
   This requires a new hosted build and runtime screenshot audit.
 - Evidence is for the original APK only; no physical device, TalkBack,
   production consumer, iOS runtime or Stable release claim.
+
+## December 15, 2026 consolidation review
+
+The three commits from #253 and #254 were applied without conflicts to
+current main a8581576dd03e63dd13cca66e51d73291c128f5b in a separate review
+worktree, preserving both original branches and PRs. The native source,
+sample, emulator runner and interoperability workflow paths are identical
+to the previously verified 5ba0c861040d522ca54750bb63717ef8e8ea68c0 revision.
+Full local source suite: 390/390; targeted native source/mock tests: 13/13;
+offline package verification: 31 public specifiers, 51 files, SHA-512
+rechecked. No dependency, version or publication-lock changes.
+
+Prior exact-revision runtime receipt (not current-head build evidence):
+[hosted Android build 48860198113](https://github.com/GoreeCloud/gc-ui/actions/runs/48860198113),
+[artifact and appearance evidence](https://github.com/GoreeCloud/gc-ui/issues/8#issuecomment-7632467704).
+Original revised checkout e9687842554012ca2c20c79921771b9591e39fe4,
+APK SHA-256 ebf2aac795a3f0106f5c2945f69cb16ad215d5f9a121a61ac3cc3df92af6d3ba.
+Both API 36 emulator light/dark 0→3→0 runs passed, with eight real touch
+actions and two reset screenshots reviewed; system-bar contrast corrected
+and generic outer panel removed. Screenshot SHA-256 values independently
+rechecked on December 15:
+- light: 5aea342f212db51ca8503a8efbe2e6603b01b2601f6528caa3ce88514ec4636a
+- dark: 2b25b53b8032792b275b824ee5c34f7647ecc429b347ec7e78231f79f7654ffc
+
+The older #253 cross-engine run ended cancelled and is not a pass.
+Although the #254 stacked head passed seven checks, current-main
+integration requires fresh exact-head hosted qualification. No physical
+device, TalkBack, independent premium acceptance, consumer deployment,
+or Stable/Anchor designation is asserted. Keep the private 1.1.1
+maintenance/archive review separate.
