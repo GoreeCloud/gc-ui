@@ -10,6 +10,17 @@
 
 GoreeCloud UI combines ergonomic reach and content hierarchy, adaptable semantic color, and selectively translucent materials. This is a distinct GoreeCloud system and does not duplicate vendor APIs or graphics.
 
+## Official Android foundation
+
+Material 3 Expressive is mandatory for GoreeCloud Android interfaces (founder
+directive of November 20, reaffirmed December 15, 2026). Kotlin and Jetpack
+Compose are preferred for Android-only clients; approved alternative frameworks
+must implement supported equivalents. GoreeCloud remains the sole authority for
+identity, tokens, premium non-card-first layout, navigation and accessibility.
+See the [mandatory Android integration and acceptance contract](ANDROID_MATERIAL3_EXPRESSIVE.md).
+This platform standard does not replace GoreeCloud's desktop or web design language
+and does not certify any implementation or release.
+
 ## Three material layers
 
 | Material | Layer | Role |

@@ -205,6 +205,7 @@
   "androidDesignFoundation": {
     "requirement": "material-3-expressive",
     "mandateStatus": "founder-directed-2026-11-20",
+    "reaffirmedOn": "2026-12-15",
     "governingDesignAuthority": "GoreeCloud UI",
     "reference": "docs/ANDROID_MATERIAL3_EXPRESSIVE.md",
     "canonicalTokens": "tokens/gc.tokens.json",
@@ -230,7 +231,11 @@
       "floating-inset-navigation",
       "adaptive-large-screens",
       "talkback-and-contrast",
-      "explicit-dynamic-color-opt-in"
+      "explicit-dynamic-color-opt-in",
+      "distinct-app-identity",
+      "content-first-no-generic-card-grids",
+      "android-48dp-touch-targets",
+      "per-consumer-device-acceptance"
     ],
     "partialConsumerEvidence": {
       "asOf": "2026-11-25",
