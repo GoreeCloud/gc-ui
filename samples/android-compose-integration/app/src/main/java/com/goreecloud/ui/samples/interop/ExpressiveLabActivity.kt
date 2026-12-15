@@ -13,6 +13,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.toArgb
@@ -54,6 +56,7 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
     var menuReceipt by remember { mutableStateOf("No menu action yet") }
     var forceBottom by remember { mutableStateOf(false) }
     var settingsExpanded by remember { mutableStateOf(false) }
+    var mirrorLayout by remember { mutableStateOf(false) }
     val actions = listOf(
         GoreeMenuAction("inspect", "Inspect sample", "View local details"),
         GoreeMenuAction("reset", "Reset sample", "Clear the local action receipt"),
@@ -68,6 +71,8 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
     GoreeCloudExpressiveTheme(darkTheme = dark, accent = accent, reduceMotion = reduced) {
         val canvas = MaterialTheme.colorScheme.background.toArgb()
         LaunchedEffect(dark, canvas) { onAppearanceChanged(dark, canvas) }
+        CompositionLocalProvider(LocalLayoutDirection provides
+            if (mirrorLayout) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         GoreeAdaptiveNavigation(
             destinations = listOf(
                 GoreeDestination("controls", "Controls") { LabGlyph("controls") },
@@ -85,6 +90,7 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                 Text("Accent: ${accent.name}", style = MaterialTheme.typography.titleMedium)
                 GoreeExpressiveButton("Next accent", { accent = GoreeAccent.entries[(accent.ordinal + 1) % GoreeAccent.entries.size] }, variant = GoreeButtonVariant.Tonal)
                 GoreeExpressiveSwitch("Prefer bottom navigation", forceBottom, { forceBottom = it })
+                GoreeExpressiveSwitch("Mirror layout (RTL)", mirrorLayout, { mirrorLayout = it })
             }
             val workspace: @Composable () -> Unit = {
                 if (section == "controls") {
@@ -184,6 +190,7 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                     }
                 }
             }
+        }
         }
     }
 }

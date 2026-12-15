@@ -26,3 +26,26 @@ It rejects missing/ambiguous labels and unrelated or non-action ancestors.
 A minimal synthetic node diagnostic is retained even on failure; this
 allows the next run to distinguish a test assumption from a native defect.
 The initial failure is not waived or accepted.
+
+## Observed initial accessibility smoke
+
+Run 49561489751 succeeded on checkout 16ee4890aabfb074dfa5bb42682695d2ab7fe09f.
+Downloaded APK and 14 screenshot digests matched. The exposed count target
+measured 166 × 48 dp at baseline and 226 × 48 dp at 150% font scale;
+the reduced-motion switch row measured 1248 × 48 dp. Native counter
+0→1→0 and disabled semantics passed. Both large-text captures were inspected.
+The full-width compact fallback remains visually spacious; it is not a
+complete large-text acceptance decision.
+
+## RTL layout and text interaction probe
+
+The synthetic lab adds a Compose-only layout-direction toggle, defaults to
+LTR for the baseline, and tests that the rail and inspector mirror and
+restore. This is not a system locale or translated-content test. It also
+focuses the native search and composer fields, enters fixed ASCII fixture
+text via the hosted input command, verifies that typing alone does not
+submit, and exercises explicit search, clear, submit and draft reset.
+A keyboard visibility observation is recorded separately; injected text
+does not qualify actual IME composition, keyboard action keys, or TalkBack.
+The probe retains two additional source-bound captures and narrow receipts.
+First hosted execution and visual inspection are required.

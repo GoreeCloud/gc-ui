@@ -197,6 +197,83 @@ def main():
             "visualAcceptance": False, "stableReleaseReady": False
         }, indent=2) + "\n")
         print("PASS: large-text disclosure, labeled toggle, disabled state and local count smoke; TalkBack review pending")
+        # Independently exercise the Compose direction override and synthetic text entry.
+        call("shell", "settings", "put", "system", "font_scale", "1.0")
+        time.sleep(2)
+        assert float(call("shell", "settings", "get", "system", "font_scale").strip()) == 1.0
+        wait("GoreeCloud Android Lab")
+        if not find(snapshot(), "Action controls"):
+            tap("Controls", width, height)
+        def center_x(label):
+            nodes = wait(label)
+            matches = find(nodes, label)
+            assert len(matches) == 1, "Ambiguous layout probe"
+            bounds = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", matches[0].get("bounds", ""))
+            assert bounds
+            x1, _, x2, _ = map(int, bounds.groups())
+            return (x1+x2)/2
+        assert center_x("Controls") < width/2, "Expected initial leading rail"
+        tap("Mirror layout (RTL)", width, height)
+        assert action_node(wait("Mirror layout (RTL)"), "Mirror layout (RTL)", checkable=True).get("checked") == "true"
+        assert center_x("Controls") > width/2, "Expected mirrored rail"
+        assert center_x("Lab configuration") < width/2, "Expected mirrored inspector"
+        rtl_capture = capture_accessibility("gc-ui-android-rtl-layout.png")
+        tap("Mirror layout (RTL)", width, height)
+        assert action_node(wait("Mirror layout (RTL)"), "Mirror layout (RTL)", checkable=True).get("checked") == "false"
+        assert center_x("Controls") < width/2
+        tap("Text", width, height)
+        wait("Text controls")
+
+        def focus_and_type(label, value):
+            tap(label, width, height)
+            nodes = snapshot()
+            focused = [n for n in nodes if n.get("package") == PACKAGE
+                       and n.get("class") == "android.widget.EditText"
+                       and n.get("focused") == "true"]
+            assert len(focused) == 1, "Expected one focused synthetic text field"
+            foreground()
+            call("shell", "input", "text", value)
+            wait(value)
+
+        def dismiss_keyboard_if_visible():
+            # Only dismiss a reported active IME, never navigate out of the lab.
+            state = call("shell", "dumpsys", "input_method").decode()
+            visible = bool(re.search(r"\bmInputShown=true\b", state))
+            if visible:
+                foreground()
+                call("shell", "input", "keyevent", "KEYCODE_BACK")
+                time.sleep(0.8)
+                foreground()
+            return visible
+
+        focus_and_type("Search sample", "LocalProbe")
+        keyboard_observed = dismiss_keyboard_if_visible()
+        wait("No local action yet")
+        tap("Search", width, height)
+        wait("Local search: LocalProbe")
+        tap("Clear", width, height)
+        wait("Search sample")
+        focus_and_type("Synthetic draft", "DraftProbe")
+        keyboard_observed = dismiss_keyboard_if_visible() or keyboard_observed
+        wait("10 / 120")
+        wait("Local search: LocalProbe")
+        tap("Submit locally", width, height)
+        wait("Local draft submitted: 10")
+        wait("0 / 120")
+        text_capture = capture_accessibility("gc-ui-android-text-interaction.png")
+        (out / "rtl-text-smoke.json").write_text(json.dumps({
+            "sourceSha": source, "apkSha256": expected,
+            "composeRtlRailMirrored": True, "composeRtlInspectorMirrored": True,
+            "ltrRestored": True, "syntheticTextEntry": True,
+            "explicitSearchAndClear": True, "explicitComposerSubmitAndReset": True,
+            "softwareKeyboardReportedVisible": keyboard_observed,
+            "captures": [rtl_capture, text_capture],
+            "localeAcceptance": False, "imeCompositionAcceptance": False,
+            "talkBackAcceptance": False, "physicalDeviceAcceptance": False,
+            "visualAcceptance": False, "stableReleaseReady": False
+        }, indent=2) + "\n")
+        print("PASS: mirrored Compose layout and explicit synthetic text actions; locale/IME/TalkBack review pending")
+
 
     finally:
         call("shell", "rm", "-f", remote)

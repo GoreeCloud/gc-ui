@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const root=new URL('../',import.meta.url);
+const matrix=readFileSync(new URL('scripts/hosted-android-visual-matrix.py',root),'utf8');
+const lab=readFileSync(new URL('samples/android-compose-integration/app/src/main/java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt',root),'utf8');
+test('RTL and text smoke exercises mirrored layout and restores LTR without claiming locale acceptance',()=>{
+ assert.match(lab,/CompositionLocalProvider\(LocalLayoutDirection provides/);
+ assert.match(lab,/if \(mirrorLayout\) LayoutDirection.Rtl else LayoutDirection.Ltr/);
+ assert.match(matrix,/center_x\("Controls"\) > width\/2/);
+ assert.match(matrix,/center_x\("Lab configuration"\) < width\/2/);
+ assert.match(matrix,/center_x\("Controls"\) < width\/2/);
+ assert.match(matrix,/"localeAcceptance": False/);
+ assert.match(matrix,/focus_and_type\("Search sample", "LocalProbe"\)/);
+ assert.match(matrix,/wait\("Local search: LocalProbe"\)/);
+ assert.match(matrix,/wait\("Local draft submitted: 10"\)/);
+ assert.match(matrix,/"imeCompositionAcceptance": False/);
+ assert.match(matrix,/"stableReleaseReady": False/);
+ const r=spawnSync('python3',['-c','import ast,sys; ast.parse(open(sys.argv[1]).read())',new URL('scripts/hosted-android-visual-matrix.py',root).pathname]);
+ assert.equal(r.status,0,String(r.stderr));
+});
