@@ -489,7 +489,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
   await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
   const correctionStudies=await browser.evaluate(`(async()=>{
-   const r=document.querySelector(".identity-corrections"),proof=r.querySelector(".correction-proofs"),btn=t=>[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent===t);
+   const r=document.querySelector(".identity-corrections");r.open=true;const proof=r.querySelector(".correction-proofs"),btn=t=>[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const decoded=()=>[...proof.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0);
    const loaded=await wait(decoded),count=proof.querySelectorAll(".correction-row").length===3;
@@ -539,9 +539,11 @@ export async function verifyUiWeb({browser,base,directory,join}){
    toggle.click();const masterOnly=await wait(()=>countMicro()===0&&decoded());
    toggle.click();const restored=await wait(()=>countMicro()===4&&decoded());
    const queue=r.querySelector(".semantic-inventory");queue.open=true;
-   const all=queue.querySelectorAll(".semantic-queue>div").length;
+   const currentScope=queue.querySelectorAll(".semantic-queue>div").length===8;
    const qs=queue.querySelector("select");
    const filter=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(qs,v);qs.dispatchEvent(new Event("change",{bubbles:true}));};
+   filter("held");const heldScope=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===13);
+   filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===21);const all=queue.querySelectorAll(".semantic-queue>div").length;
    filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===8);
    filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===1&&queue.querySelector(".semantic-queue").textContent.includes("browser"));
    filter("subject");const completeSubjects=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===0);
@@ -550,7 +552,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
    filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===all);
    queue.open=false;
    const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');
-   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,sourceQueue,missingQueue,completeSubjects,visualFindings,correctionQueue,inventory:all===21,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
+   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,currentScope,heldScope,sourceQueue,missingQueue,completeSubjects,visualFindings,correctionQueue,inventory:all===21,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(semantics))assert.equal(value,true,"semantic icons "+key);
   await browser.evaluate('document.querySelector(".semantic-references").scrollIntoView({block:"start"})');
