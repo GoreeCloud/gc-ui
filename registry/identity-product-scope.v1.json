@@ -84,7 +84,7 @@
     "system-manager": {
       "state": "monorepo-backed",
       "repository": "linux-apps",
-      "evidence": "Current linux-apps README lists apps/system-manager: read-only Rust telemetry/CLI; desktop UI planned."
+      "evidence": "Current linux-apps/apps/system-manager/README.md identifies a native Qt Quick and Rust development preview; no stable release."
     },
     "tv-launcher": {
       "state": "unverified",

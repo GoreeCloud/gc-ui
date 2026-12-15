@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {rosterRows,suiteRows,filterRoster} from '../src/ecosystem-roster.mjs';
+import {rosterRows,suiteRows,filterRoster,lifecycleSummary} from '../src/ecosystem-roster.mjs';
 test('source roster distinguishes repository, monorepo, development and stale catalog evidence',()=>{
  const rows=rosterRows(),suite=suiteRows();
  assert.equal(new Set(rows.map(x=>x.id)).size,rows.length);
@@ -12,4 +12,17 @@ test('source roster distinguishes repository, monorepo, development and stale ca
  assert.equal(filterRoster(rows,'application','memos')[0].id,'memos');
  assert.equal(filterRoster(rows,'platform','memos').length,0);
  assert.ok(rows.filter(x=>x.evidence).every(x=>/^[a-f0-9]{40}$/.test(x.evidence.blobSha)));
+});
+
+test('application maturity and review recommendations remain separate from authorization',()=>{
+ const rows=rosterRows(),apps=rows.filter(x=>x.kind==='application');
+ assert.equal(apps.length,26);
+ assert.deepEqual(lifecycleSummary(),{'development-only':8,'planning-only':9,'development-preview':6,'unverified':2,'release-record':1});
+ assert.equal(filterRoster(rows,'application','','review-now').length,7);
+ assert.equal(filterRoster(rows,'application','','defer-client').length,17);
+ assert.equal(filterRoster(rows,'application','','hold').length,2);
+ assert.ok(apps.every(x=>x.subject&&x.evidence&&x.identityScope==='review-needed'));
+ assert.equal(apps.find(x=>x.id==='keyboard').reviewPriority,'hold');
+ assert.equal(apps.find(x=>x.id==='system-manager').maturity,'development-preview');
+ assert.equal(apps.find(x=>x.id==='launcher').releaseEvidence.tag_name,'v0.20.3');
 });
