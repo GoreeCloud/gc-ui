@@ -40,3 +40,19 @@ test('client identity evidence separates preserved masters, pending approval and
   assert.equal(r.identityScope,'review-needed');
  }
 });
+
+
+test('excluded product source evidence is not retained in either registry',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const roster=JSON.parse(await readFile(new URL('../../../registry/ecosystem-source-roster.v1.json',import.meta.url),'utf8'));
+ const clients=JSON.parse(await readFile(new URL('../../../registry/current-client-identity-evidence.v1.json',import.meta.url),'utf8'));
+ const excluded=Object.keys(roster.scopeOverrides??{});
+ assert.ok(excluded.length>0);
+ for(const id of excluded){
+  assert.deepEqual(Object.keys(roster.scopeOverrides[id]).sort(),['authority','status']);
+  assert.equal(roster.repositories.some(r=>r.id===id),false);
+  assert.equal(clients.records.some(r=>r.id===id),false);
+ }
+ assert.equal(roster.historicalRecords,undefined);
+ assert.equal(clients.historicalRecords,undefined);
+});

@@ -73,3 +73,5 @@
 .ecosystem-lifecycle-summary{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 0;margin-bottom:12px;border-block:1px solid var(--gc-outline-soft);font-size:12px}.ecosystem-lifecycle-summary strong{font-variant-numeric:tabular-nums;margin-inline-end:3px}.ecosystem-roster-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){.ecosystem-roster-controls{grid-template-columns:1fr}.ecosystem-lifecycle-summary{gap:8px 12px}}
 .client-identity-finding{border-inline-start:2px solid var(--gc-outline-soft);padding-inline-start:8px;line-height:1.5}
+.current-client-studies{border-block:1px solid var(--gc-outline-soft);padding:12px 0;margin:12px 0}.current-client-studies h3{font-size:15px;margin:4px 0}.current-client-studies>p{font-size:12px}.client-proof-options{display:flex;align-items:center;justify-content:space-between;gap:8px}.client-proof-options .action{flex:none}
+@media(max-width:700px){.client-proof-options{flex-wrap:wrap}}
