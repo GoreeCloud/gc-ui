@@ -500,11 +500,13 @@ export async function verifyUiWeb({browser,base,directory,join}){
    detail.open=false;change(select,"application");await wait(()=>list.querySelectorAll(":scope > div").length===26);
    const priority=r.querySelector('select[aria-label="Identity review scope"]');
    change(priority,"review-now");const review=await wait(()=>list.querySelectorAll(":scope > div").length===7);
+   change(priority,"client-gap");const gaps=await wait(()=>list.querySelectorAll(".client-identity-finding").length===2);
+   change(priority,"approved-preserve");const preserved=await wait(()=>list.querySelectorAll(".client-identity-finding").length===3&&list.textContent.includes("Pulse Frame"));
    change(priority,"defer-client");const deferred=await wait(()=>list.querySelectorAll(":scope > div").length===17);
    change(priority,"hold");const held=await wait(()=>list.querySelectorAll(":scope > div").length===2);
    change(priority,"all");await wait(()=>list.querySelectorAll(":scope > div").length===26);
    const archived=!document.querySelector(".collection-legacy").open&&!document.querySelector(".identity-corrections").open;
-   return {initial,matched,excluded,all,suite,review,deferred,held,archived,fit:document.documentElement.scrollWidth<=innerWidth};
+   return {initial,matched,excluded,all,suite,review,gaps,preserved,deferred,held,archived,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(roster))assert.equal(value,true,"ecosystem roster "+key);
   await browser.evaluate('document.querySelector(".ecosystem-roster").scrollIntoView({block:"start"})');

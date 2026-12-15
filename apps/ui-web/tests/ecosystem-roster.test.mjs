@@ -26,3 +26,17 @@ test('application maturity and review recommendations remain separate from autho
  assert.equal(apps.find(x=>x.id==='system-manager').maturity,'development-preview');
  assert.equal(apps.find(x=>x.id==='launcher').releaseEvidence.tag_name,'v0.20.3');
 });
+
+test('client identity evidence separates preserved masters, pending approval and actual packaging gaps',()=>{
+ const rows=rosterRows();
+ assert.equal(filterRoster(rows,'application','','approved-preserve').length,3);
+ assert.equal(filterRoster(rows,'application','','visual-review-pending').length,2);
+ assert.deepEqual(filterRoster(rows,'application','','client-gap').map(r=>r.id).sort(),['gif','memos']);
+ assert.equal(rows.find(r=>r.id==='contacts').clientIdentity.sourceComparison,'exact-match');
+ assert.equal(rows.find(r=>r.id==='github-access').clientIdentity.sourceComparison,'exact-match');
+ for(const r of rows.filter(r=>r.clientIdentity)){
+  assert.match(r.clientIdentity.client.revision,/^[a-f0-9]{40}$/);
+  assert.match(r.clientIdentity.client.sha256,/^[a-f0-9]{64}$/);
+  assert.equal(r.identityScope,'review-needed');
+ }
+});
