@@ -35,3 +35,16 @@ test('visual quality is evidence-based and not averaged across failed dimensions
   assert.match(read(policy.document), /Non-compensatory visual acceptance/);
   assert.ok(read(policy.sourcePreflight).includes('not-reviewed'));
 });
+
+test('application icon recognition is mandatory and purpose cannot be waived',()=>{
+ const policy=JSON.parse(read('registry/flat-identity.v1.json'));
+ const semantics=JSON.parse(read(policy.applicationIconSemantics));
+ const review=JSON.parse(read(policy.reviewRegistry));
+ assert.equal(policy.applicationIconRecognitionRequired,true);
+ assert.equal(semantics.recognitionRequired,true);
+ assert.equal(semantics.purposeMayBeNotApplicable,false);
+ assert.equal(semantics.abstractOnlyMarksAllowed,false);
+ assert.deepEqual(review.requiredApplicableDimensions,['purpose']);
+ for(const id of ['notes','tasks','messenger','ai-chatroom'])assert.ok(semantics.motifs[id]);
+ assert.match(read(semantics.document),/non-waivable/);
+});
