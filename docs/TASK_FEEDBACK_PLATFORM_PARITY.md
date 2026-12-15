@@ -10,7 +10,7 @@ and the truth of state. No adapter executes the task or delivers OS notices.
 
 | Target | Count domain | Unknown duration | Cancellation |
 | --- | --- | --- | --- |
-| Web direct feedback preview | finite JS numbers (including fractional work) | native indeterminate progress | separate async feedback state |
+| Web direct feedback preview | finite JS numbers (including fractional work) | active-only indeterminate; static option and reduced-motion CSS | task phase and separate async feedback state |
 | Flutter | Dart int | animated only while working and motion permitted | task phase |
 | Kotlin Compose | Long | opt-in active motion; static by default | task phase |
 | Qt Quick | JS safe integer | static status | task phase |
@@ -18,11 +18,13 @@ and the truth of state. No adapter executes the task or delivers OS notices.
 
 Do not silently coerce counts between runtimes; interoperable count-based
 fixtures should use signed 32-bit nonnegative values with positive totals.
-Web is not an exact six-phase native contract: its task helper has five
-phases and does not condition indeterminate display on active work.
-The separate cancellation and loading primitives are available. Treat
-unification as a future compatibility-reviewed increment, not a claim
-that existing APIs behave identically. Explicitly test invalid ranges and
+The web preview now accepts the same six phase names, with active-only
+unknown-duration progress, optional literal localized status and a static
+motion option. Reduced-motion CSS hides the native indeterminate track
+without hiding the status, including when the preference changes. This
+intentionally corrects the old inactive-unmeasured rendering behavior;
+measured progress and default active progress are preserved. Numeric
+domains, recovery ownership and motion policies still differ. Explicitly test invalid ranges and
 unconfirmed/unfinished completion on each target before consumer adoption.
 
 Evidence: web #251; Flutter #252; shared Compose and Android #309;
