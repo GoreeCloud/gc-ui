@@ -10,3 +10,9 @@ test('menus and settings use current Material APIs while preserving disabled sta
   assert.match(source,/clickable\(enabled = action.enabled/);
   assert.match(source,/clickable\(enabled = enabled/);
 });
+
+test('command and settings rows stay flat even when disabled',()=>{
+  assert.equal((source.match(/containerColor = Color\.Transparent/g)||[]).length,2);
+  assert.equal((source.match(/disabledContainerColor = Color\.Transparent/g)||[]).length,2);
+  assert.match(source,/if \(index < visible.lastIndex\) HorizontalDivider/);
+});

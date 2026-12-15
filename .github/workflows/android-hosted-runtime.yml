@@ -9,6 +9,8 @@ on:
       - "scripts/hosted_android_accessibility.py"
       - "tests/android-hosted-accessibility.test.js"
       - "tests/android-hosted-runtime.test.js"
+      - "samples/android-compose-integration/app/src/main/**"
+      - "android/material3-expressive/gc-ui-compose/src/main/**"
 permissions:
   contents: read
 jobs:

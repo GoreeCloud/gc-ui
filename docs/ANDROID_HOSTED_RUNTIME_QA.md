@@ -53,3 +53,22 @@ These are viewport simulations, not distinct physical devices. Navigation
 and accent metadata describe the configured fixture; actual visual review,
 scrolling, contrast, assistive technology and physical-device acceptance
 remain separate. The expanded run is unverified until it passes hosted CI.
+
+## Twelve-case screenshot audit — 15 December 2026
+
+Hosted run 49557073683 passed on checkout
+791856c123bfd5899ee3b2d4d85ead85521caaaf. All 12 PNGs and the debug APK
+passed independent downloaded-artifact digest verification. Inspection of
+all twelve rendered views confirmed correct section and appearance labels,
+compact bottom navigation on phone and the bounded inspector on tablet.
+The corrected slider starts at its 50% step. Three visual defects remain:
+dark status icons on the dark canvas, excessive vertical header space on
+phone, and individual filled rounded command/disabled settings rows.
+The next source revision coordinates system bars with the explicit lab
+appearance, puts compact actions on a shared row when width and font scale
+permit, and makes command and settings containers transparent including
+disabled state. This does not establish the corrected runtime appearance;
+repeat the full baseline and inspect all captures. The emulator taskbar and
+system navigation area are OS-controlled; do not claim their appearance is
+fully governed by the application. TalkBack, input, scroll and physical
+device acceptance are not complete.
