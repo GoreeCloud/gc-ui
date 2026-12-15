@@ -106,8 +106,41 @@ export function initSortableTable(table,{locale, onSort}={}) {
     else reset();
     return count;
   };
+  // Reveal only the focused sort control inside its own horizontal viewport.
+  // Native Tab focus can leave the trailing button partly clipped in both
+  // LTR and RTL. Never scroll the document or change focus/selection.
+  const view=table.ownerDocument?.defaultView;
+  const wrap=table.closest?.(".gc-table-wrap");
+  let focusFrame=null;
+  const revealFocused=()=>{
+    if(disposed||!wrap||wrap.scrollWidth<=wrap.clientWidth) return;
+    const button=table.ownerDocument?.activeElement;
+    const column=columns.find(c=>c.button===button);
+    if(!column)return;
+    const outer=wrap.getBoundingClientRect(),target=button.getBoundingClientRect();
+    const left=outer.left+wrap.clientLeft,right=left+wrap.clientWidth;
+    if(target.width>wrap.clientWidth||!Number.isFinite(target.left+target.right+left+right))return;
+    // Include the cell padding and all values in this column whenever the
+    // column fits. A wider column falls back to the focused button.
+    const cell=column.header.getBoundingClientRect?.();
+    const bounds=cell&&cell.width<=wrap.clientWidth?cell:target;
+    const delta=bounds.left<left?bounds.left-left:bounds.right>right?bounds.right-right:0;
+    if(delta)wrap.scrollBy({left:delta,top:0,behavior:"instant"});
+  };
+  const scheduleReveal=()=>{
+    if(disposed||!wrap)return;
+    revealFocused();
+    // Native focus scrolling and post-sort layout may settle after the event.
+    if(focusFrame===null&&typeof view?.requestAnimationFrame==="function"){
+      focusFrame=view.requestAnimationFrame(()=>{focusFrame=null;revealFocused();});
+    }
+  };
   const callbacks=columns.map(({button,index})=>{
-    const handler=()=>sortBy(index,selected===index&&direction==="ascending"?"descending":"ascending");
+    const handler=()=>{
+      sortBy(index,selected===index&&direction==="ascending"?"descending":"ascending");
+      scheduleReveal();
+    };
+    button.addEventListener("focus",scheduleReveal);
     button.addEventListener("click",handler);
     return handler;
   });
@@ -117,7 +150,12 @@ export function initSortableTable(table,{locale, onSort}={}) {
     dispose(){
       if (disposed) return;
       disposed=true;
-      columns.forEach((column,i)=>column.button.removeEventListener("click",callbacks[i]));
+      if(focusFrame!==null)view?.cancelAnimationFrame?.(focusFrame);
+      focusFrame=null;
+      columns.forEach((column,i)=>{
+        column.button.removeEventListener("click",callbacks[i]);
+        column.button.removeEventListener("focus",scheduleReveal);
+      });
     }
   });
 }

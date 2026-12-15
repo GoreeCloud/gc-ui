@@ -101,3 +101,25 @@ Node 24 source suite 355/355 (one new source regression). Existing smoke materia
 Predecessor 64db2fdfbf1f0c05e1b2c9aa0a10762f609eb29e passed all six hosted checks, and all four development PRs were green at preflight. OpenCloud craftsmanship standard read and digest-verified. In isolated umask-022 worktree, introduced Studio-only narrow reading-measure container queries (10rem) for Signal Constellation and the connected material specimen. Counts reflow as continuous label/value rows in DOM order, with narrower Lens/filter padding and timeline gutter (32 -> 16px), matching marker offset. Material panel padding yields additional reading width. No type size, record text, public runtime, asset or dependency changes. Existing semantic status and forced-color handling retained. An initial automatic hyphenation experiment increased the measured split-word count despite reducing height; rejected in favor of manual hyphenation with emergency wrapping.
 
 Node 24 source suite 356/356; added source contract and hosted smoke assertions for enlarged count order, label/value containment, unchanged values and disjoint geometry. Final local Chromium 159.0.8154.6 four configurations, Firefox 159.0 three, WebKit 27.2 three: 20/20 before/after executions passed. Filter selection and native Home recovery retained in all ten corrected configurations; no horizontal page overflow or page errors. Measured eight type roles and 110 whitespace-delimited words within selected Signal/material text nodes, exact before/after computed font sizes and word counts unchanged. Count split via range rects is a diagnostic, not a general typography/accessibility score. At 320px RTL 400% CSS-root scale, split-word count 25 -> 23 in all three engines. Chromium Signal height 14123 -> 13307px; material 5563 -> 5037px; timeline 3995 -> 3822px. Forced-colors 390px 400% root Chromium split count 10 -> 8, board 11614 -> 11300px, material 4433 -> 4177px. Normal 390px and 200% root RTL measurements unchanged. Final 60 actual element captures inspected in contact sheets, long elements cropped to first 1000px; fixed dock and occasional skip-link can appear over scrolled content in captures. Not all long words can fit at extreme sizes, and large vertical scroll and navigation density remain significant review concerns. CSS root-font stress is not actual browser zoom. Full successor hosted CI, independent human/device/AT and legal acceptance remain outstanding. Offline package check and predecessor digest comparison after commit. All eight formal gates open, prior evidence remains tied to prior source. Plane invalid_id/write disabled; OpenCloud write sync outstanding. No Stable promotion, protected main change or deployment.
+
+### December 15 — sortable table keyboard focus correction
+
+Separate stacked maintenance fix based on a7dd342 preserves its existing
+evidence. The prior keyboard receipt in issue #202 measured approximately
+12.3 CSS px of the focused trailing sort control outside its horizontal
+viewport in Firefox and WebKit. The native sortable controller now reveals
+the focused header and entire fitting column within .gc-table-wrap, with
+a button-only fallback for oversized columns. It rechecks after native focus
+and sort layout settle, cancels pending frames on disposal, and does not
+change the route, selection, sort ordering, public types or document scroll.
+The first visual review exposed date values still clipping despite button
+containment; whole-column containment corrected that. Added two unit cases,
+six real Tab/Shift+Tab and ascending/descending Enter cases, and six additional
+mandatory cross-engine screenshots bound to the runtime case inventory.
+Both pinned local engines passed all eight existing scenarios and six new
+cases at 320/390px, dark and synthetic RTL/200% text. All six revised table
+frames inspected; normal-size dates and focused outlines are fully visible.
+At enlarged RTL text, dates and header words still wrap and adjacent columns
+need horizontal scrolling. No whole-product fidelity, native or human AT
+approval; no Stable publication. Exact merged-source qualification remains
+required before promotion.
