@@ -118,3 +118,21 @@ clearance improved to 16px. No new dependencies or lockfile changes.
 Dark appearance, independent premium/rounded-theme approval, installed
 desktop, actual OS accessibility service, consumer deployment and Stable
 designation remain outstanding.
+
+
+### Rounded native style qualification
+
+Use the existing Slint Material compile-time widget style
+(`SLINT_STYLE=material` when building the Slint consumer) for the rounded
+task-recovery preview. The platform Button retains its native accessible
+action, focus and input handling. The primary palette role gives an
+accent-filled recovery button, and the thin foreground progress outline
+retains track visibility even in the default dark theme.
+The default style remains supported by the source tests but its square
+button is not accepted as GoreeCloud premium geometry.
+The CI workflow tests both the default and Material styles. Synthetic
+captures cover light/dark and English LTR/enlarged Arabic RTL. Resolve
+native style bindings and advance the test clock before capturing a
+settled appearance; intermediate color-transition screenshots are not
+contrast approval. Installed desktop and independent per-product
+premium/AT acceptance remain outstanding.

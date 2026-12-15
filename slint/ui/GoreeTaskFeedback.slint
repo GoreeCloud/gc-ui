@@ -58,7 +58,7 @@ export component GoreeTaskFeedback inherits VerticalLayout {
         height: root.high-contrast ? 10px : 6px;
         horizontal-stretch: 1;
         border-width: 1px;
-        border-color: root.high-contrast ? Palette.foreground : Palette.border;
+        border-color: Palette.foreground;
         border-radius: self.height / 2;
         background: Palette.background;
         accessible-role: progress-indicator;
@@ -78,6 +78,7 @@ export component GoreeTaskFeedback inherits VerticalLayout {
         alignment: root.rtl ? end : start;
         Button {
             text: root.action-label;
+            primary: true;
             min-width: 44px;
             min-height: 44px;
             accessible-label: root.action-label;

@@ -30,3 +30,9 @@ jobs:
           CARGO_BUILD_JOBS: "2"
           SLINT_EMIT_DEBUG_INFO: "1"
         run: cargo +1.99.1 test --locked --manifest-path slint/Cargo.toml
+      - name: Verify rounded Material native widgets and both appearances
+        env:
+          CARGO_BUILD_JOBS: "2"
+          SLINT_EMIT_DEBUG_INFO: "1"
+          SLINT_STYLE: material
+        run: cargo +1.99.1 test --locked --manifest-path slint/Cargo.toml

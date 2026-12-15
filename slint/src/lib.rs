@@ -228,10 +228,13 @@ mod feedback_tests {
     slint::slint! {
         #[edition = "1.19"]
         import { GoreeTaskFeedback, GoreeTaskState } from "../ui/GoreeTaskFeedback.slint";
+        import { Palette } from "std-widgets.slint";
         export { GoreeTaskState }
         export component TaskFixture inherits Window {
             width: 320px;
             height: 400px;
+            callback set-dark(bool);
+            set-dark(dark) => { Palette.color-scheme = dark ? ColorScheme.dark : ColorScheme.light; }
             in property <length> review-font-size: 16px;
             default-font-size: review-font-size;
             in property <GoreeTaskState> task: { phase: "working", measured: true, done: 1, total: 3, confirmed: false };
@@ -357,7 +360,12 @@ mod feedback_tests {
             text: Key::Space.into(),
         });
         assert_eq!(recoveries.get(), 3);
-        for rtl in [false, true] {
+        for (rtl, dark) in [(false, false), (true, false), (false, true), (true, true)] {
+            ui.invoke_set_dark(dark);
+            ui.set_review_font_size(16.0);
+            ui.set_label("Document review".into());
+            ui.set_status("Unable to load the next guide".into());
+            ui.set_action("Retry".into());
             ui.set_rtl(rtl);
             ui.set_high_contrast(rtl);
             if rtl {
@@ -366,6 +374,9 @@ mod feedback_tests {
                 ui.set_status("تعذر تحميل الدليل التالي".into());
                 ui.set_action("إعادة المحاولة".into());
             }
+            // Resolve bindings, then advance the mock clock past native style transitions.
+            let _ = ui.window().take_snapshot().unwrap();
+            i_slint_backend_testing::testing_backend::mock_elapsed_time(500);
             let snapshot = ui.window().take_snapshot().unwrap();
             assert_eq!((snapshot.width(), snapshot.height()), (320, 400));
             assert!(
@@ -376,8 +387,11 @@ mod feedback_tests {
             );
             if let Ok(directory) = std::env::var("GC_SLINT_TASK_SCREENSHOT_DIR") {
                 use std::io::Write;
-                let path =
-                    std::path::Path::new(&directory).join(if rtl { "rtl.ppm" } else { "ltr.ppm" });
+                let path = std::path::Path::new(&directory).join(format!(
+                    "{}-{}.ppm",
+                    if dark { "dark" } else { "light" },
+                    if rtl { "rtl" } else { "ltr" }
+                ));
                 let mut file = std::fs::File::create(path).unwrap();
                 write!(
                     file,
