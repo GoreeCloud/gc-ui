@@ -87,3 +87,13 @@ fallback scrim to the light SystemBarStyle. This is an attempted correction,
 not a verified solution: the OS controls its system navigation surface and
 the next hosted screenshots must be inspected. No visual or stable-release
 approval is issued.
+
+The explicit appearance request in run 49561889078 (checkout
+df37ab19ab3c3756166e9623d63e38f7f9072a50) passed all twelve captures, but
+visual inspection still shows white system navigation glyphs over a light
+canvas. It is not a successful contrast fix. The next lab-only attempt
+requests white navigation glyphs with a dark backing drawn only within
+the platform-reported navigation insets (bottom/start/end), leaving the
+status bar and application surfaces appearance-aware. The OS may still
+override its own taskbar surface. Verify the actual rendering, IME behavior,
+gesture navigation and side insets; do not infer acceptance from compilation.

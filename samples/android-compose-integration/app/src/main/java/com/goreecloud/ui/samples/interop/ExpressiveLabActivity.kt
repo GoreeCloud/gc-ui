@@ -7,12 +7,15 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
@@ -21,6 +24,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.*
 
+private val LabNavigationBacking = Color(0xFF202124)
+
 /** Synthetic local QA only. No service, account or persistent data. */
 class ExpressiveLabActivity : ComponentActivity() {
     private var requestedDarkAppearance = false
@@ -28,7 +33,7 @@ class ExpressiveLabActivity : ComponentActivity() {
     private fun applySystemIconAppearance() {
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !requestedDarkAppearance
-            isAppearanceLightNavigationBars = !requestedDarkAppearance
+            isAppearanceLightNavigationBars = false
         }
     }
 
@@ -45,7 +50,7 @@ class ExpressiveLabActivity : ComponentActivity() {
                 requestedDarkAppearance = dark
                 val style = if (dark) SystemBarStyle.dark(canvas)
                     else SystemBarStyle.light(canvas, android.graphics.Color.BLACK)
-                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = SystemBarStyle.dark(LabNavigationBacking.toArgb()))
                 window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(canvas))
                 applySystemIconAppearance()
             }, onClose = { finish() })
@@ -86,6 +91,7 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
     GoreeCloudExpressiveTheme(darkTheme = dark, accent = accent, reduceMotion = reduced) {
         val canvas = MaterialTheme.colorScheme.background.toArgb()
         LaunchedEffect(dark, canvas) { onAppearanceChanged(dark, canvas) }
+        Box(Modifier.fillMaxSize()) {
         GoreeAdaptiveNavigation(
             destinations = listOf(
                 GoreeDestination("controls", "Controls") { LabGlyph("controls") },
@@ -202,6 +208,15 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                     }
                 }
             }
+        }
+            // The OS may retain white navigation glyphs even after an appearance request.
+            // Paint only the actual navigation insets, not the workspace or IME region.
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .windowInsetsBottomHeight(WindowInsets.navigationBars).background(LabNavigationBacking))
+            Box(Modifier.align(Alignment.CenterStart).fillMaxHeight()
+                .windowInsetsStartWidth(WindowInsets.navigationBars).background(LabNavigationBacking))
+            Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+                .windowInsetsEndWidth(WindowInsets.navigationBars).background(LabNavigationBacking))
         }
     }
 }

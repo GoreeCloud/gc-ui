@@ -45,7 +45,7 @@ test('lab coordinates system bars with its explicit appearance and compacts phon
  const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
  assert.match(lab,/SystemBarStyle.dark\(canvas\)/);
  assert.match(lab,/SystemBarStyle.light\(canvas, android.graphics.Color.BLACK\)/);
- assert.match(lab,/enableEdgeToEdge\(statusBarStyle = style, navigationBarStyle = style\)/);
+ assert.match(lab,/enableEdgeToEdge\(statusBarStyle = style, navigationBarStyle = SystemBarStyle.dark\(LabNavigationBacking.toArgb\(\)\)\)/);
  assert.match(lab,/LaunchedEffect\(dark, canvas\)/);
  assert.match(lab,/maxWidth >= 360\.dp && LocalDensity.current.fontScale <= 1\.3f/);
 });
@@ -54,7 +54,14 @@ test('lab explicitly requests contrasting system glyphs and reapplies on window 
  const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
  assert.match(lab,/WindowCompat.getInsetsController\(window, window.decorView\)/);
  assert.match(lab,/isAppearanceLightStatusBars = !requestedDarkAppearance/);
- assert.match(lab,/isAppearanceLightNavigationBars = !requestedDarkAppearance/);
+ assert.match(lab,/isAppearanceLightNavigationBars = false/);
  assert.match(lab,/if \(hasFocus\) applySystemIconAppearance\(\)/);
  assert.match(lab,/requestedDarkAppearance = dark/);
+});
+
+test('system navigation fallback paints actual navigation insets only',()=>{
+ const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
+ for(const modifier of ['windowInsetsBottomHeight','windowInsetsStartWidth','windowInsetsEndWidth'])
+   assert.ok(lab.includes(modifier+'(WindowInsets.navigationBars).background(LabNavigationBacking)'));
+ assert.match(lab,/LabNavigationBacking = Color\(0xFF202124\)/);
 });
