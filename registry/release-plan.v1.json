@@ -3,7 +3,7 @@
   "authority": "GoreeCloud UI",
   "strategy": "web-first-incremental-stable",
   "status": "candidate-verified",
-  "currentPackageVersion": "1.1.1-dev.1",
+  "currentPackageVersion": "1.1.1",
   "targetStableVersion": "1.0.0",
   "versioning": {
     "scheme": "Semantic Versioning",
@@ -266,7 +266,8 @@
   "maintenanceCandidate": {
     "version": "1.1.1",
     "developmentVersion": "1.1.1-dev.1",
-    "status": "development-only",
+    "status": "private-numeric-qualification",
+    "qualificationVersion": "1.1.1",
     "publicationAllowed": false,
     "baselineTag": "v1.1.0",
     "baselineSourceSha": "62ba36999a7adde2636e69a6492d129012029a38",

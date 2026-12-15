@@ -11,7 +11,7 @@ test("web-first release targets preserve the mandatory 1.0 scope and subsequent 
   assert.equal(plan.schemaVersion,1);
   assert.equal(plan.strategy,"web-first-incremental-stable");
   assert.equal(plan.currentPackageVersion,pkg.version);
-  assert.equal(pkg.version,"1.1.1-dev.1");
+  assert.equal(pkg.version,"1.1.1");
   assert.equal(pkg.private,true);
   assert.equal(plan.followOnReleases[0].status,"candidate-verified","Qualified scope is not publication approval");
   assert.equal(plan.targetStableVersion,"1.0.0");
@@ -77,7 +77,7 @@ test("new dedicated JS foundation keeps root as explicitly preview compatibility
 
 test("maintenance lane is private, version-distinct, and locked even without historical evidence",()=>{
   const t=plan.maintenanceCandidate;
-  assert.equal(t.version,"1.1.1");assert.equal(t.developmentVersion,pkg.version);
+  assert.equal(t.version,"1.1.1");assert.equal(t.developmentVersion,"1.1.1-dev.1");assert.equal(t.qualificationVersion,pkg.version);assert.equal(t.status,"private-numeric-qualification");
   assert.equal(t.baselineSourceSha,"62ba36999a7adde2636e69a6492d129012029a38");
   assert.equal(t.publicationAllowed,false);
   assert.deepEqual(t.gates.map(x=>x.id),plan.gates.map(x=>x.id));

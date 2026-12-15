@@ -140,3 +140,18 @@ At enlarged RTL text, dates and header words still wrap and adjacent columns
 need horizontal scrolling. No whole-product fidelity, native or human AT
 approval; no Stable publication. Exact merged-source qualification remains
 required before promotion.
+
+### December 15 — private exact numerical qualification
+
+This isolated review branch derives from consolidated cf15a72 (PR #305,
+all six hosted jobs passed). It changes package and laboratory identity to
+1.1.1 for exact numerical testing, not release designation. Runtime source,
+public exports, dependencies and published baseline remain unchanged.
+The private flag and unconditional prepublish guard remain enforced;
+the release registry explicitly records private-numeric-qualification,
+publicationAllowed:false and all eight open gate records. The prior
+developmentVersion remains 1.1.1-dev.1. No prior development archive or
+acceptance record is promoted as numerical release evidence.
+The exact numerical source requires new package, browser and hosted
+qualification, actual acceptance dispositions and a separate release
+decision. No tag, npm publication or GitHub release is created here.

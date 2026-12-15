@@ -234,7 +234,7 @@ test("Studio rail boundary maps to its local dark material rather than page outl
 });
 
 test("maintenance Studio fixes stay local and preserve directional labels and full-size dock targets",()=>{
- assert.match(html,/class="gc-badge gc-badge--brand" dir="ltr">1\.1\.1-dev\.1/);
+ assert.match(html,/class="gc-badge gc-badge--brand" dir="ltr">1\.1\.1/);
  assert.match(studio,/#demo-bottom-nav \{[^}]*background:var\(--gc-lens-solid\)[^}]*scroll-snap-type:none/);
  assert.match(studio,/\.gc-lab-overview-links strong \{ color:var\(--gc-text\)/);
 });
