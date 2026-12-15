@@ -146,3 +146,11 @@ against actual token values in both appearances, not an allowed-hue list.
 These checks apply to the reference surfaces; application-provided background
 colors, gradients, imagery, translucency and actual control states require
 their own rendered contrast review.
+
+Hosted Chromium run 49597011287 revealed a transient 4.01:1 button
+contrast during a theme switch despite readable resolved tokens. A background
+transition was still in flight while text updated immediately. Semantic
+button foreground/background pairs must update together; retain transform
+motion for press feedback, rather than independently animating the fill.
+The follow-up browser check requires both actual computed colors to match
+the resolved roles immediately. Re-run hosted qualification before acceptance.

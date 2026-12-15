@@ -27,3 +27,10 @@ test('arbitrary color derivation does not require a named hue or alter input sta
  assert.ok(Object.isFrozen(a));
  assert.equal(a.brand,'#B13571');
 });
+
+test('semantic action foreground and background update atomically',()=>{
+ const css=readFileSync(new URL('../src/components.css',import.meta.url),'utf8');
+ const rule=css.match(/\.gc-button \{ appearance:none;[^}]+\}/)[0];
+ assert.match(rule,/transition:transform var\(--gc-motion-fast\)/);
+ assert.doesNotMatch(rule,/transition:[^;]*background-color/);
+});

@@ -1989,7 +1989,7 @@ try {
         const role = name => styles.getPropertyValue("--gc-"+name).trim();
         const button = getComputedStyle(host.firstElementChild);
         const hex = value => "#"+value.match(/\\d+/g).slice(0,3).map(n=>Number(n).toString(16).padStart(2,"0")).join("");
-        rows.push({mode,seed,minimum:Math.min(...["canvas","surface","surface-tonal"].map(name=>contrastRatio(role("brand"),role(name)))),button:contrastRatio(hex(button.color),hex(button.backgroundColor))});
+        rows.push({mode,seed,minimum:Math.min(...["canvas","surface","surface-tonal"].map(name=>contrastRatio(role("brand"),role(name)))),button:contrastRatio(hex(button.color),hex(button.backgroundColor)),paired:hex(button.backgroundColor).toUpperCase()===role("brand").toUpperCase() && hex(button.color).toUpperCase()===role("on-brand").toUpperCase()});
       }
     }
     host.remove();
@@ -2002,6 +2002,7 @@ try {
   for (const row of freeColors.rows) {
     assert.ok(row.minimum >= 4.5,JSON.stringify(row));
     assert.ok(row.button >= 4.5,JSON.stringify(row));
+    assert.equal(row.paired,true,JSON.stringify(row));
   }
   console.log("Chromium arbitrary-color picker and rendered action contrast: passed");
 
