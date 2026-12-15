@@ -44,8 +44,17 @@ test('fixture uses a step-aligned initial slider value',()=>{
 test('lab coordinates system bars with its explicit appearance and compacts phone header',()=>{
  const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
  assert.match(lab,/SystemBarStyle.dark\(canvas\)/);
- assert.match(lab,/SystemBarStyle.light\(canvas, canvas\)/);
+ assert.match(lab,/SystemBarStyle.light\(canvas, android.graphics.Color.BLACK\)/);
  assert.match(lab,/enableEdgeToEdge\(statusBarStyle = style, navigationBarStyle = style\)/);
  assert.match(lab,/LaunchedEffect\(dark, canvas\)/);
  assert.match(lab,/maxWidth >= 360\.dp && LocalDensity.current.fontScale <= 1\.3f/);
+});
+
+test('lab explicitly requests contrasting system glyphs and reapplies on window focus',()=>{
+ const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
+ assert.match(lab,/WindowCompat.getInsetsController\(window, window.decorView\)/);
+ assert.match(lab,/isAppearanceLightStatusBars = !requestedDarkAppearance/);
+ assert.match(lab,/isAppearanceLightNavigationBars = !requestedDarkAppearance/);
+ assert.match(lab,/if \(hasFocus\) applySystemIconAppearance\(\)/);
+ assert.match(lab,/requestedDarkAppearance = dark/);
 });

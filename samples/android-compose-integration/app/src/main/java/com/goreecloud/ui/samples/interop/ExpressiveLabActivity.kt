@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -22,14 +23,31 @@ import com.goreecloud.ui.material3.*
 
 /** Synthetic local QA only. No service, account or persistent data. */
 class ExpressiveLabActivity : ComponentActivity() {
+    private var requestedDarkAppearance = false
+
+    private fun applySystemIconAppearance() {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !requestedDarkAppearance
+            isAppearanceLightNavigationBars = !requestedDarkAppearance
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applySystemIconAppearance()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             ExpressiveLab(onAppearanceChanged = { dark, canvas ->
-                val style = if (dark) SystemBarStyle.dark(canvas) else SystemBarStyle.light(canvas, canvas)
+                requestedDarkAppearance = dark
+                val style = if (dark) SystemBarStyle.dark(canvas)
+                    else SystemBarStyle.light(canvas, android.graphics.Color.BLACK)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(canvas))
+                applySystemIconAppearance()
             }, onClose = { finish() })
         }
     }

@@ -72,3 +72,18 @@ repeat the full baseline and inspect all captures. The emulator taskbar and
 system navigation area are OS-controlled; do not claim their appearance is
 fully governed by the application. TalkBack, input, scroll and physical
 device acceptance are not complete.
+
+## Revised visual matrix observation
+
+Hosted run 49559464737 passed and all twelve downloaded captures were
+independently hash-verified on checkout
+76be901bb61b62066bacb12878e7a29e96bc2a24. Inspection confirms flatter command
+and disabled settings rows, more compact mobile actions, and readable
+dark-mode status and navigation glyphs. Light-mode system navigation
+glyphs still appear white on the light canvas. The follow-up lab-only
+change explicitly requests light-system-bar icon appearance through
+WindowInsetsControllerCompat, reapplies it on focus, and supplies a dark
+fallback scrim to the light SystemBarStyle. This is an attempted correction,
+not a verified solution: the OS controls its system navigation surface and
+the next hosted screenshots must be inspected. No visual or stable-release
+approval is issued.
