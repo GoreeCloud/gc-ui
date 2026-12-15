@@ -6,6 +6,8 @@ on:
       - ".github/workflows/android-hosted-runtime.yml"
       - "scripts/hosted-android-lab-smoke.sh"
       - "scripts/hosted-android-visual-matrix.py"
+      - "scripts/hosted_android_accessibility.py"
+      - "tests/android-hosted-accessibility.test.js"
       - "tests/android-hosted-runtime.test.js"
 permissions:
   contents: read

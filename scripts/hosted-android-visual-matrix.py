@@ -9,6 +9,7 @@ import re
 import subprocess
 import time
 import xml.etree.ElementTree as ET
+from hosted_android_accessibility import action_node, require_target
 
 PACKAGE = "com.goreecloud.ui.samples.interop"
 SECTIONS = {"controls": ("Controls", "Action controls"),
@@ -131,6 +132,68 @@ def main():
         assert not verdict["visualAcceptance"] and not verdict["stableReleaseReady"]
         (out / "matrix-integrity.json").write_bytes(result)
         print("PASS: 12 viewport/section/appearance captures; independent visual review remains required")
+        # Separate accessibility smoke after the unchanged twelve-case baseline.
+        # Use only this disposable AVD, and do not label it TalkBack acceptance.
+        width, height, density = 1280, 800, 160
+        foreground()
+        call("shell", "wm", "size", f"{width}x{height}")
+        call("shell", "wm", "density", str(density))
+        time.sleep(2)
+        wait("GoreeCloud Android Lab")
+        if not find(snapshot(), "Action controls"):
+            tap("Controls", width, height)
+        nodes = wait("Action controls")
+        disabled = action_node(nodes, "Unavailable action", enabled=False)
+        action_node(nodes, "Count local action")
+        targets = {"count": require_target(action_node(nodes, "Count local action"), width, height, density)}
+        assert disabled.get("enabled") == "false"
+
+        call("shell", "settings", "put", "system", "font_scale", "1.5")
+        time.sleep(2)
+        assert float(call("shell", "settings", "get", "system", "font_scale").strip()) == 1.5
+        wait("GoreeCloud Android Lab")
+        if not find(snapshot(), "Action controls"):
+            tap("Controls", width, height)
+        wait("Show lab configuration")
+        tap("Show lab configuration", width, height)
+        nodes = wait("Reduce motion")
+        toggle = action_node(nodes, "Reduce motion", checkable=True)
+        targets["reduceMotion"] = require_target(toggle, width, height, density)
+        if toggle.get("checked") == "false":
+            tap("Reduce motion", width, height)
+        assert action_node(wait("Reduce motion"), "Reduce motion", checkable=True).get("checked") == "true"
+        env = dict(os.environ, GC_ADB_BIN=adb[0], GC_ANDROID_LAB_ACK="dedicated-synthetic-lab")
+        accessibility = out / "accessibility"
+        accessibility.mkdir(mode=0o700)
+        def capture_accessibility(name):
+            result = json.loads(subprocess.check_output([
+                "node", str(root / "scripts/capture-android-lab.mjs"),
+                "--serial", serial, "--source-sha", source, "--apk-sha", expected,
+                "--output", str(accessibility / name)], env=env, timeout=120))
+            assert (result["width"], result["height"]) == (width, height)
+            return result
+        config_receipt = capture_accessibility("gc-ui-android-large-text-reduced-motion.png")
+        tap("Hide lab configuration", width, height)
+        nodes = wait("Count local action")
+        targets["largeTextCount"] = require_target(action_node(nodes, "Count local action"), width, height, density)
+        tap("Reset local count", width, height)
+        wait("Local actions: 0")
+        tap("Count local action", width, height)
+        wait("Local actions: 1")
+        tap("Reset local count", width, height)
+        wait("Local actions: 0")
+        control_receipt = capture_accessibility("gc-ui-android-large-text-controls.png")
+        (out / "accessibility-smoke.json").write_text(json.dumps({
+            "sourceSha": source, "apkSha256": expected, "fontScale": 1.5,
+            "compactDisclosureObserved": True, "reducedMotionToggleChecked": True,
+            "disabledButtonObserved": True, "counterTransitions": [0, 1, 0],
+            "exposedTargetBounds": targets, "captures": [config_receipt, control_receipt],
+            "talkBackAcceptance": False, "rtlAcceptance": False,
+            "motionTimingMeasured": False, "physicalDeviceAcceptance": False,
+            "visualAcceptance": False, "stableReleaseReady": False
+        }, indent=2) + "\n")
+        print("PASS: large-text disclosure, labeled toggle, disabled state and local count smoke; TalkBack review pending")
+
     finally:
         call("shell", "rm", "-f", remote)
 
