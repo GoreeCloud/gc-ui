@@ -1,6 +1,7 @@
 /** Offline build-time selective Keyline export. Never writes into an existing directory. */
 import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {gzipSync} from "node:zlib";
 import {resolve,join} from "node:path";
 import {fileURLToPath,pathToFileURL} from "node:url";
 import assert from "node:assert/strict";
@@ -47,6 +48,25 @@ export function buildKeylinePack({packNames=[],names=[],variant=registry.default
   const manifest={schemaVersion:1,source:registry.source,variant,viewBox:registry.viewBox,sourceSpriteSha256:asset.sha256,sourceBytes:Buffer.byteLength(original),spriteBytes:Buffer.byteLength(sprite),spriteSha256:sha(sprite),licenseSha256:sha(license),count:sorted.length,names:sorted,roles:Object.fromEntries(Object.entries(roles).sort(([a],[b])=>a<b?-1:a>b?1:0))};
   return {sprite,license,manifest};
 }
+/** Compare exact, validated subsets without creating any output files. */
+export function planKeylinePacks({packNames=[],names=[]}={}){
+  const variants=Object.keys(registry.assets).map(variant=>{
+    const {sprite,license,manifest}=buildKeylinePack({packNames,names,variant});
+    const source=read("assets/"+registry.assets[variant].file);
+    const gzipBytes=text=>gzipSync(text,{level:9}).byteLength;
+    const sourceGzipBytes=gzipBytes(source),spriteGzipBytes=gzipBytes(sprite);
+    return Object.freeze({
+      variant,count:manifest.count,sourceBytes:manifest.sourceBytes,
+      spriteBytes:manifest.spriteBytes,sourceGzipBytes,spriteGzipBytes,
+      licenseBytes:Buffer.byteLength(license),
+      manifestBytes:Buffer.byteLength(JSON.stringify(manifest,null,2)+"\n"),
+      spriteSha256:manifest.spriteSha256
+    });
+  });
+  return Object.freeze({schemaVersion:1,kind:"keyline-subset-plan",
+    source:registry.source,defaultVariant:registry.defaultVariant,
+    variants:Object.freeze(variants)});
+}
 export function writeKeylinePack(directory,options){
   if(typeof directory!=="string"||!directory.trim())throw new TypeError("Output directory required");
   const result=buildKeylinePack(options),target=resolve(directory);
@@ -79,8 +99,14 @@ export function parseArguments(args){
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
-    if(process.argv.length===3&&process.argv[2]==="--help"){
+    if(process.argv[2]==="--plan"){
+      const args=process.argv.slice(3);
+      if(args.some(a=>a==="--out"||a==="--variant"))throw new Error("--plan compares all variants; output and variant flags are not accepted");
+      const {out,variant,...options}=parseArguments([...args,"--out","unused-plan-output"]);
+      console.log(JSON.stringify(planKeylinePacks(options),null,2));
+    }else if(process.argv.length===3&&process.argv[2]==="--help"){
       console.log("node scripts/export-keyline-pack.mjs [--pack finance,photos,video,ai,settings-security,workspace] [--names glyph,glyph] [--variant rounded-stroke] --out NEW_DIRECTORY");
+      console.log("node scripts/export-keyline-pack.mjs --plan [--pack finance,photos] [--names glyph,glyph]");
     }else{
       const {out,...options}=parseArguments(process.argv.slice(2)),m=writeKeylinePack(out,options);
       console.log(JSON.stringify({glyphs:m.count,sourceBytes:m.sourceBytes,spriteBytes:m.spriteBytes,sha256:m.spriteSha256}));
