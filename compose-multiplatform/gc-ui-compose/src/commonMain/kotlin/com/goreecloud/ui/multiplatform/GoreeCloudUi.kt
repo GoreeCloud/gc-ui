@@ -25,7 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/** Kotlin UI accent choices are NOT a compulsory ecosystem-wide hue. */
+/** Compatibility identifiers only; custom colors are not limited to these values. */
 enum class GoreeAccent(val id: String) {
     Iris("iris"), Lagoon("lagoon"), Ember("ember"), Moss("moss")
 }
@@ -59,6 +59,13 @@ data class GoreeColorRoles(
 object GoreeCloudTokens {
     fun colors(accent: GoreeAccent, dark: Boolean): GoreeColorRoles {
         val palette = GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (dark) "dark" else "light")
+        return colorRoles(palette)
+    }
+
+    fun colors(customAccent: Color, dark: Boolean): GoreeColorRoles =
+        colorRoles(customColorRoles(customAccent, dark))
+
+    private fun colorRoles(palette: Map<String, Long>): GoreeColorRoles {
         fun color(key: String) = Color(palette.getValue(key))
         return GoreeColorRoles(
             canvas = color("canvas"),
@@ -87,6 +94,13 @@ object GoreeCloudTokens {
 
     fun scheme(accent: GoreeAccent, dark: Boolean): ColorScheme {
         val palette = GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (dark) "dark" else "light")
+        return semanticScheme(palette, dark)
+    }
+
+    fun scheme(customAccent: Color, dark: Boolean): ColorScheme =
+        semanticScheme(customColorRoles(customAccent, dark), dark)
+
+    private fun semanticScheme(palette: Map<String, Long>, dark: Boolean): ColorScheme {
         fun color(key: String) = Color(palette.getValue(key))
         val defaults = if (dark) darkColorScheme() else lightColorScheme()
         return defaults.copy(
@@ -100,6 +114,8 @@ object GoreeCloudTokens {
             onSecondaryContainer = color("on-brand-container"),
             tertiary = color("brand"),
             onTertiary = color("on-brand"),
+            tertiaryContainer = color("brand-container"),
+            onTertiaryContainer = color("on-brand-container"),
             background = color("canvas"),
             onBackground = color("text"),
             surface = color("surface"),
@@ -143,6 +159,17 @@ fun GoreeCloudMultiplatformTheme(
     content: @Composable () -> Unit
 ) {
     val scheme = remember(accent, darkTheme) { GoreeCloudTokens.scheme(accent, darkTheme) }
+    MaterialTheme(colorScheme = scheme, shapes = GoreeShapes, content = content)
+}
+
+/** Any opaque accent seed; non-Android shared Compose theme. */
+@Composable
+fun GoreeCloudMultiplatformTheme(
+    customAccent: Color,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
+    val scheme = remember(customAccent, darkTheme) { GoreeCloudTokens.scheme(customAccent, darkTheme) }
     MaterialTheme(colorScheme = scheme, shapes = GoreeShapes, content = content)
 }
 

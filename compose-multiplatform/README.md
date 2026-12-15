@@ -53,7 +53,13 @@ The module is **not** published to Maven and cannot be consumed by adding an inv
 
 ## Example shared UI
 
-    GoreeCloudMultiplatformTheme(accent = GoreeAccent.Lagoon) {
+Any opaque sRGB accent seed is supported; legacy named accent identifiers
+exist only for compatibility. The custom overload derives readable action
+roles for each appearance. App-owned surface and gradient choices remain
+unrestricted subject to actual rendered contrast. Android uses its own
+Expressive theme host.
+
+    GoreeCloudMultiplatformTheme(customAccent = androidx.compose.ui.graphics.Color(0xFFB13571)) {
         GoreeCloudPanel {
             GoreeCloudAction(label = "Save", onClick = ::save)
         }

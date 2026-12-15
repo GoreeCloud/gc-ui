@@ -12,6 +12,25 @@ double contrastRatio(Color foreground, Color background) {
 }
 
 void main() {
+  test('arbitrary custom accent seeds produce readable roles', () {
+    for (final seed in [0xff000000, 0xffffffff, 0xffff00ff, 0xffffff00,
+      0xff00ffff, 0xffb13571, 0xff7449e0]) {
+      for (final brightness in Brightness.values) {
+        final p = GoreeCloudPalette.fromColor(Color(seed), brightness: brightness);
+        final theme = GoreeCloudFlutterTheme.build(brightness: brightness, customAccent: Color(seed));
+        for (final background in [p.canvas, p.surface, p.tonalSurface]) {
+          expect(contrastRatio(p.brand, background), greaterThanOrEqualTo(4.5));
+        }
+        expect(contrastRatio(p.onBrand, p.brand), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(p.onBrandContainer, p.brandContainer), greaterThanOrEqualTo(4.5));
+        expect(theme.colorScheme.primary, p.brand);
+        expect(theme.colorScheme.tertiaryContainer, p.brandContainer);
+      }
+    }
+    expect(() => GoreeCloudPalette.fromColor(const Color(0x80ff00ff), brightness: Brightness.light), throwsArgumentError);
+  });
+
+
   for (final accent in GoreeAccent.values) {
     for (final brightness in Brightness.values) {
       test('canonical colors for $accent $brightness', () {

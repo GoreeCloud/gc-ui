@@ -1,10 +1,11 @@
+import 'dart:ui' show ColorSpace;
 import 'package:flutter/material.dart';
 import 'src/generated/gc_ui_palettes.g.dart';
 
 export 'src/feedback.dart';
 export 'src/availability.dart';
 
-/// Accent identity remains a product/user choice, never a forced global hue.
+/// Historical compatibility identifiers, not a list of allowed colors.
 enum GoreeAccent { iris, lagoon, ember, moss }
 
 @immutable
@@ -15,11 +16,63 @@ class GoreeCloudPalette {
   static GoreeCloudPalette forAppearance({
     required Brightness brightness,
     GoreeAccent accent = GoreeAccent.lagoon,
+    Color? customAccent,
   }) {
+    if (customAccent != null) {
+      return fromColor(customAccent, brightness: brightness);
+    }
     final mode = brightness == Brightness.dark ? 'dark' : 'light';
     final roles = generatedGoreePalettes['${accent.name}/$mode'];
     if (roles == null) throw StateError('Unknown GoreeCloud UI palette');
     return GoreeCloudPalette._(roles);
+  }
+
+  /// Any opaque sRGB accent seed, adjusted only for readable action roles.
+  static GoreeCloudPalette fromColor(Color seed, {required Brightness brightness}) {
+    if (seed.a != 1.0) {
+      throw ArgumentError.value(seed, 'seed', 'Supply an opaque accent seed');
+    }
+    final dark = brightness == Brightness.dark;
+    final mode = dark ? 'dark' : 'light';
+    final roles = Map<String, int>.of(generatedGoreePalettes['neutral/$mode']!);
+    final backgrounds = ['canvas', 'surface', 'surface-tonal'].map((r) => roles[r]!).toList();
+    const black = 0xff000000;
+    const white = 0xffffffff;
+    int mix(int a, int b, double weight) {
+      var result = 0xff000000;
+      for (final shift in [16, 8, 0]) {
+        final x = (a >> shift) & 255;
+        final y = (b >> shift) & 255;
+        result |= ((x * (1 - weight) + y * weight).round()) << shift;
+      }
+      return result;
+    }
+    double ratio(int a, int b) {
+      final x = Color(a).computeLuminance();
+      final y = Color(b).computeLuminance();
+      return ((x > y ? x : y) + 0.05) / ((x < y ? x : y) + 0.05);
+    }
+    int foreground(int background) =>
+        ratio(black, background) >= ratio(white, background) ? black : white;
+    final srgb = seed.withValues(colorSpace: ColorSpace.sRGB);
+    int channel(double value) => (value.clamp(0.0, 1.0) * 255).round();
+    final source = 0xff000000 | (channel(srgb.r) << 16) |
+        (channel(srgb.g) << 8) | channel(srgb.b);
+    final endpoint = dark ? white : black;
+    var brand = endpoint;
+    for (var i = 0; i <= 100; i++) {
+      final candidate = mix(source, endpoint, i / 100);
+      if (backgrounds.every((background) => ratio(candidate, background) >= 4.5)) {
+        brand = candidate;
+        break;
+      }
+    }
+    final container = mix(brand, roles['surface']!, 0.80);
+    roles['brand'] = brand;
+    roles['on-brand'] = foreground(brand);
+    roles['brand-container'] = container;
+    roles['on-brand-container'] = foreground(container);
+    return GoreeCloudPalette._(Map.unmodifiable(roles));
   }
 
   Color role(String name) {
@@ -56,8 +109,9 @@ abstract final class GoreeCloudFlutterTheme {
   static ThemeData build({
     required Brightness brightness,
     GoreeAccent accent = GoreeAccent.lagoon,
+    Color? customAccent,
   }) {
-    final c = GoreeCloudPalette.forAppearance(brightness: brightness, accent: accent);
+    final c = GoreeCloudPalette.forAppearance(brightness: brightness, accent: accent, customAccent: customAccent);
     final scheme = ColorScheme.fromSeed(
       seedColor: c.brand,
       brightness: brightness,
@@ -72,6 +126,8 @@ abstract final class GoreeCloudFlutterTheme {
       onSecondaryContainer: c.onBrandContainer,
       tertiary: c.brand,
       onTertiary: c.onBrand,
+      tertiaryContainer: c.brandContainer,
+      onTertiaryContainer: c.onBrandContainer,
       surface: c.surface,
       onSurface: c.text,
       surfaceContainerHighest: c.tonalSurface,
