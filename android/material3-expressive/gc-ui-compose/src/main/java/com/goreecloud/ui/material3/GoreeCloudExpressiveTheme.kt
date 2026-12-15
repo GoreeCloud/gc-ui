@@ -115,7 +115,7 @@ fun GoreeCloudExpressiveTheme(
     CompositionLocalProvider(LocalGoreeColors provides colors) {
         MaterialTheme(
             colorScheme = scheme,
-            typography = Typography(),
+            typography = GoreeExpressiveTypography,
             shapes = GoreeShapes,
             motionScheme = GoreeMotion.scheme(reduceMotion),
             content = content
