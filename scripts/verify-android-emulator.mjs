@@ -62,8 +62,19 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     // emulator settings, camera, accounts or user data.
     adb("shell","am","force-stop",pkg);
     const launch=adb("shell","am","start","-W","-n",activity,...(availability?["--es","gc_availability_fixture",variant]:[]));
-    assert.match(launch,/^Status: ok\s*$/m,"Synthetic Activity did not complete launch");
-    assert.match(launch,/^Activity: com\.goreecloud\.ui\.samples\.interop\/(?:\.IntegrationActivity|com\.goreecloud\.ui\.samples\.interop\.IntegrationActivity)\s*$/m,"Unexpected launched Activity");
+    const launchStatus=launch.match(/^Status: (ok|timeout)\s*$/m)?.[1];
+    assert.ok(launchStatus,"Synthetic Activity did not return a recognized launch status");
+    const reportedActivity=launch.match(/^Activity: (.+)$/m)?.[1]?.trim();
+    if(reportedActivity||launchStatus==="ok"){
+      assert.ok(reportedActivity===activity||reportedActivity===pkg+"/"+pkg+".IntegrationActivity",
+        "Unexpected launched Activity");
+    }
+    // Slow software emulation can return a wait timeout before the frame settles.
+    // A timeout is provisional, never a pass: every subsequent snapshot must
+    // contain the expected title in this exact package, and real taps must pass.
+    if(launchStatus==="timeout")console.log("Launch wait timed out; requiring fresh native fixture evidence");
+    const fixtureNodes=xml=>(xml.match(/<node\b[^>]*>/g)||[]).filter(n=>n.includes('package="'+pkg+'"'));
+    const fixtureText=(xml,value)=>fixtureNodes(xml).filter(n=>n.includes('text="'+value+'"'));
     const snapshot=async()=>{
       // AOSP UIAutomator may need a short moment after Activity recreation.
       for(let attempt=0;attempt<3;attempt++){
@@ -75,7 +86,7 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
           assert.ok(dump.includes("dumped to: "+remote),"UIAutomator did not report a fresh hierarchy at the requested path"+(slow?": "+dump.replace(/\s+/g," ").slice(0,160):""));
           const xml=adb("exec-out","cat",remote);
           assert.match(xml,/<hierarchy\b[\s\S]*<\/hierarchy>/,"Incomplete accessibility hierarchy");
-          if(xml.includes('text="'+title+'"'))return xml;
+          if(fixtureText(xml,title).length===1)return xml;
           // Do not log raw hierarchy text. Report only known fixture markers.
           if(slow) console.log("Hierarchy missing expected fixture title: nodes="+
             (xml.match(/<node\b/g)||[]).length+
@@ -95,9 +106,9 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     {
       const initial=await snapshot();
       if(availability){
-        const occurrences=(xml,value)=>xml.split('text="'+value+'"').length-1;
+        const occurrences=(xml,value)=>fixtureText(xml,value).length;
         assert.equal(occurrences(initial,feedback),0,"Feedback must begin hidden");
-        const button=initial.match(/<node\b[^>]*>/g)?.find(n=>n.includes('text="'+label+'"')&&n.includes('clickable="true"'));
+        const button=fixtureNodes(initial).find(n=>n.includes('text="'+label+'"')&&n.includes('clickable="true"'));
         assert.ok(button,"Localized clickable native Compose button missing");
         const bounds=button.match(/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/);
         assert.ok(bounds,"Localized native button hit bounds missing");
@@ -111,11 +122,11 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
         console.log("PASS Android availability runtime: "+variant+" / localized native button / single feedback after two taps");
         return;
       }
-      assert.match(initial,/text="GoreeCloud UI integration"/);
-      assert.match(initial,/text="Local button taps: 0"/,
+      assert.equal(fixtureText(initial,title).length,1);
+      assert.equal(fixtureText(initial,"Local button taps: 0").length,1,
         "Restarted fixture did not begin with truthful zero state");
-      assert.match(initial,/text="Development-only fixture\. No live data or services\."/);
-      const button=initial.match(/<node\b[^>]*\btext="Count a tap"[^>]*>/)?.[0];
+      assert.equal(fixtureText(initial,"Development-only fixture. No live data or services.").length,1);
+      const button=fixtureText(initial,"Count a tap").find(n=>n.includes('clickable="true"'));
       assert.ok(button,"Accessible native Compose button label missing");
       const coords=button.match(/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/);
       assert.ok(coords,"Native button has no accessible hit bounds");
@@ -125,7 +136,7 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
         String(Math.floor((top+bottom)/2)));
       await delay(500);
       const updated=await snapshot();
-      assert.match(updated,/text="Local button taps: 1"/,
+      assert.equal(fixtureText(updated,"Local button taps: 1").length,1,
         "Real emulator tap did not update visible Compose state");
       const mode=adb("shell","cmd","uimode","night");
       console.log("PASS Android emulator runtime: "+serial+" / "+

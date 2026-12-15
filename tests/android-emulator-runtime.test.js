@@ -38,9 +38,9 @@ else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop")done(
   "Package: com.goreecloud.ui.samples.interop\nversionName=0.0.0-dev\nrequested permissions:\n"+
   s.permissions.map(p=>"    "+p+"\n").join("")+"install permissions:\n");
 else if(cmd==="shell am force-stop com.goreecloud.ui.samples.interop"){s.taps=0;done();}
-else if(cmd==="shell am start -W -n com.goreecloud.ui.samples.interop/.IntegrationActivity")done(s.badLaunch?"Status: timeout":"Status: ok\nActivity: com.goreecloud.ui.samples.interop/.IntegrationActivity");
+else if(cmd==="shell am start -W -n com.goreecloud.ui.samples.interop/.IntegrationActivity")done(s.badLaunch?"Status: error":s.slowLaunch?"Status: timeout":"Status: ok\nActivity: com.goreecloud.ui.samples.interop/.IntegrationActivity");
 else if(cmd.startsWith("shell am start -W -n com.goreecloud.ui.samples.interop/.IntegrationActivity --es gc_availability_fixture ")){
-  s.variant=a.at(-1);done(s.badLaunch?"Status: timeout":"Status: ok\nActivity: com.goreecloud.ui.samples.interop/.IntegrationActivity");
+  s.variant=a.at(-1);done(s.badLaunch?"Status: error":s.slowLaunch?"Status: timeout":"Status: ok\nActivity: com.goreecloud.ui.samples.interop/.IntegrationActivity");
 }
 else if(cmd.startsWith("shell uiautomator dump /data/local/tmp/gc_ui_smoke_")){
   s.dumps??=[];s.dumps.push(a.at(-1));
@@ -48,19 +48,20 @@ else if(cmd.startsWith("shell uiautomator dump /data/local/tmp/gc_ui_smoke_")){
 }
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&!s.dumps?.includes(a.at(-1))){done();process.exit(8);}
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.partialXml)done("<hierarchy><node");
-else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.wrongScreen)done('<hierarchy><node text="GoreeCloud UI integration"/></hierarchy>');
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.wrongPackage)done('<hierarchy><node package="com.example.other" text="Availability runtime fixture"/></hierarchy>');
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.wrongScreen)done('<hierarchy><node package="com.goreecloud.ui.samples.interop" text="GoreeCloud UI integration"/></hierarchy>');
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.variant){
   const ar=s.variant.includes("-ar"),label=ar?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development",message=ar?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
-  done('<hierarchy><node text="Availability runtime fixture"/>'+
-    '<node text="'+label+'" clickable="true" bounds="[40,100][300,160]"/>'+
-    (s.taps>0&&!s.noFeedback?('<node text="'+message+'"/>').repeat(s.duplicateFeedback?s.taps:1):'')+
+  done('<hierarchy><node package="com.goreecloud.ui.samples.interop" text="Availability runtime fixture"/>'+
+    '<node package="com.goreecloud.ui.samples.interop" text="'+label+'" clickable="true" bounds="[40,100][300,160]"/>'+
+    (s.taps>0&&!s.noFeedback?('<node package="com.goreecloud.ui.samples.interop" text="'+message+'"/>').repeat(s.duplicateFeedback?s.taps:1):'')+
     '</hierarchy>');
 }
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_"))done(
-  '<hierarchy><node text="GoreeCloud UI integration"/>'+
-  '<node text="Local button taps: '+s.taps+'"/>'+
-  '<node text="Count a tap" bounds="[64,422][139,442]"/>'+
-  '<node text="Development-only fixture. No live data or services."/></hierarchy>');
+  '<hierarchy><node package="com.goreecloud.ui.samples.interop" text="GoreeCloud UI integration"/>'+
+  '<node package="com.goreecloud.ui.samples.interop" text="Local button taps: '+s.taps+'"/>'+
+  '<node package="com.goreecloud.ui.samples.interop" text="Count a tap" clickable="true" bounds="[64,422][139,442]"/>'+
+  '<node package="com.goreecloud.ui.samples.interop" text="Development-only fixture. No live data or services."/></hierarchy>');
 else if(cmd.startsWith("shell input tap ")){const [, , ,x,y]=a; s.taps++;done();}
 else if(cmd==="shell cmd uimode night")done("Night mode: no");
 else if(cmd.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")){
@@ -182,7 +183,7 @@ test("incomplete hierarchy and cleanup failures cannot qualify",()=>{
 test("fixture launch must complete and identify the exact Activity",()=>{
   const {result,state}=runWithMock({badLaunch:true},["--availability","light-en"]);
   assert.equal(result.status,1);
-  assert.match(result.stderr,/did not complete launch/);
+  assert.match(result.stderr,/did not return a recognized launch status/);
   assert.equal(state.taps,0);
   assert.equal(state.commands.some(c=>c.startsWith("shell uiautomator dump")),false);
 });
@@ -192,4 +193,15 @@ test("a hierarchy from the wrong fixture cannot qualify availability",()=>{
   assert.match(result.stderr,/Synthetic UI did not become accessible/);
   assert.equal(state.taps,0);
   assert.deepEqual(state.cleaned,state.dumps);
+});
+
+test("launch wait timeout is provisional and requires exact-package interaction evidence",()=>{
+  const good=runWithMock({slowLaunch:true},["--availability","light-en"]);
+  assert.equal(good.result.status,0,good.result.stderr);
+  assert.equal(good.state.taps,2);
+  assert.match(good.result.stdout,/Launch wait timed out/);
+  const wrong=runWithMock({slowLaunch:true,wrongPackage:true},["--availability","light-en"]);
+  assert.equal(wrong.result.status,1);
+  assert.equal(wrong.state.taps,0);
+  assert.match(wrong.result.stderr,/Synthetic UI did not become accessible/);
 });

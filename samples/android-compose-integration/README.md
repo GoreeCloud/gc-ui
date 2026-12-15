@@ -100,3 +100,11 @@ all four variants independently, preserving a failing aggregate result.
 The earlier run passed the actual counter tap (0→1) and snapshot cleanup
 but did not qualify the first availability screen. No local-user screenshots
 are collected by this workflow.
+
+A recognized Activity launch-wait timeout is provisional, not a successful
+launch. Fresh accessibility snapshots must contain the expected title in the
+synthetic fixture's exact package, and all actual button and feedback checks
+must succeed. Unknown launch states and a reported different Activity fail.
+The previous hosted failure screenshot showed the counter screen after its
+launch-completion assertion failed. It does not establish availability
+interaction success or production visual acceptance.
