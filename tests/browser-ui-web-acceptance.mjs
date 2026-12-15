@@ -515,10 +515,13 @@ export async function verifyUiWeb({browser,base,directory,join}){
    const filter=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(qs,v);qs.dispatchEvent(new Event("change",{bubbles:true}));};
    filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===8);
    filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===1&&queue.querySelector(".semantic-queue").textContent.includes("browser"));
+   filter("subject");const completeSubjects=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===0);
+   filter("inspected");const visualFindings=await wait(()=>queue.querySelectorAll(".semantic-finding").length===6);
+   filter("correction");const correctionQueue=await wait(()=>queue.querySelectorAll(".semantic-finding").length===2);
    filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===all);
    queue.open=false;
    const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');
-   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,sourceQueue,missingQueue,inventory:all===21,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
+   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,sourceQueue,missingQueue,completeSubjects,visualFindings,correctionQueue,inventory:all===21,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(semantics))assert.equal(value,true,"semantic icons "+key);
   await browser.evaluate('document.querySelector(".semantic-references").scrollIntoView({block:"start"})');
