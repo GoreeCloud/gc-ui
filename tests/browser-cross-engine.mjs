@@ -106,6 +106,10 @@ try{
           await page.locator("#accent").waitFor();
           await page.locator("#appearance").selectOption(scenario.appearance);
           await page.locator("#accent").selectOption(scenario.accent);
+          await page.waitForFunction(({appearance,accent})=>{
+            const root=document.documentElement;
+            return root.dataset.gcTheme===appearance&&root.dataset.gcAccent===accent;
+          },{appearance:scenario.appearance,accent:scenario.accent},{timeout:5000});
           if(scenario.rtl||scenario.rootFontScale){
             await page.evaluate(({rtl,scale})=>{
               const root=document.documentElement;
