@@ -68,3 +68,37 @@ Automated source-contract tests check deterministic parity between the generated
 ## Functional glyph resources (preview)
 
 The [Keyline native vector exporter](../docs/ICONOGRAPHY.md#native-vector-resource-export) creates selected 24dp Android VectorDrawable XML resources usable as inputs to a configured Compose Multiplatform resource pipeline. Keep the MIT notice and source manifest with the consumer's asset inventory. This repository tool does not add a resource dependency to this module; Android resource linkage is tested separately from Compose compilation and iOS runtime acceptance.
+
+## Task feedback — advanced shared Kotlin source preview
+
+GoreeTaskFeedback and GoreeCloudTaskFeedback render the same caller-owned task
+contract as the Flutter feedback preview, under the host Material theme (the
+Android Expressive theme on Android). The model accepts measured Long counts
+or unknown duration, validates the range, requires explicit completion
+confirmation, and keeps incomplete values below a full progress fraction
+even near Long.MAX_VALUE.
+
+    GoreeCloudTaskFeedback(
+        state = GoreeTaskFeedback(GoreeFeedbackPhase.Failed, done = 1, total = 3),
+        label = "Document review",
+        status = "Unable to load the next document",
+        actionLabel = "Retry",
+        onAction = ::retryFromConsumer
+    )
+
+Status and action text must be localized by the consumer and describe actual
+operation state. The component uses the host's existing semantic colors,
+visible counts, determinate range semantics, rounded tracks and an optional
+48dp recovery control. Determinate drawing is static. Unknown-duration
+animation is conservatively off by default; consumers must supply actual OS
+motion/contrast preferences before enabling it. No transport, task execution,
+authentication, retry implementation, or OS notification delivery is included.
+
+Local evidence, December 11, 2026: the four common model tests were compiled
+and executed on JVM using the installed Kotlin 2.2.21 and JUnit 4.13.2; five
+existing Compose source-contract tests passed. The pinned Gradle 9.4.1 Android
+build failed during offline plugin resolution because Kotlin 2.4.21 was not
+cached; no Compose source compilation or platform render is asserted. Keep
+the pinned project dependencies intact. Dedicated hosted Android and iOS
+compile gates, native visual/accessibility testing and actual consumer
+integration remain outstanding.
