@@ -109,3 +109,25 @@ RTL and high contrast, reduced motion, semantics label and real retry callback.
 Dependency resolution used the existing offline cache; no dependencies added.
 This is widget-level evidence, not actual platform execution, screenshot
 acceptance, human AT testing, or a published native SDK.
+
+## Notification lifecycle — native source preview
+
+GoreeNotification is immutable caller-authorized local metadata.
+GoreeNotificationInbox is an owning-isolate session model, not a widget,
+notification transport, permission authority or persistent service.
+
+Create an inbox with capacity 1–1000 (default 100) and unique initial
+items. IDs, titles and groups must be nonblank and at most 512 UTF-16 code
+units. Read and bulk-read operate only on active entries. Archiving
+retains exactly one undo entry, including its original order and read
+state. Archiving another entry discards the previous undo entry.
+Capacity includes retained undo; additions never silently evict items.
+Snapshots contain immutable entries and cannot alter internal state.
+Dispose clears all entries and disables future mutations. Caller owns
+UI rebuilds, privacy filtering, authorization, delivery and retention.
+
+The shared test/fixtures/notification_lifecycle.json trace is consumed by
+both the web and Flutter tests. It checks 17 successive operation results,
+active IDs/order, unread count and undo availability. Additional Flutter
+tests verify snapshot isolation and bounds. This is behavioral model
+evidence only, not visual, device, OS notification or consumer acceptance.

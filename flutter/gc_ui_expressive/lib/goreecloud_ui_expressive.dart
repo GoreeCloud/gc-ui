@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'src/generated/gc_ui_palettes.g.dart';
 
 export 'src/feedback.dart';
+export 'src/notification_inbox.dart';
 export 'src/availability.dart';
 
 /// Accent identity remains a product/user choice, never a forced global hue.
