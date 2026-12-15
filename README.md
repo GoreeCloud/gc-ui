@@ -17,7 +17,7 @@ The 1.1 scope is backward-compatible content-first web compositions and the perm
 
 ## Android: Material 3 Expressive foundation
 
-The founder requires Material 3 Expressive as the design foundation for all GoreeCloud Android interfaces. This mandate was reaffirmed on December 15, 2026; GC UI owns the app identity, premium non-card-first layout and per-consumer acceptance. The **source-level alpha Compose adapter** lives in [android/material3-expressive](android/material3-expressive/README.md); it derives four accent palettes from canonical tokens, provides a Compose Material 3 1.5.0 theme and floating navigation. The library and its integration with shared Kotlin UI have **compiled successfully in CI**. See the [Android adoption contract](docs/ANDROID_MATERIAL3_EXPRESSIVE.md) and [source-linked Android integration fixture](samples/android-compose-integration/README.md). This is **not** a published Android SDK, an Android device-runtime acceptance, or proof of downstream adoption. Other approved Android stacks still require independently verified equivalents.
+The founder requires Material 3 Expressive as the design foundation for all GoreeCloud Android interfaces. This mandate was reaffirmed on December 15, 2026; GC UI owns the app identity, premium non-card-first layout and per-consumer acceptance. The **source-level alpha Compose adapter** lives in [android/material3-expressive](android/material3-expressive/README.md); it supports arbitrary accent colors and legacy compatibility examples from semantic tokens, provides a Compose Material 3 1.5.0 theme and floating navigation. The library and its integration with shared Kotlin UI have **compiled successfully in CI**. See the [Android adoption contract](docs/ANDROID_MATERIAL3_EXPRESSIVE.md) and [source-linked Android integration fixture](samples/android-compose-integration/README.md). This is **not** a published Android SDK, an Android device-runtime acceptance, or proof of downstream adoption. Other approved Android stacks still require independently verified equivalents.
 
 ## Compose Multiplatform: shared Kotlin UI foundation (alpha source)
 
@@ -28,7 +28,7 @@ Linux graphical clients must still use Qt Quick 6.12.0, Flutter Linux Desktop or
 ## Implemented here
 
 - **Cloud Canvas / Cloud Surface / Cloud Lens** material hierarchy with solid-glass alternatives.
-- **Neutral** default and optional **Iris / Lagoon / Ember / Moss** accent families, separately defined light and dark palettes, and high-contrast, reduced-motion and reduced-transparency rules.
+- Unrestricted application and user color choices, independent light/dark appearances, semantic roles and accessibility fallbacks. Legacy named colors are compatibility fixtures only.
 - Shared tokens for color, typography, four-pixel spacing, shape, elevation, motion, icon size, control dimensions, breakpoints and z-index.
 - Native-first styled buttons, cards, form fields, switches, tabs, chips, badges, alerts, dialogs, accordions, drawers, range sliders, breadcrumbs, steppers, structured detail lists, toolbars, **adaptive collapsible tablet/desktop/web navigation rails**, navigation tables, toasts, progress and loading patterns.
 - An original 24px line-glyph icon set with optional GC icon custom element, plus separately loadable MIT-licensed Keyline SVG sprites.
@@ -141,7 +141,7 @@ When a browser `hashchange` or `popstate` leaves the dock's known same-origin de
 
 ### Color choice is application- and user-directed
 
-**There is no required GoreeCloud brand/system hue.** Iris, Lagoon, Ember and Moss are optional example accents; each app or authorized user may choose an independent hue through semantic color roles and custom-accent support. Neutral is the unconfigured default; chromatic presets are opt-in. Contrast and accessibility rules still apply. See [Design language](docs/DESIGN_LANGUAGE.md).
+**There is no required GoreeCloud brand/system hue.** Founder clarification (December 15, 2026): no dedicated color palettes or hue allowlists. Each app or authorized user may choose any hue through semantic roles and custom-accent support. Historical named values are compatibility fixtures; neutral is only the unconfigured web fallback. Contrast and accessibility rules still apply. See [Design language](docs/DESIGN_LANGUAGE.md).
 
 ### Floating navigation in rounded application windows
 

@@ -12,13 +12,13 @@ From this folder (Gradle 9.4.1 / JDK 17 / Android SDK platform 37.1):
 Android Studio can open this folder as its own Gradle project. The module uses
 Material 3 1.5.0 stable, Compose 1.13.0, AGP 9.2.0 and Kotlin Compose plugin 2.2.10.
 The Android CI also executes on-JVM palette contract tests for all ten
-canonical accent/appearance pairs; it does not substitute for real-device
+legacy reference accent/appearance pairs; it does not substitute for real-device
 visual, TalkBack or motion acceptance. No Maven publication is configured. Include the module source in a consuming
 app's Gradle project; do not pretend an AAR is published.
 
 ## Compose usage
 
-    GoreeCloudExpressiveTheme(accent = GoreeAccent.Lagoon) {
+    GoreeCloudExpressiveTheme(customAccent = androidx.compose.ui.graphics.Color(0xFFB13571)) {
         // Standard Material 3 components
     }
 
@@ -37,8 +37,12 @@ Changing the destination list requires selecting a valid ID before composition.
 - Rebuild generated Kotlin: node scripts/generate-compose-tokens.mjs --write
   (run from the repository root).
 - Check reproducibility: node scripts/generate-compose-tokens.mjs --check.
-- Accents: Iris, Lagoon, Ember, Moss, and explicitly selectable Neutral;
-  light and dark are supported. Lagoon remains the compatibility default.
+- Any opaque sRGB accent seed is supported using the customAccent overload.
+  Named enum values and the old Lagoon default are retained only for existing
+  callers. No dedicated palettes, allowed-hue list or mandatory app color.
+  The custom overload derives readable brand and on-brand roles in both
+  appearances using neutral non-brand reference roles. Transparent colors and
+  arbitrary surface/gradient styling remain app-owned, with rendered contrast review.
 - With wallpaper colors disabled, Material tertiary, inverse, error-container,
   fixed and surface roles also resolve to canonical palettes. Fixed colors use
   the light brand-container pair in both appearances; inverse colors use the

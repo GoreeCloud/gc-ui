@@ -147,6 +147,11 @@
   "colorPolicy": {
     "mandatoryGlobalHue": false,
     "curatedPresets": "optional-illustrative",
+    "huePolicy": "unrestricted",
+    "dedicatedColorPalettes": false,
+    "presetAllowlist": false,
+    "legacyAccentFamiliesStatus": "compatibility-fixtures-only",
+    "founderClarifiedOn": "2026-12-15",
     "independentApplicationChoices": true,
     "userAccentOverrides": "honor-explicit-user-choice",
     "accessibility": [

@@ -50,7 +50,7 @@ Alpha source JSON: [gc.tokens.json](../tokens/gc.tokens.json). Browser CSS contr
 | --gc-lens-fill / --gc-lens-solid | Floating material and fallback |
 | --gc-focus-ring / --gc-scrim | Focus and modal dimming |
 
-Neutral is the default; **Iris, Lagoon, Ember and Moss** are optional accent families. Accent and appearance must remain independent. Appearance modes are light, dark and auto; increased contrast is normal or more. Light and dark semantics are both defined directly, and CSS auto uses prefers-color-scheme. A constrained deriveAccent helper adjusts user-provided opaque hex locally; it is not a full Material Color Utilities/wallpaper generation pipeline.
+There are no dedicated GoreeCloud color palettes or permitted-hue lists. Existing named accent values are compatibility examples, not a design system color inventory. Neutral remains an unconfigured web fallback, not an app identity requirement. Accent and appearance must remain independent. Appearance modes are light, dark and auto; increased contrast is normal or more. Light and dark semantics are both defined directly, and CSS auto uses prefers-color-scheme. A constrained deriveAccent helper adjusts user-provided opaque hex locally; it is not a full Material Color Utilities/wallpaper generation pipeline.
 
 Foundations: spacing 4/8/12/16/20/24/32/40/48/64 pixels; radius 12/18/26/36/full; motion 120/220/380 milliseconds with restrained easing; typography uses system UI fonts and 16px preferred body; icon canvas 24px and optical sizes 16/20/24/32; 44px touch-control baseline; five elevation levels, readable width and logical-direction layout.
 
@@ -95,7 +95,22 @@ Use a rounded floating Cloud Lens bottom destination bar whenever a GoreeCloud a
 
 ## Founder color freedom — no mandatory GoreeCloud hue
 
-GoreeCloud UI has no signature brand hue. Founder direction (2026-12-01): the default web foundation is neutral grayscale and light; dark or system appearance and chromatic accents are explicit user choices. Iris, Lagoon, Ember and Moss remain optional presets; preserve existing explicit selections. Semantic and meaningful content colors remain functional. Native consumer migration is separately qualified.
+**Founder clarification, December 15, 2026 — mandatory across platforms.**
+GoreeCloud UI has no dedicated color palettes. Any hue and combination may be
+chosen by an application or its authorized user. Named historical accent
+families are compatibility/test fixtures, not official palettes, approval
+categories, or exhaustive qualification targets. Do not require preset
+membership, prohibit purple or any other hue, or impose grayscale as an
+application identity. Application-specific colors, gradients, semantic state
+colors and appearance-specific tonal adjustments remain permitted. Maintain
+readable foreground/background pairs, non-color status cues, focus contrast
+and independent light/dark behavior. Accessibility applies to rendered roles,
+not to the permissibility of the original color. Each actual consumer must
+qualify the colors it uses. Preserve existing selections without forcing
+migration. This clarification supersedes conflicting color restrictions
+throughout the ecosystem.
+
+GoreeCloud UI has no signature brand hue. Founder direction (2026-12-01): the default web foundation is neutral grayscale and light; dark or system appearance and chromatic accents are explicit user choices. Existing named values are retained for compatibility only; preserve existing explicit selections. Semantic and meaningful content colors remain functional. Native consumer migration is separately qualified.
 
 All choices must still preserve semantic foreground/background roles, text and focus contrast, forced-colors and reduced-transparency support, and independent light/dark behavior. Current local deriveAccent supports opaque hex custom colors with contrast adjustment, not comprehensive wallpaper-derived color or native platform harmonization. The written design authority retains its 100 active UX principles; this clarifies the founder's separate no-mandated-hue decision rather than replacing it.
 
