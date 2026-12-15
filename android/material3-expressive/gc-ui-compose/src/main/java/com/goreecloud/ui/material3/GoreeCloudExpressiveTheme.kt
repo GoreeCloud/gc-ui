@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
+/** Legacy compatibility identifiers, not a color allowlist. Prefer the customAccent overload. */
 enum class GoreeAccent(val id: String) {
     Iris("iris"), Lagoon("lagoon"), Ember("ember"), Moss("moss"), Neutral("neutral")
 }
@@ -41,6 +42,12 @@ internal fun paletteScheme(accent: GoreeAccent, dark: Boolean): ColorScheme {
     val t = GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (dark) "dark" else "light")
     val opposite = GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (dark) "light" else "dark")
     val fixed = GeneratedGoreePalettes.palettes.getValue(accent.id + "/light")
+    return semanticScheme(t, opposite, fixed, dark)
+}
+
+internal fun semanticScheme(
+    t: Map<String, Long>, opposite: Map<String, Long>, fixed: Map<String, Long>, dark: Boolean
+): ColorScheme {
     fun inverse(role: String) = Color(opposite.getValue(role))
     fun f(role: String) = Color(fixed.getValue(role))
     fun c(role: String) = Color(t.getValue(role))
@@ -101,6 +108,34 @@ fun GoreeCloudExpressiveTheme(
     val t = remember(accent, darkTheme) {
         GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (darkTheme) "dark" else "light")
     }
+    val scheme = if (dynamicWallpaperColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    } else remember(accent, darkTheme) { paletteScheme(accent, darkTheme) }
+    GoreeThemeHost(t, scheme, reduceMotion, content)
+}
+
+/** Any opaque sRGB accent seed; derives readable tonal roles without preset membership. */
+@Composable
+fun GoreeCloudExpressiveTheme(
+    customAccent: Color,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    reduceMotion: Boolean = false,
+    content: @Composable () -> Unit
+) {
+    val light = remember(customAccent) { customColorRoles(customAccent, false) }
+    val dark = remember(customAccent) { customColorRoles(customAccent, true) }
+    val t = if (darkTheme) dark else light
+    val scheme = remember(light, dark, darkTheme) {
+        semanticScheme(t, if (darkTheme) light else dark, light, darkTheme)
+    }
+    GoreeThemeHost(t, scheme, reduceMotion, content)
+}
+
+@Composable
+private fun GoreeThemeHost(
+    t: Map<String, Long>, scheme: ColorScheme, reduceMotion: Boolean,
+    content: @Composable () -> Unit
+) {
     fun c(role: String) = Color(t.getValue(role))
     val colors = remember(t) {
         GoreeSemanticColors(
@@ -109,9 +144,6 @@ fun GoreeCloudExpressiveTheme(
             c("negative"), c("on-negative"), c("focus-ring")
         )
     }
-    val scheme = if (dynamicWallpaperColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else remember(accent, darkTheme) { paletteScheme(accent, darkTheme) }
     CompositionLocalProvider(LocalGoreeColors provides colors) {
         MaterialTheme(
             colorScheme = scheme,
