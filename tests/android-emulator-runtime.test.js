@@ -42,22 +42,30 @@ else if(cmd==="shell am start -n com.goreecloud.ui.samples.interop/.IntegrationA
 else if(cmd.startsWith("shell am start -n com.goreecloud.ui.samples.interop/.IntegrationActivity --es gc_availability_fixture ")){
   s.variant=a.at(-1);done("Starting: Intent { cmp=... }");
 }
-else if(cmd.startsWith("shell uiautomator dump /sdcard/gc_ui_smoke_"))done(s.badDump?"ERROR: could not get idle state":"UI hierarchy dumped");
-else if(cmd.startsWith("exec-out cat /sdcard/gc_ui_smoke_")&&s.variant){
+else if(cmd.startsWith("shell uiautomator dump /data/local/tmp/gc_ui_smoke_")){
+  s.dumps??=[];s.dumps.push(a.at(-1));
+  done(s.badDump||(s.retryDump&&s.dumps.length===1)?"ERROR: could not get idle state":"UI hierarchy dumped to: "+a.at(-1));
+}
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&!s.dumps?.includes(a.at(-1))){done();process.exit(8);}
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.partialXml)done("<hierarchy><node");
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.variant){
   const ar=s.variant.includes("-ar"),label=ar?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development",message=ar?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
   done('<hierarchy><node text="Availability runtime fixture"/>'+
     '<node text="'+label+'" clickable="true" bounds="[40,100][300,160]"/>'+
     (s.taps>0&&!s.noFeedback?('<node text="'+message+'"/>').repeat(s.duplicateFeedback?s.taps:1):'')+
     '</hierarchy>');
 }
-else if(cmd.startsWith("exec-out cat /sdcard/gc_ui_smoke_"))done(
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_"))done(
   '<hierarchy><node text="GoreeCloud UI integration"/>'+
   '<node text="Local button taps: '+s.taps+'"/>'+
   '<node text="Count a tap" bounds="[64,422][139,442]"/>'+
   '<node text="Development-only fixture. No live data or services."/></hierarchy>');
 else if(cmd.startsWith("shell input tap ")){const [, , ,x,y]=a; s.taps++;done();}
 else if(cmd==="shell cmd uimode night")done("Night mode: no");
-else if(cmd.startsWith("shell rm -f /sdcard/gc_ui_smoke_"))done();
+else if(cmd.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")){
+  s.cleaned??=[];s.cleaned.push(a.at(-1));done();
+  if(s.failCleanup){console.error("synthetic cleanup failure");process.exit(9);}
+}
 else {done();console.error("Unexpected fake ADB command: "+cmd);process.exit(51);}
 `;
 
@@ -100,7 +108,7 @@ test("real runner exercises only an installed synthetic app's accessible tap fee
   assert.match(result.stdout,/native button 0→1/);
   assert.equal(state.taps,1);
   assert.ok(state.commands.some(c=>c.startsWith("shell input tap ")));
-  assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
+  assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")));
   assert.equal(state.commands.some(c=>/\binstall\b|\buninstall\b|\bdevices\b/.test(c)),false);
   assert.equal(state.commands.some(c=>/wm size|wm density|cmd uimode night yes/.test(c)),false);
 });
@@ -112,7 +120,7 @@ test("availability mode exercises localized native button and single feedback",(
     assert.match(result.stdout,/single feedback after two taps/);
     assert.equal(state.taps,2);
     assert.equal(state.variant,variant);
-    assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
+    assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")));
     assert.equal(state.commands.some(c=>/\binstall\b|\buninstall\b|\bdevices\b|wm size|wm density/.test(c)),false);
   }
 });
@@ -121,7 +129,7 @@ test("availability mode rejects missing or duplicated feedback",()=>{
     const {result,state}=runWithMock(fault,["--availability","light-en"]);
     assert.equal(result.status,1);
     assert.match(result.stderr,/feedback/i);
-    assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
+    assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")));
   }
 });
 test("availability mode rejects arbitrary fixture names before ADB",()=>{
@@ -147,4 +155,25 @@ test("stale or failed hierarchy dumps cannot qualify the fixture",()=>{
   assert.match(result.stderr,/fresh hierarchy/);
   assert.equal(state.taps,0);
   assert.equal(state.commands.some(c=>c.startsWith("exec-out cat")),false);
+});
+
+test("each hierarchy attempt uses its own shell temporary file and cleans it",()=>{
+  const {result,state}=runWithMock({retryDump:true});
+  assert.equal(result.status,0,result.stderr);
+  assert.equal(state.dumps.length,3);
+  assert.equal(new Set(state.dumps).size,3);
+  assert.deepEqual(state.cleaned,state.dumps);
+  assert.ok(state.dumps.every(p=>/^\/data\/local\/tmp\/gc_ui_smoke_[a-f0-9-]+\.xml$/.test(p)));
+  assert.equal(state.commands.some(c=>c.includes("/sdcard/")),false);
+});
+test("incomplete hierarchy and cleanup failures cannot qualify",()=>{
+  const partial=runWithMock({partialXml:true});
+  assert.equal(partial.result.status,1);
+  assert.match(partial.result.stderr,/Incomplete accessibility hierarchy/);
+  assert.equal(partial.state.taps,0);
+  assert.deepEqual(partial.state.cleaned,partial.state.dumps);
+  const cleanup=runWithMock({failCleanup:true});
+  assert.equal(cleanup.result.status,1);
+  assert.match(cleanup.result.stderr,/synthetic cleanup failure/);
+  assert.equal(cleanup.state.taps,0);
 });

@@ -3,6 +3,7 @@
 // device discovery, account access, network, telemetry or physical-device use.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
+import {randomUUID} from "node:crypto";
 
 const pkg="com.goreecloud.ui.samples.interop";
 const activity=pkg+"/.IntegrationActivity";
@@ -34,10 +35,11 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       if(slow) console.log("ADB stage "+stage+" completed in "+(Date.now()-start)+"ms");
       return result;
     } catch(err) {
-      throw new Error("ADB stage "+stage+" failed after "+(Date.now()-start)+"ms: "+(err.code||err.signal||err.message),{cause:err});
+      const detail=String(err.stderr||"").replace(/\s+/g," ").trim().slice(0,180);
+      throw new Error("ADB stage "+stage+" failed after "+(Date.now()-start)+"ms: "+(err.code||err.signal||("exit "+err.status))+(detail?" / "+detail:""),{cause:err});
     }
   };
-  const remote="/sdcard/gc_ui_smoke_"+process.pid+"_"+Date.now()+".xml";
+
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const body=async()=>{
     assert.equal(adb("get-state"),"device","Selected emulator must be online");
@@ -63,18 +65,26 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     const snapshot=async()=>{
       // AOSP UIAutomator may need a short moment after Activity recreation.
       for(let attempt=0;attempt<3;attempt++){
+        // A new exact path per attempt avoids stale reads and external-storage
+        // mount dependencies. The shell-owned temp area needs no extra permissions.
+        const remote="/data/local/tmp/gc_ui_smoke_"+randomUUID()+".xml";
         try{
-          adb("shell","rm","-f",remote);
           const dump=adb("shell","uiautomator","dump",remote);
-          assert.match(dump,/dumped/i,"UIAutomator did not report a fresh hierarchy");
+          assert.ok(dump.includes("dumped to: "+remote),"UIAutomator did not report a fresh hierarchy at the requested path");
           const xml=adb("exec-out","cat",remote);
+          assert.match(xml,/<hierarchy\b[\s\S]*<\/hierarchy>/,"Incomplete accessibility hierarchy");
           if(xml.includes('text="'+title+'"'))return xml;
         }catch(e){if(attempt===2)throw e;if(slow)console.log("Hierarchy attempt "+(attempt+1)+" failed: "+e.message);}
+        finally{
+          // Remove only this invocation's generated temporary file. Cleanup failure
+          // is a failed qualification, not a silently ignored device error.
+          adb("shell","rm","-f",remote);
+        }
         await delay(500);
       }
       throw Error("Synthetic UI did not become accessible");
     };
-    try{
+    {
       const initial=await snapshot();
       if(availability){
         const occurrences=(xml,value)=>xml.split('text="'+value+'"').length-1;
@@ -113,9 +123,6 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       console.log("PASS Android emulator runtime: "+serial+" / "+
         "synthetic package "+pkg+" / native button 0→1 / "+
         "visible accessibility labels / "+mode.replace(/\s+/g," ").trim());
-    }finally{
-      // Only our unique throwaway XML; never erase user/device paths.
-      try{adb("shell","rm","-f",remote);}catch{}
     }
   };
   try{await body();}catch(err){

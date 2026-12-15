@@ -81,3 +81,12 @@ or failed UIAutomator dumps. These changes address performance/diagnostics;
 they do not waive any native interaction, localized feedback or screenshot
 assertion. The earlier software-mode run booted and installed the verified
 APK but timed out before its counter smoke passed.
+
+
+The shell smoke uses a fresh unique XML file under Android's shell temporary
+directory for each UIAutomator attempt. It requires confirmation of the
+exact dump path and a complete hierarchy, then removes only that file.
+External storage is not required. Cleanup failure fails qualification.
+This addresses the observed external-storage preparation failure after
+successful boot, APK installation and fixture launch; actual runtime
+qualification still requires a successful hosted execution.
