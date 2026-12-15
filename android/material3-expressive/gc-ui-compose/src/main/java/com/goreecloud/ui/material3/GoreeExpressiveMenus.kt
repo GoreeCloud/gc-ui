@@ -4,10 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -93,7 +94,7 @@ fun GoreeCommandPalette(
             Text(emptyLabel, Modifier.padding(16.dp))
         } else {
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
-                items(visible, key = { it.id }) { action ->
+                itemsIndexed(visible, key = { _, action -> action.id }) { index, action ->
                     ListItem(
                         enabled = action.enabled,
                         supportingContent = action.description?.let { description -> { Text(description) } },
@@ -103,13 +104,13 @@ fun GoreeCommandPalette(
                                 onAction(action.id)
                             },
                         colors = ListItemDefaults.colors(
-                            headlineColor = when {
-                                !action.enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                action.destructive -> MaterialTheme.colorScheme.error
-                                else -> MaterialTheme.colorScheme.onSurface
-                            }
+                            containerColor = Color.Transparent,
+                            disabledContainerColor = Color.Transparent,
+                            contentColor = if (action.destructive) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurface
                         )
                     ) { Text(action.label) }
+                    if (index < visible.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -162,9 +163,9 @@ fun GoreeSettingsAction(
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         colors = ListItemDefaults.colors(
-            containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            headlineColor = if (enabled) MaterialTheme.colorScheme.onSurface
-                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+            containerColor = Color.Transparent,
+            disabledContainerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface
         )
     ) { Text(label) }
 }
