@@ -10,7 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 enum class GoreeAccent(val id: String) {
-    Iris("iris"), Lagoon("lagoon"), Ember("ember"), Moss("moss")
+    Iris("iris"), Lagoon("lagoon"), Ember("ember"), Moss("moss"), Neutral("neutral")
 }
 
 @Immutable
@@ -37,7 +37,12 @@ private val GoreeShapes = Shapes(
     extraLarge = RoundedCornerShape(36.dp)
 )
 
-private fun paletteScheme(t: Map<String, Long>, dark: Boolean): ColorScheme {
+internal fun paletteScheme(accent: GoreeAccent, dark: Boolean): ColorScheme {
+    val t = GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (dark) "dark" else "light")
+    val opposite = GeneratedGoreePalettes.palettes.getValue(accent.id + "/" + if (dark) "light" else "dark")
+    val fixed = GeneratedGoreePalettes.palettes.getValue(accent.id + "/light")
+    fun inverse(role: String) = Color(opposite.getValue(role))
+    fun f(role: String) = Color(fixed.getValue(role))
     fun c(role: String) = Color(t.getValue(role))
     val base = if (dark) darkColorScheme() else lightColorScheme()
     // No invented tertiary/secondary palette: GC UI only publishes brand roles.
@@ -49,6 +54,9 @@ private fun paletteScheme(t: Map<String, Long>, dark: Boolean): ColorScheme {
         secondaryContainer = c("brand-container"),
         onSecondaryContainer = c("on-brand-container"),
         tertiary = c("brand"), onTertiary = c("on-brand"),
+        tertiaryContainer = c("brand-container"), onTertiaryContainer = c("on-brand-container"),
+        inversePrimary = inverse("brand"), inverseSurface = inverse("surface"),
+        inverseOnSurface = inverse("text"),
         background = c("canvas"), onBackground = c("text"),
         surface = c("surface"), onSurface = c("text"),
         surfaceVariant = c("surface-tonal"), onSurfaceVariant = c("text-soft"),
@@ -61,6 +69,16 @@ private fun paletteScheme(t: Map<String, Long>, dark: Boolean): ColorScheme {
         surfaceContainerHighest = c("surface-tonal"),
         outline = c("outline"), outlineVariant = c("outline-soft"),
         error = c("negative"), onError = c("on-negative"),
+        errorContainer = c("negative"), onErrorContainer = c("on-negative"),
+        surfaceBright = if (dark) c("surface-tonal") else c("surface"),
+        surfaceDim = if (dark) c("canvas") else c("surface-tonal"),
+        scrim = c("scrim"),
+        primaryFixed = f("brand-container"), primaryFixedDim = f("brand-container"),
+        onPrimaryFixed = f("on-brand-container"), onPrimaryFixedVariant = f("on-brand-container"),
+        secondaryFixed = f("brand-container"), secondaryFixedDim = f("brand-container"),
+        onSecondaryFixed = f("on-brand-container"), onSecondaryFixedVariant = f("on-brand-container"),
+        tertiaryFixed = f("brand-container"), tertiaryFixedDim = f("brand-container"),
+        onTertiaryFixed = f("on-brand-container"), onTertiaryFixedVariant = f("on-brand-container"),
         surfaceTint = c("brand")
     )
 }
@@ -92,7 +110,7 @@ fun GoreeCloudExpressiveTheme(
     }
     val scheme = if (dynamicWallpaperColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else remember(t, darkTheme) { paletteScheme(t, darkTheme) }
+    } else remember(accent, darkTheme) { paletteScheme(accent, darkTheme) }
     CompositionLocalProvider(LocalGoreeColors provides colors) {
         MaterialTheme(
             colorScheme = scheme,
