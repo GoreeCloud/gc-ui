@@ -319,3 +319,25 @@ test("RTL overflowed destinations receive nearest native focus scroll and clean 
  f.nav.emit("focusin",{target:f.links[3]});
  assert.equal(actual.length,1,"Dispose removes focus accommodation");
 });
+
+test("resize clearance coalesces frame writes and cancels pending work on disposal",()=>{
+ const f=fixture(),styles=new Map(),frames=new Map();let id=0,observer,writes=0,height=100;
+ const content={ownerDocument:f.doc,style:{
+  getPropertyValue:k=>styles.get(k)||"",
+  setProperty(k,v){writes++;styles.set(k,v)},
+  removeProperty:k=>styles.delete(k)
+ }};
+ f.nav.getBoundingClientRect=()=>({height});
+ f.win.getComputedStyle=()=>({bottom:"24px"});
+ f.win.requestAnimationFrame=cb=>{frames.set(++id,cb);return id};
+ f.win.cancelAnimationFrame=n=>frames.delete(n);
+ f.win.ResizeObserver=class{constructor(cb){observer=cb}observe(){}disconnect(){}};
+ const ctrl=initBottomNavigation(f.nav,{content});
+ assert.equal(styles.get("--gc-bottom-nav-clearance"),"140px");
+ observer();observer();assert.equal(frames.size,1);
+ let [n,cb]=[...frames][0];frames.delete(n);cb();assert.equal(writes,1);
+ height=150;observer();[n,cb]=[...frames][0];frames.delete(n);cb();
+ assert.equal(styles.get("--gc-bottom-nav-clearance"),"190px");
+ height=200;observer();assert.equal(frames.size,1);
+ ctrl.dispose();assert.equal(frames.size,0);assert.equal(styles.has("--gc-bottom-nav-clearance"),false);
+});

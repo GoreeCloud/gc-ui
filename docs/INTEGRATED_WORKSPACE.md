@@ -137,3 +137,21 @@ The interrupted package/maintenance reconciliation completed at df6935a; all 364
 ### Studio compact navigation and bidirectional identity — December 11, 2026
 
 The 07aa37d baseline passed all six hosted jobs (run 48733922653). Corrected the English prerelease status, rail and footer labels using explicit LTR direction within the synthetic RTL test. The compact Studio dock now uses tighter intrinsic spacing, 44px minimum inline targets, moderate label weight, rounded-rectangle destination selection and the existing solid Lens token for legible separation from scrolling content. The enclosing capsule, viewport insets, actual links, native focus scrolling, safe-area clearance, short-height behavior and forced-colors fallback are retained. This is a lab-specific refinement, not a change to the frozen shared component contract. Initial tighter layout passed; a later spacing experiment overflowed by seven pixels in Firefox at 200% text and was corrected without reducing text size. Cross-engine assertions now require all four short destinations to fit simultaneously at 320px normal and 390px normal/200% synthetic RTL, with full labels, minimum 44px targets and no internal scroll at those tested sizes. Extreme scaling and longer labels retain intrinsic scrolling. Actual translation, human accessibility, consumer and native acceptance remain separate.
+
+### December 15 integration reconciliation
+
+Reconciled the frozen 79ecb44 preview with main ff56d6f and subsequent
+af339ee via ordinary merges. Preserved flat identity/semantic application
+icon standards, native feedback, package footprint budgets, both browser
+test families and all existing evidence requirements. Combined Studio
+moderate enlarged-text paired dock remains Studio-specific; generic
+opt-in dock stress uses the actual links/controller without Studio
+ID-specific layout. Both paths tested, including translated German/Arabic
+and extreme English labels. Initial combined WebKit run reported an
+undelivered ResizeObserver notification after dynamic text changes.
+Coalesced toolbar, paired-layout and clearance updates outside observer
+delivery, avoided redundant clearance writes and canceled pending
+controller frames on disposal. Added source regression coverage.
+The targeted RTL/200–400% test then passed in both engines with zero
+page errors. No published version, release authorization, new dependency
+or native/consumer acceptance claim. Exact merged-head checks required.

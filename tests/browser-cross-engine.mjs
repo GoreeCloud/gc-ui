@@ -588,6 +588,7 @@ try{
               console.log(engine+" compact dock "+lang+" "+scale*100+"%: full labels and real keyboard reachability passed");
             }
           }
+          assert.deepEqual(errors,[],engine+" uncaught Studio stress errors");
           await verifyCrossEngineWorkspace({page,base,scenario,engine,shots});
           assert.deepEqual(errors,[],engine+" uncaught workspace errors");
           workspaceCases.push(engine+"/"+scenario.name);
