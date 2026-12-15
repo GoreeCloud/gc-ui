@@ -69,3 +69,15 @@ system status-bar icons and an oversized enclosing panel. The follow-up
 source uses Activity edge-to-edge setup, safe drawing insets and continuous
 divider-separated content instead. The revised visual state is not yet
 runtime-qualified; the earlier receipt must not be reused for it.
+
+## Android Expressive visual lab (development only)
+
+The existing integration screen provides an explicit **Open Android visual lab**
+action to a non-exported Activity. The lab renders the actual in-repo button,
+segments, switch, slider, animated shape, search and composer APIs. Switch light
+and dark, cycle all five accents, and toggle the explicit reduced-motion policy.
+All actions change in-memory synthetic state only. The original tap smoke path
+is retained. Build the source-bound APK through the existing interop workflow.
+Rendering, accessibility traversal, keyboard interactions and screenshots need
+a separate disposable-emulator or physical-device acceptance receipt; this
+fixture is not that receipt and must never be shipped as a product.
