@@ -45,8 +45,7 @@ responsive frosted Cloud Lens composition, implemented with the same
 `.gc-glass-elevated`, `.gc-glass-overlay`, and `.gc-glass-solid` utilities
 that consumers can import. The two elevated panels genuinely opt into
 translucency, while the dense-reading card remains solid. Ambient geometry
-uses only approved semantic accent and surface tokens: Iris, Lagoon, Ember and
-Moss remain independent application choices.
+uses semantic accent and surface roles. Any app- or user-selected hue is permitted; named historical colors are compatibility fixtures only.
 
 Local-only Chromium checks cover desktop light, mobile dark, explicit reduced
 transparency, increased contrast, and forced colors. They assert computed
