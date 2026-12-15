@@ -51,6 +51,7 @@ const base="http://127.0.0.1:"+server.address().port;
 const shots=join(root,"qa/screenshots");
 await mkdir(shots,{recursive:true});
 const observedVersions={};
+const tableFocusCases=[];
 const desktopOverviewSettled=()=>window.scrollY<=1&&
   document.querySelector('#gc-lab-rail-links [aria-current="page"]')?.getAttribute("href")==="#overview"&&
   document.querySelector("#gc-lab-current-section")?.textContent.trim()==="Overview";
@@ -275,6 +276,36 @@ try{
             if(scenario.name==="desktop-light") assert.ok(await page.evaluate(desktopOverviewSettled),
               engine+" desktop evidence changed section during capture");
           }
+          if(scenario.width<=390){
+            const headers=await page.locator("#demo-sort-table th button").all();
+            const date=headers.at(-1), rows=page.locator("#demo-sort-table tbody tr");
+            const visible=async item=>page.waitForFunction(el=>{
+              const r=el.getBoundingClientRect(),w=el.closest(".gc-table-wrap"),b=w.getBoundingClientRect();
+              const left=b.left+w.clientLeft, right=left+w.clientWidth;
+              const cell=el.closest("th").getBoundingClientRect();
+              return el===document.activeElement&&r.left>=left-1&&r.right<=right+1&&
+                (cell.width>w.clientWidth||cell.left>=left-1&&cell.right<=right+1);
+            },await item.elementHandle(),{timeout:4000});
+            await headers[0].focus();await visible(headers[0]);
+            for(const item of headers.slice(1)){await page.keyboard.press("Tab");await visible(item);}
+            for(const [direction,expected] of [
+              ["ascending",["2026-09-15","2026-10-20","2026-11-01"]],
+              ["descending",["2026-11-01","2026-10-20","2026-09-15"]]
+            ]){
+              await page.keyboard.press("Enter");
+              await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+              await visible(date);
+              assert.equal(await date.locator("..").getAttribute("aria-sort"),direction);
+              assert.deepEqual(await rows.locator("td:last-child").allTextContents(),expected);
+            }
+            await page.screenshot({path:join(shots,"gc-ui-"+engine+"-table-focus-"+scenario.name+".png")});
+            await page.keyboard.press("Shift+Tab");await visible(headers[1]);
+            await page.keyboard.press("Shift+Tab");await visible(headers[0]);
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
+            assert.deepEqual(errors,[],engine+" table focus errors");
+            tableFocusCases.push(engine+"/"+scenario.name);
+            console.log(engine+" "+scenario.name+": native Tab/Shift+Tab and Enter reveal sort controls without page overflow");
+          }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }
@@ -285,6 +316,6 @@ try{
   await new Promise(done=>server.close(done));
 }
 await writeFile(join(root,"qa/cross-engine-runtimes.json"),
-  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,
+  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,tableFocusCases,
     scope:"Linux Playwright Firefox/WebKit only; not official Apple Safari or global browser support"},
   null,2)+"\n");
