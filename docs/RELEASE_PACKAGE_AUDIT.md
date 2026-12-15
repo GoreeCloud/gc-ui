@@ -63,3 +63,20 @@ An offline installed file digest is a **test receipt**, not a signed provenance 
 Source revision evidence requires a **clean Git working tree**, not merely a valid `git rev-parse HEAD`. The offline package verifier now checks before and after packaging that the checkout has no modified or untracked files (except explicitly ignored local outputs), and that HEAD did not change. A generated or uncommitted file can no longer silently enter the packed archive while the receipt asserts the old Git SHA. The local CI output `qa/package-evidence.json` is explicitly ignored so shell redirection does not itself create a false dirty-state failure. The read-only check emits a generic error without leaking untracked filenames/secret content.
 
 Disposable Git-fixture tests prove tracked modifications and untracked files are rejected. This complements per-file hashes, but does not constitute a signed source attestation or guarantee that the GitHub registry ultimately publishes the same bytes. A clean checkout is required at the exact candidate revision; the release remains blocked while eight final gates are open.
+
+
+## Development distribution footprint budget — December 15, 2026
+
+An independent exact-main reproduction at 05a0ea1ceecf16668709de369d06835cc2371e33
+confirmed a 2,943,609-byte compressed archive with 13,294,906 installed bytes.
+The ten Keyline assets account for 13,012,179 bytes; remaining foundation
+and metadata account for 282,727 bytes. The published v1.1.0 archive is
+64,633 bytes. This development-only guard measures actual archive bytes
+and independently verified installed file sizes (not source-directory estimates).
+The provisional ceilings are 3,100,000 compressed, 13,600,000 total installed,
+320,000 non-Keyline and 13,250,000 Keyline bytes. Each ceiling is independent.
+Growth beyond a ceiling requires explicit distribution review and a deliberate
+budget change. These are regression limits, not performance guarantees or
+a new Stable qualification. No public exports or runtime assets are removed.
+Separate optional distribution remains a follow-up requiring compatibility,
+license and consumer acceptance. Existing published releases remain unchanged.
