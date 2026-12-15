@@ -489,18 +489,35 @@ export async function verifyUiWeb({browser,base,directory,join}){
   await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
   const semantics=await browser.evaluate(`(async()=>{
-   const r=document.querySelector(".semantic-references"),proof=r.querySelector(".semantic-proof"),buttons=[...r.querySelectorAll("button")];
+   const r=document.querySelector(".semantic-references"),proof=r.querySelector(".semantic-proof"),buttons=[...r.querySelectorAll(".collection-controls button")],category=r.querySelector("select");
    const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
-   const decoded=await wait(()=>[...proof.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0));
+   const choose=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(category,v);category.dispatchEvent(new Event("change",{bubbles:true}));};
+   const decoded=()=>[...proof.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0);
+   let subjects=0,allDecoded=true,allSizes=true;
+   for(const [group,count] of [["productivity",4],["communication",5],["media",3],["system",4],["services",2]]){
+    choose(group);const loaded=await wait(()=>proof.querySelectorAll(".semantic-row").length===count&&decoded());
+    allDecoded&&=loaded;subjects+=proof.querySelectorAll(".semantic-row").length;
+    allSizes&&=[...proof.querySelectorAll(".semantic-sizes")].every(e=>e.textContent==="16px24px32px48px");
+   }
    buttons[1].click();const mono=await wait(()=>proof.dataset.appearance==="mono");
    buttons[2].click();const reverse=await wait(()=>proof.dataset.appearance==="reverse");
-   buttons[0].click();await wait(()=>proof.dataset.appearance==="color");
+   const hide=r.querySelector(".semantic-toolbar button");hide.click();const hidden=await wait(()=>proof.dataset.unlabeled==="true"&&[...proof.querySelectorAll(".semantic-row strong")].every(e=>e.textContent.startsWith("Study ")));
+   hide.click();await wait(()=>proof.dataset.unlabeled==="false");
+   buttons[0].click();choose("productivity");await wait(()=>proof.dataset.appearance==="color"&&proof.querySelectorAll(".semantic-row").length===4&&decoded());
    const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');
-   return {decoded,mono,reverse,mandatory,subjects:proof.querySelectorAll(".semantic-row").length===4,fit:document.documentElement.scrollWidth<=innerWidth};
+   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(semantics))assert.equal(value,true,"semantic icons "+key);
   await browser.evaluate('document.querySelector(".semantic-references").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-semantic-icons-"+width+".png"));
+  if(width===1440){
+   for(const category of ["productivity","communication","media","system","services"]){
+    for(const appearance of ["Color","Mono","Reverse"]){
+     await browser.evaluate(`(async()=>{const r=document.querySelector(".semantic-references"),s=r.querySelector("select");Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(s,"${category}");s.dispatchEvent(new Event("change",{bubbles:true}));[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent==="${appearance}").click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await Promise.all([...r.querySelectorAll("img")].map(i=>i.decode()));r.scrollIntoView({block:"start"});})()`);
+     await browser.screenshot(join(directory,"gc-ui-semantic-"+category+"-"+appearance.toLowerCase()+".png"));
+    }
+   }
+  }
   const collection=await browser.evaluate(`(async()=>{
    const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");
    const btn=t=>[...r.querySelectorAll(".collection-detail button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
