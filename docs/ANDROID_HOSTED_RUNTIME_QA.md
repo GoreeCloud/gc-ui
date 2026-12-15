@@ -35,3 +35,21 @@ first viewport. The follow-up layout separates configuration into a bounded
 compact layouts expose it via a disclosure. This is a source-level response
 to the screenshot, not acceptance of the revised rendering. Re-capture it
 on the updated source. Physical-device and TalkBack review remain pending.
+
+## Baseline expansion
+
+The second hosted runtime run 49555974792 succeeded on checkout
+4f4db06690fcab8bc943aa19942bfbeed9728335. Downloaded APK and screenshot
+hashes matched. The revised 1280 × 800 rendering shows a bounded settings
+inspector and all primary controls in the first viewport. The slider fixture
+was initialized at 50% with four intermediate steps (20% intervals); use
+three intermediate steps (25% intervals) to align its displayed value.
+
+The follow-up matrix exercises 1280 × 800 at 160 dpi and 1080 × 1920 at
+420 dpi on the same disposable API 36 AVD. It captures Controls, Text and
+Menus in light and dark, checks the foreground and installed APK via the
+dedicated capture utility, and verifies the 12 screenshot receipts.
+These are viewport simulations, not distinct physical devices. Navigation
+and accent metadata describe the configured fixture; actual visual review,
+scrolling, contrast, assistive technology and physical-device acceptance
+remain separate. The expanded run is unverified until it passes hosted CI.

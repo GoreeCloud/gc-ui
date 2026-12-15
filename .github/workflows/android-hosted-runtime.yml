@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/android-hosted-runtime.yml"
       - "scripts/hosted-android-lab-smoke.sh"
+      - "scripts/hosted-android-visual-matrix.py"
       - "tests/android-hosted-runtime.test.js"
 permissions:
   contents: read

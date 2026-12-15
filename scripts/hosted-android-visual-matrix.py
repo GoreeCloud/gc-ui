@@ -1,0 +1,138 @@
+"""Capture the 12 initial viewport/section/appearance combinations on hosted QA.
+All interactions are limited to the synthetic lab on a disposable runner.
+"""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+PACKAGE = "com.goreecloud.ui.samples.interop"
+SECTIONS = {"controls": ("Controls", "Action controls"),
+            "text": ("Text", "Text controls"),
+            "menus": ("Menus", "Menus and settings")}
+VIEWPORTS = {"tablet": (1280, 800, 160, "rail"), "phone": (1080, 1920, 420, "bottom")}
+
+def main():
+    assert os.environ.get("GITHUB_ACTIONS") == "true"
+    assert os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
+    assert os.environ.get("GC_HOSTED_ANDROID_QA_ACK") == "ephemeral-github-runner-only"
+    serial = os.environ["GC_HOSTED_SERIAL"]
+    assert serial == "emulator-5556"
+    adb = [os.environ["GC_HOSTED_ADB"], "-s", serial]
+    root = Path(__file__).resolve().parent.parent
+    out = Path(os.environ["GC_HOSTED_EVIDENCE_DIR"]).resolve()
+    assert out.parent == Path(os.environ["RUNNER_TEMP"]).resolve()
+    captures = out / "matrix"
+    captures.mkdir(mode=0o700)
+    expected = os.environ["GC_HOSTED_EXPECTED_APK_SHA"]
+    source = (out / "SOURCE_COMMIT").read_text().strip()
+    assert re.fullmatch(r"[a-f0-9]{64}", expected)
+    assert re.fullmatch(r"[a-f0-9]{40}", source)
+    assert hashlib.sha256((out / "app-debug.apk").read_bytes()).hexdigest() == expected
+
+    def call(*args):
+        return subprocess.check_output(adb + list(args), timeout=30)
+
+    def foreground():
+        rows = [x for x in call("shell", "dumpsys", "activity", "activities").decode().splitlines()
+                if "topResumedActivity=" in x]
+        assert len(rows) == 1 and re.search(
+            r"com\.goreecloud\.ui\.samples\.interop/(?:com\.goreecloud\.ui\.samples\.interop)?\.ExpressiveLabActivity(?=\s|\})", rows[0])
+
+    remote = "/sdcard/gc_ui_hosted_matrix.xml"
+
+    def snapshot():
+        foreground()
+        call("shell", "uiautomator", "dump", remote)
+        return list(ET.fromstring(call("exec-out", "cat", remote)).iter("node"))
+
+    def find(nodes, label):
+        return [n for n in nodes if n.get("package") == PACKAGE and n.get("text") == label
+                and n.get("enabled") == "true"]
+
+    def wait(label):
+        for _ in range(8):
+            try:
+                nodes = snapshot()
+                if find(nodes, label):
+                    return nodes
+            except (AssertionError, ET.ParseError, subprocess.CalledProcessError):
+                pass
+            time.sleep(1)
+        raise AssertionError("Expected visible synthetic label: " + label)
+
+    def tap(label, width, height):
+        nodes = wait(label)
+        matches = find(nodes, label)
+        assert len(matches) == 1, "Ambiguous synthetic label: " + label
+        bounds = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", matches[0].get("bounds", ""))
+        assert bounds
+        x1, y1, x2, y2 = map(int, bounds.groups())
+        assert 0 <= x1 < x2 <= width and 0 <= y1 < y2 <= height
+        foreground()
+        call("shell", "input", "tap", str((x1+x2)//2), str((y1+y2)//2))
+        time.sleep(0.6)
+
+    rows = []
+    try:
+        assert call("shell", "getprop", "ro.kernel.qemu").strip() == b"1"
+        assert call("emu", "avd", "name").decode().splitlines()[0] == "GC_UI_QA_TABLET_API36"
+        # One emulator exercises two viewport configurations, not two physical devices.
+        call("shell", "settings", "put", "system", "font_scale", "1.0")
+        assert float(call("shell", "settings", "get", "system", "font_scale").strip()) == 1.0
+        locale = call("shell", "getprop", "persist.sys.locale").decode().strip() or call("shell", "getprop", "ro.product.locale").decode().strip()
+        assert locale.startswith("en"), "Baseline requires an English LTR system locale"
+        assert call("shell", "settings", "get", "global", "debug.force_rtl").strip() in (b"0", b"null")
+        for form, (width, height, density, navigation) in VIEWPORTS.items():
+            foreground()
+            call("shell", "wm", "size", f"{width}x{height}")
+            call("shell", "wm", "density", str(density))
+            time.sleep(2)
+            wait("GoreeCloud Android Lab")
+            assert call("shell", "wm", "density").decode().strip().endswith(str(density))
+            for mode in ("light", "dark"):
+                current = snapshot()
+                label = f"{mode.title()} appearance active"
+                if not find(current, label):
+                    if form == "phone":
+                        tap("Show lab configuration", width, height)
+                    tap("Dark appearance", width, height)
+                    wait(label)
+                    if form == "phone":
+                        tap("Hide lab configuration", width, height)
+                for section, (nav_label, heading) in SECTIONS.items():
+                    if not find(snapshot(), heading):
+                        tap(nav_label, width, height)
+                    wait(heading)
+                    wait(label)
+                    name = f"gc-ui-android-{form}-{section}-{mode}.png"
+                    env = dict(os.environ, GC_ADB_BIN=adb[0], GC_ANDROID_LAB_ACK="dedicated-synthetic-lab")
+                    receipt = json.loads(subprocess.check_output([
+                        "node", str(root / "scripts/capture-android-lab.mjs"),
+                        "--serial", serial, "--source-sha", source, "--apk-sha", expected,
+                        "--output", str(captures / name)], env=env, timeout=120))
+                    assert (receipt["width"], receipt["height"]) == (width, height)
+                    rows.append(dict(receipt, formFactor=form, section=section, appearance=mode,
+                                     accent="lagoon", densityDpi=density, fontScale=1,
+                                     direction="ltr", navigation=navigation, reducedMotion=False))
+        manifest = dict(schemaVersion=1, kind="android-visual-lab-evidence",
+                        status="development-evidence-not-stable", packageName=PACKAGE,
+                        versionName="0.0.0-dev", sourceSha=source, apkSha256=expected, captures=rows)
+        (out / "matrix-receipt.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        result = subprocess.check_output(["node", str(root / "scripts/verify-android-visual-evidence.mjs"),
+            "--source-sha", source, "--apk-sha", expected, "--apk", str(out / "app-debug.apk"),
+            "--manifest", str(out / "matrix-receipt.json"), "--screenshots", str(captures)], timeout=60)
+        verdict = json.loads(result)
+        assert verdict["verifiedCaptureFiles"] == 12 and not verdict["baselineCoverage"]["missing"]
+        assert not verdict["visualAcceptance"] and not verdict["stableReleaseReady"]
+        (out / "matrix-integrity.json").write_bytes(result)
+        print("PASS: 12 viewport/section/appearance captures; independent visual review remains required")
+    finally:
+        call("shell", "rm", "-f", remote)
+
+if __name__ == "__main__":
+    main()
