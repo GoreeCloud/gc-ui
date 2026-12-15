@@ -55,8 +55,8 @@
         <select class="gc-select gc-lab-select" id="appearance" aria-label="Appearance">
           <option value="auto">System</option><option value="light" selected>Light</option><option value="dark">Dark</option>
         </select></div>
-        <div class="gc-lab-preference"><label class="gc-lab-compact-label" for="accent">Accent</label>
-        <select class="gc-select gc-lab-select" id="accent" aria-label="Accent color family">
+        <div class="gc-lab-preference"><label class="gc-lab-compact-label" for="accent">Legacy example</label>
+        <select class="gc-select gc-lab-select" id="accent" aria-label="Legacy color example">
           <option value="neutral" selected>Neutral</option><option value="iris">Iris</option><option value="lagoon">Lagoon</option><option value="ember">Ember</option><option value="moss">Moss</option>
         </select></div>
         <fieldset class="gc-lab-toolbar-accessibility">
@@ -108,7 +108,7 @@
       <section id="foundations" class="gc-lab-section" aria-labelledby="foundations-heading">
         <div class="gc-lab-section-head"><div><p class="gc-lab-eyebrow">01 / THE FOUNDATIONS</p><h2 class="gc-title" id="foundations-heading">Design foundations.</h2></div><p class="gc-support gc-readable">Semantic color, typography, shape, space and material that adapt without losing identity.</p></div>
         <div class="gc-lab-reference-flow gc-lab-foundations">
-          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SEMANTIC COLOR</p><h3 class="gc-heading">Four expressive families</h3><p class="gc-support">Neutral is the default. These four accent presets are optional; users may also choose another accessible hue.</p>
+          <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SEMANTIC COLOR</p><h3 class="gc-heading">Color without restrictions</h3><p class="gc-support">Choose any hue. The interface derives readable action colors while preserving independent application identity.</p>
             <div class="gc-lab-color-context">
               <div class="gc-lab-color-context-head"><span>ACCENT IN CONTEXT</span><span>LIVE THEME PREVIEW</span></div>
               <div class="gc-lab-color-context-body">
@@ -117,7 +117,7 @@
                 <span class="gc-lab-color-context-chip">Accent</span>
               </div>
             </div>
-            <div class="gc-lab-colors" aria-label="Four optional example accent families"><span title="Iris"></span><span title="Lagoon"></span><span title="Ember"></span><span title="Moss"></span></div><div class="gc-cluster"><label class="gc-check" for="demo-custom-accent"><input id="demo-custom-accent" type="checkbox"> Custom accent</label><input type="color" value="#00697A" id="demo-custom-color" aria-label="Choose custom accent" disabled class="gc-lab-color-picker"></div><div class="gc-lab-color-demo"><span class="gc-lab-brand"></span><span class="gc-lab-brand-soft"></span><span class="gc-lab-neutral"></span></div></article>
+            <div class="gc-cluster"><label class="gc-check" for="demo-custom-accent"><input id="demo-custom-accent" type="checkbox"> Choose any color</label><input type="color" value="#B13571" id="demo-custom-color" aria-label="Choose custom accent" disabled class="gc-lab-color-picker"></div><div class="gc-lab-color-demo" aria-hidden="true"><span class="gc-lab-brand"></span><span class="gc-lab-brand-soft"></span><span class="gc-lab-neutral"></span></div><p class="gc-support gc-lab-color-receipt"><output id="demo-color-receipt" aria-live="polite">Reference color</output></p></article>
           <article class="gc-lab-reference-region"><p class="gc-lab-card-label">SHAPE & SPACING</p><h3 class="gc-heading">Soft, calm geometry</h3><p class="gc-support">4-pixel foundation. 12, 18, 26 and 36-pixel radii.</p><div class="gc-lab-shapes"><span></span><span></span><span></span><span></span></div></article>
           <article class="gc-lab-reference-region"><p class="gc-lab-card-label">TYPOGRAPHY</p><h3 class="gc-heading">Readable at every size</h3><p class="gc-support">Familiar system font metrics, nuanced weight, strong information hierarchy.</p><div class="gc-lab-type-sample"><b>Aa</b><div><strong>Clarity first.</strong><small>Consistent by nature.</small></div></div></article>
         </div>
@@ -457,9 +457,9 @@
           </article>
           <article class="gc-lab-reference-region gc-stack">
             <h3 class="gc-heading">Searchable local selection</h3>
-            <p class="gc-support">Choose a visual accent from local options. No suggestions are downloaded.</p>
+            <p class="gc-support">Search legacy color examples to test this control. These examples do not restrict color choice.</p>
             <div class="gc-field">
-              <label for="demo-combobox">Accent family</label>
+              <label for="demo-combobox">Example color</label>
               <div class="gc-combobox">
                 <input id="demo-combobox" class="gc-input" type="search" role="combobox"
                   aria-controls="demo-combobox-list" aria-describedby="demo-combobox-status"
