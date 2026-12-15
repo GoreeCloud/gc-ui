@@ -46,5 +46,6 @@ test("shared Compose Kotlin stack and boundaries are explicit", () => {
 
   assert.match(docs,/Material 3 Expressive/);
   assert.match(docs,/Qt Quick/);
-  assert.match(read(android+"GoreeCloudExpressiveTheme.kt"),/MotionScheme\.expressive\(\)/);
+  assert.match(read(android+"GoreeCloudExpressiveTheme.kt"),/GoreeMotion\.scheme\(reduceMotion\)/);
+  assert.match(read(android+"GoreeMotion.kt"),/MotionScheme\.expressive\(\)/);
 });
