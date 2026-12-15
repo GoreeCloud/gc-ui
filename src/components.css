@@ -30,6 +30,45 @@
 .gc-content-first .gc-content-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:0; align-items:start; }
 .gc-content-first .gc-content-pane { min-inline-size:0; padding:var(--gc-space-4); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-pane + .gc-content-pane { border-inline-start:1px solid var(--gc-outline-soft); }
+/* Opt-in split regions follow available container width, not the outer device. */
+.gc-content-first .gc-adaptive-workspace { container-type:inline-size; }
+.gc-content-first .gc-adaptive-workspace .gc-content-workspace {
+  grid-template-columns:minmax(0,var(--gc-workspace-leading,40%)) minmax(0,1fr);
+  align-items:stretch;
+  /* Prevent the global reduced-motion duration fallback from creating a
+     residual grid transition during direct width adjustment. */
+  transition:none!important;
+}
+.gc-content-first .gc-workspace-controls {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end;
+  gap:var(--gc-space-2); padding-block:var(--gc-space-2);
+  border-block-end:1px solid var(--gc-outline-soft);
+}
+.gc-content-first .gc-workspace-controls .gc-range { inline-size:clamp(7rem,22%,12rem); max-inline-size:100%; }
+.gc-content-first .gc-workspace-controls output { min-inline-size:3ch; font-variant-numeric:tabular-nums; }
+.gc-content-first .gc-workspace-controls .gc-button,
+.gc-content-first .gc-context-actions .gc-button { min-block-size:var(--gc-touch-min); white-space:normal; }
+.gc-content-first .gc-context-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-1); }
+.gc-content-first .gc-content-inspector { margin-block-start:var(--gc-space-5); border-block-start:1px solid var(--gc-outline-soft); }
+.gc-content-first .gc-content-inspector > summary {
+  min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-3); cursor:pointer;
+  font-weight:650; border-radius:var(--gc-radius-sm);
+}
+.gc-content-first .gc-content-inspector > dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:var(--gc-space-2) var(--gc-space-4); margin-block:0 var(--gc-space-4); }
+.gc-content-first .gc-content-inspector :is(dt,dd) { margin:0; overflow-wrap:anywhere; }
+.gc-content-first .gc-content-inspector dt { color:var(--gc-text-soft); }
+@container (max-width:48rem) {
+  .gc-content-first .gc-adaptive-workspace .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+  .gc-content-first .gc-adaptive-workspace .gc-content-pane + .gc-content-pane { border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); }
+}
+@container (max-width:30rem) {
+  .gc-content-first .gc-content-inspector > dl { grid-template-columns:minmax(0,1fr); }
+}
+@supports not (container-type:inline-size) {
+  @media (max-width:48rem) {
+    .gc-content-first .gc-adaptive-workspace .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+  }
+}
 .gc-content-first .gc-content-list { list-style:none; margin:0; padding:0; }
 .gc-content-first .gc-content-list > li { min-inline-size:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding:var(--gc-space-3) var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-list > li > * { min-inline-size:0; }

@@ -307,6 +307,46 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Recover adaptive workspace controls without altering the newer review workflow.
+  await browser.setViewport(1440,844,{reducedMotion:true});
+  await browser.navigate(base+"/lab/content-first.html");
+  const restoredWorkspace=JSON.parse(await browser.evaluate(`(async()=>{
+    const wrapper=document.querySelector("#adaptive-workspace"),workspace=document.querySelector("#file-workspace"),
+      width=document.querySelector("#workspace-width"),controls=document.querySelector("#workspace-controls"),
+      filter=document.querySelector("#filter"),inspector=document.querySelector("#file-inspector");
+    const row=workspace.querySelector(".cf-browse"), ratio=()=>row.getBoundingClientRect().width/workspace.getBoundingClientRect().width;
+    const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const initial=!controls.hidden&&Math.abs(ratio()-.4)<.01;
+    width.focus();width.value="55";width.dispatchEvent(new Event("input",{bubbles:true}));
+    const resized=Math.abs(ratio()-.55)<.01&&document.activeElement===width&&width.getAttribute("aria-valuetext")==="55 percent";
+    wrapper.style.inlineSize="500px";await settle();
+    const stacked=controls.hidden&&Math.abs(ratio()-1)<.01&&document.activeElement===filter;
+    wrapper.style.removeProperty("inline-size");await settle();
+    const restored=!controls.hidden&&Math.abs(ratio()-.55)<.01;
+    document.querySelector("#workspace-reset").click();
+    const reset=Math.abs(ratio()-.4)<.01;
+    inspector.querySelector("summary").click();
+    const disclosed=inspector.open&&document.querySelector("#inspector-name").textContent==="Travel notes.md";
+    const first=document.querySelector("#files button");first.click();
+    const changed=inspector.open&&document.querySelector("#inspector-lines").textContent==="4";
+    document.querySelector("#show-in-browse").click();const focused=document.activeElement===first;
+    const clear=document.querySelector("#clear-preview");clear.focus();clear.click();
+    const cleared=inspector.hidden&&!inspector.open&&document.activeElement===filter&&document.querySelector("#preview-actions").hidden;
+    first.click();inspector.querySelector("summary").click();inspector.querySelector("summary").focus();
+    filter.value="recipe";filter.dispatchEvent(new Event("input",{bubbles:true}));
+    const filtered=inspector.hidden&&document.activeElement===filter;
+    const reviewLink=Boolean(document.querySelector('a[href="./review-workspace.html"]'));
+    return JSON.stringify({initial,resized,stacked,restored,reset,disclosed,changed,focused,cleared,filtered,reviewLink});
+  })()`));
+  assert.deepEqual(restoredWorkspace,{initial:true,resized:true,stacked:true,restored:true,reset:true,disclosed:true,changed:true,focused:true,cleared:true,filtered:true,reviewLink:true});
+  console.log("Chromium adaptive file workspace: container resizing, restored focus, inspector and review link passed");
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/content-first.html");
+    await browser.evaluate(`(()=>{const appearance=document.querySelector("#appearance");appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#file-inspector summary").click();document.querySelector("#file-inspector").scrollIntoView({block:"nearest"});})()`);
+    assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"),dark?"dark":"light");
+    await browser.screenshot(join(contentFirstShots,"gc-ui-recovered-inspector-"+width+(dark?"-dark":"-light")+".png"));
+  }
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{

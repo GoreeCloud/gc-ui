@@ -265,3 +265,7 @@ The native command palette now passes a second `onSelect(button, { signal })` ar
 ## Semantic feedback extension (web alpha)
 
 For eight badge families, labeled status indicators, privacy-aware counts, native progress, and skeleton/terminal asynchronous states, see [Semantic badges and indicators](SEMANTIC_BADGES_INDICATORS.md). The implementation is in `src/feedback.js` (`@goreecloud/ui/feedback`); use existing `gc-badge`, `gc-chip`, `gc-progress`, `gc-skeleton`, and semantic tokens. These passive visual primitives do not issue achievements, grant Identity permissions, verify claims, or enforce GoreeShield controls. The [lab](../lab/badges.html) uses illustrative states.
+
+### Adaptive file workspace and integrated inspector (web development source)
+
+Opt into `gc-adaptive-workspace` around a continuous `gc-content-workspace` to adapt to the available container width. The local file lab offers a native labeled width range (30–60%, default 40%) with reset; at 48rem or narrower the panes stack and controls hide, returning focus to search if needed. The selection and in-session width remain intact on reflow. `gc-context-actions` and native `details.gc-content-inspector` expose selected sample metadata and clear/show-in-list actions without extra card surfaces. Filtering clears invalid selection and focus is restored before hiding controls. No persistence, network or storage integration is introduced. The separate integrated review workspace and newer feedback lifecycle remain unchanged.
