@@ -25,3 +25,11 @@ test('lab exposes three actual navigation destinations and local menu actions',(
  assert.match(lab,/enabled = false/);
  assert.match(lab,/Local review confirmed/);
 });
+
+test('visual lab separates wide workspace and settings with compact disclosure fallback',()=>{
+ const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
+ assert.match(lab,/maxWidth >= 900\.dp && LocalDensity.current.fontScale <= 1\.3f/);
+ assert.match(lab,/Modifier.width\(260\.dp\)/);
+ assert.match(lab,/if \(settingsExpanded\) configuration\(\)/);
+ assert.match(lab,/VerticalDivider\(\)/);
+});

@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.input.TextFieldValue
@@ -44,6 +45,7 @@ private fun ExpressiveLab(onClose: () -> Unit) {
     var commandQuery by remember { mutableStateOf("") }
     var menuReceipt by remember { mutableStateOf("No menu action yet") }
     var forceBottom by remember { mutableStateOf(false) }
+    var settingsExpanded by remember { mutableStateOf(false) }
     val actions = listOf(
         GoreeMenuAction("inspect", "Inspect sample", "View local details"),
         GoreeMenuAction("reset", "Reset sample", "Clear the local action receipt"),
@@ -66,20 +68,15 @@ private fun ExpressiveLab(onClose: () -> Unit) {
             onDestinationSelected = { section = it },
             preferBottom = forceBottom
         ) {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineMedium)
-                Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
-                GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
-                HorizontalDivider()
+            val configuration: @Composable () -> Unit = {
+                Text("Lab configuration", style = MaterialTheme.typography.titleMedium)
                 GoreeExpressiveSwitch("Dark appearance", dark, { dark = it })
                 GoreeExpressiveSwitch("Reduce motion", reduced, { reduced = it })
                 Text("Accent: ${accent.name}", style = MaterialTheme.typography.titleMedium)
                 GoreeExpressiveButton("Next accent", { accent = GoreeAccent.entries[(accent.ordinal + 1) % GoreeAccent.entries.size] }, variant = GoreeButtonVariant.Tonal)
                 GoreeExpressiveSwitch("Prefer bottom navigation", forceBottom, { forceBottom = it })
-                HorizontalDivider()
+            }
+            val workspace: @Composable () -> Unit = {
                 if (section == "controls") {
                     Text("Action controls", style = MaterialTheme.typography.titleLarge)
                     GoreeExpressiveButton("Count local action", { count++ })
@@ -127,6 +124,41 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                     GoreeCommandPalette(commandQuery, { commandQuery = it }, actions, onLocalAction,
                         "Find a local command", "No matching commands")
                     Text(menuReceipt, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val wide = maxWidth >= 900.dp && LocalDensity.current.fontScale <= 1.3f
+                if (wide) {
+                    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineMedium)
+                                Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
+                            }
+                            GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
+                        }
+                        HorizontalDivider()
+                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                            Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                workspace()
+                            }
+                            VerticalDivider()
+                            Column(Modifier.width(260.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                configuration()
+                            }
+                        }
+                    }
+                } else {
+                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineSmall)
+                        Text("Synthetic controls · No live data", style = MaterialTheme.typography.bodyMedium)
+                        GoreeExpressiveButton("Return to integration", onClose, variant = GoreeButtonVariant.Quiet)
+                        GoreeExpressiveButton(if (settingsExpanded) "Hide lab configuration" else "Show lab configuration",
+                            { settingsExpanded = !settingsExpanded }, variant = GoreeButtonVariant.Outline)
+                        if (settingsExpanded) configuration()
+                        HorizontalDivider()
+                        workspace()
+                    }
                 }
             }
         }

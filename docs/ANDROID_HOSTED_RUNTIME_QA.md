@@ -21,3 +21,17 @@ appearance quality. For the full matrix see ANDROID_EMULATOR_RUNTIME_QA.md.
 
 References: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 and https://developer.android.com/studio/run/emulator-commandline.
+
+## First observed hosted runtime — 15 December 2026
+
+Run 49554997221 succeeded on source checkout
+48ceeb8f8739f2b27b0d53cf0cf9b12adf8d18eb (PR head b9cc92b).
+Downloaded APK and tablet-light PNG both matched the retained SHA-256
+receipts; the native task counter exercised 0→3→0. The actual screenshot
+showed a readable rail and canonical Lagoon accent, but the configuration
+rows stretched across the entire workspace and pushed controls below the
+first viewport. The follow-up layout separates configuration into a bounded
+260 dp inspector on wide displays (900 dp available width, font scale ≤1.3);
+compact layouts expose it via a disclosure. This is a source-level response
+to the screenshot, not acceptance of the revised rendering. Re-capture it
+on the updated source. Physical-device and TalkBack review remain pending.
