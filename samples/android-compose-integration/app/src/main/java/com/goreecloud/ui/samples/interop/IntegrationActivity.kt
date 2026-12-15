@@ -1,6 +1,7 @@
 package com.goreecloud.ui.samples.interop
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -42,6 +43,8 @@ import com.goreecloud.ui.multiplatform.GoreeCloudTokens
 class IntegrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Synthetic foreground fixture only; no global display setting or permission.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val fixture = intent.getStringExtra("gc_availability_fixture")
         setContent {
             if (fixture in setOf("light-en", "dark-en-large", "light-ar-large", "dark-ar")) {

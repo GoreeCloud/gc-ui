@@ -50,17 +50,27 @@ else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&!s.dumps?.i
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.partialXml)done("<hierarchy><node");
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.wrongPackage)done('<hierarchy><node package="com.example.other" text="Availability runtime fixture"/></hierarchy>');
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.wrongScreen)done('<hierarchy><node package="com.goreecloud.ui.samples.interop" text="GoreeCloud UI integration"/></hierarchy>');
+else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.nestedButton){
+  const pkg="com.goreecloud.ui.samples.interop";
+  const parent=s.foreignParent?"com.example.other":pkg;
+  const label="Backup automation · In Development",message="Backup automation is in development.";
+  const node=(text,extra="")=>'<node package="'+pkg+'" text="'+text+'" enabled="true" '+extra+'/>';
+  done('<hierarchy>'+node("Availability runtime fixture")+
+    '<node package="'+parent+'" clickable="true" enabled="'+(!s.disabledParent)+'" bounds="[20,80][340,200]">'+
+    node(label,'clickable="false" bounds="'+(s.outsideBounds?'[400,100][450,160]':'[40,100][300,160]')+'"')+
+    '</node>'+(s.taps>0?node(message):"")+'</hierarchy>');
+}
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_")&&s.variant){
   const ar=s.variant.includes("-ar"),label=ar?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development",message=ar?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
   done('<hierarchy><node package="com.goreecloud.ui.samples.interop" text="Availability runtime fixture"/>'+
-    '<node package="com.goreecloud.ui.samples.interop" text="'+label+'" clickable="true" bounds="[40,100][300,160]"/>'+
+    '<node package="com.goreecloud.ui.samples.interop" text="'+label+'" clickable="true" enabled="true" bounds="[40,100][300,160]"/>'+
     (s.taps>0&&!s.noFeedback?('<node package="com.goreecloud.ui.samples.interop" text="'+message+'"/>').repeat(s.duplicateFeedback?s.taps:1):'')+
     '</hierarchy>');
 }
 else if(cmd.startsWith("exec-out cat /data/local/tmp/gc_ui_smoke_"))done(
   '<hierarchy><node package="com.goreecloud.ui.samples.interop" text="GoreeCloud UI integration"/>'+
   '<node package="com.goreecloud.ui.samples.interop" text="Local button taps: '+s.taps+'"/>'+
-  '<node package="com.goreecloud.ui.samples.interop" text="Count a tap" clickable="true" bounds="[64,422][139,442]"/>'+
+  '<node package="com.goreecloud.ui.samples.interop" text="Count a tap" clickable="true" enabled="true" bounds="[64,422][139,442]"/>'+
   '<node package="com.goreecloud.ui.samples.interop" text="Development-only fixture. No live data or services."/></hierarchy>');
 else if(cmd.startsWith("shell input tap ")){const [, , ,x,y]=a; s.taps++;done();}
 else if(cmd==="shell cmd uimode night")done("Night mode: no");
@@ -204,4 +214,16 @@ test("launch wait timeout is provisional and requires exact-package interaction 
   assert.equal(wrong.result.status,1);
   assert.equal(wrong.state.taps,0);
   assert.match(wrong.result.stderr,/Synthetic UI did not become accessible/);
+});
+
+test("nested labels require a unique enabled same-package clickable ancestor with containing bounds",()=>{
+  const okay=runWithMock({nestedButton:true},["--availability","light-en"]);
+  assert.equal(okay.result.status,0,okay.result.stderr);
+  assert.equal(okay.state.taps,2);
+  for(const invalid of [{foreignParent:true},{disabledParent:true},{outsideBounds:true}]){
+    const bad=runWithMock({nestedButton:true,...invalid},["--availability","light-en"]);
+    assert.equal(bad.result.status,1);
+    assert.equal(bad.state.taps,0);
+    assert.match(bad.result.stderr,/no unique enabled clickable target/);
+  }
 });

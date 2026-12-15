@@ -75,6 +75,37 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     if(launchStatus==="timeout")console.log("Launch wait timed out; requiring fresh native fixture evidence");
     const fixtureNodes=xml=>(xml.match(/<node\b[^>]*>/g)||[]).filter(n=>n.includes('package="'+pkg+'"'));
     const fixtureText=(xml,value)=>fixtureNodes(xml).filter(n=>n.includes('text="'+value+'"'));
+    // UIAutomator can expose a label as a child of a clickable Compose node.
+    // Require a unique exact-package label and its nearest enabled, clickable
+    // ancestor, with valid containing bounds. Never choose an unrelated node.
+    const findButton=(xml,value)=>{
+      const stack=[],matches=[];
+      const rect=node=>{
+        const b=node.match(/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/);
+        if(!b)return null;
+        const r=b.slice(1).map(Number);
+        return r[2]>r[0]&&r[3]>r[1]?r:null;
+      };
+      const own=node=>node.includes('package="'+pkg+'"');
+      const enabled=node=>node.includes('enabled="true"');
+      for(const tag of xml.match(/<node\b[^>]*>|<\/node>/g)||[]){
+        if(tag==="</node>"){assert.ok(stack.length,"Unbalanced hierarchy");stack.pop();continue;}
+        if(own(tag)&&tag.includes('text="'+value+'"')){
+          const chain=[tag,...stack.slice().reverse()];
+          const candidate=chain.find(n=>n.includes('clickable="true"'));
+          const index=chain.indexOf(candidate);
+          if(candidate&&chain.slice(0,index+1).every(n=>own(n)&&enabled(n))){
+            const a=rect(candidate),b=rect(tag);
+            if(a&&b&&a[0]<=b[0]&&a[1]<=b[1]&&a[2]>=b[2]&&a[3]>=b[3])matches.push(candidate);
+          }
+        }
+        if(!tag.endsWith("/>"))stack.push(tag);
+      }
+      assert.equal(stack.length,0,"Unbalanced hierarchy");
+      assert.equal(fixtureText(xml,value).length,1,"Expected exactly one native button label");
+      assert.equal(matches.length,1,"Accessible native button has no unique enabled clickable target");
+      return matches[0];
+    };
     const snapshot=async()=>{
       // AOSP UIAutomator may need a short moment after Activity recreation.
       for(let attempt=0;attempt<3;attempt++){
@@ -86,7 +117,14 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
           assert.ok(dump.includes("dumped to: "+remote),"UIAutomator did not report a fresh hierarchy at the requested path"+(slow?": "+dump.replace(/\s+/g," ").slice(0,160):""));
           const xml=adb("exec-out","cat",remote);
           assert.match(xml,/<hierarchy\b[\s\S]*<\/hierarchy>/,"Incomplete accessibility hierarchy");
-          if(fixtureText(xml,title).length===1)return xml;
+          if(fixtureText(xml,title).length===1){
+            if(slow){
+              const expected=availability?label:"Count a tap";
+              console.log("Fixture markers: expectedLabel="+fixtureText(xml,expected).length+
+                ", clickableNodes="+fixtureNodes(xml).filter(n=>n.includes('clickable="true"')).length);
+            }
+            return xml;
+          }
           // Do not log raw hierarchy text. Report only known fixture markers.
           if(slow) console.log("Hierarchy missing expected fixture title: nodes="+
             (xml.match(/<node\b/g)||[]).length+
@@ -108,8 +146,7 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       if(availability){
         const occurrences=(xml,value)=>fixtureText(xml,value).length;
         assert.equal(occurrences(initial,feedback),0,"Feedback must begin hidden");
-        const button=fixtureNodes(initial).find(n=>n.includes('text="'+label+'"')&&n.includes('clickable="true"'));
-        assert.ok(button,"Localized clickable native Compose button missing");
+        const button=findButton(initial,label);
         const bounds=button.match(/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/);
         assert.ok(bounds,"Localized native button hit bounds missing");
         const [,l,t,r,b]=bounds.map(Number);
@@ -126,8 +163,7 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       assert.equal(fixtureText(initial,"Local button taps: 0").length,1,
         "Restarted fixture did not begin with truthful zero state");
       assert.equal(fixtureText(initial,"Development-only fixture. No live data or services.").length,1);
-      const button=fixtureText(initial,"Count a tap").find(n=>n.includes('clickable="true"'));
-      assert.ok(button,"Accessible native Compose button label missing");
+      const button=findButton(initial,"Count a tap");
       const coords=button.match(/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/);
       assert.ok(coords,"Native button has no accessible hit bounds");
       const [,left,top,right,bottom]=coords.map(Number);

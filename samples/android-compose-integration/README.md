@@ -108,3 +108,14 @@ must succeed. Unknown launch states and a reported different Activity fail.
 The previous hosted failure screenshot showed the counter screen after its
 launch-completion assertion failed. It does not establish availability
 interaction success or production visual acceptance.
+
+
+Runtime evidence may expose a text label in a child node rather than on
+the clickable Compose container itself. The verifier accepts only a unique
+exact-package label with an enabled, same-package clickable target whose
+bounds contain that label. Foreign, disabled and out-of-bounds targets fail
+before a tap. The foreground synthetic Activity requests keep-screen-on
+using its own window flag, without new permissions or global settings.
+The latest failed run recovered the fixture title and counter zero but
+could not identify a clickable label; its screenshot was black. The exact
+cause remains unconfirmed until fresh hosted qualification.

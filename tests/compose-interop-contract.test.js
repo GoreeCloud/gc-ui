@@ -92,3 +92,8 @@ test("hosted runtime uses a fresh emulator and verified APK, not a real device",
   assert.match(workflow,/test "\$failed" = 0/);
   assert.doesNotMatch(workflow,/sudo (chmod|usermod|gpasswd)|chmod .*\/dev\/kvm/);
 });
+
+test("synthetic fixture stays awake without changing global device settings",()=>{
+  const activity=readFileSync(new URL("../samples/android-compose-integration/app/src/main/java/com/goreecloud/ui/samples/interop/IntegrationActivity.kt",import.meta.url),"utf8");
+  assert.match(activity,/window\.addFlags\(WindowManager\.LayoutParams\.FLAG_KEEP_SCREEN_ON\)/);
+});
