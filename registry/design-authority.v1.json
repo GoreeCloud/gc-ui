@@ -419,5 +419,13 @@
     "previewPackageExports": [
       "./navigation-variants.css"
     ]
+  },
+  "flatIdentity": {
+    "standard": "GC UI Flat Identity 1.0",
+    "document": "docs/FLAT_IDENTITY_STANDARD.md",
+    "registry": "registry/flat-identity.v1.json",
+    "canonicalAssets": "GoreeCloud/brand-assets",
+    "preserveApprovedIdentity": true,
+    "consumerAdoptionStatus": "not-audited"
   }
 }

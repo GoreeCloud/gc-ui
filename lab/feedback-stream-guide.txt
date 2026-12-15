@@ -1,0 +1,2 @@
+Use the least intrusive feedback that accurately explains the current task.
+Keep progress tied to measured work and retain meaningful recovery actions.

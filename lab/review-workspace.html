@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-gc-theme="auto" data-gc-accent="iris">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review workspace — GoreeCloud UI reference</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./review-workspace.css">
+<script type="module" src="./review-workspace.js"></script></head>
+<body class="gc-app">
+<header class="rw-toolbar"><a href="./content-first.html">File workspace</a><span>Review / Local reference</span><div class="rw-actions"><button id="activity-trigger" class="gc-button gc-button--quiet" type="button" popovertarget="activity"><gc-icon name="bell" aria-hidden="true"></gc-icon> Activity <span id="unread"></span></button><button id="preferences-trigger" class="gc-button gc-button--quiet" type="button"><gc-icon name="settings" aria-hidden="true"></gc-icon> Preferences</button></div></header>
+<div id="activity" popover="auto" class="rw-activity" role="region" aria-labelledby="activity-title"><div class="rw-line"><h2 id="activity-title">Review activity</h2><button type="button" class="gc-button gc-button--quiet" popovertarget="activity" popovertargetaction="hide">Close</button></div><p id="activity-summary"></p><ul id="activity-list"></ul><div class="rw-actions"><button class="gc-button gc-button--quiet" id="read-all" type="button">Mark all read</button><button class="gc-button gc-button--quiet" id="undo-activity" type="button" disabled>Undo archive</button></div></div>
+<main class="rw-main">
+<header class="rw-heading"><div><p class="rw-kicker">DOCUMENT REVIEW / REFERENCE</p><h1>Review workspace</h1><p>Read the bundled guides, record your review and track actual completion. Nothing is uploaded or saved.</p></div><div id="review-progress"></div></header>
+<div class="rw-workspace"><nav class="rw-library" aria-labelledby="library-title"><h2 id="library-title">Review queue</h2><label for="review-filter">Filter documents</label><input class="gc-input" id="review-filter" type="search" placeholder="Find a guide" autocomplete="off"><ul id="review-list"></ul><p id="no-results" hidden>No matching guides.</p></nav>
+<section class="rw-reading" aria-labelledby="reader-title"><div class="rw-line"><div><p id="reader-kicker" class="rw-kicker">DOCUMENT PREVIEW</p><h2 id="reader-title">Select a guide</h2></div><div class="rw-actions"><button class="gc-button gc-button--quiet" type="button" id="retry-document" disabled>Reload</button><button class="gc-button gc-button--quiet" type="button" id="cancel-document" disabled>Cancel</button></div></div>
+<div id="reader-region" aria-busy="false"><div id="reader-feedback"></div><pre id="reader-text" tabindex="0" aria-label="Guide text" hidden></pre></div>
+<div class="rw-reader-footer"><p id="reader-status" role="status">No guide selected.</p><button class="gc-button" type="button" id="mark-reviewed" disabled>Mark reviewed</button></div></section></div>
+<footer class="rw-footer"><span>Local session · no storage or external delivery</span><a href="./interaction-feedback.html">Interaction component reference</a></footer>
+</main>
+<dialog id="preferences" class="gc-drawer gc-drawer--adaptive" aria-labelledby="preferences-title"><div class="rw-line"><h2 id="preferences-title">Review preferences</h2><button class="gc-button gc-button--quiet" type="button" id="preferences-close" autofocus>Close</button></div><p>Preferences affect only this page.</p><label for="review-theme">Appearance</label><select id="review-theme" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></dialog>
+</body></html>

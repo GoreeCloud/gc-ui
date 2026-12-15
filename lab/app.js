@@ -1,4 +1,4 @@
-import { initStudioSectionFinder, initStudioViewportNavigation } from "./studio-navigation.js";
+import { initStudioSectionFinder, initStudioViewportNavigation, initStudioDockLayout } from "./studio-navigation.js";
 import { initStudioIconLibrary } from "./studio-icon-library.js";
 import { createThemeController, initCommandPalette, initActionMenu, initSortableTable, initTreeView, initCombobox, initBottomNavigation, initNavigationRail, defineCustomElements, initTabs, initAccordion, initToggleGroup, bindRangeOutput, initDrawer, openDialog, closeDialog, toast, initAvailabilityFeedback, initSignalBoard, initWindowCommandNodes, ICON_NAMES } from "../src/index.js";
 
@@ -34,6 +34,7 @@ transparency.addEventListener("change", updateTheme);
 customEnabled.addEventListener("change", () => { customColor.disabled = !customEnabled.checked; updateTheme(); });
 customColor.addEventListener("input", updateTheme);
 updateTheme();
+root.dataset.gcStudioThemeReady = "true";
 initTabs(document.querySelector('[role="tablist"]'));
 const dialog = document.querySelector("#demo-dialog");
 const region = document.querySelector("[data-gc-toasts]");
@@ -157,6 +158,7 @@ initCombobox(document.querySelector("#demo-combobox"),
 
 // Real local hash destinations; the floating dock tracks URL history automatically.
 const studioDock = document.querySelector("#demo-bottom-nav");
+initStudioDockLayout(studioDock);
 const studioDockController = initBottomNavigation(studioDock, { content:document.querySelector("#main") });
 initStudioViewportNavigation(document.querySelector(".gc-lab-rail"), { dock:studioDock, dockController:studioDockController });
 initBottomNavigation(document.querySelector("#demo-window-nav"));

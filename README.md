@@ -182,3 +182,9 @@ import { createAttachmentSelection } from "@goreecloud/ui/attachment-selection";
 ```
 
 These three additional paths are deferred preview APIs. See [the component diversity standard](docs/COMPONENT_DIVERSITY.md), [navigation variants](docs/NAVIGATION_VARIANTS.md), and [Atlas workspace reference](docs/INTEGRATED_WORKSPACE.md) for usage and scope.
+
+## Flat icon and logo direction
+
+See [GC UI Flat Identity Standard 1.0](docs/FLAT_IDENTITY_STANDARD.md) and its [machine-readable rules](registry/flat-identity.v1.json). The standard governs new and revised first-party identities without replacing existing approved artwork or certifying consumer adoption.
+
+Interactive review reference: [Identity Studio](docs/IDENTITY_STUDIO.md).

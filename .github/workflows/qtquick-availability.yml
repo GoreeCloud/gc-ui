@@ -1,0 +1,41 @@
+name: GC UI Qt Quick availability
+on:
+  pull_request:
+    paths:
+      - "qtquick/**"
+      - ".github/workflows/qtquick-availability.yml"
+  push:
+    branches: [main]
+    paths:
+      - "qtquick/**"
+      - ".github/workflows/qtquick-availability.yml"
+permissions:
+  contents: read
+jobs:
+  qtquick-availability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Install reviewed exact Qt runtime on ephemeral runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libopengl0 libxkbcommon0 libdbus-1-3
+          python -m pip install --require-hashes --only-binary=:all: -r qtquick/requirements-linux-x86_64.txt
+      - name: Run native availability tests with isolated offscreen display
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/gc-ui-qt/config"
+          export XDG_DATA_HOME="$RUNNER_TEMP/gc-ui-qt/data"
+          export XDG_CACHE_HOME="$RUNNER_TEMP/gc-ui-qt/cache"
+          mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
+          python -m unittest discover -s qtquick/tests -p 'test_*.py' -v

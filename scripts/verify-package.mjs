@@ -13,6 +13,7 @@ import { auditPackageExports, auditPackedBrandBoundary, auditPackedRuntimeBounda
 import { auditTypeGraph } from "./audit-type-graph.mjs";
 import { digestInstalledFiles } from "./installed-file-digests.mjs";
 import { assertCleanGitCheckout } from "./source-checkout-provenance.mjs";
+import { auditPackageFootprint, packageFootprintBudget } from "./package-footprint.mjs";
 
 const jsonMode=process.argv.length===3 && process.argv[2]==="--json";
 if(!jsonMode && process.argv.length!==2) throw new Error("Use --json or no options");
@@ -59,6 +60,7 @@ try {
   const installRoot=join(consumer,"node_modules","@goreecloud","ui");
   const typeGraph=auditTypeGraph(pkg,files,path=>readFileSync(join(installRoot,path),"utf8"));
   const fileDigests=digestInstalledFiles(installRoot,meta.files);
+  const footprint=auditPackageFootprint(fileDigests,archive.byteLength);
   // Run in the isolated installed consumer rather than against the repo tree.
   const consumerSource=`
 import assert from "node:assert/strict";
@@ -122,12 +124,14 @@ console.log("Verified "+entries.length+" public specifiers from installed offlin
         publicExportCount:entries.length,packedFileCount:files.size,
         isolatedConsumerResult:consumerResult
       },
+      footprint:{...footprint,budget:packageFootprintBudget},
       packedFiles:fileDigests
     };
     console.log(JSON.stringify(evidence,null,2));
   }else{
     console.log(consumerResult);
     console.log("Packaged "+files.size+" files; SHA512 digest rechecked locally; no script execution");
+    console.log("Footprint: "+JSON.stringify(footprint));
   }
 }finally {
   rmSync(temp,{recursive:true,force:true});

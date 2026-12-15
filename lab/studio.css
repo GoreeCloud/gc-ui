@@ -745,3 +745,52 @@
 
 /* Keep compact accessibility labels readable on the themed Lens. */
 .gc-app .gc-lab-toolbar-accessibility-switches > .gc-switch > span { color:var(--gc-text); }
+
+/* Studio compact dock: keep the normal single row and native scrolling.
+   Moderate enlarged text uses two rows; short and extreme viewports scroll. */
+@media (max-width:600px) {
+  .gc-app #demo-bottom-nav {
+    inline-size:min(620px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
+    padding:4px;
+    gap:2px;
+    /* The compact reading viewport cannot afford competing text through
+       the floating surface. Reuse the semantic opaque Lens fallback. */
+    background:var(--gc-lens-solid);
+    backdrop-filter:none;
+    -webkit-backdrop-filter:none;
+  }
+  .gc-app #demo-bottom-nav .gc-bottom-nav__link {
+    min-inline-size:var(--gc-touch-min);
+    padding-inline:2px;
+  }
+}
+
+@media (max-width:600px) and (forced-colors:active) {
+  .gc-app #demo-bottom-nav { background:Canvas; }
+}
+
+@media (max-width:600px) {
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    border-radius:var(--gc-radius-lg);
+    scroll-snap-type:none;
+  }
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] .gc-bottom-nav__link {
+    flex-direction:row;
+    justify-content:center;
+    min-block-size:var(--gc-touch-min);
+    max-inline-size:none;
+    padding:4px 6px;
+    gap:6px;
+    border-radius:var(--gc-radius-sm);
+  }
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] gc-icon {
+    inline-size:24px;
+    block-size:24px;
+  }
+  .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] .gc-bottom-nav__link > span {
+    min-inline-size:0;
+    max-inline-size:100%;
+  }
+}

@@ -14,12 +14,15 @@ import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
+import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailabilityFixture} from "./availability-inventory.mjs";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifyWorkspacePreview } from "./browser-workspace-preview.mjs";
 import { verifyNavigationFamily } from "./browser-navigation-family.mjs";
 import { verifyComponentFamilies } from "./browser-component-families.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
+import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
+import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -28,7 +31,7 @@ const binary = candidates.find(name => spawnSync("which", [name], { encoding:"ut
 if (!binary) throw new Error("Chrome/Chromium not found in PATH. Set GC_CHROME_BIN to an existing executable path (for example a trusted Playwright Chromium binary) and rerun npm run browser:smoke; no browser is downloaded automatically.");
 if (typeof WebSocket !== "function") throw new Error("Node 22+ WebSocket support is required");
 const mime = {
-  ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8",
+  ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".mjs":"text/javascript; charset=utf-8",
   ".css":"text/css; charset=utf-8", ".svg":"image/svg+xml",
   ".json":"application/json"
 };
@@ -214,6 +217,9 @@ async function startBrowser() {
         await command("Input.dispatchKeyEvent",{type:"keyUp",...event});
       };
     return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree, pressFamilyKey, pressNavigationKey:pressFamilyKey,
+      async pointer(type,x,y,modifiers=0){
+        return command("Input.dispatchMouseEvent",{type,x,y,button:type==="mouseMoved"?"none":"left",buttons:type==="mouseReleased"?0:1,clickCount:type==="mouseMoved"?0:1,pointerType:"mouse",modifiers});
+      },
       dispatchHorizontalWheel:async(x,y,deltaX)=>{
         // CDP mouse-wheel delivery can race viewport emulation until a real
         // pointer-move has established the hit-test target.
@@ -241,6 +247,18 @@ async function startBrowser() {
   }
 }
 
+if(process.env.GC_UI_WEB_ONLY==="1"){
+  const {createAppServer}=await import("../apps/ui-web/server.mjs");
+  const {verifyUiWeb}=await import("./browser-ui-web-acceptance.mjs");
+  const app=await createAppServer();
+  await new Promise((r,j)=>{app.once("error",j);app.listen(0,"127.0.0.1",r);});
+  let webBrowser;
+  try{
+    webBrowser=await startBrowser();
+    const directory=join(root,"qa/screenshots");await mkdir(directory,{recursive:true});
+    await verifyUiWeb({browser:webBrowser,base:"http://127.0.0.1:"+app.address().port,directory,join});
+  }finally{if(webBrowser)await webBrowser.close();await new Promise(r=>app.close(r));}
+}else{
 await listen();
 const base = "http://127.0.0.1:" + server.address().port;
 let browser;
@@ -491,6 +509,55 @@ try {
   assert.equal(plannedForm.stillHere,true,"Planned form unexpectedly navigated");
   assert.equal(plannedForm.formPresent,true);
   console.log("Chromium planned Mesh form: prevented submit, visible status, no navigation");
+
+  await browser.navigate(base+"/tests/availability-browser.html");
+  assert.equal(await browser.evaluate('document.documentElement.dataset.availabilityReady'),"true");
+  const observed=await browser.evaluate("("+observeAvailabilityFixture.toString()+")()");
+  assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,observed),[]);
+  const probeScript = `(() => {
+    const observe = (${observeAvailabilityFixture.toString()});
+    const button = document.querySelector("[data-feature-id=backup]");
+    const label = button.querySelector("[data-status-label]");
+    const results = {};
+    try {
+      label.style.cssText = "transition:none!important;animation:none!important;opacity:0!important";
+      results.opacity = observe();
+      label.removeAttribute("style");
+      label.style.cssText = "transition:none!important;animation:none!important;display:block!important;flex:none!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;width:0!important;height:0!important;padding:0!important;border:0!important;overflow:hidden!important";
+      results.zeroArea = observe();
+      label.removeAttribute("style");
+      label.style.cssText = "transition:none!important;animation:none!important;display:block!important;flex:none!important;box-sizing:content-box!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;max-width:0!important;max-height:0!important;padding:0!important;border:1px solid transparent!important;overflow:hidden!important";
+      results.zeroContentBox = observe();
+      label.removeAttribute("style");
+      button.setAttribute("aria-disabled","true");
+      results.ariaDisabled = observe();
+      button.removeAttribute("aria-disabled");
+      button.onclick = () => {};
+      results.propertyHandler = observe();
+    } finally {
+      label.removeAttribute("style");
+      button.removeAttribute("aria-disabled");
+      button.onclick = null;
+    }
+    return results;
+  })()`;
+  const negative = await browser.evaluate(probeScript);
+  for (const [name, rows] of Object.entries(negative)) {
+    assert.ok(auditAvailabilityInventory(availabilityFixtureInventory, rows).some(error=>error.startsWith("backup:")), name);
+  }
+  assert.deepEqual(auditAvailabilityInventory(availabilityFixtureInventory,
+    await browser.evaluate("("+observeAvailabilityFixture.toString()+")()")),[]);
+
+  await browser.evaluate('document.querySelector("[data-feature-id=backup]").focus()');
+  await browser.pressSpace();
+  assert.equal(await browser.evaluate('document.querySelector("#effect-count").value'),"0");
+  assert.match(await browser.evaluate('document.querySelector(".gc-toast[role=status]")?.textContent||""'),/Backup automation is in development/);
+  const ax=await browser.accessibilityTree();
+  assert.ok(ax.some(node=>node.role==="button"&&node.name.includes("In Development")));
+  await browser.evaluate('document.querySelector("#working-action").click()');
+  assert.equal(await browser.evaluate('document.querySelector("#effect-count").value'),"1");
+  console.log("Chromium availability inventory, native Space, status and working action passed");
+
 
   for (const [mode, accent, width, height] of [
     ["light","iris",1440,900], ["dark","moss",390,844]
@@ -2411,8 +2478,12 @@ try {
   await verifyWorkspacePreview({browser,base,directory,join});
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
+  await verifyIdentityStudio({browser,base,directory,join});
+  await verifyIdentityAtlas({browser,base,directory,join});
 
 } finally {
   if (browser) await browser.close();
   await closeServer();
+}
+
 }
