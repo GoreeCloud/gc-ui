@@ -144,6 +144,43 @@ device, TalkBack, independent premium acceptance, consumer deployment,
 or Stable/Anchor designation is asserted. Keep the private 1.1.1
 maintenance/archive review separate.
 
+## Native visual laboratory evidence integrity
+
+Use the source-bound debug APK and its independently obtained SOURCE_COMMIT and
+SHA256SUMS receipt from the interop build. On a dedicated disposable emulator,
+capture the synthetic lab only, never personal or unrelated app content.
+Record each PNG's name, width, height, byte length and SHA-256, along with its
+actual configuration. Keep APK, receipt and captures outside the source tree.
+
+The offline verifier accepts a JSON object with schemaVersion 1, kind
+`android-visual-lab-evidence`, status `development-evidence-not-stable`,
+packageName `com.goreecloud.ui.samples.interop`, versionName `0.0.0-dev`,
+sourceSha, apkSha256 and captures. Each capture contains name
+(`gc-ui-android-*.png`), width, height, bytes, sha256, formFactor (phone/tablet),
+section (controls/text/menus), appearance (light/dark), accent
+(neutral/iris/lagoon/ember/moss), deviceKind (emulator/physical), androidApi,
+densityDpi, fontScale, direction (ltr/rtl), navigation (bottom/rail),
+reducedMotion (boolean) and capturedAt (ISO timestamp).
+
+Run with the expected SHA and digest from the trusted build receipt, not from
+the untrusted capture manifest:
+
+```sh
+node scripts/verify-android-visual-evidence.mjs \
+  --source-sha "$SOURCE_COMMIT" --apk-sha "$APK_SHA256" \
+  --apk app-debug.apk --manifest receipt.json --screenshots captures
+```
+
+The checker compares APK and screenshot bytes to the receipts, checks PNG
+headers/dimensions, rejects unexpected files and reports missing baseline
+combinations (phone/tablet × three sections × light/dark). A partial set is
+valid development evidence but not complete baseline coverage. Even complete
+coverage does not prove the files came from the stated device, validate the
+full PNG encoding, prove visual quality or satisfy release gates. Palette,
+large text, RTL, reduced motion, input gestures, dynamic wallpaper and actual
+TalkBack require separate observed review. No runtime screenshot has been
+created by this verifier. It never calls ADB or changes release status.
+
 ### Dedicated laboratory screenshot capture
 
 The owner explicitly installs the trusted development APK on an already-running,
