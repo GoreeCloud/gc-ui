@@ -59,3 +59,26 @@ test('rejects extra captures, missing files and duplicated receipt rows',()=>{
   assets.delete(name);
   assert.throws(()=>verifyAndroidVisualEvidence(manifest,assets,apk,source,apkSha));
 });
+
+test('palette coverage is independent of the viewport baseline and cannot imply acceptance',()=>{
+  const {manifest,assets}=fixture();
+  const result=verifyAndroidVisualEvidence(manifest,assets,apk,source,apkSha);
+  assert.deepEqual(result.paletteCoverage.present,['lagoon/light']);
+  assert.equal(result.paletteCoverage.missing.length,9);
+  const original=manifest.captures[0];
+  const data=assets.get(original.name);
+  manifest.captures=[];assets.clear();
+  for(const accent of ['neutral','iris','lagoon','ember','moss']) {
+    for(const appearance of ['light','dark']) {
+      const name='gc-ui-android-palette-'+accent+'-'+appearance+'.png';
+      assets.set(name,data);
+      manifest.captures.push({...original,name,accent,appearance,formFactor:'tablet',navigation:'rail'});
+    }
+  }
+  const complete=verifyAndroidVisualEvidence(manifest,assets,apk,source,apkSha);
+  assert.equal(complete.paletteCoverage.present.length,10);
+  assert.deepEqual(complete.paletteCoverage.missing,[]);
+  assert.equal(complete.baselineCoverage.missing.length,10);
+  assert.equal(complete.visualAcceptance,false);
+  assert.equal(complete.stableReleaseReady,false);
+});

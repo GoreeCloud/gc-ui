@@ -49,3 +49,16 @@ A keyboard visibility observation is recorded separately; injected text
 does not qualify actual IME composition, keyboard action keys, or TalkBack.
 The probe retains two additional source-bound captures and narrow receipts.
 First hosted execution and visual inspection are required.
+
+## Explicit accent appearance qualification
+
+A separate tablet Controls probe cycles Lagoon, Ember, Moss, Neutral and Iris
+in both light and dark. It observes the selected accent and appearance labels
+before each guarded capture, checks the reduced-motion state, and restores
+the initial Lagoon/light selection before the text-interaction probe.
+The ten PNGs, palette-receipt.json and palette-integrity.json are bound to
+the same APK and source. Palette coverage is reported independently of the
+twelve-case viewport baseline. The checker verifies metadata and bytes,
+not rendered contrast, actual hue fidelity, or visual acceptance. Inspect
+all ten screenshots after the first successful hosted execution. This
+does not test dynamic wallpaper colors or establish per-application identity.

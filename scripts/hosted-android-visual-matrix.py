@@ -221,6 +221,55 @@ def main():
         tap("Mirror layout (RTL)", width, height)
         assert action_node(wait("Mirror layout (RTL)"), "Mirror layout (RTL)", checkable=True).get("checked") == "false"
         assert center_x("Controls") < width/2
+
+        # Explicitly exercise all canonical accents in both appearances.
+        # The baseline remains independent, and the starting fixture state is restored.
+        palette_dir = out / "palettes"
+        palette_dir.mkdir(mode=0o700)
+        palette_rows = []
+        accent_order = ("Lagoon", "Ember", "Moss", "Neutral", "Iris")
+        wait("Light appearance active")
+        wait("Accent: Lagoon")
+        toggle = action_node(wait("Reduce motion"), "Reduce motion", checkable=True)
+        if toggle.get("checked") == "true":
+            tap("Reduce motion", width, height)
+        assert action_node(wait("Reduce motion"), "Reduce motion", checkable=True).get("checked") == "false"
+        for index, accent_name in enumerate(accent_order):
+            wait("Accent: " + accent_name)
+            for appearance in ("light", "dark"):
+                appearance_label = appearance.title() + " appearance active"
+                if not find(snapshot(), appearance_label):
+                    tap("Dark appearance", width, height)
+                wait(appearance_label)
+                wait("Accent: " + accent_name)
+                wait("Action controls")
+                name = f"gc-ui-android-palette-{accent_name.lower()}-{appearance}.png"
+                receipt = json.loads(subprocess.check_output([
+                    "node", str(root / "scripts/capture-android-lab.mjs"),
+                    "--serial", serial, "--source-sha", source, "--apk-sha", expected,
+                    "--output", str(palette_dir / name)], env=env, timeout=120))
+                assert (receipt["width"], receipt["height"]) == (width, height)
+                palette_rows.append(dict(receipt, formFactor="tablet", section="controls",
+                    appearance=appearance, accent=accent_name.lower(), densityDpi=density,
+                    fontScale=1, direction="ltr", navigation="rail", reducedMotion=False))
+            tap("Dark appearance", width, height)
+            wait("Light appearance active")
+            tap("Next accent", width, height)
+            wait("Accent: " + accent_order[(index+1) % len(accent_order)])
+        wait("Accent: Lagoon")
+        palette_manifest = dict(manifest, captures=palette_rows)
+        (out / "palette-receipt.json").write_text(json.dumps(palette_manifest, indent=2) + "\n")
+        palette_result = subprocess.check_output([
+            "node", str(root / "scripts/verify-android-visual-evidence.mjs"),
+            "--source-sha", source, "--apk-sha", expected, "--apk", str(out / "app-debug.apk"),
+            "--manifest", str(out / "palette-receipt.json"), "--screenshots", str(palette_dir)], timeout=60)
+        palette_verdict = json.loads(palette_result)
+        assert palette_verdict["verifiedCaptureFiles"] == 10
+        assert not palette_verdict["paletteCoverage"]["missing"]
+        assert not palette_verdict["visualAcceptance"] and not palette_verdict["stableReleaseReady"]
+        (out / "palette-integrity.json").write_bytes(palette_result)
+        print("PASS: five explicit accents in both appearances; visual review required")
+
         tap("Text", width, height)
         wait("Text controls")
 

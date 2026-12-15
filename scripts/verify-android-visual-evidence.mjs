@@ -15,6 +15,7 @@ const sections = ['controls','text','menus'];
 const modes = ['light','dark'];
 const accents = ['neutral','iris','lagoon','ember','moss'];
 const baseline = forms.flatMap(form=>sections.flatMap(section=>modes.map(mode=>[form,section,mode].join('/'))));
+const paletteCases = accents.flatMap(accent=>modes.map(mode=>[accent,mode].join('/')));
 function requireCondition(ok, message) { if(!ok) throw new Error(message); }
 function boundedNumber(value,min,max) { return Number.isFinite(value)&&value>=min&&value<=max; }
 
@@ -29,7 +30,7 @@ export function verifyAndroidVisualEvidence(manifest, assets, apk, expectedSourc
   const entries=manifest.captures;
   requireCondition(Array.isArray(entries)&&entries.length>0&&entries.length<=64&&
     assets instanceof Map&&assets.size===entries.length,'Missing, unexpected or excessive captures');
-  const names=new Set(), covered=new Set();
+  const names=new Set(), covered=new Set(), paletteCovered=new Set();
   for(const entry of entries) {
     requireCondition(entry&&filename.test(entry.name||'')&&!names.has(entry.name),'Invalid or duplicate capture name');
     names.add(entry.name);
@@ -48,11 +49,13 @@ export function verifyAndroidVisualEvidence(manifest, assets, apk, expectedSourc
       requireCondition(receipt[field]===entry[field],'Screenshot '+entry.name+' failed '+field+' integrity check');
     }
     covered.add([entry.formFactor,entry.section,entry.appearance].join('/'));
+    paletteCovered.add([entry.accent,entry.appearance].join('/'));
   }
   return {
     sourceSha:expectedSource,apkSha256:expectedApkSha,
     verifiedCaptureFiles:entries.length,
     baselineCoverage:{present:baseline.filter(id=>covered.has(id)),missing:baseline.filter(id=>!covered.has(id))},
+    paletteCoverage:{present:paletteCases.filter(id=>paletteCovered.has(id)),missing:paletteCases.filter(id=>!paletteCovered.has(id))},
     integrityVerified:true,deviceProvenanceVerified:false,visualAcceptance:false,stableReleaseReady:false
   };
 }
