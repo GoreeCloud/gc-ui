@@ -1,3 +1,4 @@
+import 'dart:ui' show ColorSpace;
 import 'package:flutter/material.dart';
 import 'src/generated/gc_ui_palettes.g.dart';
 
@@ -28,7 +29,7 @@ class GoreeCloudPalette {
 
   /// Any opaque sRGB accent seed, adjusted only for readable action roles.
   static GoreeCloudPalette fromColor(Color seed, {required Brightness brightness}) {
-    if (seed.alpha != 255) {
+    if (seed.a != 1.0) {
       throw ArgumentError.value(seed, 'seed', 'Supply an opaque accent seed');
     }
     final dark = brightness == Brightness.dark;
@@ -53,10 +54,14 @@ class GoreeCloudPalette {
     }
     int foreground(int background) =>
         ratio(black, background) >= ratio(white, background) ? black : white;
+    final srgb = seed.withValues(colorSpace: ColorSpace.sRGB);
+    int channel(double value) => (value.clamp(0.0, 1.0) * 255).round();
+    final source = 0xff000000 | (channel(srgb.r) << 16) |
+        (channel(srgb.g) << 8) | channel(srgb.b);
     final endpoint = dark ? white : black;
     var brand = endpoint;
     for (var i = 0; i <= 100; i++) {
-      final candidate = mix(seed.value, endpoint, i / 100);
+      final candidate = mix(source, endpoint, i / 100);
       if (backgrounds.every((background) => ratio(candidate, background) >= 4.5)) {
         brand = candidate;
         break;
