@@ -23,3 +23,5 @@ No signature brand hue exists. The default web foundation is neutral light; each
 The ten explicit Keyline sprite, registry and license subpaths are preview additions pending independent exact-source qualification; they do not change the frozen Stable API.
 
 **December 11 interaction feedback increment (draft):** seven additional typed helpers are available only through the existing advanced-preview `/feedback` direct entry. See [interaction repertoire](INTERACTION_FEEDBACK_REPERTOIRE.md). The root and `/foundation` exports are unchanged. No Stable API or release identity change is asserted.
+
+**December 15 task feedback parity (preview):** the existing createTaskProgress helper accepts cancelled, motion and statusLabel; unknown-duration inactive tasks now show status only. Reduced-motion CSS suppresses active indeterminate tracks. No new public specifier or Stable designation.

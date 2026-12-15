@@ -1377,6 +1377,10 @@
 .gc-task-feedback { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-2); }
 .gc-task-feedback .gc-progress { flex:1 1 160px; min-inline-size:80px; }
 .gc-task-feedback__phase { color:var(--gc-text-soft); font-size:var(--gc-type-support); text-transform:capitalize; }
+.gc-task-feedback[data-gc-custom-status] .gc-task-feedback__phase { text-transform:none; }
+@media (prefers-reduced-motion:reduce) {
+  .gc-task-feedback .gc-progress:indeterminate { display:none; }
+}
 .gc-task-feedback[data-gc-phase="failed"] .gc-task-feedback__phase { color:var(--gc-negative); }
 .gc-task-feedback[data-gc-phase="complete"] .gc-task-feedback__phase { color:var(--gc-positive); }
 .gc-async-feedback { display:grid; gap:var(--gc-space-3); min-inline-size:0; }

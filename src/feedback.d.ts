@@ -29,12 +29,15 @@ export declare function createCountBadge(options: {
   sensitive?: boolean;
   mode?: "auto" | "count" | "dot" | "hidden";
 }, doc?: Document): HTMLElement | null;
-/** Omit done and total for indeterminate; confirmed must be true for phase complete. */
+/** Unknown duration is active-only, hidden with reduced motion or motion: static. Completion requires confirmation. */
 export declare function createTaskProgress(options: {
   label: string;
   done?: number;
   total?: number;
-  phase?: "queued" | "working" | "paused" | "failed" | "complete";
+  phase?: "queued" | "working" | "paused" | "failed" | "cancelled" | "complete";
+  motion?: "auto" | "static";
+  /** Optional caller-localized truthful status; default retains the legacy phase label. */
+  statusLabel?: string;
   confirmed?: boolean;
 }, doc?: Document): HTMLElement;
 /** Caller replaces this region when real data, error, retry or recovery becomes available. */

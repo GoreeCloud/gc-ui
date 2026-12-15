@@ -88,6 +88,26 @@ test("task progress is indeterminate unless measured, and success requires proof
   assert.throws(() => createTaskProgress({ label: "Contradictory", done: 2, total: 4, phase: "complete", confirmed: true }, doc), RangeError);
 });
 
+test("six-phase progress preserves measurements and restrains unknown-duration motion", () => {
+  for (const phase of ["queued", "working", "paused", "failed", "cancelled", "complete"]) {
+    const opts = {label:"Task",phase,confirmed:phase==="complete"};
+    const unknown = createTaskProgress(opts,doc);
+    assert.equal(unknown.children.some(el=>el.tagName==="progress"),["working","complete"].includes(phase));
+    const quiet = createTaskProgress({...opts,motion:"static"},doc);
+    assert.equal(quiet.children.some(el=>el.tagName==="progress"),phase==="complete");
+    const measured = createTaskProgress({...opts,done:phase==="complete"?3:1,total:3,motion:"static"},doc);
+    assert.equal(measured.children[0].getAttribute("value"),phase==="complete"?"3":"1");
+    assert.equal(measured.getAttribute("data-gc-phase"),phase);
+  }
+  const localized=createTaskProgress({label:"مراجعة",phase:"cancelled",statusLabel:"تم الإلغاء"},doc);
+  assert.equal(flatten(localized),"تم الإلغاء");
+  assert.equal(localized.getAttribute("data-gc-custom-status"),"");
+  assert.throws(()=>createTaskProgress({label:"Task",motion:"always"},doc),RangeError);
+  assert.throws(()=>createTaskProgress({label:"Task",statusLabel:" "},doc),TypeError);
+  const literal=createTaskProgress({label:"Task",phase:"failed",statusLabel:"<b>Failed</b>"},doc);
+  assert.equal(flatten(literal),"<b>Failed</b>");
+});
+
 test("skeleton placeholders are non-announced and terminal states are not endless skeletons", () => {
   const loading = createAsyncFeedback({ label: "Loading message list", rows: 4 }, doc);
   assert.equal(loading.children.length, 4);

@@ -103,8 +103,10 @@ export function createCountBadge({ count, scope, max = 99, sensitive = false, mo
 }
 
 /** Native progress avoids invented percentages; completion requires caller confirmation. */
-export function createTaskProgress({ label, done, total, phase = "working", confirmed = false } = {}, doc = globalThis.document) {
-  allowed(phase, ["queued", "working", "paused", "failed", "complete"], "task phase");
+export function createTaskProgress({ label, done, total, phase = "working", confirmed = false, motion = "auto", statusLabel } = {}, doc = globalThis.document) {
+  allowed(phase, ["queued", "working", "paused", "failed", "cancelled", "complete"], "task phase");
+  allowed(motion, ["auto", "static"], "task motion");
+  const status = statusLabel === undefined ? (phase === "complete" ? "Complete" : phase) : requiredText(statusLabel, "task status");
   if (phase === "complete" && confirmed !== true) throw new TypeError("Completion requires confirmation");
   const hasMeasurements = done !== undefined || total !== undefined;
   if (hasMeasurements && (!Number.isFinite(done) || !Number.isFinite(total) || total <= 0 || done < 0 || done > total)) {
@@ -119,19 +121,22 @@ export function createTaskProgress({ label, done, total, phase = "working", conf
   region.setAttribute("data-gc-phase", phase);
   region.setAttribute("role", "group");
   region.setAttribute("aria-label", requiredText(label, "task label"));
-  const progress = d.createElement("progress");
-  progress.className = "gc-progress";
-  progress.setAttribute("aria-label", label);
-  if (hasMeasurements) {
-    progress.setAttribute("value", String(done));
-    progress.setAttribute("max", String(total));
-  } else if (phase === "complete") {
-    // Confirmed completion is observable evidence even when no intermediate metrics exist.
-    progress.setAttribute("value", "1");
-    progress.setAttribute("max", "1");
+  // Preserve measured/confirmed progress; unknown duration is active-only.
+  if (hasMeasurements || phase === "complete" || (phase === "working" && motion === "auto")) {
+    const progress = d.createElement("progress");
+    progress.className = "gc-progress";
+    progress.setAttribute("aria-label", label);
+    if (hasMeasurements) {
+      progress.setAttribute("value", String(done));
+      progress.setAttribute("max", String(total));
+    } else if (phase === "complete") {
+      progress.setAttribute("value", "1");
+      progress.setAttribute("max", "1");
+    }
+    region.append(progress);
   }
-  region.append(progress);
-  appendText(d, region, phase === "complete" ? "Complete" : phase, "gc-task-feedback__phase");
+  if (statusLabel !== undefined) region.setAttribute("data-gc-custom-status", "");
+  appendText(d, region, status, "gc-task-feedback__phase");
   return region;
 }
 

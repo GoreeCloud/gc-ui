@@ -18,6 +18,31 @@ for(const [name,width,height,colorScheme,forcedColors,reducedMotion] of [['deskt
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:'+server.address().port+'/lab/interaction-feedback.html');
  await page.locator('#semantic-examples .gc-indicator').first().waitFor();
+ // Exercise the actual shared helper under each real browser preference.
+ await page.evaluate(async()=>{
+   const {createTaskProgress}=await import('../src/feedback.js');
+   const fixture=document.createElement('section');fixture.id='task-parity-fixture';
+   for(const [id,options] of Object.entries({
+     active:{phase:'working'}, quiet:{phase:'working',motion:'static'},
+     cancelled:{phase:'cancelled',statusLabel:'Cancelled by reader'},
+     paused:{phase:'paused',done:1,total:3}, complete:{phase:'complete',confirmed:true}
+   })){
+     const node=createTaskProgress({label:id,...options});node.id='task-parity-'+id;fixture.append(node);
+   }
+   document.body.prepend(fixture);
+ });
+ assert.equal(await page.locator('#task-parity-active progress').isVisible(),reducedMotion!=='reduce');
+ assert.equal(await page.locator('#task-parity-quiet progress').count(),0);
+ assert.equal(await page.locator('#task-parity-cancelled progress').count(),0);
+ assert.equal(await page.locator('#task-parity-cancelled').textContent(),'Cancelled by reader');
+ assert.equal(await page.locator('#task-parity-paused progress').evaluate(el=>el.value),1);
+ assert.equal(await page.locator('#task-parity-complete progress').evaluate(el=>el.position),1);
+ // Preference changes must work for already-created native progress.
+ await page.emulateMedia({reducedMotion:reducedMotion==='reduce'?'no-preference':'reduce'});
+ assert.equal(await page.locator('#task-parity-active progress').isVisible(),reducedMotion==='reduce');
+ await page.emulateMedia({reducedMotion});
+ await page.locator('#task-parity-fixture').evaluate(el=>el.remove());
+
  assert.equal(await page.locator('.sample-scroll').count(),3);
  const sizes=await page.locator('.sample-scroll').evaluateAll(els=>els.map(el=>el.scrollHeight>el.clientHeight));
  assert.ok(sizes.every(Boolean));
