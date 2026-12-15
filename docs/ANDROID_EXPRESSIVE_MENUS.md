@@ -19,3 +19,8 @@ Disabled commands stay visible but inactive. Dismissal does not prove success.
 Palette search is local and does not submit on typing. Hosts own focus placement,
 keyboard shortcuts and navigation; native keyboard/TalkBack/RTL/large-text,
 sheet gesture and device visual acceptance still require testing.
+
+Native list rows use the current trailing-content Material ListItem API and
+propagate enabled state. Modal sheet state uses explicit Hidden/Expanded
+values via rememberBottomSheetState; partial expansion stays disabled.
+Runtime gesture, dismissal and assistive-technology checks remain required.

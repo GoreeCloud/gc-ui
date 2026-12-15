@@ -95,7 +95,7 @@ fun GoreeCommandPalette(
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
                 items(visible, key = { it.id }) { action ->
                     ListItem(
-                        headlineContent = { Text(action.label) },
+                        enabled = action.enabled,
                         supportingContent = action.description?.let { description -> { Text(description) } },
                         leadingContent = action.icon,
                         modifier = Modifier.heightIn(min = 48.dp)
@@ -109,7 +109,7 @@ fun GoreeCommandPalette(
                                 else -> MaterialTheme.colorScheme.onSurface
                             }
                         )
-                    )
+                    ) { Text(action.label) }
                 }
             }
         }
@@ -128,7 +128,7 @@ fun GoreeExpressiveBottomSheet(
     require(title.isNotBlank() && dismissLabel.isNotBlank())
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Row(
@@ -156,7 +156,7 @@ fun GoreeSettingsAction(
 ) {
     require(label.isNotBlank())
     ListItem(
-        headlineContent = { Text(label) },
+        enabled = enabled,
         supportingContent = description?.let { text -> { Text(text) } },
         leadingContent = icon,
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -166,5 +166,5 @@ fun GoreeSettingsAction(
             headlineColor = if (enabled) MaterialTheme.colorScheme.onSurface
                 else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
         )
-    )
+    ) { Text(label) }
 }
