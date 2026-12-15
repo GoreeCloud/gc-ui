@@ -51,3 +51,25 @@ test("inbox rejects invalid metadata and duplicate ids",()=>{
   const inbox=createLocalInbox([{id:"x",title:"X",group:"Work"}]);
   assert.equal(inbox.add({id:"x",title:"Other",group:"Work"}),false);
 });
+
+test("shared web and Flutter notification lifecycle trace", async()=>{
+  const {readFile}=await import("node:fs/promises");
+  const fixture=JSON.parse(await readFile(new URL("../flutter/gc_ui_expressive/test/fixtures/notification_lifecycle.json",import.meta.url),"utf8"));
+  const inbox=createLocalInbox(fixture.items,{capacity:fixture.capacity});
+  for(const step of fixture.steps){
+    let result;
+    switch(step.op){
+      case "add": result=inbox.add(step.item);break;
+      case "read": result=inbox.read(step.id);break;
+      case "archive": result=inbox.archive(step.id);break;
+      case "markAllRead": result=inbox.markAllRead();break;
+      case "undo": result=inbox.undo();break;
+      case "dispose": inbox.dispose();result=null;break;
+      default: throw Error("Unknown trace operation");
+    }
+    assert.equal(result,step.result,JSON.stringify(step));
+    assert.deepEqual(inbox.snapshot().map(n=>n.id),step.ids);
+    assert.equal(inbox.unreadCount,step.unread);
+    assert.equal(inbox.canUndo,step.undo);
+  }
+});

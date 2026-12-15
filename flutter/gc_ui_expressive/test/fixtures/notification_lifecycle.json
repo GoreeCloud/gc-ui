@@ -1,0 +1,26 @@
+{
+  "capacity": 3,
+  "items": [
+    {"id":"a","title":"Guide reviewed","group":"Review"},
+    {"id":"b","title":"Draft ready","group":"Review"}
+  ],
+  "steps": [
+    {"op":"add","item":{"id":"c","title":"Saved","group":"Files","read":true},"result":true,"ids":["a","b","c"],"unread":2,"undo":false},
+    {"op":"add","item":{"id":"d","title":"Pending","group":"Files"},"result":false,"ids":["a","b","c"],"unread":2,"undo":false},
+    {"op":"archive","id":"a","result":true,"ids":["b","c"],"unread":1,"undo":true},
+    {"op":"add","item":{"id":"d","title":"Pending","group":"Files"},"result":false,"ids":["b","c"],"unread":1,"undo":true},
+    {"op":"read","id":"a","result":false,"ids":["b","c"],"unread":1,"undo":true},
+    {"op":"markAllRead","result":1,"ids":["b","c"],"unread":0,"undo":true},
+    {"op":"undo","result":true,"ids":["a","b","c"],"unread":1,"undo":false},
+    {"op":"read","id":"a","result":true,"ids":["a","b","c"],"unread":0,"undo":false},
+    {"op":"archive","id":"a","result":true,"ids":["b","c"],"unread":0,"undo":true},
+    {"op":"archive","id":"b","result":true,"ids":["c"],"unread":0,"undo":true},
+    {"op":"add","item":{"id":"b","title":"Duplicate","group":"Review"},"result":false,"ids":["c"],"unread":0,"undo":true},
+    {"op":"add","item":{"id":"d","title":"Pending","group":"Files"},"result":true,"ids":["c","d"],"unread":1,"undo":true},
+    {"op":"undo","result":true,"ids":["b","c","d"],"unread":1,"undo":false},
+    {"op":"undo","result":false,"ids":["b","c","d"],"unread":1,"undo":false},
+    {"op":"dispose","result":null,"ids":[],"unread":0,"undo":false},
+    {"op":"add","item":{"id":"e","title":"New","group":"Files"},"result":false,"ids":[],"unread":0,"undo":false},
+    {"op":"markAllRead","result":0,"ids":[],"unread":0,"undo":false}
+  ]
+}
