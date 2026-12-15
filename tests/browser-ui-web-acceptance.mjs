@@ -488,6 +488,22 @@ export async function verifyUiWeb({browser,base,directory,join}){
   for(const [key,value] of Object.entries(governance))assert.equal(value,true,"governance "+key);
   await browser.evaluate('document.querySelector(".identity-governance").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-governance-"+width+".png"));
+  const roster=await browser.evaluate(`(async()=>{
+   const r=document.querySelector(".ecosystem-roster"),select=r.querySelector("select"),input=r.querySelector("input"),list=r.querySelector(".ecosystem-source-list");
+   const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
+   const change=(el,v)=>{const proto=el.tagName==="SELECT"?HTMLSelectElement.prototype:HTMLInputElement.prototype;Object.getOwnPropertyDescriptor(proto,"value").set.call(el,v);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));};
+   const initial=list.querySelectorAll(":scope > div").length===26;
+   change(input,"memos");const matched=await wait(()=>list.querySelectorAll(":scope > div").length===1&&list.textContent.includes("memos"));
+   change(select,"platform");const excluded=await wait(()=>list.textContent.includes("No sources match"));
+   change(input,"");change(select,"all");const all=await wait(()=>list.querySelectorAll(":scope > div").length===66);
+   const detail=r.querySelector("details");detail.open=true;const suite=detail.querySelectorAll(".suite-reconciliation>div").length===29&&detail.textContent.includes("recreated source");
+   detail.open=false;change(select,"application");await wait(()=>list.querySelectorAll(":scope > div").length===26);
+   const archived=!document.querySelector(".collection-legacy").open&&!document.querySelector(".identity-corrections").open;
+   return {initial,matched,excluded,all,suite,archived,fit:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  for(const [key,value] of Object.entries(roster))assert.equal(value,true,"ecosystem roster "+key);
+  await browser.evaluate('document.querySelector(".ecosystem-roster").scrollIntoView({block:"start"})');
+  await browser.screenshot(join(directory,"gc-ui-ecosystem-roster-"+width+".png"));
   const correctionStudies=await browser.evaluate(`(async()=>{
    const r=document.querySelector(".identity-corrections");r.open=true;const proof=r.querySelector(".correction-proofs"),btn=t=>[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
@@ -539,10 +555,10 @@ export async function verifyUiWeb({browser,base,directory,join}){
    toggle.click();const masterOnly=await wait(()=>countMicro()===0&&decoded());
    toggle.click();const restored=await wait(()=>countMicro()===4&&decoded());
    const queue=r.querySelector(".semantic-inventory");queue.open=true;
-   const currentScope=queue.querySelectorAll(".semantic-queue>div").length===8;
+   const currentScope=queue.querySelectorAll(".semantic-queue>div").length===9;
    const qs=queue.querySelector("select");
    const filter=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(qs,v);qs.dispatchEvent(new Event("change",{bubbles:true}));};
-   filter("held");const heldScope=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===13);
+   filter("held");const heldScope=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===12);
    filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===21);const all=queue.querySelectorAll(".semantic-queue>div").length;
    filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===8);
    filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===1&&queue.querySelector(".semantic-queue").textContent.includes("browser"));
@@ -571,7 +587,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
    await browser.evaluate('document.querySelector(".semantic-inventory").open=false');
   }
   const collection=await browser.evaluate(`(async()=>{
-   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");
+   const root=document.querySelector(".foundry"),r=root.querySelector(".identity-collection"),v=root.querySelector(".identity-vault");r.querySelector(".collection-legacy").open=true;
    const btn=t=>[...r.querySelectorAll(".collection-detail button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const original=root.querySelector(".foundry-edit-surface").innerHTML,lettering=root.querySelector(".typography-name input").value;
