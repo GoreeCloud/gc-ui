@@ -143,6 +143,10 @@ def main():
         if not find(snapshot(), "Action controls"):
             tap("Controls", width, height)
         nodes = wait("Action controls")
+        # Retain a minimal semantic diagnostic even when a control fails.
+        diagnostic = [{k: n.get(k) for k in ("class","text","enabled","clickable","checkable","checked","bounds")}
+                      for n in nodes if n.get("package") == PACKAGE]
+        (out / "accessibility-node-diagnostic.json").write_text(json.dumps(diagnostic, indent=2) + "\n")
         disabled = action_node(nodes, "Unavailable action", enabled=False)
         action_node(nodes, "Count local action")
         targets = {"count": require_target(action_node(nodes, "Count local action"), width, height, density)}

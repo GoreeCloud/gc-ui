@@ -37,6 +37,13 @@ rejected(lambda: action_node([a],'Action'))
 a.set('enabled','true')
 a.set('checkable','true'); a.set('checked','true')
 assert action_node([a],'Action',checkable=True) is a
+# A separately exposed text label may be enabled even under a disabled control.
+parent=ET.Element('node',dict(package='com.goreecloud.ui.samples.interop',**{'class':'android.widget.Button'},enabled='false',clickable='false',bounds='[0,0][96,96]'))
+child=ET.SubElement(parent,'node',dict(package='com.goreecloud.ui.samples.interop',text='Disabled child',enabled='true',clickable='false',bounds='[8,8][80,40]'))
+assert action_node([parent,child],'Disabled child',enabled=False) is parent
+parent.set('enabled','true')
+rejected(lambda: action_node([parent,child],'Disabled child',enabled=False))
+rejected(lambda: action_node([child],'Disabled child',enabled=False))
 a.set('package','unrelated.app')
 rejected(lambda: action_node([a],'Action'))
 `;

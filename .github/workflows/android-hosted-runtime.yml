@@ -49,6 +49,7 @@ jobs:
           GC_HOSTED_ANDROID_QA_ACK: ephemeral-github-runner-only
         run: bash scripts/hosted-android-lab-smoke.sh
       - name: Retain runtime development evidence
+        if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: gc-ui-android-hosted-runtime
