@@ -217,3 +217,179 @@ mod tests {
         assert!(valid("Sync", "Coming Soon", "Not available yet."));
     }
 }
+
+#[cfg(test)]
+mod feedback_tests {
+    use i_slint_backend_testing::ElementHandle;
+    use slint::platform::{Key, PointerEventButton, WindowEvent};
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    slint::slint! {
+        #[edition = "1.19"]
+        import { GoreeTaskFeedback, GoreeTaskState } from "../ui/GoreeTaskFeedback.slint";
+        export { GoreeTaskState }
+        export component TaskFixture inherits Window {
+            width: 320px;
+            height: 400px;
+            in property <length> review-font-size: 16px;
+            default-font-size: review-font-size;
+            in property <GoreeTaskState> task: { phase: "working", measured: true, done: 1, total: 3, confirmed: false };
+            in property <string> label: "Document review";
+            in property <string> status: "Review in progress";
+            in property <string> action: "Retry";
+            in property <bool> recovery-enabled;
+            in property <bool> rtl;
+            in property <bool> high-contrast;
+            pure callback validate-copy(string, string, string) -> bool;
+            callback recovery-requested();
+            out property <bool> valid: subject.valid;
+            out property <bool> show-progress: subject.show-progress;
+            out property <float> fraction: subject.fraction;
+            subject := GoreeTaskFeedback {
+                x: 16px;
+                y: 16px;
+                width: parent.width - 32px;
+                height: parent.height - 32px;
+                task: root.task;
+                task-label: root.label;
+                status-label: root.status;
+                action-label: root.action;
+                recovery-enabled: root.recovery-enabled;
+                rtl: root.rtl;
+                high-contrast: root.high-contrast;
+                validate-copy(a,b,c) => { return root.validate-copy(a,b,c); }
+                recovery-requested => { root.recovery-requested(); }
+            }
+        }
+    }
+
+    fn task(phase: &str, measured: bool, done: i32, total: i32, confirmed: bool) -> GoreeTaskState {
+        GoreeTaskState {
+            phase: phase.into(),
+            measured,
+            done,
+            total,
+            confirmed,
+        }
+    }
+
+    #[test]
+    fn task_feedback_validation_and_runtime() {
+        slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+            i_slint_backend_testing::TestingBackendOptions {
+                mock_time: true,
+                threading: false,
+                renderer_name: Some("software".into()),
+            },
+        )))
+        .unwrap();
+        let ui = TaskFixture::new().unwrap();
+        assert!(!ui.get_valid(), "missing validator must fail closed");
+        ui.on_validate_copy(|a, b, c| {
+            super::validate_availability_copy(a.as_str(), b.as_str(), c.as_str())
+        });
+        ui.set_task(task("working", true, 1, 3, false));
+        ui.set_label("Document review ".into());
+        ui.set_label("Document review".into());
+        assert!(ui.get_valid());
+        assert!((ui.get_fraction() - 1.0 / 3.0).abs() < 0.00001);
+        for invalid in [
+            task("working", true, -1, 3, false),
+            task("working", true, 4, 3, false),
+            task("working", true, 0, 0, false),
+            task("working", false, 1, 0, false),
+            task("complete", true, 3, 3, false),
+            task("complete", true, 2, 3, true),
+            task("unknown", false, 0, 0, false),
+        ] {
+            ui.set_task(invalid);
+            assert!(!ui.get_valid());
+            assert!(!ui.get_show_progress());
+        }
+        ui.set_task(task("working", true, i32::MAX - 1, i32::MAX, false));
+        assert!(ui.get_fraction() < 1.0);
+        ui.set_task(task("complete", true, 3, 3, true));
+        assert_eq!(ui.get_fraction(), 1.0);
+        for phase in ["queued", "working", "paused", "failed", "cancelled"] {
+            ui.set_task(task(phase, false, 0, 0, false));
+            assert!(ui.get_valid());
+            assert!(!ui.get_show_progress());
+        }
+        ui.set_task(task("complete", false, 0, 0, true));
+        assert_eq!(ui.get_fraction(), 1.0);
+        ui.set_task(task("failed", true, 1, 3, false));
+        ui.set_status("Unable to load the next guide".into());
+        ui.set_recovery_enabled(true);
+        ui.set_action(" ".into());
+        assert!(!ui.get_valid());
+        ui.set_action("Retry".into());
+        assert!(ui.get_valid());
+        let recoveries = Rc::new(Cell::new(0));
+        let count = recoveries.clone();
+        ui.on_recovery_requested(move || count.set(count.get() + 1));
+        ui.show().unwrap();
+        ui.window()
+            .dispatch_event(WindowEvent::WindowActiveChanged(true));
+        let progress = ElementHandle::find_by_accessible_label(&ui, "Document review progress")
+            .next()
+            .unwrap();
+        assert_eq!(progress.accessible_value_minimum(), Some(0.0));
+        assert_eq!(progress.accessible_value_maximum(), Some(1.0));
+        let button = ElementHandle::find_by_accessible_label(&ui, "Retry")
+            .next()
+            .unwrap();
+        assert!(button.size().height >= 44.0 && button.size().height < 96.0);
+        assert!(button.size().width >= 44.0 && button.size().width < 320.0);
+        button.mock_single_click(PointerEventButton::Left);
+        button.invoke_accessible_default_action();
+        assert_eq!(recoveries.get(), 2);
+        ui.window().dispatch_event(WindowEvent::KeyPressed {
+            text: Key::Tab.into(),
+        });
+        ui.window().dispatch_event(WindowEvent::KeyReleased {
+            text: Key::Tab.into(),
+        });
+        ui.window().dispatch_event(WindowEvent::KeyPressed {
+            text: Key::Space.into(),
+        });
+        ui.window().dispatch_event(WindowEvent::KeyReleased {
+            text: Key::Space.into(),
+        });
+        assert_eq!(recoveries.get(), 3);
+        for rtl in [false, true] {
+            ui.set_rtl(rtl);
+            ui.set_high_contrast(rtl);
+            if rtl {
+                ui.set_review_font_size(22.0);
+                ui.set_label("مراجعة المستندات".into());
+                ui.set_status("تعذر تحميل الدليل التالي".into());
+                ui.set_action("إعادة المحاولة".into());
+            }
+            let snapshot = ui.window().take_snapshot().unwrap();
+            assert_eq!((snapshot.width(), snapshot.height()), (320, 400));
+            assert!(
+                snapshot
+                    .as_slice()
+                    .iter()
+                    .any(|p| *p != snapshot.as_slice()[0])
+            );
+            if let Ok(directory) = std::env::var("GC_SLINT_TASK_SCREENSHOT_DIR") {
+                use std::io::Write;
+                let path =
+                    std::path::Path::new(&directory).join(if rtl { "rtl.ppm" } else { "ltr.ppm" });
+                let mut file = std::fs::File::create(path).unwrap();
+                write!(
+                    file,
+                    "P6\n{} {}\n255\n",
+                    snapshot.width(),
+                    snapshot.height()
+                )
+                .unwrap();
+                for pixel in snapshot.as_slice() {
+                    file.write_all(&[pixel.r, pixel.g, pixel.b]).unwrap();
+                }
+            }
+        }
+    }
+}

@@ -70,3 +70,51 @@ scaling, visual, packaging, or consumer acceptance.
 The native status button retains a minimum 44 × 44 logical-pixel target, with 8px separation between feature, action and feedback. The standard widget style controls its actual radius and padding; the generic Button interface does not expose overrides. This adapter intentionally preserves native interaction semantics rather than emulate a button. Localized Arabic name and feedback are covered by the test backend; visual direction, font scaling, approved rounded theme parity and desktop AT remain independent acceptance gates.
 
 The vertical layout is start-aligned to avoid expanding the native status button through unused window height. The test-only backend enables its existing pinned software renderer for a snapshot regression checking ordinary English and Arabic status controls stay content-sized (44–96 logical px in the synthetic 320 × 480 fixture), preserve feedback and produce nonblank snapshots. Local Material-style before/after captures exposed and confirmed the correction. These are software-rendered fixture results, not actual desktop or full appearance/scaling acceptance.
+
+## Task feedback — advanced desktop source preview (December 15, 2026)
+
+Import GoreeTaskFeedback and GoreeTaskState from ui/GoreeTaskFeedback.slint.
+Replace the entire task struct atomically. The consumer owns real operation
+state, localized status and recovery. Bind the existing pure
+validate_availability_copy helper before initial display, following the
+binding setup above, and connect recovery-requested before enabling recovery.
+
+    GoreeTaskFeedback {
+        task: { phase: "failed", measured: true, done: 1, total: 3, confirmed: false };
+        task-label: @tr("Document review");
+        status-label: @tr("Unable to load the next guide");
+        action-label: @tr("Retry");
+        recovery-enabled: true;
+        validate-copy(a,b,c) => { return root.validate-copy(a,b,c); }
+        recovery-requested => { root.retry-from-consumer(); }
+    }
+
+Valid phases: queued, working, paused, failed, cancelled and complete.
+Measured counts are signed 32-bit Slint integers, 0 <= done <= total,
+with total > 0. Unmeasured state must use zero placeholders and does not
+display a count or progress track unless completion is explicitly confirmed.
+Invalid state or missing copy validation hides progress and recovery.
+Unknown duration remains static, including active work. Incomplete counts
+cannot round to a full fraction at the integer/float precision boundary.
+The component has no task execution, transport, storage, or permission logic.
+
+The content-first layout uses host palette, native text wrapping, range
+semantics, rounded progress tracks, explicit RTL direction, high-contrast
+outline and content-sized native recovery button (minimum 44 logical px).
+The caller owns direction and contrast preferences, actual recovery and
+human announcements. Native Button radius and padding remain controlled by
+the host style; the synthetic default style does not qualify mandatory
+rounded-theme parity. Do not replace native semantics with a decorative
+button to hide that limitation.
+
+Local Rust 1.99.1 / Slint 1.19.0 locked offline build: all four tests passed
+(three existing and one new task contract/runtime test). Includes invalid
+measurements, large-count precision, explicit confirmation, static unknown
+duration, fail-closed copy validation, range metadata, pointer, native
+accessible default action and Tab/Space recovery. Two initial and two
+corrected software-rendered 320x400 fixture captures were inspected:
+16px English LTR and 22px Arabic RTL with high-contrast track. Fixture
+clearance improved to 16px. No new dependencies or lockfile changes.
+Dark appearance, independent premium/rounded-theme approval, installed
+desktop, actual OS accessibility service, consumer deployment and Stable
+designation remain outstanding.

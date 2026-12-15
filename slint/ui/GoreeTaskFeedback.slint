@@ -1,0 +1,89 @@
+import { Button, Palette } from "std-widgets.slint";
+
+// Atomic, caller-owned state. Counts use the Slint signed int domain.
+export struct GoreeTaskState {
+    phase: string,
+    measured: bool,
+    done: int,
+    total: int,
+    confirmed: bool,
+}
+
+export component GoreeTaskFeedback inherits VerticalLayout {
+    in property <GoreeTaskState> task;
+    in property <string> task-label;
+    in property <string> status-label;
+    in property <string> action-label;
+    in property <bool> recovery-enabled: false;
+    in property <bool> high-contrast: false;
+    in property <bool> rtl: false;
+    pure callback validate-copy(string, string, string) -> bool;
+    callback recovery-requested();
+
+    out property <bool> valid:
+        (task.phase == "queued" || task.phase == "working" || task.phase == "paused" ||
+         task.phase == "failed" || task.phase == "cancelled" || task.phase == "complete")
+        && (task.measured ? (task.total > 0 && task.done >= 0 && task.done <= task.total)
+                          : (task.done == 0 && task.total == 0))
+        && (task.phase != "complete" || (task.confirmed && (!task.measured || task.done == task.total)))
+        && validate-copy(task-label, status-label, recovery-enabled ? action-label : status-label);
+    out property <bool> show-progress: valid && (task.measured || task.phase == "complete");
+    // Cap incomplete fractions below full even at the signed-int/float precision boundary.
+    out property <float> fraction: !show-progress ? 0 :
+        !task.measured || task.done == task.total ? 1 :
+        min(0.99999994, task.done / task.total);
+
+    alignment: start;
+    spacing: 8px;
+    Text {
+        text: root.valid ? root.task-label : @tr("Task status unavailable");
+        font-weight: 600;
+        wrap: word-wrap;
+        horizontal-alignment: root.rtl ? right : left;
+        color: Palette.foreground;
+    }
+    Text {
+        text: root.valid ? root.status-label : @tr("Invalid task feedback");
+        wrap: word-wrap;
+        horizontal-alignment: root.rtl ? right : left;
+        color: Palette.foreground;
+    }
+    if root.valid && root.task.measured : Text {
+        text: @tr("{} / {}", root.task.done, root.task.total);
+        wrap: word-wrap;
+        horizontal-alignment: root.rtl ? right : left;
+        color: Palette.foreground;
+    }
+    if root.show-progress : Rectangle {
+        height: root.high-contrast ? 10px : 6px;
+        horizontal-stretch: 1;
+        border-width: 1px;
+        border-color: root.high-contrast ? Palette.foreground : Palette.border;
+        border-radius: self.height / 2;
+        background: Palette.background;
+        accessible-role: progress-indicator;
+        accessible-label: @tr("{} progress", root.task-label);
+        accessible-value: root.fraction;
+        accessible-value-minimum: 0;
+        accessible-value-maximum: 1;
+        Rectangle {
+            width: parent.width * root.fraction;
+            height: parent.height;
+            x: root.rtl ? parent.width - self.width : 0px;
+            border-radius: self.height / 2;
+            background: Palette.accent-background;
+        }
+    }
+    if root.valid && root.recovery-enabled : HorizontalLayout {
+        alignment: root.rtl ? end : start;
+        Button {
+            text: root.action-label;
+            min-width: 44px;
+            min-height: 44px;
+            accessible-label: root.action-label;
+            clicked => {
+                if (root.valid && root.recovery-enabled) { root.recovery-requested(); }
+            }
+        }
+    }
+}
