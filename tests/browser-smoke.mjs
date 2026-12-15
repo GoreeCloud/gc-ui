@@ -347,6 +347,38 @@ try {
     assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"),dark?"dark":"light");
     await browser.screenshot(join(contentFirstShots,"gc-ui-recovered-inspector-"+width+(dark?"-dark":"-light")+".png"));
   }
+  // Density must preserve text, selection, geometry and keyboard focus.
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/content-first.html");
+    const density=JSON.parse(await browser.evaluate(`(()=>{
+      const appearance=document.querySelector("#appearance");appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));
+      const list=document.querySelector("#files"),control=document.querySelector("#density"),row=list.querySelector("button"),
+        label=row.querySelector("strong"),meta=row.querySelector(".gc-content-meta");
+      const measures=()=>({height:row.getBoundingClientRect().height,text:getComputedStyle(label).fontSize,meta:getComputedStyle(meta).fontSize});
+      const before=measures(),selection=document.querySelector("#selected-file").textContent;
+      control.focus();control.value="compact";control.dispatchEvent(new Event("change",{bubbles:true}));
+      const after=measures(),selected=list.querySelector('[aria-pressed="true"]');
+      return JSON.stringify({theme:document.documentElement.dataset.gcTheme,compact:list.dataset.gcDensity==="compact",smaller:after.height<before.height,
+        target:after.height>=44,type:before.text===after.text&&before.meta===after.meta,focus:document.activeElement===control,
+        selection:document.querySelector("#selected-file").textContent===selection&&Boolean(selected),
+        metadata:meta.getBoundingClientRect().height>0,readable:getComputedStyle(document.querySelector("#document-preview")).maxInlineSize!=="none",
+        count:getComputedStyle(document.querySelector("#result-count")).fontVariantNumeric.includes("tabular-nums"),
+        overflow:document.documentElement.scrollWidth>innerWidth+1});
+    })()`));
+    assert.deepEqual(density,{theme:dark?"dark":"light",compact:true,smaller:true,target:true,type:true,focus:true,selection:true,metadata:true,readable:true,count:true,overflow:false});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-recovered-density-"+width+(dark?"-dark":"-light")+".png"));
+    const enlarged=JSON.parse(await browser.evaluate(`(()=>{
+      document.documentElement.dir="rtl";document.documentElement.style.fontSize="200%";
+      const row=document.querySelector("#files button"),label=row.querySelector("strong"),meta=row.querySelector(".gc-content-meta");
+      label.textContent="ملفات محلية طويلة للاختبار "+("LongFileName".repeat(8));
+      const r=row.getBoundingClientRect(),m=meta.getBoundingClientRect();
+      return JSON.stringify({target:r.height>=44,visible:m.height>0,contained:m.bottom<=r.bottom+1,
+        overflow:document.documentElement.scrollWidth>innerWidth+1});
+    })()`));
+    assert.deepEqual(enlarged,{target:true,visible:true,contained:true,overflow:false});
+  }
+  console.log("Chromium recovered typography and density: unchanged text, selection, focus, enlarged RTL and no overflow passed");
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{

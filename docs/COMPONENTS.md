@@ -269,3 +269,7 @@ For eight badge families, labeled status indicators, privacy-aware counts, nativ
 ### Adaptive file workspace and integrated inspector (web development source)
 
 Opt into `gc-adaptive-workspace` around a continuous `gc-content-workspace` to adapt to the available container width. The local file lab offers a native labeled width range (30–60%, default 40%) with reset; at 48rem or narrower the panes stack and controls hide, returning focus to search if needed. The selection and in-session width remain intact on reflow. `gc-context-actions` and native `details.gc-content-inspector` expose selected sample metadata and clear/show-in-list actions without extra card surfaces. Filtering clears invalid selection and focus is restored before hiding controls. No persistence, network or storage integration is introduced. The separate integrated review workspace and newer feedback lifecycle remain unchanged.
+
+### Content typography and density (web development source)
+
+Use opt-in content headings, metadata, tabular numerals, readable prose and row-label classes within the content-first root. These use existing typography and semantic color tokens, including custom host colors. Native buttons with `gc-content-action` retain stable leading border geometry and selection state; compact density reduces vertical padding only, preserving the canonical minimum target and text sizes. The native selector is session-only. No font downloads, palette restrictions, card wrappers or new JS exports.

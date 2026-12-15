@@ -107,3 +107,12 @@ updateWidth();
 syncLayout();
 if (typeof ResizeObserver === "function") new ResizeObserver(syncLayout).observe(wrapper);
 window.addEventListener("resize",syncLayout);
+
+// Density changes spacing only, never selection, type size or metadata.
+const density = document.querySelector("#density");
+function applyDensity() {
+  if (["comfortable","compact"].includes(density.value)) document.querySelector("#files").dataset.gcDensity=density.value;
+}
+density.addEventListener("change",applyDensity);
+applyDensity();
+document.querySelector("#density-control").hidden=false;
