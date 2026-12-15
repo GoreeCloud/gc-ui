@@ -273,6 +273,50 @@ def main():
             "visualAcceptance": False, "stableReleaseReady": False
         }, indent=2) + "\n")
         print("PASS: mirrored Compose layout and explicit synthetic text actions; locale/IME/TalkBack review pending")
+        # Test actual menu actions, not just their resting screenshot.
+        tap("Menus", width, height)
+        wait("Menus and settings")
+        action_node(wait("Unavailable setting"), "Unavailable setting", enabled=False)
+        tap("Open local actions", width, height)
+        nodes = wait("Inspect from menu")
+        action_node(nodes, "Unavailable menu action", enabled=False)
+        dropdown_capture = capture_accessibility("gc-ui-android-dropdown-open.png")
+        tap("Inspect from menu", width, height)
+        wait("Local details inspected")
+        assert not find(snapshot(), "Inspect from menu"), "Dropdown did not dismiss"
+
+        tap("Open sample sheet", width, height)
+        wait("Sample details")
+        sheet_capture = capture_accessibility("gc-ui-android-modal-sheet-open.png")
+        tap("Close", width, height)
+        wait("Open sample sheet")
+        wait("Local details inspected")
+        assert not find(snapshot(), "Sample details"), "Sheet did not close"
+        tap("Open sample sheet", width, height)
+        tap("Confirm local review", width, height)
+        wait("Local review confirmed")
+        assert not find(snapshot(), "Sample details"), "Sheet did not dismiss after confirmation"
+
+        focus_and_type("Find a local command", "Reset")
+        dismiss_keyboard_if_visible()
+        wait("Reset sample")
+        assert not find(snapshot(), "Inspect sample"), "Command filter failed"
+        wait("Local review confirmed")
+        filtered_capture = capture_accessibility("gc-ui-android-command-filtered.png")
+        tap("Reset sample", width, height)
+        wait("No menu action yet")
+        (out / "menu-interaction-smoke.json").write_text(json.dumps({
+            "sourceSha": source, "apkSha256": expected,
+            "disabledSettingsObserved": True, "disabledMenuObserved": True,
+            "dropdownSelectionAndDismissal": True, "sheetClosePreservesReceipt": True,
+            "sheetConfirmationAndDismissal": True, "commandFilterAndExplicitAction": True,
+            "captures": [dropdown_capture, sheet_capture, filtered_capture],
+            "talkBackAcceptance": False, "sheetGestureAcceptance": False,
+            "physicalDeviceAcceptance": False, "visualAcceptance": False,
+            "stableReleaseReady": False
+        }, indent=2) + "\n")
+        print("PASS: native menu, modal sheet and command action smoke; independent visual review pending")
+
 
 
     finally:
