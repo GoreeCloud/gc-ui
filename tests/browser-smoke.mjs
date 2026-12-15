@@ -1966,6 +1966,45 @@ try {
     console.log("Chromium independent app color/appearance "+(osDark?"dark":"light")+": passed");
   }
 
+  // Verify the actual free-color control and CSS-rendered foreground pairs.
+  const freeColors = JSON.parse(await browser.evaluate(`(async () => {
+    const {applyTheme, contrastRatio} = await import("/src/theme.js");
+    const input = document.querySelector("#demo-custom-color");
+    const enabled = document.querySelector("#demo-custom-accent");
+    const appearance = document.querySelector("#appearance");
+    enabled.checked = true;
+    enabled.dispatchEvent(new Event("change"));
+    input.value = "#ffff00";
+    input.dispatchEvent(new Event("input"));
+    const receipt = document.querySelector("#demo-color-receipt").textContent;
+    const host = document.createElement("section");
+    host.className = "gc-app";
+    host.innerHTML = '<button class="gc-button">Primary action</button>';
+    document.body.append(host);
+    const rows = [];
+    for (const mode of ["light","dark"]) {
+      for (const seed of ["#FFFF00","#00FFFF","#FF00FF","#000000","#FFFFFF","#B13571"]) {
+        applyTheme(host,{mode,customAccent:seed});
+        const styles = getComputedStyle(host);
+        const role = name => styles.getPropertyValue("--gc-"+name).trim();
+        const button = getComputedStyle(host.firstElementChild);
+        const hex = value => "#"+value.match(/\\d+/g).slice(0,3).map(n=>Number(n).toString(16).padStart(2,"0")).join("");
+        rows.push({mode,seed,minimum:Math.min(...["canvas","surface","surface-tonal"].map(name=>contrastRatio(role("brand"),role(name)))),button:contrastRatio(hex(button.color),hex(button.backgroundColor))});
+      }
+    }
+    host.remove();
+    enabled.checked = false;
+    enabled.dispatchEvent(new Event("change"));
+    return JSON.stringify({receipt,rows});
+  })()`));
+  assert.match(freeColors.receipt,/Selected #FFFF00 · Action #[0-9A-F]{6}/);
+  assert.equal(freeColors.rows.length,12);
+  for (const row of freeColors.rows) {
+    assert.ok(row.minimum >= 4.5,JSON.stringify(row));
+    assert.ok(row.button >= 4.5,JSON.stringify(row));
+  }
+  console.log("Chromium arbitrary-color picker and rendered action contrast: passed");
+
   // Reduced-motion preferences must override primitives on each configured app root.
   await browser.setViewport(900,760,{dark:true,reducedMotion:true});
   await browser.navigate(base+"/lab/");
