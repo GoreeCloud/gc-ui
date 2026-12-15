@@ -56,3 +56,42 @@ Do not promote other approved frameworks or consumers to compliant based on
 this test. For Qt announcement API see the [Qt Accessible documentation](https://doc.qt.io/qt-6/qml-qtquick-accessible.html).
 
 The action uses an 18px logical corner radius, 16px horizontal and 12px vertical content clearance, 8px feedback spacing, a native palette and explicit focus outline. Feedback shares the button font and persists when an ancestor is temporarily hidden, resetting only on changed feature data. The Basic-style synthetic fixture tests explicit light/dark palettes, enlarged text, clearance and RTL shell geometry; this does not certify platform fonts, other control styles or human AT delivery.
+
+## Task feedback — advanced desktop source preview (December 15, 2026)
+
+`GoreeTaskFeedback.qml` consumes an atomic task object supplied by the
+consumer. Replace the whole object when operation state changes; mutating
+a JavaScript field in place does not guarantee QML binding notifications.
+
+    GoreeTaskFeedback {
+        task: ({ phase: "failed", done: 1, total: 3 })
+        taskLabel: qsTr("Document review")
+        statusLabel: qsTr("Unable to load the next guide")
+        actionLabel: qsTr("Retry")
+        recoveryEnabled: true
+        onRecoveryRequested: retryFromConsumer()
+    }
+
+Valid phases: queued, working, paused, failed, cancelled and complete.
+Counts are optional as a pair, and must be safe integers satisfying
+0 <= done <= total, total > 0. Completion requires explicit confirmed:
+true and finished measured work, if known. Invalid data hides progress
+and recovery. A valid unknown-duration operation displays status text
+without animation, including during working. This conservative desktop
+preview does not yet implement indeterminate motion. The caller must
+provide truthful, localized labels and connect real recovery before
+enabling the action. No task execution, delivery, persistence or
+authorization is implemented by this control.
+
+Native ProgressBar semantics, visible count, mirrored determinate fill,
+host palette, high-contrast outline, literal wrapping text and native
+keyboard/pointer recovery are provided. The rounded recovery button
+is content-sized rather than stretched into a generic full-width panel.
+All four prior availability tests and three task-feedback tests pass
+on the pinned Qt 6.12.0 runtime. Two initial and two corrected
+software-rendered offscreen screenshots were inspected at 280 logical
+pixels: light 16px and dark RTL 28px. The title hierarchy and recovery
+geometry were refined after the initial review. This is synthetic
+runtime evidence only, not an installed desktop, human AT, independent
+premium visual approval, consumer deployment, or Stable release.
+No new dependency or package export is introduced.
