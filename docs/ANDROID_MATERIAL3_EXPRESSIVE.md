@@ -59,9 +59,11 @@ by looking similar. Avoid rewriting a working client without a controlled plan.
 
 ## Required integration contract
 
-1. Import semantic tokens from tokens/gc.tokens.json, retaining light/dark and
-   Iris, Lagoon, Ember and Moss; never invent a universal GoreeCloud hue.
-   Do not default to Iris purple; choose a suitable non-purple application accent. Preserve explicit user selection. Lagoon is a compatibility fallback, not a mandatory brand hue.
+1. Import semantic roles from tokens/gc.tokens.json and support light/dark.
+   Any application or user color is permitted; no fixed palette or hue allowlist.
+   Existing named accents are compatibility fixtures only. Preserve explicit user
+   selection. Use arbitrary custom colors where supported and qualify actual
+   foreground/background contrast. No hue, including purple, is prohibited.
 2. Use native Material 3 Expressive components and purposeful expressive motion.
    Respect reduced motion, Android system settings and appropriate fallbacks.
 3. Preserve GC UI shapes: 12/18/26/36 logical units and pill geometry; no
@@ -102,7 +104,7 @@ and https://developer.android.com/develop/ui/compose/designsystems/material3.
 
 Inspect actual build, UI framework, theme, navigation, screen sizes, release status
 and accessibility behavior. Design a safe migration. Integrate this native module
-or an equivalent in the approved stack, test both appearances and four accents,
+or an equivalent in the approved stack, test both appearances and the actual application colors,
 validate device insets and reduced-motion/contrast behavior, and migrate through
 the application's own reviewable PR/CI workflow. Record actual test, release and
 deployment evidence separately. Preserve offline operation and user data.
