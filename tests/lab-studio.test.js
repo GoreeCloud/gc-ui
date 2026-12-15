@@ -235,3 +235,20 @@ test("Studio dock uses paired moderate text layout and preserves short/extreme s
   assert.match(studio,/data-gc-studio-dock-layout="paired"/);
   assert.match(read("lab/app.js"),/initStudioDockLayout\(studioDock\)/);
 });
+
+test("Studio distinguishes development source from the published scoped web foundation",()=>{
+ const version="https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0";
+ assert.doesNotMatch(html,/UNPUBLISHED CANDIDATE|1\.1\.0 candidate/i);
+ assert.match(html,/STUDIO · DEVELOPMENT PREVIEW/);
+ assert.match(html,/Development source · Local preview/);
+ assert.match(html,/GoreeCloud UI Studio · Development preview/);
+ assert.ok(html.includes('href="'+version+'"'));
+ const readme=read("README.md"),roadmap=read("docs/RELEASE_ROADMAP.md");
+ for(const doc of [readme,roadmap]){
+   assert.ok(doc.includes(version));
+   assert.ok(doc.includes("62ba36999a7adde2636e69a6492d129012029a38"));
+   assert.match(doc,/forced-colors/);
+ }
+ assert.match(readme,/not current development source, the Studio/);
+ assert.match(roadmap,/current source are not newly Stable/);
+});
