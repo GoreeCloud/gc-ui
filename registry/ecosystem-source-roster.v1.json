@@ -1,0 +1,824 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-15",
+  "disposition": "public-source-reconciliation-not-authoritative-product-roster",
+  "suiteEvidence": {
+    "repository": "goreecloud-suite",
+    "path": "README.md",
+    "blobSha": "e8e73c04f9af2fe056bfe94558ff719a9de90b7a"
+  },
+  "repositories": [
+    {
+      "id": ".github",
+      "repository": ".github",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "ai",
+      "repository": "ai",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "development-only",
+      "identityScope": "review-needed",
+      "description": "Local-first AI workspace and model gateway | Independent backend imports, private inference, original experience",
+      "finding": "Local model gateway baseline; no graphical application.",
+      "evidence": {
+        "repository": "ai",
+        "path": "README.md",
+        "blobSha": "39b112172a637630001cdf0769b865acc3a93e49"
+      }
+    },
+    {
+      "id": "android-access",
+      "repository": "android-access",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Android Access is a native, open-source Android policy lab and planned Shizuku alternative. Kotlin/Compose development builds demonstrate scoped consent, recovery, revocation, local diagnostics and synthetic capability results. Real ADB/root broker and Stable release remain unqualified."
+    },
+    {
+      "id": "android-toolkit",
+      "repository": "android-toolkit",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Shared Android SDK libraries, native app development utilities, quality checks, and build tooling for GoreeCloud."
+    },
+    {
+      "id": "app-store",
+      "repository": "app-store",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "development-only",
+      "identityScope": "review-needed",
+      "description": "Private, self-hosted application discovery and verified distribution for personal devices and servers.",
+      "finding": "Recreated development record; no installable product, endpoint or deployment.",
+      "evidence": {
+        "repository": "app-store",
+        "path": "README.md",
+        "blobSha": "f3bc50ccb6a630c7cce4f5f41eeb2aac0803bbd7"
+      }
+    },
+    {
+      "id": "backup",
+      "repository": "backup",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "A local-first data protection and disaster recovery platform for backup policy management, encrypted snapshots, storage connectivity, restoration, replication and recovery assurance across independently hosted devices and workloads."
+    },
+    {
+      "id": "boards",
+      "repository": "boards",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Open-source, self-hostable visual discovery, pin collections, and creative mood boards."
+    },
+    {
+      "id": "bookmarks",
+      "repository": "bookmarks",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first, open-source bookmark manager, personal knowledge library, read-later reader and versioned web archiver. Self-hosted service, offline-first native clients, Firefox/Chromium capture, search, annotations, optional AI, and scoped API, CLI and MCP. Planning stage."
+    },
+    {
+      "id": "brand-assets",
+      "repository": "brand-assets",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "All GoreeCloud brand assets, such as logos, icons, wallpapers, artwork, and etcetera are stored and referenced here."
+    },
+    {
+      "id": "compress",
+      "repository": "compress",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Compress — planned native, local-first archive studio for compression, extraction, encryption, verification, recovery and automation across desktop, mobile, web and self-hosted environments."
+    },
+    {
+      "id": "contacts",
+      "repository": "contacts",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first, open-source Contacts development preview with React web and native Kotlin/Jetpack Compose Android clients for CardDAV address books. Manage contacts, groups, favorites, archive and trash; import/export vCards, review duplicates, and create encrypted backups with guarded recovery. Self-hosted and offline-first expansion planned."
+    },
+    {
+      "id": "database",
+      "repository": "database",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Independent PostgreSQL-first database and backend-as-a-service platform."
+    },
+    {
+      "id": "desktop-os",
+      "repository": "desktop-os",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native open-source Linux desktop OS with Horizon, accessible personal computing, signed transactional updates, optional NAS, containers and virtualization. Planning baseline; no OS image or release."
+    },
+    {
+      "id": "dev-tools",
+      "repository": "dev-tools",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first developer tools monorepo: independently testable local utilities for inspecting, validating, transforming and working with developer data."
+    },
+    {
+      "id": "dialer",
+      "repository": "dialer",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first native Android phone and dialer app"
+    },
+    {
+      "id": "dispatch",
+      "repository": "dispatch",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Dispatch is an open-source, local-first universal link and file routing utility for native application selection, privacy-conscious URL handling, deterministic routing rules, and optional cross-device handoff."
+    },
+    {
+      "id": "drive",
+      "repository": "drive",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Drive: independently maintained, self-hosted file storage, sharing and synchronization, based on OpenCloud."
+    },
+    {
+      "id": "dynamic-websites",
+      "repository": "dynamic-websites",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first, self-hosted dynamic website foundation and server-rendered web experiences for GoreeCloud."
+    },
+    {
+      "id": "elevate",
+      "repository": "elevate",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native Rust administrative policy preview; no privileged execution"
+    },
+    {
+      "id": "family",
+      "repository": "family",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Family — planned open-source, local-first, self-hosted family organizer and personal records platform. Child profiles, appointments, events, tasks, reminders, notes, health and injury histories, encrypted identity and document records, life timelines, native Android, PWA and privacy-scoped integrations."
+    },
+    {
+      "id": "firefox-add-ons",
+      "repository": "firefox-add-ons",
+      "kind": "container",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "flow",
+      "repository": "flow",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Private-first open-source automation and workflow orchestration; development baseline."
+    },
+    {
+      "id": "gc-ui",
+      "repository": "gc-ui",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "gif",
+      "repository": "GIF",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native open-source Android GIF and sticker gallery with search, offline favorites, and sharing"
+    },
+    {
+      "id": "github-access",
+      "repository": "github-access",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "google-chrome-extensions",
+      "repository": "google-chrome-extensions",
+      "kind": "container",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud built Google Chrome extensions"
+    },
+    {
+      "id": "goreecloud",
+      "repository": "GoreeCloud",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first, self-hosted personal and family cloud hobby project."
+    },
+    {
+      "id": "goreecloud-suite",
+      "repository": "goreecloud-suite",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Public catalog of GoreeCloud user-facing applications and services."
+    },
+    {
+      "id": "goreemark",
+      "repository": "goreemark",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Open, extensible UTF-8 document markup and portable package format with Markdown-compatible authoring, secure declarative interactivity, rich layouts, accessible rendering, conversion, and reusable native SDKs. Planning stage."
+    },
+    {
+      "id": "goreeshield",
+      "repository": "goreeshield",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "identity",
+      "repository": "identity",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Independent identity and access management platform."
+    },
+    {
+      "id": "keyboard",
+      "repository": "keyboard",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native, MIT-licensed Android system keyboard under development by GoreeCloud. Kotlin and Jetpack Compose foundation; planned offline-first typing, contextual prediction, open gesture input, privacy-controlled writing assistance, adaptive layouts, secure clipboard, GC UI and optional GoreeCloud ecosystem integration."
+    },
+    {
+      "id": "keyring",
+      "repository": "keyring",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Planning baseline for GoreeCloud Keyring, an open-source Rust system keyring and hardware trust platform. Planned TPM 2.0, secure hardware providers, Secret Service, key lifecycle, attestation, recovery, native clients, self-hosted management, CLI, API and scoped MCP. No production security functionality implemented."
+    },
+    {
+      "id": "launcher",
+      "repository": "launcher",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native privacy-first Android home screen launcher"
+    },
+    {
+      "id": "lineage-os",
+      "repository": "lineage-os",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Device-specific LineageOS package verification and customization toolkit for OnePlus Nord N200 (dre)"
+    },
+    {
+      "id": "lineage-os-mods",
+      "repository": "lineage-os-mods",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Independent GoreeCloud Android customization layer and compatibility qualification for LineageOS dre"
+    },
+    {
+      "id": "link",
+      "repository": "link",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Open-source, self-hosted secure remote-access protocol, client, daemon and SDK with SSH interoperability, scoped authorization, private-first connectivity and persistent sessions. Planning baseline."
+    },
+    {
+      "id": "linux-apps",
+      "repository": "linux-apps",
+      "kind": "container",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "monorepo for linux only applications and services"
+    },
+    {
+      "id": "maps",
+      "repository": "maps",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "A local-first geographic intelligence platform for independent mapping, navigation, place discovery, journeys, offline regional maps, and privacy-preserving geographic workflows."
+    },
+    {
+      "id": "memos",
+      "repository": "memos",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "development-preview",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Memos is a personal and family quick-note workspace for capturing thoughts, checklists and references in a responsive masonry board, with local-first organization, searchable labels and portable data.",
+      "finding": "Local-only web preview; no server or sync.",
+      "evidence": {
+        "repository": "memos",
+        "path": "README.md",
+        "blobSha": "8ad699e34bc7f25cc245f2759f177ca0f3f95b1e"
+      }
+    },
+    {
+      "id": "mesh",
+      "repository": "mesh",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "mobile-commander",
+      "repository": "mobile-commander",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native Android-first, consent-driven mobile device agent and self-hosted scoped AI access gateway, with optional Remote Desktop Commander interoperability. Planning baseline; no application release."
+    },
+    {
+      "id": "mobile-os",
+      "repository": "mobile-os",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Independent open-source AOSP-based mobile operating system with native GoreeCloud UI, privacy and security hardening, Android compatibility, device-specific qualification, signed updates, recovery and optional self-hosted ecosystem integration."
+    },
+    {
+      "id": "notify",
+      "repository": "notify",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Self-hosted notification infrastructure with durable delivery, original clients and independently maintained open-source backend components."
+    },
+    {
+      "id": "open-sync",
+      "repository": "open-sync",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Experimental GoreeCloud Open Sync: SQLite client queue/replica, Rust recovery gateway, isolated PostgreSQL bridge, persistent end-to-end conformance and recovery fixtures. 62 distinct Rust/Python cases. Native database drivers, production identity, encryption, SDKs and UI planned."
+    },
+    {
+      "id": "overview",
+      "repository": "overview",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Private-first, self-hosted, read-only ecosystem observability and intelligence dashboard. Planned web, PWA, native clients and scoped integrations; no operational control."
+    },
+    {
+      "id": "paperless",
+      "repository": "Paperless",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Paperless is a self-hosted document management and digital archiving platform for personal and family records, with a modular document-processing foundation, original clients, local-first workflows, and portable archives."
+    },
+    {
+      "id": "passwordless",
+      "repository": "passwordless",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native open-source Linux passwordless toolkit in development. Rust CLI: policy revisions, device registry, single-use challenges, CA/KRL revisions, additive trust proof, coordinated revocation, hash-linked history, signed recovery journals, guarded archive advancement, SSH diagnostics and ephemeral issuance. Production access and Identity planned."
+    },
+    {
+      "id": "pdf",
+      "repository": "pdf",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "development-only",
+      "identityScope": "review-needed",
+      "description": "A private, local-first PDF processing and document automation platform for page organization, editing, conversion, recognition, integrity and secure workflows through modular engines and original GoreeCloud interfaces.",
+      "finding": "Bounded PDF processing foundation; clients not implemented.",
+      "evidence": {
+        "repository": "pdf",
+        "path": "README.md",
+        "blobSha": "f6836566ef65a143d8917dd3a2393c602e9f162c"
+      }
+    },
+    {
+      "id": "relay",
+      "repository": "relay",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Self-hosted event transport and webhook delivery infrastructure: bounded event contracts, reliable delivery, private endpoints, and scoped ecosystem interoperability."
+    },
+    {
+      "id": "review",
+      "repository": "review",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Review: self-hosted engineering governance, revision-aware code review, approval policies, merge authorization, audit history and merge queues, with planned native Android and web clients."
+    },
+    {
+      "id": "router-os",
+      "repository": "router-os",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native, open-source Linux router operating system and unified network controller for secure routing, firewalls, Wi-Fi, switching, VPNs, and resilient infrastructure management."
+    },
+    {
+      "id": "search",
+      "repository": "search",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Independent privacy-oriented search, crawling, extraction and research platform (development)"
+    },
+    {
+      "id": "server-os",
+      "repository": "server-os",
+      "kind": "platform",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native open-source headless Linux server operating system: Debian-based signed atomic images, independent recovery, Rust CLI and daemon, declarative provisioning, secure web console, workload and fleet management. Planning baseline; no OS image or release yet."
+    },
+    {
+      "id": "server-tools",
+      "repository": "server-tools",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native Linux server operations and utility replacement suite: Rust CLI, 16 module foundations, native memory, scheduler, socket and resource diagnostics, durable local jobs, history, policies and recovery evidence. Scoped alternatives to conventional tools; authenticated agents, fleet and live integrations planned."
+    },
+    {
+      "id": "spaces",
+      "repository": "spaces",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Spaces: planned native Android application for managed work profiles, app cloning, isolated app instances, freezing, privacy controls and consent-based automation. Kotlin and Jetpack Compose; local-first, free and open source. No implementation or release yet."
+    },
+    {
+      "id": "static-websites",
+      "repository": "static-websites",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": ""
+    },
+    {
+      "id": "tasks",
+      "repository": "tasks",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "development-only",
+      "identityScope": "review-needed",
+      "description": "Personal and family task management for web and native Android, with an independent backend, original interfaces, task lists, scheduling, reminders, offline workflows and GoreeCloud interoperability.",
+      "finding": "Backend-first recurrence and task domain; not a working app.",
+      "evidence": {
+        "repository": "tasks",
+        "path": "README.md",
+        "blobSha": "a822d0f7cfcbd625d11184729fcb4ad404003a9d"
+      }
+    },
+    {
+      "id": "third-party-improvements",
+      "repository": "third-party-improvements",
+      "kind": "support",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Centralized repository for GoreeCloud-maintained fixes, patches, enhancements, compatibility improvements, and upstream contributions for third-party software."
+    },
+    {
+      "id": "ucli-tools",
+      "repository": "UCLI-tools",
+      "kind": "developer-tooling",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Ultimate Command Line Tools (UCLI) is GoreeCloud's modular, local-first CLI suite for engineering and administration, with bounded file inspection, hashing, recovery manifests, safe copy and archive checks, integrated Documentor authoring/conversion and ADM download management. Expanding toward scoped automation, diagnostics and Mesh integration."
+    },
+    {
+      "id": "vault",
+      "repository": "vault",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Local-first password, passkey and multifactor authentication management, combining independently maintained credential engines with original GoreeCloud interfaces, compartmentalized access, recovery and secure synchronization."
+    },
+    {
+      "id": "viewer",
+      "repository": "viewer",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Native, local-first universal document viewer for Linux and Android with high-fidelity rendering, annotations, offline OCR, document comparison, accessibility, and secure GoreeCloud integrations."
+    },
+    {
+      "id": "wallet",
+      "repository": "wallet",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Privacy-first, local-first, self-hosted open-source digital wallet for cards, tickets, passes, verifiable credentials, authorized digital keys and provider-qualified contactless payments. Planned native clients, offline access, encrypted state, family spaces and interoperable integrations. Planning-stage; no payment capability claimed."
+    },
+    {
+      "id": "wardveil",
+      "repository": "wardveil",
+      "kind": "infrastructure",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "Self-hosted cybersecurity platform for malware and vulnerability scanning, threat detection, security policy, incident response and verifiable security assurance."
+    },
+    {
+      "id": "work",
+      "repository": "work",
+      "kind": "application",
+      "state": "source-present",
+      "maturity": "unverified",
+      "identityScope": "review-needed",
+      "description": "GoreeCloud Work | Unified personal productivity and project management"
+    },
+    {
+      "id": "system-manager",
+      "repository": "linux-apps",
+      "sourcePath": "apps/system-manager",
+      "kind": "application",
+      "state": "monorepo-member",
+      "maturity": "development-only",
+      "identityScope": "review-needed",
+      "description": "Read-only Rust telemetry and CLI foundation; desktop UI planned.",
+      "evidence": {
+        "repository": "linux-apps",
+        "path": "README.md",
+        "blobSha": "7fa623225b133efd7c428d12437beeed05f813e0"
+      }
+    }
+  ],
+  "suiteEntries": [
+    {
+      "name": "GoreeCloud AI",
+      "purpose": "AI assistance and workspace",
+      "repository": "ai",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud App Store",
+      "purpose": "Application discovery and distribution",
+      "repository": "app-store",
+      "status": "recreated-source"
+    },
+    {
+      "name": "GoreeCloud Boards",
+      "purpose": "Visual collections and inspiration",
+      "repository": "boards",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Calendar",
+      "purpose": "Calendars and events",
+      "repository": "calendar",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Cameras",
+      "purpose": "Camera and recording management",
+      "repository": "cameras",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Clock",
+      "purpose": "Alarms, timers and time utilities",
+      "repository": "android-defaults",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Contacts",
+      "purpose": "Contacts and address books",
+      "repository": "contacts",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Dialer",
+      "purpose": "Phone and dialing",
+      "repository": "dialer",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Files",
+      "purpose": "File browsing and management",
+      "repository": "files",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Gallery",
+      "purpose": "Photo and video browsing",
+      "repository": "gallery",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud GIFs",
+      "purpose": "GIF and sticker discovery",
+      "repository": "GIF",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud GitHub Access",
+      "purpose": "Repository browsing and management",
+      "repository": "github-access",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Home",
+      "purpose": "Local-first smart home and device automation",
+      "repository": "home",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Index",
+      "purpose": "Local content search and action palette",
+      "repository": "index",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Keyboard",
+      "purpose": "Android typing",
+      "repository": "keyboard",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Launcher",
+      "purpose": "Android home screen",
+      "repository": "launcher",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Locations",
+      "purpose": "Personal location information",
+      "repository": "locations",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Mail",
+      "purpose": "Email workspace",
+      "repository": "mail",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Memos",
+      "purpose": "Quick notes and capture",
+      "repository": "memos",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Messenger",
+      "purpose": "Personal and family messaging",
+      "repository": "messenger",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Movies",
+      "purpose": "Self-hosted personal video libraries and playback",
+      "repository": "movies",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Music",
+      "purpose": "Music server and player",
+      "repository": "music",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Notebook",
+      "purpose": "Notebooks and connected knowledge",
+      "repository": "notebook",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Notify",
+      "purpose": "Notifications",
+      "repository": "notify",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud OpenCloud Enhancements",
+      "purpose": "OpenCloud user client and enhancements",
+      "repository": "opencloud",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Search",
+      "purpose": "Search and discovery",
+      "repository": "search",
+      "status": "source-present"
+    },
+    {
+      "name": "GoreeCloud Teams",
+      "purpose": "Communication and collaboration",
+      "repository": "teams",
+      "status": "source-unverified"
+    },
+    {
+      "name": "GoreeCloud Vault",
+      "purpose": "Credential management",
+      "repository": "vault",
+      "status": "source-present"
+    },
+    {
+      "name": "NTFY",
+      "purpose": "Notification clients",
+      "repository": "ntfy",
+      "status": "source-unverified"
+    }
+  ],
+  "scopeOverrides": {
+    "noteflow": {
+      "status": "not-current-product",
+      "authority": "founder"
+    }
+  }
+}

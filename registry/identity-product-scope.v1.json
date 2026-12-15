@@ -82,8 +82,9 @@
       "evidence": "Current non-archived GoreeCloud/search repository listed by GitHub on 2026-12-15; release status not inferred."
     },
     "system-manager": {
-      "state": "project-only",
-      "evidence": "Current OpenCloud project directory exists; standalone current repository not listed. Confirm scope and ownership before identity development."
+      "state": "monorepo-backed",
+      "repository": "linux-apps",
+      "evidence": "Current linux-apps README lists apps/system-manager: read-only Rust telemetry/CLI; desktop UI planned."
     },
     "tv-launcher": {
       "state": "unverified",
