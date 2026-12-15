@@ -87,7 +87,28 @@ export function validateExternalReleaseEvidence(record,pkg,sha,targetVersion=pkg
  * that a URL exists, a CI run actually passed, or a human tested a real device.
  * Those assertions require an independent review of the referenced evidence.
  */
-export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=false,externalEvidence=null,targetVersion=pkg?.version===NEXT_STABLE_VERSION?NEXT_STABLE_VERSION:"1.0.0"}={}){
+export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=false,externalEvidence=null,targetVersion=pkg?.version??"1.0.0"}={}){
+  // Development artifacts cannot be published using the historical Stable gate.
+  // A new stable target needs an explicitly reviewed verifier contract.
+  if(!supportedTarget(targetVersion)||!supportedTarget(pkg?.version)){
+    const candidate=plan?.developmentCandidate;
+    const blockers=["Development version is not eligible for Stable publication"];
+    fail(blockers,candidate?.version===pkg?.version&&plan?.currentPackageVersion===pkg?.version,"Package/development plan version mismatch");
+    fail(blockers,targetVersion===pkg?.version,"Package is not version "+targetVersion);
+    fail(blockers,candidate?.status==="development"&&candidate?.published===false&&candidate?.publicationAllowed===false,"Development publication lock is missing");
+    fail(blockers,candidate?.baselineTag==="v1.1.0"&&candidate?.baselineSourceSha==="62ba36999a7adde2636e69a6492d129012029a38","Published 1.1 rollback baseline is missing or changed");
+    fail(blockers,candidate?.targetVersion==="1.2.0","Next Stable target requires explicit scope review");
+    fail(blockers,shaPattern.test(sourceSha||""),"Exact development source SHA unavailable");
+    fail(blockers,cleanTree===true,"Development working tree is not verified clean");
+    const gates=candidate?.gates;
+    fail(blockers,exactSet(REQUIRED_RELEASE_GATES,Array.isArray(gates)?gates.map(g=>g?.id):[]),"Mandatory release gate inventory changed");
+    for(const id of REQUIRED_RELEASE_GATES){
+      const gate=Array.isArray(gates)?gates.find(g=>g?.id===id):null;
+      fail(blockers,gate?.blocking===true&&gate?.status==="open"&&Array.isArray(gate?.evidence)&&gate.evidence.length===0,"Development gate record invalid: "+id);
+      blockers.push("Open gate: "+id);
+    }
+    return {target:targetVersion,current:pkg?.version,ready:false,blockers};
+  }
   const blockers=[];
   fail(blockers,plan?.schemaVersion===1 && plan?.authority==="GoreeCloud UI",
     "Release schema/authority mismatch");

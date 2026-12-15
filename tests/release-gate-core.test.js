@@ -121,7 +121,7 @@ test("cannot silently promote preview exports or omit root API classification",(
 });
 test("current exact-version draft remains blocked without fabricated acceptance",()=>{
   const result=evaluateReleaseReadiness(currentPlan,pkg,{sourceSha:sha,cleanTree:true});
-  assert.equal(result.target,"1.1.0");
+  assert.equal(result.target,pkg.version);
   assert.equal(result.ready,false);
   assert.ok(result.blockers.includes("Open gate: public-api-contract"));
   assert.ok(result.blockers.includes("Open gate: release-record"));
@@ -200,4 +200,19 @@ test("1.1 stabilization has independent exact-version, source and evidence gates
   ]){const changed=clone(external);edit(changed);assert.equal(check(candidate,{externalEvidence:changed}).ready,false);}
   assert.equal(check(candidate,{externalEvidence:external,cleanTree:false}).ready,false);
   assert.equal(check(candidate,{externalEvidence:external,targetVersion:"1.2.0"}).ready,false);
+});
+
+test("development identity cannot publish or borrow historical acceptance",()=>{
+ const candidate={plan:clone(currentPlan),pkg:clone(pkg)};
+ const complete={schemaVersion:1,packageName:pkg.name,targetVersion:pkg.version,sourceSha:sha,decision:"verified",maintainerApproval:true,reviewer:"Synthetic reviewer",reviewedAt:"2026-11-13T17:00:00Z",reviewUrl:"https://github.com/GoreeCloud/gc-ui/issues/85",gates:REQUIRED_RELEASE_GATES.map(id=>({id,status:"verified",evidence:[clone(goodEvidence)]}))};
+ for(const targetVersion of [pkg.version,"1.0.0","1.1.0","1.2.0"]){
+  const result=check(candidate,{targetVersion,externalEvidence:complete});
+  assert.equal(result.ready,false);
+  assert.ok(result.blockers.includes("Development version is not eligible for Stable publication"));
+ }
+ assert.equal(validateExternalReleaseEvidence(complete,pkg,sha),false);
+ const malformed=clone(candidate);malformed.plan.developmentCandidate.gates.pop();
+ assert.ok(check(malformed).blockers.includes("Mandatory release gate inventory changed"));
+ const unlocked=clone(candidate);unlocked.plan.developmentCandidate.publicationAllowed=true;
+ assert.ok(check(unlocked).blockers.includes("Development publication lock is missing"));
 });

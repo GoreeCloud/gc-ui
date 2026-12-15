@@ -10,10 +10,17 @@ initStudioSectionFinder(document.querySelector(".gc-lab-rail"), studioRail);
 const root = document.documentElement;
 // Keep anchor destinations below the actual wrapping sticky toolbar.
 const studioToolbar = document.querySelector(".gc-lab-toolbar");
-const updateToolbarOffset = () => root.style.setProperty("--gc-lab-toolbar-offset",
-  Math.ceil(studioToolbar.getBoundingClientRect().height) + 12 + "px");
+const updateToolbarOffset = () => {
+  const px = Math.ceil(studioToolbar.getBoundingClientRect().height) + 12 + "px";
+  if(root.style.getPropertyValue("--gc-lab-toolbar-offset") !== px) root.style.setProperty("--gc-lab-toolbar-offset", px);
+};
 updateToolbarOffset();
-new ResizeObserver(updateToolbarOffset).observe(studioToolbar);
+let toolbarFrame = 0;
+new ResizeObserver(() => {
+  if(!toolbarFrame) toolbarFrame = requestAnimationFrame(() => {
+    toolbarFrame = 0; updateToolbarOffset();
+  });
+}).observe(studioToolbar);
 
 const appearance = document.querySelector("#appearance");
 const accent = document.querySelector("#accent");

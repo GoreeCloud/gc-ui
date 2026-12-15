@@ -17,6 +17,9 @@ import assert from "node:assert/strict";
 import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailabilityFixture} from "./availability-inventory.mjs";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
+import { verifyWorkspacePreview } from "./browser-workspace-preview.mjs";
+import { verifyNavigationFamily } from "./browser-navigation-family.mjs";
+import { verifyComponentFamilies } from "./browser-component-families.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
 import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
@@ -206,7 +209,14 @@ async function startBrowser() {
         properties:(node.properties || []).map(prop => ({name:prop.name,value:prop.value?.value}))
       }));
     };
-    return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
+    const pressFamilyKey=async key=>{
+        const keys={Tab:9,ArrowDown:40,ArrowRight:39,ArrowLeft:37,Escape:27,Enter:13};
+        if(!Object.hasOwn(keys,key))throw new Error("Unsupported family key");
+        const event={key,code:key,windowsVirtualKeyCode:keys[key],nativeVirtualKeyCode:keys[key]};
+        await command("Input.dispatchKeyEvent",{type:key==="Enter"?"keyDown":"rawKeyDown",...event,...(key==="Enter"?{text:"\r",unmodifiedText:"\r"}:{})});
+        await command("Input.dispatchKeyEvent",{type:"keyUp",...event});
+      };
+    return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree, pressFamilyKey, pressNavigationKey:pressFamilyKey,
       async pointer(type,x,y,modifiers=0){
         return command("Input.dispatchMouseEvent",{type,x,y,button:type==="mouseMoved"?"none":"left",buttons:type==="mouseReleased"?0:1,clickCount:type==="mouseMoved"?0:1,pointerType:"mouse",modifiers});
       },
@@ -2463,6 +2473,9 @@ try {
   assert.ok(titleFit.text==="GoreeCloud Workspace"&&titleFit.wrap==="normal"&&titleFit.scroll<=titleFit.client+1,
     "Compact window title still clipped: "+JSON.stringify(titleFit));
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
+  await verifyNavigationFamily({browser,base,directory,join});
+  await verifyComponentFamilies({browser,base,directory,join});
+  await verifyWorkspacePreview({browser,base,directory,join});
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
   await verifyIdentityStudio({browser,base,directory,join});
