@@ -10,7 +10,7 @@ This Flutter package is a **source-level, unpublished** adapter for the
 founder-approved Flutter Android stack (and its shared Linux/iOS targets).
 
 It uses Flutter's supported Material 3 controls with canonical GoreeCloud UI
-light/dark palettes, Iris/Lagoon/Ember/Moss accent families, rounded controls
+light/dark semantic roles, arbitrary app/user accent colors, rounded controls
 and a compact floating, inset-aware navigation component. It is **not**
 the full native Jetpack Compose Material 3 Expressive implementation: Flutter's
 official expressive motion/component library remains in development.
@@ -26,9 +26,13 @@ gc-ui source commit. Retain MIT provenance and add a local path dependency:
 
 Consumer code:
 
+Any opaque sRGB accent seed is supported. Named enum identifiers are
+compatibility fixtures, not a hue allowlist. The custom color overrides
+the legacy accent selection and derives readable action roles.
+
     MaterialApp(
-      theme: GoreeCloudFlutterTheme.build(brightness: Brightness.light),
-      darkTheme: GoreeCloudFlutterTheme.build(brightness: Brightness.dark),
+      theme: GoreeCloudFlutterTheme.build(brightness: Brightness.light, customAccent: const Color(0xFFB13571)),
+      darkTheme: GoreeCloudFlutterTheme.build(brightness: Brightness.dark, customAccent: const Color(0xFFB13571)),
       themeMode: ThemeMode.system,
     )
 
