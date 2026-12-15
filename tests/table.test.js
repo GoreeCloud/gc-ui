@@ -148,3 +148,36 @@ test("public TypeScript declaration includes the dynamic table refresh return co
     ?.split("export declare function initTreeView")[0];
   assert.match(signature,/refresh:\s*\(\)\s*=>\s*number/);
 });
+
+test("focused sort headers reveal inside their own horizontal viewport and clean up",()=>{
+ const f=fixture([["A","1","2026-01-01"]]);
+ const frames=new Map(),deltas=[];let id=0,left=300;
+ const button=f.headers[2].button;
+ button.getBoundingClientRect=()=>({left,right:left+80,width:80});
+ const wrap={clientLeft:1,clientWidth:320,scrollWidth:420,getBoundingClientRect:()=>({left:10}),
+   scrollBy(o){deltas.push(o);left-=o.left}};
+ f.table.closest=()=>wrap;
+ f.table.ownerDocument.activeElement=button;
+ f.table.ownerDocument.defaultView={requestAnimationFrame(cb){frames.set(++id,cb);return id},cancelAnimationFrame(n){frames.delete(n)}};
+ const api=initSortableTable(f.table);
+ button.emit("focus");assert.equal(deltas[0].left,49);assert.equal(deltas[0].top,0);
+ button.emit("focus");assert.equal(frames.size,1);
+ let [n,cb]=[...frames][0];frames.delete(n);cb();assert.equal(deltas.length,1);
+ left=-8;button.emit("focus");assert.equal(deltas.at(-1).left,-19);
+ f.table.ownerDocument.activeElement=null;button.emit("click");assert.equal(deltas.length,2);
+ api.dispose();assert.equal(frames.size,0);
+ f.table.ownerDocument.activeElement=button;left=300;button.emit("focus");assert.equal(deltas.length,2);
+});
+
+test("focus reveal includes the fitting column and falls back for a wide column",()=>{
+ const f=fixture([["A","1","2026-01-01"]]),button=f.headers[2].button;
+ let x=285,width=100;const moves=[];
+ button.getBoundingClientRect=()=>({left:x,right:x+55,width:55});
+ f.headers[2].getBoundingClientRect=()=>({left:x-12,right:x-12+width,width});
+ f.table.closest=()=>({clientLeft:1,clientWidth:320,scrollWidth:500,getBoundingClientRect:()=>({left:10}),scrollBy(o){moves.push(o.left);x-=o.left}});
+ f.table.ownerDocument.activeElement=button;
+ const api=initSortableTable(f.table);
+ button.emit("focus");assert.deepEqual(moves,[42]);
+ width=500;x=285;button.emit("focus");assert.deepEqual(moves,[42,9]);
+ api.dispose();
+});

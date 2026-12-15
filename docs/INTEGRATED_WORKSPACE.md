@@ -155,3 +155,13 @@ controller frames on disposal. Added source regression coverage.
 The targeted RTL/200–400% test then passed in both engines with zero
 page errors. No published version, release authorization, new dependency
 or native/consumer acceptance claim. Exact merged-head checks required.
+
+### December 15 table focus forward-port
+
+Maintenance fix fca3fcd (PR #303) passed all six hosted jobs. Forward-ported
+the identical table controller and unit regressions, merged main 74516b9's
+semantic icon reference additions, and retained the existing 26-frame
+browser evidence contract plus six mandatory focused-table PNGs.
+The new tests exercise actual Tab, Shift+Tab and Enter with full fitting
+column containment in compact LTR and enlarged RTL fixtures. No new
+public exports or runtime dependencies; publication remains locked.

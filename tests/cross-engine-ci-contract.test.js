@@ -54,3 +54,9 @@ test("Atlas cross-engine acceptance is required in addition to the original twel
  assert.match(manifest,/runtime\.dockStressCases/);
  assert.match(manifest,/runtime\.workspaceCases/);
 });
+
+test("combined framework preserves mandatory table focus evidence",()=>{
+ const manifest=read("scripts/record-cross-engine-evidence.mjs");
+ assert.match(manifest,/outputs\.length,32/);
+ assert.match(manifest,/runtime\.tableFocusCases/);
+});
