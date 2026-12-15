@@ -58,12 +58,14 @@
       "maturity": "development-only",
       "identityScope": "review-needed",
       "description": "Private, self-hosted application discovery and verified distribution for personal devices and servers.",
-      "finding": "Recreated development record; no installable product, endpoint or deployment.",
+      "finding": "Development source for application distribution; no installable product or endpoint.",
       "evidence": {
         "repository": "app-store",
         "path": "README.md",
         "blobSha": "f3bc50ccb6a630c7cce4f5f41eeb2aac0803bbd7"
-      }
+      },
+      "subject": "Application discovery or verified distribution",
+      "reviewPriority": "defer-client"
     },
     {
       "id": "backup",
@@ -79,18 +81,34 @@
       "repository": "boards",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "Open-source, self-hostable visual discovery, pin collections, and creative mood boards."
+      "description": "Open-source, self-hostable visual discovery, pin collections, and creative mood boards.",
+      "finding": "Planning baseline; no application features or packages.",
+      "subject": "Visual pin board or collected images",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "boards",
+        "path": "README.md",
+        "blobSha": "81ad51fdad1dbc1c7d097d9793e35f656bb88db6"
+      }
     },
     {
       "id": "bookmarks",
       "repository": "bookmarks",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "Privacy-first, open-source bookmark manager, personal knowledge library, read-later reader and versioned web archiver. Self-hosted service, offline-first native clients, Firefox/Chromium capture, search, annotations, optional AI, and scoped API, CLI and MCP. Planning stage."
+      "description": "Privacy-first, open-source bookmark manager, personal knowledge library, read-later reader and versioned web archiver. Self-hosted service, offline-first native clients, Firefox/Chromium capture, search, annotations, optional AI, and scoped API, CLI and MCP. Planning stage.",
+      "finding": "Documentation only; no executable service or client.",
+      "subject": "Bookmark ribbon or saved page",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "bookmarks",
+        "path": "README.md",
+        "blobSha": "dc43abc60c2f78461f2e50cc0a6ac6d32ef90ca0"
+      }
     },
     {
       "id": "brand-assets",
@@ -115,9 +133,17 @@
       "repository": "contacts",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-preview",
       "identityScope": "review-needed",
-      "description": "Privacy-first, open-source Contacts development preview with React web and native Kotlin/Jetpack Compose Android clients for CardDAV address books. Manage contacts, groups, favorites, archive and trash; import/export vCards, review duplicates, and create encrypted backups with guarded recovery. Self-hosted and offline-first expansion planned."
+      "description": "Privacy-first, open-source Contacts development preview with React web and native Kotlin/Jetpack Compose Android clients for CardDAV address books. Manage contacts, groups, favorites, archive and trash; import/export vCards, review duplicates, and create encrypted backups with guarded recovery. Self-hosted and offline-first expansion planned.",
+      "finding": "Web and Android 0.1.27 development preview, not production.",
+      "subject": "Person or address book",
+      "reviewPriority": "review-existing",
+      "evidence": {
+        "repository": "contacts",
+        "path": "README.md",
+        "blobSha": "69144805a194eb1e2a15244e540b638d8231ff9f"
+      }
     },
     {
       "id": "database",
@@ -151,18 +177,34 @@
       "repository": "dialer",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-preview",
       "identityScope": "review-needed",
-      "description": "Privacy-first native Android phone and dialer app"
+      "description": "Privacy-first native Android phone and dialer app",
+      "finding": "Native Android phone development preview; not a certified primary phone replacement.",
+      "subject": "Telephone handset",
+      "reviewPriority": "review-existing",
+      "evidence": {
+        "repository": "dialer",
+        "path": "README.md",
+        "blobSha": "0bc9b9fd0618cb64ce2378e28b1bd07438d439e6"
+      }
     },
     {
       "id": "dispatch",
       "repository": "dispatch",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Dispatch is an open-source, local-first universal link and file routing utility for native application selection, privacy-conscious URL handling, deterministic routing rules, and optional cross-device handoff."
+      "description": "GoreeCloud Dispatch is an open-source, local-first universal link and file routing utility for native application selection, privacy-conscious URL handling, deterministic routing rules, and optional cross-device handoff.",
+      "finding": "Documentation only; no runnable application.",
+      "subject": "Directional routing or handler selection",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "dispatch",
+        "path": "README.md",
+        "blobSha": "b2d1e7e3379e7331bacd51e97fa342cc4e2a2329"
+      }
     },
     {
       "id": "drive",
@@ -171,7 +213,15 @@
       "state": "source-present",
       "maturity": "unverified",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Drive: independently maintained, self-hosted file storage, sharing and synchronization, based on OpenCloud."
+      "description": "GoreeCloud Drive: independently maintained, self-hosted file storage, sharing and synchronization, based on OpenCloud.",
+      "finding": "README describes file storage and synchronization but does not establish implementation maturity.",
+      "subject": "File storage or synchronized folder",
+      "reviewPriority": "hold",
+      "evidence": {
+        "repository": "drive",
+        "path": "README.md",
+        "blobSha": "706fe602b96f91677ca91079c31b2c2860366fe6"
+      }
     },
     {
       "id": "dynamic-websites",
@@ -196,9 +246,17 @@
       "repository": "family",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Family — planned open-source, local-first, self-hosted family organizer and personal records platform. Child profiles, appointments, events, tasks, reminders, notes, health and injury histories, encrypted identity and document records, life timelines, native Android, PWA and privacy-scoped integrations."
+      "description": "GoreeCloud Family — planned open-source, local-first, self-hosted family organizer and personal records platform. Child profiles, appointments, events, tasks, reminders, notes, health and injury histories, encrypted identity and document records, life timelines, native Android, PWA and privacy-scoped integrations.",
+      "finding": "Documentation baseline only.",
+      "subject": "Family organizer or grouped people",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "family",
+        "path": "README.md",
+        "blobSha": "ea03386af99e0d0b967110de5a7bb75b2135363a"
+      }
     },
     {
       "id": "firefox-add-ons",
@@ -232,18 +290,34 @@
       "repository": "GIF",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-preview",
       "identityScope": "review-needed",
-      "description": "Native open-source Android GIF and sticker gallery with search, offline favorites, and sharing"
+      "description": "Native open-source Android GIF and sticker gallery with search, offline favorites, and sharing",
+      "finding": "Native Android GIF and sticker gallery alpha source; no signed release claimed.",
+      "subject": "Animated image or sticker collection",
+      "reviewPriority": "review-client",
+      "evidence": {
+        "repository": "GIF",
+        "path": "README.md",
+        "blobSha": "668f68c7abde65460fba0934b2cc142cd002b79c"
+      }
     },
     {
       "id": "github-access",
       "repository": "github-access",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-preview",
       "identityScope": "review-needed",
-      "description": ""
+      "description": "",
+      "finding": "Android and browser developer preview; existing icon visual approval pending.",
+      "subject": "Repository branch and revision nodes",
+      "reviewPriority": "review-existing",
+      "evidence": {
+        "repository": "github-access",
+        "path": "README.md",
+        "blobSha": "7fd86889cdcfa1c0f83a2cd0419802ea6f25d1fa"
+      }
     },
     {
       "id": "google-chrome-extensions",
@@ -306,7 +380,15 @@
       "state": "source-present",
       "maturity": "unverified",
       "identityScope": "review-needed",
-      "description": "Native, MIT-licensed Android system keyboard under development by GoreeCloud. Kotlin and Jetpack Compose foundation; planned offline-first typing, contextual prediction, open gesture input, privacy-controlled writing assistance, adaptive layouts, secure clipboard, GC UI and optional GoreeCloud ecosystem integration."
+      "description": "Native, MIT-licensed Android system keyboard under development by GoreeCloud. Kotlin and Jetpack Compose foundation; planned offline-first typing, contextual prediction, open gesture input, privacy-controlled writing assistance, adaptive layouts, secure clipboard, GC UI and optional GoreeCloud ecosystem integration.",
+      "finding": "README says initial baseline without implementation; repository description suggests a newer development foundation. Reconcile conflicting evidence.",
+      "subject": "Keyboard keys",
+      "reviewPriority": "hold",
+      "evidence": {
+        "repository": "keyboard",
+        "path": "README.md",
+        "blobSha": "87d490b8e91908806aaa1457b1ede1461c7a8c02"
+      }
     },
     {
       "id": "keyring",
@@ -322,9 +404,24 @@
       "repository": "launcher",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "release-record",
       "identityScope": "review-needed",
-      "description": "Native privacy-first Android home screen launcher"
+      "description": "Native privacy-first Android home screen launcher",
+      "finding": "README identifies v0.20.3 Build 50 as stable; published release record checked; newer candidate not certified here.",
+      "subject": "Application grid with focus cue",
+      "reviewPriority": "review-existing",
+      "evidence": {
+        "repository": "launcher",
+        "path": "README.md",
+        "blobSha": "ac9d1eb40c9dc3e17e85132429ec100d488ed624"
+      },
+      "releaseEvidence": {
+        "draft": false,
+        "html_url": "https://github.com/GoreeCloud/launcher/releases/tag/v0.20.3",
+        "prerelease": false,
+        "published_at": "2026-12-03T15:20:54Z",
+        "tag_name": "v0.20.3"
+      }
     },
     {
       "id": "lineage-os",
@@ -367,9 +464,17 @@
       "repository": "maps",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-only",
       "identityScope": "review-needed",
-      "description": "A local-first geographic intelligence platform for independent mapping, navigation, place discovery, journeys, offline regional maps, and privacy-preserving geographic workflows."
+      "description": "A local-first geographic intelligence platform for independent mapping, navigation, place discovery, journeys, offline regional maps, and privacy-preserving geographic workflows.",
+      "finding": "Offline domain library and CLI; no renderer or live navigation.",
+      "subject": "Map or geographic location",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "maps",
+        "path": "README.md",
+        "blobSha": "11e47a0f2ba4a6ef4a101487f19f270ce34652a2"
+      }
     },
     {
       "id": "memos",
@@ -379,12 +484,14 @@
       "maturity": "development-preview",
       "identityScope": "review-needed",
       "description": "GoreeCloud Memos is a personal and family quick-note workspace for capturing thoughts, checklists and references in a responsive masonry board, with local-first organization, searchable labels and portable data.",
-      "finding": "Local-only web preview; no server or sync.",
+      "finding": "Local-only web preview; no server, account or sync.",
       "evidence": {
         "repository": "memos",
         "path": "README.md",
         "blobSha": "8ad699e34bc7f25cc245f2759f177ca0f3f95b1e"
-      }
+      },
+      "subject": "Written memo or notepad",
+      "reviewPriority": "review-client"
     },
     {
       "id": "mesh",
@@ -400,9 +507,17 @@
       "repository": "mobile-commander",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "Native Android-first, consent-driven mobile device agent and self-hosted scoped AI access gateway, with optional Remote Desktop Commander interoperability. Planning baseline; no application release."
+      "description": "Native Android-first, consent-driven mobile device agent and self-hosted scoped AI access gateway, with optional Remote Desktop Commander interoperability. Planning baseline; no application release.",
+      "finding": "Planning baseline; no application release.",
+      "subject": "Mobile device and interaction cue",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "mobile-commander",
+        "path": "README.md",
+        "blobSha": "1572f0de19721b532caee6225753d1326884703a"
+      }
     },
     {
       "id": "mobile-os",
@@ -445,9 +560,17 @@
       "repository": "Paperless",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-only",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Paperless is a self-hosted document management and digital archiving platform for personal and family records, with a modular document-processing foundation, original clients, local-first workflows, and portable archives."
+      "description": "GoreeCloud Paperless is a self-hosted document management and digital archiving platform for personal and family records, with a modular document-processing foundation, original clients, local-first workflows, and portable archives.",
+      "finding": "Backend document processing foundation; no UI or usable server.",
+      "subject": "Document archive",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "Paperless",
+        "path": "README.md",
+        "blobSha": "2da7cc44cafc72d50954cdf6f28f4ba70b06c53e"
+      }
     },
     {
       "id": "passwordless",
@@ -466,12 +589,14 @@
       "maturity": "development-only",
       "identityScope": "review-needed",
       "description": "A private, local-first PDF processing and document automation platform for page organization, editing, conversion, recognition, integrity and secure workflows through modular engines and original GoreeCloud interfaces.",
-      "finding": "Bounded PDF processing foundation; clients not implemented.",
+      "finding": "Bounded document processing foundation; clients not implemented.",
       "evidence": {
         "repository": "pdf",
         "path": "README.md",
         "blobSha": "f6836566ef65a143d8917dd3a2393c602e9f162c"
-      }
+      },
+      "subject": "PDF document and page operations",
+      "reviewPriority": "defer-client"
     },
     {
       "id": "relay",
@@ -487,9 +612,17 @@
       "repository": "review",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Review: self-hosted engineering governance, revision-aware code review, approval policies, merge authorization, audit history and merge queues, with planned native Android and web clients."
+      "description": "GoreeCloud Review: self-hosted engineering governance, revision-aware code review, approval policies, merge authorization, audit history and merge queues, with planned native Android and web clients.",
+      "finding": "Documentation-only engineering governance baseline.",
+      "subject": "Code review or revision checklist",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "review",
+        "path": "README.md",
+        "blobSha": "f08d06038943fe483e64f9bb1c0fecdfd8e38e1e"
+      }
     },
     {
       "id": "router-os",
@@ -505,9 +638,17 @@
       "repository": "search",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-only",
       "identityScope": "review-needed",
-      "description": "Independent privacy-oriented search, crawling, extraction and research platform (development)"
+      "description": "Independent privacy-oriented search, crawling, extraction and research platform (development)",
+      "finding": "Offline extraction and development CLI; no UI or search service.",
+      "subject": "Magnifying glass",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "search",
+        "path": "README.md",
+        "blobSha": "cbe25e7c20b79f5199fd4819806b8804b03732b5"
+      }
     },
     {
       "id": "server-os",
@@ -532,9 +673,17 @@
       "repository": "spaces",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Spaces: planned native Android application for managed work profiles, app cloning, isolated app instances, freezing, privacy controls and consent-based automation. Kotlin and Jetpack Compose; local-first, free and open source. No implementation or release yet."
+      "description": "GoreeCloud Spaces: planned native Android application for managed work profiles, app cloning, isolated app instances, freezing, privacy controls and consent-based automation. Kotlin and Jetpack Compose; local-first, free and open source. No implementation or release yet.",
+      "finding": "Planned Android work profiles and isolated app instances; no implementation.",
+      "subject": "Separated application spaces",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "spaces",
+        "path": "README.md",
+        "blobSha": "a6b98e0a285f5c0f7b4e330a3e8c44eed6630cb1"
+      }
     },
     {
       "id": "static-websites",
@@ -558,7 +707,9 @@
         "repository": "tasks",
         "path": "README.md",
         "blobSha": "a822d0f7cfcbd625d11184729fcb4ad404003a9d"
-      }
+      },
+      "subject": "Checklist or completed tasks",
+      "reviewPriority": "defer-client"
     },
     {
       "id": "third-party-improvements",
@@ -583,27 +734,51 @@
       "repository": "vault",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-only",
       "identityScope": "review-needed",
-      "description": "Local-first password, passkey and multifactor authentication management, combining independently maintained credential engines with original GoreeCloud interfaces, compartmentalized access, recovery and secure synchronization."
+      "description": "Local-first password, passkey and multifactor authentication management, combining independently maintained credential engines with original GoreeCloud interfaces, compartmentalized access, recovery and secure synchronization.",
+      "finding": "Credential engine subset; no usable credential manager.",
+      "subject": "Credential vault or secure key",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "vault",
+        "path": "README.md",
+        "blobSha": "81609af7c04f737cfff1d582899ea173af920033"
+      }
     },
     {
       "id": "viewer",
       "repository": "viewer",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "Native, local-first universal document viewer for Linux and Android with high-fidelity rendering, annotations, offline OCR, document comparison, accessibility, and secure GoreeCloud integrations."
+      "description": "Native, local-first universal document viewer for Linux and Android with high-fidelity rendering, annotations, offline OCR, document comparison, accessibility, and secure GoreeCloud integrations.",
+      "finding": "Planning only; no viewer implementation.",
+      "subject": "Document viewing",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "viewer",
+        "path": "README.md",
+        "blobSha": "4c87a22b61c97b025d0ce202c4f92af62e07fc6b"
+      }
     },
     {
       "id": "wallet",
       "repository": "wallet",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "planning-only",
       "identityScope": "review-needed",
-      "description": "Privacy-first, local-first, self-hosted open-source digital wallet for cards, tickets, passes, verifiable credentials, authorized digital keys and provider-qualified contactless payments. Planned native clients, offline access, encrypted state, family spaces and interoperable integrations. Planning-stage; no payment capability claimed."
+      "description": "Privacy-first, local-first, self-hosted open-source digital wallet for cards, tickets, passes, verifiable credentials, authorized digital keys and provider-qualified contactless payments. Planned native clients, offline access, encrypted state, family spaces and interoperable integrations. Planning-stage; no payment capability claimed.",
+      "finding": "Planning-stage digital wallet; no payment capability claimed.",
+      "subject": "Wallet or stored cards",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "wallet",
+        "path": "README.md",
+        "blobSha": "b1f4d9f820bb5d9bb554eb80b1518234000b73dd"
+      }
     },
     {
       "id": "wardveil",
@@ -619,9 +794,17 @@
       "repository": "work",
       "kind": "application",
       "state": "source-present",
-      "maturity": "unverified",
+      "maturity": "development-only",
       "identityScope": "review-needed",
-      "description": "GoreeCloud Work | Unified personal productivity and project management"
+      "description": "GoreeCloud Work | Unified personal productivity and project management",
+      "finding": "Productivity engine foundation; no UI or deployment.",
+      "subject": "Project or work organization",
+      "reviewPriority": "defer-client",
+      "evidence": {
+        "repository": "work",
+        "path": "README.md",
+        "blobSha": "2153c21aeecf101eeee2326d98d670bc31326d04"
+      }
     },
     {
       "id": "system-manager",
@@ -629,14 +812,17 @@
       "sourcePath": "apps/system-manager",
       "kind": "application",
       "state": "monorepo-member",
-      "maturity": "development-only",
+      "maturity": "development-preview",
       "identityScope": "review-needed",
       "description": "Read-only Rust telemetry and CLI foundation; desktop UI planned.",
       "evidence": {
         "repository": "linux-apps",
-        "path": "README.md",
-        "blobSha": "7fa623225b133efd7c428d12437beeed05f813e0"
-      }
+        "path": "apps/system-manager/README.md",
+        "blobSha": "242a4164a893255f915d7439ca605e41ea8dc278"
+      },
+      "finding": "Component README documents native Qt Quick and Rust development preview; no stable release.",
+      "subject": "Monitor with system activity",
+      "reviewPriority": "review-existing"
     }
   ],
   "suiteEntries": [
@@ -815,6 +1001,7 @@
       "status": "source-unverified"
     }
   ],
+  "lifecycleReviewedDate": "2026-12-15",
   "scopeOverrides": {
     "noteflow": {
       "status": "not-current-product",
