@@ -220,6 +220,13 @@ async function startBrowser() {
           type:"mouseWheel",x,y,deltaX,deltaY:0,pointerType:"mouse"
         });
       },
+      swipeTouch:async(x,y,dx,dy)=>{
+        await command("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y,id:1}]});
+        for(const fraction of [.25,.5,.75,1]){
+          await command("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+dx*fraction,y:y+dy*fraction,id:1}]});
+        }
+        await command("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      },
       pressSpace:async()=>{
         const key={key:" ",code:"Space",windowsVirtualKeyCode:32,nativeVirtualKeyCode:32};
         await command("Input.dispatchKeyEvent",{type:"keyDown",...key});
@@ -379,6 +386,79 @@ try {
     assert.deepEqual(enlarged,{target:true,visible:true,contained:true,overflow:false});
   }
   console.log("Chromium recovered typography and density: unchanged text, selection, focus, enlarged RTL and no overflow passed");
+  // Local media gallery: real image decode, modal navigation, bounded positions and focus.
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/media.html");
+    const media=JSON.parse(await browser.evaluate(`(async()=>{
+      const tiles=[...document.querySelectorAll("#media-gallery button")],dialog=document.querySelector("#media-viewer");
+      await Promise.all(tiles.map(tile=>tile.querySelector("img").decode()));
+      const appearance=document.querySelector("#appearance");
+      appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));
+      const count=tiles.length, noCards=document.querySelectorAll(".gc-card").length===0;
+      const noOverflow=document.documentElement.scrollWidth<=innerWidth+1;
+      return JSON.stringify({count,noCards,noOverflow,theme:document.documentElement.dataset.gcTheme});
+    })()`));
+    assert.deepEqual(media,{count:5,noCards:true,noOverflow:true,theme:dark?"dark":"light"});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-media-gallery-"+width+(dark?"-dark":"-light")+".png"));
+    const viewer=JSON.parse(await browser.evaluate(`(async()=>{
+      const tiles=[...document.querySelectorAll("#media-gallery button")],dialog=document.querySelector("#media-viewer");
+      const prev=document.querySelector("#media-prev"),next=document.querySelector("#media-next"),img=document.querySelector("#media-image");
+      const key=key=>dialog.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      const position=()=>document.querySelector("#media-position").textContent;
+      tiles[0].focus();tiles[0].click();
+      const opened=dialog.open&&document.activeElement.id==="media-close"&&prev.getAttribute("aria-disabled")==="true";
+      prev.click();const bounded=position()==="1 of 5";
+      next.click();const moved=position()==="2 of 5";
+      key("End");const end=position()==="5 of 5"&&next.getAttribute("aria-disabled")==="true";
+      dialog.dir="rtl";key("ArrowRight");const rtl=position()==="4 of 5";
+      key("Home");const home=position()==="1 of 5";
+      await img.decode();
+      const fit=getComputedStyle(img).objectFit==="contain",motion=img.getAnimations().length===0;
+      const rect=dialog.getBoundingClientRect();
+      return JSON.stringify({opened,bounded,moved,end,rtl,home,fit,motion,contained:rect.width<=innerWidth&&rect.height<=innerHeight});
+    })()`));
+    assert.deepEqual(viewer,{opened:true,bounded:true,moved:true,end:true,rtl:true,home:true,fit:true,motion:true,contained:true});
+    // Reset the test-only direction before taking the default LTR evidence.
+    await browser.evaluate('document.querySelector("#media-viewer").removeAttribute("dir")');
+    await browser.screenshot(join(contentFirstShots,"gc-ui-media-viewer-"+width+(dark?"-dark":"-light")+".png"));
+    if(width===390){
+      const stage=JSON.parse(await browser.evaluate(`(()=>{
+        const tiles=[...document.querySelectorAll("#media-gallery button")],image=document.querySelector("#media-image"),r=image.getBoundingClientRect();
+        return JSON.stringify({x:r.x+r.width*.75,y:r.y+r.height*.5,twoColumns:tiles[0].getBoundingClientRect().top===tiles[1].getBoundingClientRect().top,
+          width:r.width,height:r.height,touch:getComputedStyle(image).touchAction});
+      })()`));
+      assert.equal(stage.twoColumns,true);assert.ok(stage.height<=stage.width+4);
+      assert.match(stage.touch,/pan-y/);assert.match(stage.touch,/pinch-zoom/);
+      await browser.swipeTouch(Math.round(stage.x),Math.round(stage.y),-Math.round(stage.width*.5),0);
+      assert.equal(await browser.evaluate('document.querySelector("#media-position").textContent'),"2 of 5","Actual touch swipe must advance media");
+      const ignored=JSON.parse(await browser.evaluate(`(()=>{
+        const image=document.querySelector("#media-image"),dialog=document.querySelector("#media-viewer");
+        const position=()=>document.querySelector("#media-position").textContent;
+        const emit=(type,id,x,y,primary=true,pointerType="touch")=>image.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType,isPrimary:primary,clientX:x,clientY:y,bubbles:true}));
+        emit("pointerdown",10,200,200);emit("pointerup",10,205,330);const vertical=position()==="2 of 5";
+        emit("pointerdown",11,200,200);emit("pointercancel",11,100,200);emit("pointerup",11,100,200);const cancelled=position()==="2 of 5";
+        emit("pointerdown",12,200,200);emit("pointerdown",13,210,210,false);emit("pointerup",13,100,210,false);emit("pointerup",12,100,200);const multiple=position()==="2 of 5";
+        emit("pointerdown",14,200,200,true,"mouse");emit("pointerup",14,100,200,true,"mouse");const mouse=position()==="2 of 5";
+        dialog.dir="rtl";emit("pointerdown",15,100,200);emit("pointerup",15,200,200);const rtl=position()==="3 of 5";
+        dialog.removeAttribute("dir");
+        return JSON.stringify({vertical,cancelled,multiple,mouse,rtl});
+      })()`));
+      assert.deepEqual(ignored,{vertical:true,cancelled:true,multiple:true,mouse:true,rtl:true});
+    }
+    const recovery=JSON.parse(await browser.evaluate(`(()=>{
+      const img=document.querySelector("#media-image"),message=document.querySelector("#media-error");
+      img.dispatchEvent(new Event("error"));const failed=img.hidden&&!message.hidden;
+      const key=key=>document.querySelector("#media-viewer").dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      key("End");const restored=!img.hidden&&message.hidden&&document.querySelector("#media-position").textContent==="5 of 5";
+      return JSON.stringify({failed,restored});
+    })()`));
+    assert.deepEqual(recovery,{failed:true,restored:true});
+    const closed=await browser.evaluate(`(async()=>{document.querySelector("#media-close").click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return !document.querySelector("#media-viewer").open&&document.activeElement===document.querySelector("#media-gallery button");})()`);
+    assert.equal(closed,true,"Media dialog must close and restore invoker focus");
+  }
+  console.log("Chromium media gallery: decoding, reflow, bounded RTL navigation, containment and restored focus passed");
+
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
