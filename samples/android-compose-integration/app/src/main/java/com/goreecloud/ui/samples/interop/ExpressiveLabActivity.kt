@@ -4,12 +4,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.*
@@ -36,10 +39,35 @@ private fun ExpressiveLab(onClose: () -> Unit) {
     var query by remember { mutableStateOf(TextFieldValue("")) }
     var draft by remember { mutableStateOf(TextFieldValue("")) }
     var receipt by remember { mutableStateOf("No local action yet") }
+    var menuOpen by remember { mutableStateOf(false) }
+    var sheetOpen by remember { mutableStateOf(false) }
+    var commandQuery by remember { mutableStateOf("") }
+    var menuReceipt by remember { mutableStateOf("No menu action yet") }
+    var forceBottom by remember { mutableStateOf(false) }
+    val actions = listOf(
+        GoreeMenuAction("inspect", "Inspect sample", "View local details"),
+        GoreeMenuAction("reset", "Reset sample", "Clear the local action receipt"),
+        GoreeMenuAction("unavailable", "Unavailable action", enabled = false)
+    )
+    val onLocalAction: (String) -> Unit = { id ->
+        when (id) {
+            "inspect" -> menuReceipt = "Local details inspected"
+            "reset" -> menuReceipt = "No menu action yet"
+        }
+    }
     GoreeCloudExpressiveTheme(darkTheme = dark, accent = accent, reduceMotion = reduced) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        GoreeAdaptiveNavigation(
+            destinations = listOf(
+                GoreeDestination("controls", "Controls") { LabGlyph("controls") },
+                GoreeDestination("text", "Text") { LabGlyph("text") },
+                GoreeDestination("menus", "Menus") { LabGlyph("menus") }
+            ),
+            selectedId = section,
+            onDestinationSelected = { section = it },
+            preferBottom = forceBottom
+        ) {
             Column(
-                Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text("GoreeCloud Android Lab", style = MaterialTheme.typography.headlineMedium)
@@ -50,10 +78,7 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                 GoreeExpressiveSwitch("Reduce motion", reduced, { reduced = it })
                 Text("Accent: ${accent.name}", style = MaterialTheme.typography.titleMedium)
                 GoreeExpressiveButton("Next accent", { accent = GoreeAccent.entries[(accent.ordinal + 1) % GoreeAccent.entries.size] }, variant = GoreeButtonVariant.Tonal)
-                GoreeExpressiveSegments(
-                    listOf(GoreeSegment("controls", "Controls"), GoreeSegment("text", "Text")),
-                    section, { section = it }, Modifier.fillMaxWidth()
-                )
+                GoreeExpressiveSwitch("Prefer bottom navigation", forceBottom, { forceBottom = it })
                 HorizontalDivider()
                 if (section == "controls") {
                     Text("Action controls", style = MaterialTheme.typography.titleLarge)
@@ -71,13 +96,71 @@ private fun ExpressiveLab(onClose: () -> Unit) {
                     Surface(shape = goreeAnimatedShape(notifications), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text("Shape state: ${if (notifications) "emphasized" else "resting"}", Modifier.padding(16.dp))
                     }
-                } else {
+                } else if (section == "text") {
                     Text("Text controls", style = MaterialTheme.typography.titleLarge)
                     GoreeExpressiveSearch(query, { query = it }, { receipt = "Local search: $it" }, "Search sample", "Search", "Clear")
                     GoreeExpressiveComposer(draft, { draft = it }, { receipt = "Local draft submitted: ${it.codePointCount(0, it.length)}"; draft = TextFieldValue("") },
                         "Synthetic draft", "Submit locally", maxCodePoints = 120,
                         limitMessage = { n, max -> "$n / $max" })
+                    GoreeExpressiveTextInput(draft, { draft = it }, "Shared synthetic draft",
+                        supportingText = "Edits the same local draft")
                     Text(receipt, style = MaterialTheme.typography.bodyMedium)
+                } else {
+                    Text("Menus and settings", style = MaterialTheme.typography.titleLarge)
+                    Box {
+                        GoreeExpressiveButton("Open local actions", { menuOpen = true })
+                        GoreeExpressiveMenu(menuOpen, actions, { menuOpen = false }, onLocalAction)
+                    }
+                    GoreeSettingsAction("Open sample sheet", { sheetOpen = true },
+                        description = "Inspect a local modal surface")
+                    if (sheetOpen) {
+                        GoreeExpressiveBottomSheet("Sample details", "Close", { sheetOpen = false }) {
+                            Text("Only synthetic data is displayed.")
+                            GoreeExpressiveButton("Confirm local review", {
+                                menuReceipt = "Local review confirmed"
+                                sheetOpen = false
+                            })
+                        }
+                    }
+                    GoreeSettingsAction("Unavailable setting", {}, enabled = false)
+                    HorizontalDivider()
+                    GoreeCommandPalette(commandQuery, { commandQuery = it }, actions, onLocalAction,
+                        "Find a local command", "No matching commands")
+                    Text(menuReceipt, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+// Decorative, purpose-matched fixture glyphs; the navigation labels provide names.
+@Composable
+private fun LabGlyph(kind: String) {
+    val color = LocalContentColor.current
+    Canvas(Modifier.size(24.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.7.dp.toPx()
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) {
+            drawLine(color, Offset(x1*w, y1*h), Offset(x2*w, y2*h),
+                strokeWidth = stroke, cap = StrokeCap.Round)
+        }
+        when (kind) {
+            "controls" -> {
+                listOf(0.24f, 0.5f, 0.76f).forEach { x -> line(x, 0.16f, x, 0.84f) }
+                listOf(0.24f to 0.36f, 0.5f to 0.65f, 0.76f to 0.44f).forEach { (x,y) ->
+                    line(x-0.13f,y,x+0.13f,y)
+                }
+            }
+            "text" -> {
+                line(0.18f,0.24f,0.82f,0.24f)
+                line(0.5f,0.24f,0.5f,0.8f)
+                line(0.34f,0.8f,0.66f,0.8f)
+            }
+            else -> {
+                listOf(0.25f,0.5f,0.75f).forEach { y ->
+                    drawCircle(color, radius = stroke/2, center = Offset(w*0.17f,h*y))
+                    line(0.32f,y,0.84f,y)
                 }
             }
         }
