@@ -5,6 +5,49 @@ Android presentation foundation for all GoreeCloud Android-targeting application
 GoreeCloud UI remains the sole design authority for semantic palette, materials,
 shapes, navigation, accessibility, branding and visual-quality acceptance.
 
+## Official Android standard — reaffirmed 15 December 2026
+
+The founder reaffirms Material 3 Expressive as the mandatory Android presentation
+foundation. GoreeCloud UI owns the visual identity and component contract; Google
+Material provides native behavior and platform conventions, not a replacement
+brand. This applies to new Android interfaces and to existing interfaces as they
+are maintained, with migration tracked until independently qualified.
+
+- Prefer Kotlin and Jetpack Compose for Android-only applications. Preserve the
+  approved alternative stacks below; supported equivalents require evidence.
+- Use a single outer expressive theme and shared semantic tokens. Give each app
+  a distinct, purpose-appropriate default identity while respecting explicit user
+  choices; wallpaper-derived colors remain opt-in. Do not impose a global hue.
+- Prefer content-first workspaces, flat reading surfaces, purposeful grouping and
+  accurate functional glyphs. Generic card-first pages, nested card grids,
+  oversized navigation and decorative motion are prohibited.
+- Use expressive typography, rounded shape roles, meaningful shape transitions
+  and spring motion where supported. Honor system animation preferences; provide
+  static or reduced-motion alternatives and solid, readable Lens fallbacks.
+- Keep compact phone navigation floating and inset where primary destinations
+  warrant it. Adapt to tablet and foldable window sizes, posture and input;
+  preserve IME/gesture insets and Android back behavior.
+- Use at least 48 dp interactive touch targets on Android, semantic labels and
+  state descriptions, TalkBack traversal, scalable text, RTL and contrast.
+  Test light/dark, explicit accent and dynamic color, and reduced motion.
+- Use stable, compatible upstream dependencies by default. Experimental APIs
+  require isolated evaluation and a tested fallback; no dependency bump is
+  mandated by this directive alone.
+
+### Release acceptance
+
+Every Android consumer must record the exact GC UI revision, resolved framework
+versions, build/test evidence, and rendered phone/tablet/foldable evidence where
+applicable. Verify real actions, navigation and recovery states with TalkBack,
+text scaling and system animation settings. A source integration or a green
+compile job alone is not device acceptance. Failures block qualification of the
+affected revision; keep source, runtime, visual acceptance and release statuses
+separate. Do not claim a published native SDK from source-only adapters.
+
+Upstream: [Material 3](https://m3.material.io/),
+[Compose Material 3](https://developer.android.com/develop/ui/compose/designsystems/material3),
+[adaptive layouts](https://developer.android.com/develop/ui/compose/layouts/adaptive).
+
 ## Framework compatibility
 
 This foundation **does not supersede** the canonical Drive Android framework
