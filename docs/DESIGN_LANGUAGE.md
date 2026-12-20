@@ -133,3 +133,7 @@ Optional frosted Cloud Lens components use the shared semantic material roles, b
 Preserve approved neutral defaults, optional user accents, original icons, tokens, native conventions, readable density, safe areas, privacy, security, accessibility and selective Cloud Lens depth. No new brand palette or competing design system. This direction supersedes older card-first guidance without silently breaking compatibility primitives. Retrofit existing consumers incrementally. Generic card-first UI fails visual acceptance; no affected screen or product may claim visual acceptance or Stable based on nonconforming or unreviewed UI. Whole-workflow rendered, source-linked human review is required; automated checks screen for evidence, not aesthetic quality. Existing accessibility-only advisory treatment and independent mandatory release gates remain unchanged.
 
 Canonical authority: OpenCloud `GoreeCloud/GoreeCloud-Instructions.md` §11 and the existing Exceptional UI Craftsmanship and Purpose-Driven Application Interface Design standards.
+
+## Purpose-first experience families
+
+The [experience architecture](EXPERIENCE_ARCHITECTURE.md) extends the mandatory content-first direction with workflow-specific topology, interactions and independently chosen application identity. The 32-family registry and three initial web-lab prototypes are implementation candidates, not release or adoption evidence.

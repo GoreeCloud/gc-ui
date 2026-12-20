@@ -1,0 +1,263 @@
+{
+  "schema": "gc.experience-families.v1",
+  "status": "candidate",
+  "families": [
+    {
+      "id": "chat-first",
+      "purpose": "AI conversation",
+      "primarySurface": "thread",
+      "navigation": "history rail",
+      "primaryAction": "prompt composer",
+      "signatureBehavior": "streaming response"
+    },
+    {
+      "id": "message-first",
+      "purpose": "Human messaging",
+      "primarySurface": "conversation",
+      "navigation": "conversation list",
+      "primaryAction": "message composer",
+      "signatureBehavior": "delivery and presence"
+    },
+    {
+      "id": "photo-first",
+      "purpose": "Photo library",
+      "primarySurface": "media grid",
+      "navigation": "albums and timeline",
+      "primaryAction": "open or edit photo",
+      "signatureBehavior": "zoom and selection"
+    },
+    {
+      "id": "document-first",
+      "purpose": "Writing",
+      "primarySurface": "document canvas",
+      "navigation": "outline",
+      "primaryAction": "edit document",
+      "signatureBehavior": "formatting and autosave"
+    },
+    {
+      "id": "finance-first",
+      "purpose": "Financial activity",
+      "primarySurface": "balance and ledger",
+      "navigation": "account navigation",
+      "primaryAction": "review transaction",
+      "signatureBehavior": "secure confirmation"
+    },
+    {
+      "id": "calendar-first",
+      "purpose": "Scheduling",
+      "primarySurface": "time grid",
+      "navigation": "date navigation",
+      "primaryAction": "create event",
+      "signatureBehavior": "time selection"
+    },
+    {
+      "id": "task-first",
+      "purpose": "Task management",
+      "primarySurface": "prioritized list",
+      "navigation": "project navigation",
+      "primaryAction": "complete task",
+      "signatureBehavior": "inline progress"
+    },
+    {
+      "id": "file-first",
+      "purpose": "File management",
+      "primarySurface": "file explorer",
+      "navigation": "folder tree",
+      "primaryAction": "open file",
+      "signatureBehavior": "transfer status"
+    },
+    {
+      "id": "video-first",
+      "purpose": "Video playback and editing",
+      "primarySurface": "video stage",
+      "navigation": "library and timeline",
+      "primaryAction": "play or edit",
+      "signatureBehavior": "scrubbing"
+    },
+    {
+      "id": "audio-first",
+      "purpose": "Audio playback",
+      "primarySurface": "waveform",
+      "navigation": "queue",
+      "primaryAction": "play or record",
+      "signatureBehavior": "seek and levels"
+    },
+    {
+      "id": "music-first",
+      "purpose": "Music discovery",
+      "primarySurface": "album stage",
+      "navigation": "library",
+      "primaryAction": "play track",
+      "signatureBehavior": "queue transition"
+    },
+    {
+      "id": "mail-first",
+      "purpose": "Correspondence",
+      "primarySurface": "inbox and reader",
+      "navigation": "folders",
+      "primaryAction": "compose mail",
+      "signatureBehavior": "triage"
+    },
+    {
+      "id": "search-first",
+      "purpose": "Discovery",
+      "primarySurface": "results stream",
+      "navigation": "search scope",
+      "primaryAction": "submit query",
+      "signatureBehavior": "filter refinement"
+    },
+    {
+      "id": "canvas-first",
+      "purpose": "Creation",
+      "primarySurface": "infinite canvas",
+      "navigation": "tools and layers",
+      "primaryAction": "create object",
+      "signatureBehavior": "pan and zoom"
+    },
+    {
+      "id": "map-first",
+      "purpose": "Geographic exploration",
+      "primarySurface": "map stage",
+      "navigation": "place search",
+      "primaryAction": "select place",
+      "signatureBehavior": "viewport motion"
+    },
+    {
+      "id": "browser-first",
+      "purpose": "Web browsing",
+      "primarySurface": "web viewport",
+      "navigation": "tab strip",
+      "primaryAction": "navigate address",
+      "signatureBehavior": "page loading"
+    },
+    {
+      "id": "code-first",
+      "purpose": "Software development",
+      "primarySurface": "code editor",
+      "navigation": "file tree",
+      "primaryAction": "edit code",
+      "signatureBehavior": "diagnostics"
+    },
+    {
+      "id": "data-first",
+      "purpose": "Data exploration",
+      "primarySurface": "data table",
+      "navigation": "dataset navigation",
+      "primaryAction": "filter rows",
+      "signatureBehavior": "sorting"
+    },
+    {
+      "id": "analytics-first",
+      "purpose": "Analysis",
+      "primarySurface": "chart canvas",
+      "navigation": "dimension controls",
+      "primaryAction": "inspect metric",
+      "signatureBehavior": "cross-filtering"
+    },
+    {
+      "id": "feed-first",
+      "purpose": "Content discovery",
+      "primarySurface": "content stream",
+      "navigation": "topic navigation",
+      "primaryAction": "open content",
+      "signatureBehavior": "incremental loading"
+    },
+    {
+      "id": "story-first",
+      "purpose": "Sequential content",
+      "primarySurface": "immersive stage",
+      "navigation": "sequence controls",
+      "primaryAction": "advance story",
+      "signatureBehavior": "timed progress"
+    },
+    {
+      "id": "community-first",
+      "purpose": "Discussion",
+      "primarySurface": "topic threads",
+      "navigation": "community navigation",
+      "primaryAction": "reply",
+      "signatureBehavior": "moderation state"
+    },
+    {
+      "id": "commerce-first",
+      "purpose": "Product discovery",
+      "primarySurface": "product catalog",
+      "navigation": "category navigation",
+      "primaryAction": "select product",
+      "signatureBehavior": "checkout state"
+    },
+    {
+      "id": "health-first",
+      "purpose": "Wellness tracking",
+      "primarySurface": "health timeline",
+      "navigation": "metric navigation",
+      "primaryAction": "record measurement",
+      "signatureBehavior": "trend exploration"
+    },
+    {
+      "id": "reading-first",
+      "purpose": "Reading",
+      "primarySurface": "reading column",
+      "navigation": "chapter navigation",
+      "primaryAction": "resume reading",
+      "signatureBehavior": "reading progress"
+    },
+    {
+      "id": "learning-first",
+      "purpose": "Education",
+      "primarySurface": "lesson workspace",
+      "navigation": "course outline",
+      "primaryAction": "complete exercise",
+      "signatureBehavior": "feedback"
+    },
+    {
+      "id": "control-first",
+      "purpose": "Device operations",
+      "primarySurface": "control surface",
+      "navigation": "device hierarchy",
+      "primaryAction": "operate device",
+      "signatureBehavior": "live status"
+    },
+    {
+      "id": "settings-first",
+      "purpose": "Preferences",
+      "primarySurface": "settings list",
+      "navigation": "category navigation",
+      "primaryAction": "change setting",
+      "signatureBehavior": "validation"
+    },
+    {
+      "id": "terminal-first",
+      "purpose": "Command workflows",
+      "primarySurface": "terminal viewport",
+      "navigation": "session tabs",
+      "primaryAction": "execute command",
+      "signatureBehavior": "output streaming"
+    },
+    {
+      "id": "camera-first",
+      "purpose": "Capture",
+      "primarySurface": "viewfinder",
+      "navigation": "capture modes",
+      "primaryAction": "capture image",
+      "signatureBehavior": "focus and exposure"
+    },
+    {
+      "id": "workflow-first",
+      "purpose": "Automation",
+      "primarySurface": "process canvas",
+      "navigation": "workflow navigation",
+      "primaryAction": "edit step",
+      "signatureBehavior": "execution state"
+    },
+    {
+      "id": "dashboard-first",
+      "purpose": "Operational overview",
+      "primarySurface": "monitoring canvas",
+      "navigation": "scope navigation",
+      "primaryAction": "investigate signal",
+      "signatureBehavior": "live updates"
+    }
+  ]
+}
+
