@@ -14,3 +14,37 @@ button{border:1px solid transparent;padding:.55rem 1rem;border-radius:var(--gc-r
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){button,select,.prompt,.incoming,.outgoing{border:1px solid ButtonText}.thread-list button[aria-pressed=true],.conversation-list button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-2px}}
 
+
+/* Mobile keeps the composer reachable while history owns its scrolling region. */
+#thread-toggle{display:none;background:transparent;color:var(--gc-text);border:1px solid var(--gc-outline-soft)}
+.chat-thread:focus-visible,.message-thread:focus-visible{outline:2px solid var(--gc-focus-ring);outline-offset:2px}
+@media(max-width:40rem){
+  .chat,.messages{min-height:32rem;height:calc(100dvh - var(--studio-bar-size,89px));grid-template-rows:auto minmax(0,1fr)}
+  .chat-history{grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+  #thread-toggle{display:block;grid-column:1/-1;justify-self:start;min-height:44px;padding:.3rem .8rem}
+  .thread-list{display:none;max-height:9rem;overflow:auto}
+  .thread-list.compact-expanded{display:flex}
+  .chat-main,.conversation{min-height:0;overflow:auto}
+  .chat-thread,.message-thread{min-height:4rem;overflow:auto;overscroll-behavior:contain}
+  .chat-thread{padding:.75rem .2rem;gap:1rem}
+  .chat-thread article h3{font-size:1.25rem}
+  .prompt-composer,#message-form,.workspace-top,.conversation-header{flex-shrink:0}
+  .prompt-composer{padding:.6rem .75rem}
+  .prompt-composer textarea{min-height:44px;max-height:8rem}
+  .message-thread{justify-content:safe flex-end}
+  .conversation-list{max-height:8rem;overflow:auto}
+}
+@media(max-width:40rem) and (max-height:36rem){
+  .chat,.messages{height:auto;min-height:0}
+  .chat-main,.conversation{overflow:visible}
+  .chat-thread,.message-thread{overflow:visible}
+}
+
+@media(max-width:40rem){
+  .chat-history .history-heading{display:none}
+  #thread-toggle{grid-column:1;grid-row:1;justify-self:start}
+  .new-thread{grid-column:2;grid-row:1;justify-self:end}
+  .prompt-composer textarea{height:4rem;min-height:44px}
+  .composer-actions{gap:.35rem}
+  .composer-actions select,.composer-actions button{padding:.4rem .55rem}
+}

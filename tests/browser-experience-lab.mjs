@@ -21,8 +21,8 @@ ws.addEventListener("message",e=>{const v=JSON.parse(e.data);if(v.method==="Runt
 function send(method,params={}){return new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});}
 async function run(expression){const r=await send("Runtime.evaluate",{expression,returnByValue:true,awaitPromise:true});assert.ok(!r.exceptionDetails,JSON.stringify(r.exceptionDetails));return r.result.value;}
 await send("Runtime.enable");await send("Page.enable");
-for(const width of [390,1280]){
- await send("Emulation.setDeviceMetricsOverride",{width,height:width===390?844:900,deviceScaleFactor:1,mobile:false});
+for(const width of [320,390,1280]){
+ await send("Emulation.setDeviceMetricsOverride",{width,height:width===320?740:width===390?844:900,deviceScaleFactor:1,mobile:false});
  await send("Page.navigate",{url:root+"#chat"});
  for(let i=0;i<60;i++){if(await run("!!document.getElementById('thread-list')?.children.length"))break;await new Promise(r=>setTimeout(r,100));}
  assert.equal(await run("document.getElementById('thread-list').children.length"),2);
@@ -30,17 +30,22 @@ for(const width of [390,1280]){
  const screen=async(name)=>{await run("new Promise(r=>setTimeout(r,250))");assert.ok(await run("document.documentElement.scrollWidth<=innerWidth"),name+" overflow");if(output){const r=await send("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});await writeFile(join(output,name+"-"+width+".png"),Buffer.from(r.data,"base64"));}};
  if(output)await mkdir(output,{recursive:true});
  await screen("chat");
+ const fits=async(id)=>run("(()=>{const r=document.getElementById('"+id+"').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1})()");
+ assert.ok(await fits("chat-form"),width+"px composer must be immediately reachable");
+ const selectThread=async(i)=>{if(width<=640){await act("document.getElementById('thread-toggle').click()");assert.equal(await run("document.getElementById('thread-toggle').getAttribute('aria-expanded')"),"true");assert.equal(await run("getComputedStyle(document.getElementById('thread-list')).display"),"flex");}await act("document.getElementById('thread-list').children["+i+"].click()");if(width<=640){assert.equal(await run("document.getElementById('thread-toggle').getAttribute('aria-expanded')"),"false");assert.equal(await run("document.activeElement.id"),"thread-toggle");}};
+
  await act("document.getElementById('new-thread').click(); document.getElementById('prompt').value='Local test'; document.getElementById('chat-form').requestSubmit();");
  assert.match(await run("document.getElementById('chat-drafts').textContent"),/Unsent · Explore: Local test/);
- await act("document.getElementById('prompt').value='Unsubmitted private draft';document.getElementById('thread-list').children[0].click()");
+ await act("document.getElementById('prompt').value='Unsubmitted private draft'");await selectThread(0);
  assert.equal(await run("document.getElementById('prompt').value"),"");
- await act("document.getElementById('thread-list').children[2].click()");
+ await selectThread(2);
  assert.equal(await run("document.getElementById('prompt').value"),"Unsubmitted private draft");
- await act("document.getElementById('thread-list').children[0].click()");
+ await selectThread(0);
  assert.match(await run("document.getElementById('chat-title').textContent"),/Design exploration/);
  await run("location.hash='messages'");await run("new Promise(r=>setTimeout(r,100))");
  assert.equal(await run("document.getElementById('messages').hidden"),false);
  await screen("messages");
+ assert.ok(await fits("message-form"),width+"px message composer must be immediately reachable");
  await act("const f=document.getElementById('conversation-filter'); f.value='Sam'; f.dispatchEvent(new Event('input'));document.querySelector('#conversation-list button').click();document.getElementById('message').value='Local hello';document.getElementById('message-form').requestSubmit()");
  assert.match(await run("document.getElementById('message-thread').textContent"),/Unsent preview: Local hello/);
  assert.equal(await run("document.getElementById('active-name').textContent"),"Sam");

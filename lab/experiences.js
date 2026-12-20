@@ -3,6 +3,12 @@ import {applyTheme} from "../src/theme.js";
 const $=id=>document.getElementById(id);
 for(const [id,mode,customAccent] of [["chat","light","#704067"],["messages","light","#006d70"],["photos","dark","#d9a65f"]])applyTheme($(id),{mode,customAccent});
 const sections=["chat","messages","photos"];
+const bar=document.querySelector(".studio-bar");
+const measureBar=()=>document.documentElement.style.setProperty("--studio-bar-size",bar.getBoundingClientRect().height+"px");
+new ResizeObserver(measureBar).observe(bar);measureBar();
+const threadToggle=$("thread-toggle"),threadList=$("thread-list");
+function setThreadExpanded(expanded){threadToggle.setAttribute("aria-expanded",String(expanded));threadToggle.textContent=expanded?"Hide threads":"Show threads";threadList.classList.toggle("compact-expanded",expanded);}
+threadToggle.onclick=()=>setThreadExpanded(threadToggle.getAttribute("aria-expanded")!=="true");
 function route(){
   const id=sections.includes(location.hash.slice(1))?location.hash.slice(1):"chat";
   for(const key of sections)$(key).hidden=key!==id;
@@ -24,14 +30,14 @@ function saveThreadInput(){const t=threads[activeThread];t.input=$("prompt").val
 function loadThreadInput(){const t=threads[activeThread];$("prompt").value=t.input||"";$("prompt-intent").value=t.intent||"Explore";}
 function renderThread(){
   const thread=threads[activeThread];$("chat-title").textContent=thread.title;
-  $("thread-list").replaceChildren(...threads.map((t,i)=>{const b=node("button",t.title);b.type="button";b.setAttribute("aria-pressed",String(i===activeThread));b.onclick=()=>{saveThreadInput();activeThread=i;loadThreadInput();renderThread();$("thread-list").children[i].focus();};return b;}));
+  $("thread-list").replaceChildren(...threads.map((t,i)=>{const b=node("button",t.title);b.type="button";b.setAttribute("aria-pressed",String(i===activeThread));b.onclick=()=>{saveThreadInput();activeThread=i;loadThreadInput();renderThread();if(matchMedia("(max-width:40rem)").matches){setThreadExpanded(false);threadToggle.focus();}else $("thread-list").children[i].focus();};return b;}));
   const out=$("chat-drafts");out.replaceChildren();
   if(thread.prompt){out.append(node("p",thread.prompt,"prompt"));const a=node("article","");a.append(node("h3",thread.title),...thread.answer.map(t=>node("p",t)));out.append(a);}
   else out.append(node("p","Start a local prompt draft.","mode"));
   for(const d of thread.drafts)out.append(node("p",d,"draft"));
 }
-$("new-thread").onclick=()=>{saveThreadInput();threads.push({title:"Untitled "+(threads.length-1),drafts:[]});activeThread=threads.length-1;loadThreadInput();renderThread();$("prompt").focus();};
-$("chat-form").onsubmit=e=>{e.preventDefault();const value=$("prompt").value.trim();if(!value)return;threads[activeThread].drafts.push("Unsent · "+$("prompt-intent").value+": "+value); $("prompt").value="";saveThreadInput();renderThread();$("prompt").focus();};renderThread();
+$("new-thread").onclick=()=>{saveThreadInput();threads.push({title:"Untitled "+(threads.length-1),drafts:[]});activeThread=threads.length-1;loadThreadInput();renderThread();setThreadExpanded(false);$("prompt").focus();};
+$("chat-form").onsubmit=e=>{e.preventDefault();const value=$("prompt").value.trim();if(!value)return;threads[activeThread].drafts.push("Unsent · "+$("prompt-intent").value+": "+value); $("prompt").value="";saveThreadInput();renderThread();$("chat-drafts").scrollTop=$("chat-drafts").scrollHeight;$("prompt").focus();};renderThread();
 const conversations=[
  {name:"Design team",initial:"D",messages:[["incoming","The new layout is ready to review."],["outgoing","Great — I will check the compact view too."]]},
  {name:"Sam",initial:"S",messages:[["incoming","Thanks for the update."]]},
@@ -43,7 +49,7 @@ function renderConversations(){
  const q=$("conversation-filter").value.trim().toLowerCase();const list=$("conversation-list");list.replaceChildren();
  conversations.forEach((c,i)=>{if(!c.name.toLowerCase().includes(q))return;const b=node("button","");b.type="button";b.setAttribute("aria-pressed",String(i===activeConversation));b.dataset.index=i;const a=node("span",c.initial,"avatar");a.setAttribute("aria-hidden","true");const label=node("span","");label.append(node("strong",c.name),node("small",c.messages.at(-1)[1]));b.append(a,label);b.onclick=()=>{switchConversation(i);renderConversations();renderMessages();list.querySelector('[data-index="'+i+'"]')?.focus();};list.append(b);});$("no-conversations").hidden=list.childElementCount>0;
 }
-function renderMessages(){const c=conversations[activeConversation];$("active-name").textContent=c.name;$("active-avatar").textContent=c.initial;$("message-thread").replaceChildren(node("p","Sample conversation","date-divider"),...c.messages.map(([type,txt])=>node("p",txt,type)));}
+function renderMessages(){const c=conversations[activeConversation];$("active-name").textContent=c.name;$("active-avatar").textContent=c.initial;$("message-thread").replaceChildren(node("p","Sample conversation","date-divider"),...c.messages.map(([type,txt])=>node("p",txt,type)));$("message-thread").scrollTop=$("message-thread").scrollHeight;}
 $("conversation-filter").oninput=renderConversations;
 $("message-form").onsubmit=e=>{e.preventDefault();const value=$("message").value.trim();if(!value)return;conversations[activeConversation].messages.push(["outgoing","Unsent preview: "+value]); $("message").value="";conversations[activeConversation].input="";renderConversations();renderMessages();$("message").focus();};renderConversations();renderMessages();
 const photos=[...document.querySelectorAll("[data-photo]")],favorites=new Set(),viewer=$("photo-viewer");let activePhoto=0,trigger,viewerSequence=[];

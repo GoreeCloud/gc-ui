@@ -5,14 +5,14 @@
 <header class="studio-bar"><a href="./index.html" class="studio-home">GC <span>Experience Studio</span></a><nav aria-label="Interface prototypes"><a href="#chat">AI workspace</a><a href="#messages">Messages</a><a href="#photos">Library</a></nav><span class="studio-note">Local prototypes</span></header>
 <main>
 <section class="experience chat gc-app" id="chat" aria-labelledby="chat-title" data-gc-theme="light">
-  <aside class="chat-history"><div class="history-heading"><span class="eyebrow">Workspace</span><h2>Threads</h2></div><button type="button" class="new-thread" id="new-thread">+ New thread</button><div id="thread-list" class="thread-list" aria-label="AI threads"></div><p class="sidebar-note">Drafts stay in this page only.</p></aside>
+  <aside class="chat-history"><div class="history-heading"><span class="eyebrow">Workspace</span><h2>Threads</h2></div><button type="button" class="new-thread" id="new-thread">+ New thread</button><button id="thread-toggle" type="button" aria-controls="thread-list" aria-expanded="false">Show threads</button><div id="thread-list" class="thread-list" aria-label="AI threads"></div><p class="sidebar-note">Drafts stay in this page only.</p></aside>
   <div class="chat-main"><header class="workspace-top"><div><span class="eyebrow">AI workspace</span><h1 id="chat-title">Design exploration</h1></div><span class="mode">Local draft mode</span></header>
-  <div class="chat-thread" id="chat-drafts" aria-live="polite"></div>
+  <div class="chat-thread" id="chat-drafts" tabindex="0" aria-label="AI conversation" aria-live="polite"></div>
   <form id="chat-form" class="prompt-composer"><label for="prompt">Prompt draft</label><textarea id="prompt" rows="3" required placeholder="Explore an idea, or ask a question…"></textarea><div class="composer-actions"><label for="prompt-intent">Intent</label><select id="prompt-intent"><option>Explore</option><option>Plan</option><option>Write</option></select><button>Save draft</button></div></form></div>
 </section>
 <section class="experience messages gc-app" id="messages" aria-labelledby="message-title" data-gc-theme="light">
   <aside class="inbox"><div class="inbox-heading"><h1 id="message-title">Messages</h1><span class="eyebrow">Local preview</span></div><label for="conversation-filter" class="sr-only">Find a conversation</label><input id="conversation-filter" type="search" placeholder="Find a conversation"><div id="conversation-list" class="conversation-list" aria-label="Conversations"></div><p id="no-conversations" hidden>No matching conversations.</p></aside>
-  <div class="conversation"><header class="conversation-header"><span id="active-avatar" class="avatar" aria-hidden="true">D</span><div><h2 id="active-name">Design team</h2><span class="mode">Offline demo · drafts only</span></div></header><div class="message-thread" id="message-thread" aria-live="polite"></div>
+  <div class="conversation"><header class="conversation-header"><span id="active-avatar" class="avatar" aria-hidden="true">D</span><div><h2 id="active-name">Design team</h2><span class="mode">Offline demo · drafts only</span></div></header><div class="message-thread" id="message-thread" tabindex="0" aria-label="Messages" aria-live="polite"></div>
   <form id="message-form"><label class="sr-only" for="message">Message draft</label><div class="compose"><input id="message" required placeholder="Write a message…"><button>Preview</button></div></form></div>
 </section>
 <section class="experience photos gc-app" id="photos" aria-labelledby="photos-title" data-gc-theme="dark">
