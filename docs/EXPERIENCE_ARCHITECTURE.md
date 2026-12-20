@@ -23,3 +23,9 @@ Each consumer must identify its dominant user workflow and choose a purpose-firs
 
 Open [experience lab](../lab/experiences.html) through a local static server rooted at the repository. These demonstrations intentionally avoid the shared application shell. They are not production clients.
 
+
+## Studio refinement (December 20, 2026)
+
+The lab now uses independent full-screen routes with scoped custom accent examples (plum AI, teal messaging, amber dark gallery). These are illustrative, not mandatory or reserved hues. Each workspace has a different topology and workflow: a long-form prompt composer with isolated thread drafts; a searchable human conversation directory with per-conversation unsent text; and a media grid with album filters, density, local favorites and collection-aware modal navigation. No state persists beyond the page and no real service is connected.
+
+Run the optional Chromium integration test with Node 24 and Chromium installed: start a repository-root static HTTP server on loopback, then set GCXA_URL to the lab URL and run node tests/browser-experience-lab.mjs. Set GCXA_OUTPUT to a local evidence directory to capture screenshots. The test exercises routes, draft isolation, messaging search and preview, gallery filtering, favorite toggling, viewer navigation, density and overflow at 390px and 1280px. This does not replace keyboard, screen-reader, real-device, alternate appearance, contrast and independent visual qualification.
