@@ -12,7 +12,7 @@ test('visual lab is a non-exported, synthetic host using real native controls',(
  assert.match(integration,/Open Android visual lab/);
  const lab=read('java/com/goreecloud/ui/samples/interop/ExpressiveLabActivity.kt');
  for(const name of ['GoreeExpressiveButton','GoreeExpressiveSwitch','GoreeExpressiveSegments','GoreeExpressiveSlider','GoreeExpressiveSearch','GoreeExpressiveComposer','goreeAnimatedShape','GoreeAdaptiveNavigation','GoreeExpressiveMenu','GoreeCommandPalette','GoreeExpressiveBottomSheet','GoreeSettingsAction','GoreeExpressiveTextInput']) assert.match(lab,new RegExp(name+'\\('));
- assert.match(lab,/GoreeCloudExpressiveTheme\(darkTheme = dark, accent = accent, reduceMotion = reduced\)/);
+ assert.match(lab,/GoreeCloudExpressiveTheme\(darkTheme = dark, accent = accent, reduceMotion = reduced, content = labContent\)/);
  assert.match(lab,/GoreeAccent.entries/);
  assert.doesNotMatch(lab,/https?:\/\/|SharedPreferences|DataStore|HttpClient|Retrofit/);
 });
