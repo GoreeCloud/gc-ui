@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "GoreeCloud/brand-assets",
-  "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+  "revision": "259647184ec6c89ba730c65c05e79cabfb6ae976",
   "scope": "Direct recognized SVG roles in product directories; not full coverage or approval.",
   "products": [
     {
@@ -451,11 +451,11 @@
         {
           "role": "logo-light",
           "path": "products/gc-ui/gc-ui-logo.svg",
-          "gitBlob": "6522c7955a227490408e453fd23845af2bbeffc1",
-          "sha256": "4e40c93337c84de16560b26d701a3334d3b448bc7e04a2efe189944eac680682",
-          "bytes": 2214,
+          "gitBlob": "3eff7595a6cfd96ffae2d4497227485696e20e05",
+          "sha256": "5e88bdf4b3112ca18dd519d96946ae7c1b5db6352e67f8f12c2597a0f84a4ceb",
+          "bytes": 11348,
           "sourceStatus": "review-required",
-          "findingsCount": 52,
+          "findingsCount": 40,
           "gradient": true,
           "explicitColors": [
             "#14213a",
@@ -467,11 +467,11 @@
         {
           "role": "logo-dark",
           "path": "products/gc-ui/gc-ui-logo-dark.svg",
-          "gitBlob": "46ce79ed0d6200dd6a49f1f2f02c2fa57c8adb89",
-          "sha256": "dcdd57b18d94673973f1771f91752ece56d93737679b56bed4b8339719d1eb66",
-          "bytes": 2213,
+          "gitBlob": "f59f6ad3100efb18a8974c8e04e6981437a43c7b",
+          "sha256": "04ff5307669b4b91e9866994faa4ad7fe0489de9d012cae61912531340a7a66b",
+          "bytes": 11347,
           "sourceStatus": "review-required",
-          "findingsCount": 52,
+          "findingsCount": 40,
           "gradient": true,
           "explicitColors": [
             "#abbbd7",
