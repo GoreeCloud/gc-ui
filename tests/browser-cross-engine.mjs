@@ -6,6 +6,7 @@
  */
 import assert from "node:assert/strict";
 import {verifyCorrespondencePortable} from "./browser-correspondence-portable.mjs";
+import {verifyCrossEngineWorkspace} from "./cross-engine-workspace.mjs";
 import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailabilityFixture} from "./availability-inventory.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
@@ -538,6 +539,8 @@ try{
           }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
+          await verifyCrossEngineWorkspace({page,base,scenario,engine,shots});
+          assert.deepEqual(errors,[],engine+" uncaught workspace errors");
         } finally { await ctx.close(); }
       }
       if(!selected)await verifyCorrespondencePortable({browser,base,engine});

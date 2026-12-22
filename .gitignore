@@ -16,3 +16,7 @@ evidence/
 
 # Locally generated CI-only package source/hash receipt
 qa/package-evidence.json
+
+# Local component and navigation review captures
+qa/family-screenshots/
+qa/workspace-portable/

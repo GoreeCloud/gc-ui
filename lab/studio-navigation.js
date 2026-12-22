@@ -251,7 +251,7 @@ export function studioDockLayout(width, height, fontPx) {
 
 export function initStudioDockLayout(dock) {
   const doc = dock.ownerDocument, win = doc.defaultView;
-  let disposed = false;
+  let disposed = false, frame = 0;
   function sync() {
     if (disposed) return;
     const layout = studioDockLayout(doc.documentElement.clientWidth, win.innerHeight,
@@ -259,14 +259,20 @@ export function initStudioDockLayout(dock) {
     if (dock.dataset.gcStudioDockLayout !== layout) dock.dataset.gcStudioDockLayout = layout;
   }
   sync();
-  const observer = new win.ResizeObserver(sync);
+  // Layout-affecting attribute writes must run outside ResizeObserver delivery.
+  function schedule() {
+    if (disposed || frame) return;
+    frame = win.requestAnimationFrame(() => { frame = 0; sync(); });
+  }
+  const observer = new win.ResizeObserver(schedule);
   observer.observe(doc.documentElement);
   observer.observe(dock);
-  win.addEventListener("resize", sync);
+  win.addEventListener("resize", schedule);
   return () => {
     disposed = true;
     observer.disconnect();
-    win.removeEventListener("resize", sync);
+    if (frame) win.cancelAnimationFrame(frame);
+    win.removeEventListener("resize", schedule);
     delete dock.dataset.gcStudioDockLayout;
   };
 }

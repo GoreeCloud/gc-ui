@@ -150,6 +150,7 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
   // Reserve actual viewport space for the floating capsule at any font scale.
   // A ResizeObserver is local-only: no polling, storage, or remote telemetry.
   let clearanceObserver = null;
+  let clearanceFrame = null;
   let previousClearance = "";
   let lastClearance = "";
   const updateClearance = () => {
@@ -160,14 +161,21 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
     const bottom = Number.parseFloat(win.getComputedStyle(nav).bottom);
     const padding = Number.isFinite(bottom) ? Math.max(0, bottom) : 0;
     const px = Math.ceil(height + padding + 16) + "px";
-    content.style.setProperty("--gc-bottom-nav-clearance", px);
+    if(content.style.getPropertyValue("--gc-bottom-nav-clearance") !== px) content.style.setProperty("--gc-bottom-nav-clearance", px);
     lastClearance = px;
   };
   if (content) {
     previousClearance = content.style.getPropertyValue("--gc-bottom-nav-clearance");
     updateClearance();
     if (typeof win.ResizeObserver === "function") {
-      clearanceObserver = new win.ResizeObserver(updateClearance);
+      clearanceObserver = new win.ResizeObserver(() => {
+        if(disposed || clearanceFrame !== null) return;
+        if(typeof win.requestAnimationFrame !== "function") { updateClearance(); return; }
+        clearanceFrame = win.requestAnimationFrame(() => {
+          clearanceFrame = null;
+          updateClearance();
+        });
+      });
       clearanceObserver.observe(nav);
     }
     // Resize fallback and device orientation updates.
@@ -204,6 +212,8 @@ export function initBottomNavigation(nav, { onNavigate, content } = {}) {
       win.removeEventListener("popstate", syncFromLocation);
       if (content) {
         clearanceObserver?.disconnect();
+        if(clearanceFrame !== null) win.cancelAnimationFrame?.(clearanceFrame);
+        clearanceFrame = null;
         win.removeEventListener("resize", updateClearance);
         if (content.style.getPropertyValue("--gc-bottom-nav-clearance") === lastClearance) {
           if (previousClearance) content.style.setProperty("--gc-bottom-nav-clearance", previousClearance);
