@@ -818,6 +818,36 @@ try {
     console.log("Chromium adaptive navigation rail @ "+width+"px: focus, collapse, route and geometry passed");
   }
 
+  // Embedded shell: observe local width rather than outer desktop viewport.
+  await browser.setViewport(1440,900,{reducedMotion:true});
+  await browser.navigate(base+"/tests/navigation-rail-browser.html");
+  const embedded=JSON.parse(await browser.evaluate(`(async()=>{
+    const {initNavigationRail}=await import("/src/navigation-rail.js");
+    const shell=document.querySelector(".gc-navigation-shell"),rail=shell.querySelector("aside");
+    const toggle=rail.querySelector("button"),search=rail.querySelector("input"),links=[...rail.querySelectorAll("a")];
+    const controller=initNavigationRail(rail);
+    const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const width=()=>Math.round(rail.getBoundingClientRect().width);
+    const initial=controller.collapsed===false&&width()===248;
+    search.focus();shell.style.inlineSize="820px";await settle();
+    const compact=controller.collapsed&&width()===76&&document.activeElement===toggle;
+    const key=(link,key)=>link.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+    links[0].focus();key(links[0],"ArrowDown");
+    const skipDisabled=document.activeElement===links[2];
+    key(links[2],"Home");const home=document.activeElement===links[0];
+    const unchanged=links[0].getAttribute("aria-current")==="page";
+    shell.style.inlineSize="1200px";await settle();
+    const expanded=!controller.collapsed&&width()===248;
+    controller.setCollapsed(true);shell.style.inlineSize="1100px";await settle();
+    const manual=controller.collapsed&&width()===76;
+    controller.dispose();await settle();
+    const disposed=!rail.hasAttribute("data-gc-collapsed")&&!shell.hasAttribute("data-gc-rail-collapsed");
+    return JSON.stringify({initial,compact,skipDisabled,home,unchanged,expanded,manual,disposed,
+      noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+  })()`));
+  assert.deepEqual(embedded,{initial:true,compact:true,skipDisabled:true,home:true,unchanged:true,expanded:true,manual:true,disposed:true,noOverflow:true});
+  console.log("Chromium embedded application shell: local width, keyboard and focus continuity, manual override and disposal passed");
+
   // Functional studio sidebar discovery: filtering, empty state, Escape,
   // keyboard / shortcut, Enter navigation, and collapsed-rail recovery.
   await browser.setViewport(1440,900);
