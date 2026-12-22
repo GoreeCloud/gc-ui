@@ -539,6 +539,7 @@ try{
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
         } finally { await ctx.close(); }
       }
+      if(!selected)await verifyCorrespondencePortable({browser,base,engine});
     } finally { await browser.close(); }
   }
 } finally {

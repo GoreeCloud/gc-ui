@@ -1,0 +1,96 @@
+/* Scoped, experimental composition; reuse the released semantic foundation. */
+.atlas-bar { padding-inline:max(var(--gc-space-4),calc((100% - var(--gc-content-wide))/2)); }
+.atlas-bar a { font-weight:680; }
+.atlas-appearance { display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-2); }
+.atlas-nav .gc-label { display:block; margin-block-end:var(--gc-space-2); }
+.atlas-bar select { inline-size:auto; max-inline-size:100%; min-block-size:var(--gc-touch-min); }
+.atlas-main { max-inline-size:var(--gc-content-wide); margin-inline:auto; padding:var(--gc-space-6) var(--gc-space-4); }
+.atlas-heading { border-block-end:1px solid var(--gc-outline-soft); padding-block-end:var(--gc-space-3); }
+.atlas-heading h1,.atlas-heading p { margin-block-end:var(--gc-space-2); }
+.atlas-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,3fr); }
+.atlas-nav { padding:var(--gc-space-5) var(--gc-space-4) var(--gc-space-5) 0; min-inline-size:0; }
+.atlas-nav p { margin-block-start:var(--gc-space-3); }
+.atlas-content { min-inline-size:0; border-inline-start:1px solid var(--gc-outline-soft); padding:var(--gc-space-5); overflow-wrap:anywhere; }
+.atlas-editor { display:block; margin-block-start:var(--gc-space-2); max-inline-size:var(--gc-content-readable); line-height:var(--gc-line-body); border:0; border-block-end:1px solid var(--gc-outline); border-radius:0; background:var(--gc-canvas); padding-inline:var(--gc-space-2); }
+.gc-compose-rows label { display:flex; align-items:center; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-3); }
+.gc-compose-rows input { inline-size:1.25rem; block-size:1.25rem; flex:none; accent-color:var(--gc-brand); }
+.gc-compose-table thead th:first-child { inline-size:46%; }
+.atlas-sr { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media (max-width:48rem) {
+  .atlas-workspace { grid-template-columns:minmax(0,1fr); }
+  .atlas-nav { padding:var(--gc-space-3) 0; }
+  .atlas-nav p { margin-block-end:0; }
+  .atlas-content { border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); padding:var(--gc-space-4) 0; }
+}
+@media (forced-colors:active) {
+  .atlas-editor { border:1px solid CanvasText; }
+}
+
+/* Purpose-specific continuous compositions, not generic boxed surfaces. */
+.atlas-thread { max-inline-size:var(--gc-content-readable); }
+.atlas-thread li { padding-block:var(--gc-space-3); }
+.atlas-message-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--gc-space-2); }
+.atlas-message-head time { color:var(--gc-text-soft); font-size:var(--gc-type-support); }
+.atlas-thread p { margin-block:var(--gc-space-2) 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.atlas-composer { display:grid; justify-items:start; gap:var(--gc-space-2); max-inline-size:var(--gc-content-readable); margin-block:var(--gc-space-4) var(--gc-space-2); }
+.atlas-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gc-space-1); margin-block-end:var(--gc-space-5); border-block-end:1px solid var(--gc-outline-soft); padding-block-end:var(--gc-space-3); }
+.atlas-day { min-inline-size:0; min-block-size:var(--gc-touch-min); white-space:normal; overflow-wrap:anywhere; padding:var(--gc-space-2); }
+#agenda-items li { padding-block:var(--gc-space-3); }
+.atlas-service li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:var(--gc-space-2); padding-block:var(--gc-space-3); }
+.atlas-service li span { color:var(--gc-text-soft); }
+.gc-compose-reading .atlas-deck { font-size:var(--gc-type-heading); color:var(--gc-text-soft); }
+.gc-compose-reading h3 { margin-block:var(--gc-space-5) var(--gc-space-2); }
+.atlas-reading-large { font-size:var(--gc-type-heading); line-height:1.7; }
+@media(max-width:48rem) {
+  .atlas-week { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  #week-label { margin-inline-start:0; }
+}
+@media(forced-colors:active) {
+  .atlas-day[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; }
+}
+
+/* The week controls stay adjacent at narrow widths; the date is not squeezed between them. */
+#calendar > .gc-compose-toolbar { display:grid; grid-template-columns:auto minmax(0,1fr) auto; }
+#week-label { margin:0; text-align:center; font-weight:680; }
+@media(max-width:48rem) {
+  #calendar > .gc-compose-toolbar { grid-template-columns:1fr 1fr; }
+  #week-label { grid-column:1/-1; grid-row:1; }
+  #week-prev,#week-next { grid-row:2; }
+}
+
+/* Spatial content and artwork occupy continuous stages; only actual controls are bounded. */
+.gc-compose-stage text { font-size:10px; fill:var(--gc-text); }
+#atlas-graph circle,.atlas-zone { fill:var(--gc-surface-tonal); stroke:var(--gc-outline); stroke-width:1.5; }
+#atlas-graph .atlas-selected circle,.atlas-zone.atlas-selected { stroke:var(--gc-brand); stroke-width:3; fill:var(--gc-brand-container); }
+#graph-list li { padding-block:var(--gc-space-2); }
+.atlas-thumb { display:block; min-inline-size:0; padding:0; border:0; border-block-end:3px solid transparent; background:none; color:var(--gc-text); text-align:start; }
+.atlas-thumb svg,.atlas-study svg,.atlas-viewer svg { display:block; inline-size:100%; block-size:auto; }
+.atlas-thumb span { display:block; padding:var(--gc-space-2); min-block-size:var(--gc-touch-min); }
+.atlas-thumb[aria-pressed="true"] { border-block-end-color:var(--gc-brand); }
+.atlas-study,.atlas-viewer { margin:var(--gc-space-4) 0; max-inline-size:42rem; }
+.atlas-study figcaption,.atlas-viewer figcaption { padding-block:var(--gc-space-2); color:var(--gc-text-soft); }
+.atlas-viewer { max-inline-size:52rem; margin-inline:auto; }
+.atlas-focus-view .atlas-viewer { max-inline-size:none; }
+.atlas-focus-view .atlas-viewer svg { max-block-size:70vh; }
+.atlas-text-result { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; min-block-size:5rem; margin:0 0 var(--gc-space-3); }
+#tool-reset { margin-block-start:var(--gc-space-3); }
+@media(max-width:48rem) {
+  .atlas-thumb span { padding-inline:var(--gc-space-1); overflow-wrap:anywhere; }
+}
+@media(forced-colors:active) {
+  #atlas-graph .atlas-selected circle,.atlas-zone.atlas-selected { stroke:Highlight; }
+  .atlas-thumb[aria-pressed="true"] { border-block-end-color:Highlight; }
+}
+
+/* Compact collection/detail navigation is a lab behavior, not a package API. */
+#split-workspace .atlas-library-pane[hidden], #library-back[hidden] { display:none; }
+#library-back { margin-block-end:var(--gc-space-3); min-block-size:var(--gc-touch-min); }
+@media(max-width:48rem) {
+  #library-detail { margin:0; padding:0; border:0; }
+}
+
+.atlas-governance { margin-block-start:var(--gc-space-4); padding-block-start:var(--gc-space-3); border-block-start:1px solid var(--gc-outline-soft); }
+.atlas-governance summary { cursor:pointer; font-weight:680; min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-2); }
+.atlas-governance p { margin-block:var(--gc-space-2) var(--gc-space-3); overflow-wrap:anywhere; }
+.atlas-governance select { max-inline-size:100%; min-block-size:var(--gc-touch-min); }
+.atlas-governance button { max-inline-size:100%; white-space:normal; min-block-size:var(--gc-touch-min); }

@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+import {verifyReferenceCatalog} from "./browser-reference-catalog.mjs";
+import {verifyCalendarWorkspace} from "./browser-calendar-workspace.mjs";
+import {verifyGalleryWorkspace} from "./browser-gallery-workspace.mjs";
+import {verifyMediaLibrary} from "./browser-media-library.mjs";
+import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
+import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 /**
  * Dependency-free Chromium browser verification with exact CSS viewport emulation.
  * Chrome's --window-size alone can clamp the CSS viewport to 500px on Linux;
@@ -2804,6 +2810,16 @@ try {
     "Compact window title still clipped: "+JSON.stringify(titleFit));
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
   await verifySemanticFeedbackLab({browser,base,directory,join});
+  await verifyWorkflowAtlas({browser,base});
+  await verifyCorrespondence({browser,base});
+  await verifyCorrespondencePointer({browser,base});
+  await verifyTaskWorkspace({browser,base});
+  await verifyEditorialLibrary({browser,base});
+ await verifySpatialWorkspace({browser,base});
+ await verifyReferenceCatalog({browser,base});
+ await verifyCalendarWorkspace({browser,base});
+ await verifyGalleryWorkspace({browser,base});
+ await verifyMediaLibrary({browser,base});
   await verifyKeylineAtlas({browser,base,join});
   await verifyIdentityStudio({browser,base,directory,join});
   await verifyIdentityAtlas({browser,base,directory,join});
