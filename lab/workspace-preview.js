@@ -13,7 +13,7 @@ $("#destination").textContent=current[1];
 function setAppearance(mode,writeHistory=true){
  theme=mode==="dark"?"dark":"light";
  document.documentElement.dataset.gcTheme=theme;
- $("#appearance").textContent=theme==="dark"?"Light appearance":"Dark appearance";
+ const next=theme==="dark"?"Light":"Dark";$("#appearance").textContent=next;$("#appearance").setAttribute("aria-label",next+" appearance");
  for(const a of $("#destinations").querySelectorAll("a"))a.href=url(a.dataset.view);
  if(writeHistory)history.replaceState(null,"",url(current[0]));
 }
