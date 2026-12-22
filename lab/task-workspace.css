@@ -1,0 +1,35 @@
+/* Independent task specimen, shared tokens and collection primitives. */
+.tw-header,.tw-controls {display:flex;align-items:center;flex-wrap:wrap;gap:var(--gc-space-2)}
+.tw-header {justify-content:space-between;padding:var(--gc-space-4);border-block-end:1px solid var(--gc-outline-soft)}
+.tw-header label {display:flex;align-items:center;gap:var(--gc-space-2);flex-wrap:wrap}
+.tw-main {max-inline-size:var(--gc-content-wide);margin-inline:auto;padding:var(--gc-space-4)}
+.tw-main h1,.tw-pane h2 {margin:0 0 var(--gc-space-2)}
+.tw-main>p {margin-block:0 var(--gc-space-4)}
+.tw-workspace {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;border-block-start:1px solid var(--gc-outline-soft)}
+.tw-workspace[data-layout="three"] {grid-template-columns:minmax(0,var(--tw-nav)) minmax(0,var(--tw-list)) minmax(0,1fr)}
+.tw-workspace[data-layout="split"] {grid-template-columns:minmax(0,var(--tw-list)) minmax(0,1fr)}
+.tw-pane {min-inline-size:0;overflow-wrap:anywhere;padding-block:var(--gc-space-4)}
+.tw-workspace[data-layout="three"] #tw-list,.tw-workspace:not([data-layout="compact"]) #tw-detail {border-inline-start:1px solid var(--gc-outline-soft);padding-inline-start:var(--gc-space-3)}
+.tw-controls select,.tw-header select {inline-size:auto;max-inline-size:100%;min-block-size:var(--gc-touch-min)}
+#tw-project-picker {padding-block:var(--gc-space-2)}
+#tw-list .tw-controls {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gc-space-1)}
+#tw-search {min-inline-size:0;inline-size:100%;min-block-size:var(--gc-touch-min)}
+#tw-items button,#tw-nav button {min-block-size:var(--gc-touch-min);border-radius:var(--gc-radius-sm);text-align:start}
+#tw-items button {display:flex;flex-direction:column;align-items:flex-start;gap:var(--gc-space-1);padding:var(--gc-space-3)}
+#tw-items button[aria-pressed="true"],#tw-nav button[aria-pressed="true"] {background:var(--gc-surface-tonal);color:var(--gc-text)}
+#tw-items button[data-done="true"] strong {text-decoration:line-through}
+.tw-facts {border-block:1px solid var(--gc-outline-soft);padding-block:var(--gc-space-2);max-inline-size:var(--gc-content-readable)}
+.tw-facts div {display:flex;justify-content:space-between;gap:var(--gc-space-2);padding-block:var(--gc-space-1)}
+.tw-facts dt {color:var(--gc-text-soft)} .tw-facts dd {margin:0}
+#tw-description {max-inline-size:var(--gc-content-readable);line-height:var(--gc-line-body)}
+#tw-back,#tw-complete {min-block-size:var(--gc-touch-min);margin-block-end:var(--gc-space-2)}
+.tw-main [hidden] {display:none}
+@media(forced-colors:active){.tw-pane button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-2px}}
+
+/* Emphasize task content and its one primary action; keep neutral project identity. */
+#tw-title {font-size:var(--gc-type-section);line-height:1.25;overflow-wrap:anywhere}
+#tw-state {margin-block:var(--gc-space-1) var(--gc-space-3)}
+#tw-complete {white-space:normal;max-inline-size:100%}
+#tw-count {margin-block:var(--gc-space-2) var(--gc-space-3)}
+#tw-list .tw-controls label {font-size:var(--gc-type-support);color:var(--gc-text-soft)}
+#tw-title:focus-visible,#tw-list-title:focus-visible {border-radius:var(--gc-radius-sm);outline-offset:2px}

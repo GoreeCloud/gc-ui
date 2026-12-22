@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Workflow Atlas — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./compositions.css">
+<link rel="stylesheet" href="./workflow-atlas.css">
+<script type="module" src="./workflow-atlas.js"></script>
+</head>
+<body class="gc-app gc-content-first gc-composition">
+<header class="gc-content-toolbar atlas-bar">
+  <a href="./index.html">Design Lab</a>
+  <a href="./reference-catalog.html">Application references</a>
+  <span class="gc-support">Workflow Atlas · Experimental</span>
+  <div class="atlas-appearance"><label for="atlas-theme">Appearance</label>
+  <select id="atlas-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></div>
+</header>
+<main class="atlas-main">
+  <header class="atlas-heading">
+    <h1 class="gc-title">Content-first workflows</h1>
+    <p class="gc-support">Synthetic examples. Changes are temporary and stay in this tab.</p>
+  </header>
+  <div class="atlas-workspace">
+    <nav aria-label="Workflow examples" class="atlas-nav">
+      <label for="workflow" class="gc-label">Composition</label>
+      <select id="workflow" class="gc-select">
+        <option value="document">Document</option><option value="list">List</option><option value="data">Data</option><option value="timeline">Timeline</option><option value="command">Command</option><option value="split-workspace">Split workspace</option><option value="conversation">Conversation</option><option value="calendar">Calendar</option><option value="monitoring">Monitoring</option><option value="editorial">Editorial</option><option value="canvas">Canvas</option><option value="gallery">Gallery</option><option value="immersive">Immersive</option><option value="spatial">Spatial</option><option value="tool-workspace">Tool workspace</option>
+      </select>
+      <details class="atlas-governance" id="architecture-guidance">
+        <summary>Architecture guidance</summary>
+        <p class="gc-support">Proposed profiles, not audited products. Preview a generic specimen, not the actual app.</p>
+        <label for="profile-product" class="gc-label">Product</label>
+        <select id="profile-product" class="gc-select">
+          <option value="drive" data-primary="split-workspace" data-secondary="list,gallery" data-workflow-label="Browse files" data-compact="Keep selected file and location; open details as a separate destination.">GoreeCloud Drive</option>
+          <option value="mail" data-primary="split-workspace" data-secondary="list,document" data-workflow-label="Triage and read mail" data-compact="Preserve folder, draft and message selection; separate reading and composing.">GoreeCloud Mail</option>
+          <option value="vault" data-primary="list" data-secondary="split-workspace" data-workflow-label="Locate credentials" data-compact="Keep secrets masked; reveal only with explicit authorized action.">GoreeCloud Vault</option>
+          <option value="keyring" data-primary="split-workspace" data-secondary="list" data-workflow-label="Inspect key records" data-compact="Keep selection without displaying private key material by default.">GoreeCloud Keyring</option>
+          <option value="pdf" data-primary="tool-workspace" data-secondary="document" data-workflow-label="Edit a PDF artifact" data-compact="Prioritize page preview; use contextual tools without obscuring essential content.">GoreeCloud PDF</option>
+          <option value="tasks" data-primary="list" data-secondary="calendar,timeline" data-workflow-label="Complete tasks" data-compact="Preserve filters and task selection; keep completion reachable.">GoreeCloud Tasks</option>
+          <option value="teams" data-primary="conversation" data-secondary="split-workspace" data-workflow-label="Communicate in threads" data-compact="Keep draft and thread context when navigating channels.">GoreeCloud Teams</option>
+          <option value="home" data-primary="monitoring" data-secondary="spatial,list" data-workflow-label="Inspect home state" data-compact="Prioritize actionable incidents; preserve room/device selection.">GoreeCloud Home</option>
+          <option value="movies" data-primary="gallery" data-secondary="immersive" data-workflow-label="Discover and play media" data-compact="Preserve playback position and library selection; reachable playback controls.">GoreeCloud Movies</option>
+          <option value="code" data-primary="split-workspace" data-secondary="tool-workspace,data" data-workflow-label="Navigate repositories and edit" data-compact="Preserve branch, file and editor context; distinguish private repositories.">GoreeCloud Code</option>
+          <option value="database" data-primary="data" data-secondary="tool-workspace" data-workflow-label="Inspect structured records" data-compact="Prioritize key columns; distinguish read from mutation and keep transaction context.">GoreeCloud Database</option>
+          <option value="bookmarks" data-primary="list" data-secondary="gallery,command" data-workflow-label="Find saved links" data-compact="Retain search and filters; avoid unexpected remote previews.">GoreeCloud Bookmarks</option>
+          <option value="backup" data-primary="data" data-secondary="timeline,monitoring" data-workflow-label="Review backup and recovery state" data-compact="Keep snapshot and destination context; separate restore from destructive actions.">GoreeCloud Backup</option>
+          <option value="open-sync" data-primary="timeline" data-secondary="data,monitoring" data-workflow-label="Review synchronization continuity" data-compact="Retain device and conflict context; never imply unsynced data is saved.">Open Sync</option>
+          <option value="wardveil" data-primary="monitoring" data-secondary="data,timeline" data-workflow-label="Investigate incidents" data-compact="Prioritize severity, evidence and authorized response actions.">Wardveil</option>
+          <option value="goreeshield" data-primary="document" data-secondary="data,list" data-workflow-label="Review consent and privacy" data-compact="Keep consent scope readable; make revocation and effects clear.">GoreeShield</option>
+          <option value="identity" data-primary="split-workspace" data-secondary="list,data" data-workflow-label="Manage identity records" data-compact="Preserve principal and tenant context; clearly distinguish privileged actions.">GoreeCloud Identity</option>
+          <option value="mesh" data-primary="canvas" data-secondary="data,monitoring" data-workflow-label="Inspect integrations" data-compact="Provide an equivalent accessible connection list and preserve selected node.">GoreeCloud Mesh</option>
+          <option value="calendar" data-primary="calendar" data-secondary="timeline,list" data-workflow-label="Plan events" data-compact="Use agenda on narrow screens; preserve selected date and time zone.">GoreeCloud Calendar</option>
+          <option value="ui" data-primary="tool-workspace" data-secondary="editorial,data" data-workflow-label="Inspect and qualify design specimens" data-compact="Preserve specimen, appearance and evidence context.">GoreeCloud UI</option>
+        </select>
+        <p id="profile-task" class="gc-support"></p>
+        <label for="profile-layout" class="gc-label">Suggested layout</label>
+        <select id="profile-layout" class="gc-select"></select>
+        <p id="profile-compact" class="gc-support"></p>
+        <button type="button" id="profile-preview" class="gc-button gc-button--outline">Open specimen</button>
+        <hr class="gc-divider">
+        <button type="button" id="audit-workflow" class="gc-button gc-button--outline">Inspect current specimen</button>
+        <p id="audit-result" role="status" class="gc-support">Advisory only. Visual acceptance is not assessed.</p>
+      </details>
+    </nav>
+    <div class="atlas-content">
+      <section id="document" data-workflow aria-labelledby="document-title">
+        <h2 class="gc-section-title" id="document-title">Field notes</h2>
+        <div class="gc-compose-toolbar"><span class="gc-support">Local draft · Edit below</span><output id="word-count" aria-live="polite"></output></div>
+        <label for="note" class="gc-label">Document text</label>
+        <textarea class="gc-textarea atlas-editor" id="note" rows="9">A quiet afternoon in the garden.
+
+Plant herbs near the kitchen. Keep the path clear and leave room for spring seedlings.
+
+Next visit: check soil moisture and take a few photographs.</textarea>
+      </section>
+      <section id="list" data-workflow aria-labelledby="list-title" hidden>
+        <h2 class="gc-section-title" id="list-title">Today</h2>
+        <div class="gc-compose-toolbar"><label for="task-filter">Show</label><select class="gc-select" id="task-filter"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select><output id="task-count" aria-live="polite"></output></div>
+        <ul class="gc-compose-rows" id="task-list">
+          <li><label><input type="checkbox"> Prepare the garden tools</label></li>
+          <li><label><input type="checkbox"> Review the reading list</label></li>
+          <li><label><input type="checkbox"> Water the seedlings</label></li>
+        </ul>
+        <p class="gc-support" id="tasks-empty" hidden>No tasks match this view.</p>
+      </section>
+      <section id="data" data-workflow aria-labelledby="data-title" hidden>
+        <h2 class="gc-section-title" id="data-title">Backup inventory</h2>
+        <p class="gc-support">Illustrative records, not live storage metrics.</p>
+        <div class="gc-compose-toolbar"><label for="sort-records">Sort by</label><select class="gc-select" id="sort-records"><option value="name">Name</option><option value="size">Size (largest first)</option></select></div>
+        <table class="gc-compose-table"><caption class="atlas-sr">Sample backup inventory</caption><thead><tr><th scope="col" id="name-column" aria-sort="ascending">Collection</th><th scope="col" id="size-column">Size (MiB)</th><th scope="col">State</th></tr></thead><tbody id="records"><tr data-size="120"><th scope="row">Documents</th><td>120</td><td>Ready</td></tr><tr data-size="30"><th scope="row">Notes</th><td>30</td><td>Ready</td></tr><tr data-size="840"><th scope="row">Photos</th><td>840</td><td>Pending</td></tr></tbody></table>
+      </section>
+      <section id="timeline" data-workflow aria-labelledby="timeline-title" hidden>
+        <h2 class="gc-section-title" id="timeline-title">Activity</h2>
+        <div class="gc-compose-toolbar"><label for="event-filter">Event type</label><select class="gc-select" id="event-filter"><option value="all">All events</option><option value="sync">Sync</option><option value="review">Review</option></select><output id="event-count" aria-live="polite"></output></div>
+        <ol class="gc-compose-timeline" id="events">
+          <li data-kind="sync"><time datetime="2026-01-12T15:30">Jan 12 · 15:30</time><strong>Sample sync complete</strong><p>Three example records updated.</p></li>
+          <li data-kind="review"><time datetime="2026-01-12T11:00">Jan 12 · 11:00</time><strong>Review recorded</strong><p>Example document checked.</p></li>
+          <li data-kind="sync"><time datetime="2026-01-11T09:00">Jan 11 · 09:00</time><strong>Sample sync started</strong><p>Local demonstration event.</p></li>
+        </ol>
+      </section>
+      <section id="command" data-workflow aria-labelledby="command-title" hidden>
+        <h2 class="gc-section-title" id="command-title">Find an action</h2>
+        <label class="gc-label" for="action-filter">Search local actions</label>
+        <input class="gc-input" id="action-filter" type="search" autocomplete="off" aria-controls="actions">
+        <ul class="gc-compose-rows" id="actions">
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="document">Open field notes</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="list">Open tasks</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="data">Open backup inventory</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="timeline">Open activity</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="split-workspace">Open library</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="conversation">Open discussion</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="calendar">Open agenda</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="monitoring">Open service status</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="editorial">Open field journal</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="canvas">Open canvas</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="gallery">Open gallery</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="immersive">Open immersive</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="spatial">Open spatial</button></li>
+          <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-action="tool-workspace">Open tool workspace</button></li>
+        </ul>
+        <p class="gc-support" id="actions-empty" hidden>No matching actions.</p>
+      </section>
+      <section id="split-workspace" data-workflow aria-labelledby="split-title" hidden>
+        <h2 class="gc-section-title" id="split-title">Library</h2>
+        <div class="gc-compose-split">
+          <div id="library-collection" class="atlas-library-pane"><h3 class="gc-heading">Sample files</h3>
+            <ul class="gc-compose-rows" id="library-files">
+              <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-file="garden" aria-pressed="true">Garden journal</button></li>
+              <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-file="recipes" aria-pressed="false">Recipe index</button></li>
+              <li><button type="button" class="gc-button gc-button--quiet gc-compose-row-action" data-file="travel" aria-pressed="false">Travel notes</button></li>
+            </ul>
+          </div>
+          <article id="library-detail" class="gc-compose-detail gc-readable atlas-library-pane" aria-labelledby="library-title">
+            <button type="button" class="gc-button gc-button--quiet atlas-library-back" id="library-back" hidden>Back to files</button>
+            <h3 class="gc-heading" id="library-title" tabindex="-1">Garden journal</h3>
+            <p id="library-text">Planting plans and notes for the next season.</p>
+            <p class="gc-support">Read-only sample preview.</p>
+          </article>
+        </div>
+      </section>
+      <section id="conversation" data-workflow aria-labelledby="conversation-title" hidden>
+        <h2 class="gc-section-title" id="conversation-title">Garden discussion</h2>
+        <ol class="gc-compose-rows atlas-thread" id="thread" aria-label="Sample conversation">
+          <li><div class="atlas-message-head"><strong>Alex</strong><time>09:15</time></div><p>Shall we plant basil this weekend?</p></li>
+          <li><div class="atlas-message-head"><strong>Sam</strong><time>09:20</time></div><p>Yes, the forecast looks good for seedlings.</p></li>
+        </ol>
+        <form id="local-message-form" class="atlas-composer">
+          <label for="local-message" class="gc-label">Local reply</label>
+          <textarea id="local-message" class="gc-textarea" rows="2" maxlength="500" required></textarea>
+          <button class="gc-button" type="submit">Add sample reply</button>
+        </form>
+        <p id="message-status" role="status" class="gc-support">Replies stay in this tab; nothing is sent.</p>
+      </section>
+      <section id="calendar" data-workflow aria-labelledby="calendar-title" hidden>
+        <h2 class="gc-section-title" id="calendar-title">Weekly agenda</h2>
+        <div class="gc-compose-toolbar"><button type="button" class="gc-button gc-button--quiet" id="week-prev">Previous</button><output id="week-label" aria-live="polite">Jan 12–18, 2026</output><button type="button" class="gc-button gc-button--quiet" id="week-next">Next</button></div>
+        <div class="atlas-week" id="week-days" aria-label="Select a day"></div>
+        <h3 class="gc-heading" id="agenda-title">Monday, January 12</h3>
+        <ul class="gc-compose-rows" id="agenda-items"></ul>
+        <p id="agenda-empty" class="gc-support" hidden>No sample events on this date.</p>
+      </section>
+      <section id="monitoring" data-workflow aria-labelledby="monitoring-title" hidden>
+        <h2 class="gc-section-title" id="monitoring-title">Service status</h2>
+        <p class="gc-support">Simulated status only; no live service connection.</p>
+        <div class="gc-compose-metrics"><div><span>Ready</span><strong>2</strong></div><div><span>Attention</span><strong>1</strong></div><div><span>Unavailable</span><strong>0</strong></div></div>
+        <div class="gc-compose-toolbar"><label for="incident-filter">Show</label><select class="gc-select" id="incident-filter"><option value="all">All services</option><option value="attention">Needs attention</option></select></div>
+        <ul id="service-rows" class="gc-compose-rows atlas-service">
+          <li data-state="ready"><strong>Library</strong><span>Ready</span></li>
+          <li data-state="attention"><strong>Sync</strong><span>Attention · queued sample</span></li>
+          <li data-state="ready"><strong>Archive</strong><span>Ready</span></li>
+        </ul>
+        <p id="incident-count" class="gc-support" role="status"></p>
+      </section>
+      <section id="editorial" data-workflow aria-labelledby="editorial-title" hidden>
+        <article class="gc-compose-reading gc-readable">
+          <p class="gc-support">Field journal · 2 sections</p>
+          <h2 class="gc-title" id="editorial-title">A slower season</h2>
+          <p class="atlas-deck">A few observations about designing a garden around the changing light.</p>
+          <div class="gc-compose-toolbar"><label for="reading-size">Reading size</label><select id="reading-size" class="gc-select"><option value="normal">Default</option><option value="large">Larger</option></select></div>
+          <div id="reading-content">
+            <h3 class="gc-heading">Morning light</h3><p>The eastern edge receives gentle light early in the day. It is a useful place for herbs and a quiet morning routine.</p>
+            <h3 class="gc-heading">Room to grow</h3><p>Leave space between plants and make paths easy to reach. A good layout gives its contents room without surrounding everything with borders.</p>
+          </div>
+        </article>
+      </section>
+      <section id="canvas" data-workflow aria-labelledby="canvas-title" hidden>
+        <h2 class="gc-section-title" id="canvas-title">Dependency sketch</h2>
+        <p class="gc-support">Synthetic relationships. Select a node and move it with the controls.</p>
+        <svg id="atlas-graph" class="gc-compose-stage" viewBox="0 0 320 180" role="img" aria-labelledby="graph-label"><title id="graph-label">Three connected sample nodes</title><path id="graph-edges" d="M60 90L160 50L260 110" fill="none" stroke="currentColor" stroke-width="2"/><g id="graph-source" transform="translate(60 90)"><circle r="20"/><text y="4" text-anchor="middle">Input</text></g><g id="graph-transform" transform="translate(160 50)"><circle r="24"/><text y="4" text-anchor="middle">Process</text></g><g id="graph-output" transform="translate(260 110)"><circle r="20"/><text y="4" text-anchor="middle">Output</text></g></svg>
+        <div class="gc-compose-toolbar"><label for="graph-node">Node</label><select id="graph-node" class="gc-select"><option value="source">Input</option><option value="transform">Process</option><option value="output">Output</option></select></div>
+        <div class="gc-compose-controls" aria-label="Move selected node"><button type="button" class="gc-button gc-button--quiet" data-move="left">Left</button><button type="button" class="gc-button gc-button--quiet" data-move="right">Right</button><button type="button" class="gc-button gc-button--quiet" data-move="up">Up</button><button type="button" class="gc-button gc-button--quiet" data-move="down">Down</button><button type="button" class="gc-button gc-button--outline" id="graph-reset">Reset</button></div>
+        <p id="graph-position" class="gc-support" role="status"></p>
+        <ul id="graph-list" class="gc-compose-rows atlas-service" aria-label="Node positions"></ul>
+      </section>
+      <section id="gallery" data-workflow aria-labelledby="gallery-title" hidden>
+        <h2 class="gc-section-title" id="gallery-title">Field studies</h2>
+        <p class="gc-support">Original vector studies · select an image to inspect.</p>
+        <div class="gc-compose-media-strip" id="gallery-items">
+          <button type="button" class="atlas-thumb" data-study="dawn" aria-pressed="true"><svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#d9bca1"/><circle cx="112" cy="32" r="16" fill="#f4dfaf"/><path d="M0 80L55 35L106 80L160 49V100H0" fill="#4c6b69"/></svg><span>Dawn</span></button>
+          <button type="button" class="atlas-thumb" data-study="grove" aria-pressed="false"><svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#b5c4af"/><path d="M20 100V25M80 100V15M130 100V35" stroke="#3b594b" stroke-width="12"/><circle cx="20" cy="25" r="23" fill="#53785d"/><circle cx="80" cy="15" r="31" fill="#41674d"/><circle cx="130" cy="35" r="23" fill="#688c69"/></svg><span>Grove</span></button>
+          <button type="button" class="atlas-thumb" data-study="shore" aria-pressed="false"><svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#a9c1ce"/><path d="M0 45Q50 20 100 55T160 55V100H0" fill="#4b7688"/><path d="M0 83Q60 48 110 90T160 85V100H0" fill="#e2d2b3"/></svg><span>Shore</span></button>
+        </div>
+        <figure class="atlas-study" id="study-preview"><div id="study-art"></div><figcaption id="study-caption" aria-live="polite"></figcaption></figure>
+      </section>
+      <section id="immersive" data-workflow aria-labelledby="immersive-title" hidden>
+        <h2 class="gc-section-title" id="immersive-title">Quiet viewing</h2>
+        <figure class="atlas-viewer"><div id="immersive-art"></div><figcaption id="immersive-caption" aria-live="polite"></figcaption></figure>
+        <div class="gc-compose-controls"><button type="button" class="gc-button gc-button--quiet" id="view-prev">Previous image</button><button type="button" class="gc-button gc-button--quiet" id="view-next">Next image</button><button type="button" class="gc-button gc-button--outline" id="view-chrome" aria-pressed="false">Focus view</button></div>
+      </section>
+      <section id="spatial" data-workflow aria-labelledby="spatial-title" hidden>
+        <h2 class="gc-section-title" id="spatial-title">Garden plan</h2>
+        <p class="gc-support">Illustrative site plan, not a real location.</p>
+        <svg class="gc-compose-stage" viewBox="0 0 320 180" role="img" aria-labelledby="garden-label"><title id="garden-label">Sample garden with three selectable zones</title><path d="M15 15H305V165H15Z M110 15V165 M210 15V165" fill="none" stroke="currentColor" stroke-width="2"/><rect id="zone-herbs" class="atlas-zone" x="24" y="24" width="77" height="132"/><rect id="zone-path" class="atlas-zone" x="119" y="24" width="82" height="132"/><rect id="zone-trees" class="atlas-zone" x="219" y="24" width="77" height="132"/><g text-anchor="middle"><text x="62" y="92">Herbs</text><text x="160" y="92">Path</text><text x="257" y="92">Trees</text></g></svg>
+        <div class="gc-compose-toolbar"><label for="garden-zone">Inspect zone</label><select id="garden-zone" class="gc-select"><option value="herbs">Herbs</option><option value="path">Path</option><option value="trees">Trees</option></select></div>
+        <h3 id="zone-title" class="gc-heading"></h3><p id="zone-detail" role="status"></p>
+      </section>
+      <section id="tool-workspace" data-workflow aria-labelledby="tool-title" hidden>
+        <h2 class="gc-section-title" id="tool-title">Text workshop</h2>
+        <p class="gc-support">Transform a local draft with reversible preview controls.</p>
+        <div class="gc-compose-toolbar"><label for="text-transform">Operation</label><select id="text-transform" class="gc-select"><option value="original">Original</option><option value="upper">Uppercase</option><option value="lower">Lowercase</option><option value="trim">Trim lines</option></select></div>
+        <div class="gc-compose-split"><div><label for="tool-input" class="gc-label">Source text</label><textarea id="tool-input" class="gc-textarea" rows="6" maxlength="2000">  Garden notes
+  Bring a notebook.</textarea></div><div class="gc-compose-detail"><h3 class="gc-heading">Result</h3><pre id="tool-result" class="atlas-text-result" aria-live="polite"></pre><output id="tool-count" class="gc-support"></output></div></div>
+        <button type="button" id="tool-reset" class="gc-button gc-button--outline">Reset operation</button>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>
