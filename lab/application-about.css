@@ -1,0 +1,13 @@
+/* Layout for createApplicationAbout. Uses existing GoreeCloud UI tokens only. */
+.gc-about { display:grid; gap:var(--gc-space-4); min-inline-size:0; }
+.gc-about :is(h2,h3,dl,dd,ul,p) { margin:0; }
+.gc-about dl { display:grid; border-block-start:1px solid var(--gc-outline-soft); }
+.gc-about__row { display:grid; grid-template-columns:minmax(9rem,14rem) minmax(0,1fr); gap:var(--gc-space-1) var(--gc-space-4); align-items:baseline; padding-block:var(--gc-space-3); border-block-end:1px solid var(--gc-outline-soft); }
+/* Revisions and build numbers have no spaces to wrap at. */
+.gc-about dd { overflow-wrap:anywhere; }
+.gc-about ul { padding:0; list-style:none; }
+.gc-about li { min-block-size:var(--gc-touch-min); display:flex; align-items:center; overflow-wrap:anywhere; }
+.gc-about li>a { min-block-size:var(--gc-touch-min); display:inline-flex; align-items:center; }
+.gc-about li>span { color:var(--gc-text-soft); }
+.gc-about summary { min-block-size:var(--gc-touch-min); display:list-item; align-content:center; cursor:pointer; }
+@media (max-width:480px) { .gc-about__row { grid-template-columns:minmax(0,1fr); } }
