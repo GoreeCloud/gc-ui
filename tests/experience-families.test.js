@@ -24,4 +24,9 @@ test("initial lab has three semantic, locally scoped prototypes",()=>{
   assert.match(js,/textContent/);assert.doesNotMatch(js,/\b(fetch|localStorage|innerHTML)\b/);
   assert.match(read("docs/EXPERIENCE_ARCHITECTURE.md"),/not a live application inventory/);
 });
-
+test("experience lab bounds its panes and its browser test runs in CI",()=>{
+  const css=read("lab/experiences.css");
+  assert.match(css,/@media\(min-width:40\.01rem\) and \(min-height:36\.01rem\)\{\s*\.chat,\.messages\{height:calc\(100dvh/);
+  assert.equal(JSON.parse(read("package.json")).scripts["browser:experience"],"node tests/browser-experience-lab.mjs");
+  assert.match(read(".github/workflows/ci.yml"),/run: npm run browser:experience/);
+});

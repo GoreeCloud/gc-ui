@@ -157,6 +157,7 @@
 .gc-content-first .gc-media-viewer__bar .gc-button { min-block-size:var(--gc-touch-min); white-space:normal; }
 .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte="light"] { background:#F7F7F7; }
 .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte="dark"] { background:#202020; }
+.gc-content-first .gc-media-item img:is([data-gc-matte="light"],[data-gc-matte="dark"]) { outline:1px solid color-mix(in srgb,currentColor 16%,transparent); outline-offset:-1px; }
 @media (max-width:600px) {
   .gc-content-first .gc-media-gallery {
     grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
@@ -622,8 +623,15 @@
 .gc-button {
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gc-on-brand) 17%,transparent);
 }
-.gc-button--secondary,.gc-button--quiet,.gc-button--outline {
+.gc-button--secondary {
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gc-surface) 75%,transparent);
+}
+/* An edge highlight or drop shadow needs a filled surface. On transparent
+   buttons either one reads as a detached line, so hover uses a tonal fill. */
+.gc-button--quiet,.gc-button--outline { box-shadow:none; }
+:is(button.gc-button--quiet,button.gc-button--outline):enabled:not([aria-pressed="true"]):hover,
+:is(a.gc-button--quiet,a.gc-button--outline):not([aria-pressed="true"]):hover {
+  background:color-mix(in srgb,currentColor 8%,transparent); box-shadow:none; filter:none;
 }
 .gc-input,.gc-select,.gc-textarea {
   transition:border-color var(--gc-motion-fast) var(--gc-ease),

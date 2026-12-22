@@ -32,12 +32,12 @@ function renderThread(){
   const thread=threads[activeThread];$("chat-title").textContent=thread.title;
   $("thread-list").replaceChildren(...threads.map((t,i)=>{const b=node("button",t.title);b.type="button";b.setAttribute("aria-pressed",String(i===activeThread));b.onclick=()=>{saveThreadInput();activeThread=i;loadThreadInput();renderThread();if(matchMedia("(max-width:40rem)").matches){setThreadExpanded(false);threadToggle.focus();}else $("thread-list").children[i].focus();};return b;}));
   const out=$("chat-drafts");out.replaceChildren();
-  if(thread.prompt){out.append(node("p",thread.prompt,"prompt"));const a=node("article","");a.append(node("h3",thread.title),...thread.answer.map(t=>node("p",t)));out.append(a);}
+  if(thread.prompt){out.append(node("p",thread.prompt,"prompt"));const a=node("article","");a.append(...thread.answer.map(t=>node("p",t)));out.append(a);}
   else out.append(node("p","Start a local prompt draft.","mode"));
   for(const d of thread.drafts)out.append(node("p",d,"draft"));
 }
 $("new-thread").onclick=()=>{saveThreadInput();threads.push({title:"Untitled "+(threads.length-1),drafts:[]});activeThread=threads.length-1;loadThreadInput();renderThread();setThreadExpanded(false);$("prompt").focus();};
-$("chat-form").onsubmit=e=>{e.preventDefault();const value=$("prompt").value.trim();if(!value)return;threads[activeThread].drafts.push("Unsent · "+$("prompt-intent").value+": "+value); $("prompt").value="";saveThreadInput();renderThread();$("chat-drafts").scrollTop=$("chat-drafts").scrollHeight;$("prompt").focus();};renderThread();
+$("chat-form").onsubmit=e=>{e.preventDefault();const value=$("prompt").value.trim();if(!value)return;threads[activeThread].drafts.push("Unsent · "+$("prompt-intent").value+": "+value); $("prompt").value="";saveThreadInput();renderThread();$("chat-drafts").scrollTop=$("chat-drafts").scrollHeight;$("prompt").focus();$("chat-form").scrollIntoView({block:"nearest"});};renderThread();
 const conversations=[
  {name:"Design team",initial:"D",messages:[["incoming","The new layout is ready to review."],["outgoing","Great — I will check the compact view too."]]},
  {name:"Sam",initial:"S",messages:[["incoming","Thanks for the update."]]},
@@ -51,7 +51,7 @@ function renderConversations(){
 }
 function renderMessages(){const c=conversations[activeConversation];$("active-name").textContent=c.name;$("active-avatar").textContent=c.initial;$("message-thread").replaceChildren(node("p","Sample conversation","date-divider"),...c.messages.map(([type,txt])=>node("p",txt,type)));$("message-thread").scrollTop=$("message-thread").scrollHeight;}
 $("conversation-filter").oninput=renderConversations;
-$("message-form").onsubmit=e=>{e.preventDefault();const value=$("message").value.trim();if(!value)return;conversations[activeConversation].messages.push(["outgoing","Unsent preview: "+value]); $("message").value="";conversations[activeConversation].input="";renderConversations();renderMessages();$("message").focus();};renderConversations();renderMessages();
+$("message-form").onsubmit=e=>{e.preventDefault();const value=$("message").value.trim();if(!value)return;conversations[activeConversation].messages.push(["outgoing","Unsent preview: "+value]); $("message").value="";conversations[activeConversation].input="";renderConversations();renderMessages();$("message").focus();$("message-form").scrollIntoView({block:"nearest"});};renderConversations();renderMessages();
 const photos=[...document.querySelectorAll("[data-photo]")],favorites=new Set(),viewer=$("photo-viewer");let activePhoto=0,trigger,viewerSequence=[];
 function filterPhotos(){const filter=$("album-filter").value;for(const p of photos){p.hidden=!(filter==="All"||filter===p.dataset.album||(filter==="Favorites"&&favorites.has(p.dataset.photo)));p.dataset.favorite=String(favorites.has(p.dataset.photo));}const n=photos.filter(p=>!p.hidden).length;$("photo-count").textContent=n+" illustration"+(n===1?"":"s");$("empty-gallery").hidden=n!==0;}
 function showPhoto(){const p=photos[activePhoto];$("photo-name").textContent=p.dataset.photo;$("photo-position").textContent=(viewerSequence.indexOf(activePhoto)+1)+" / "+viewerSequence.length;$("photo-art").replaceChildren(p.querySelector("svg").cloneNode(true));$("photo-favorite").setAttribute("aria-pressed",String(favorites.has(p.dataset.photo)));}

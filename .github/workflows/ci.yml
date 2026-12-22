@@ -115,6 +115,8 @@ jobs:
           node-version: "22"
       - name: Exercise native browser interaction fixture and capture two viewports
         run: npm run browser:smoke
+      - name: Exercise experience prototypes and long conversations in Chromium
+        run: npm run browser:experience
       - name: Exercise offline-installed foundation inside Chromium
         run: node tests/packed-foundation-browser.mjs
       - name: Record exact Chromium binary and PNG hashes

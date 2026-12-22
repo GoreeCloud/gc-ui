@@ -174,11 +174,15 @@ async function startBrowser() {
       });
     };
     const navigate = async url => {
-      await command("Page.navigate", { url });
+      // Mark the outgoing document. A same-URL reload otherwise looks complete
+      // before its replacement exists. Chromium omits loaderId for fragment
+      // changes, which legitimately keep the current document.
+      await evaluate("window.__gcOutgoingDocument=true");
+      const { loaderId } = await command("Page.navigate", { url });
       for (let n=0; n<100; n++) {
-        const result = await evaluate("JSON.stringify({url:location.href,ready:document.readyState})");
+        const result = await evaluate("JSON.stringify({url:location.href,ready:document.readyState,outgoing:window.__gcOutgoingDocument===true})");
         const state = JSON.parse(result);
-        if (state.url===url && state.ready==="complete") return;
+        if (state.url===url && state.ready==="complete" && !(loaderId && state.outgoing)) return;
         await delay(100);
       }
       throw new Error("Chromium never completed navigation to "+url);
