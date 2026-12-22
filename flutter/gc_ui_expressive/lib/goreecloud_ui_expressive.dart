@@ -184,7 +184,8 @@ abstract final class GoreeCloudFlutterTheme {
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(radiusDialog)),
+          // Sheets sit on the bottom edge, so only their top corners round.
+          borderRadius: BorderRadius.vertical(top: Radius.circular(radiusDialog)),
         ),
       ),
       inputDecorationTheme: const InputDecorationTheme(

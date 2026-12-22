@@ -82,7 +82,7 @@ Use a floating Cloud Lens capsule at the bottom of applications with multiple pr
 
 Where bottom navigation is appropriate, its visible height and width must be proportionate to the destinations, content and viewport. Avoid excessive height, width, padding, stretched buttons and wasted space. Align glyphs and labels optically, distribute destinations deliberately, center the bar where appropriate, and polish selected, focus, pressed and transition states. Preserve platform hit-area minimums, legible text, safe areas, scroll clearance, keyboard access, RTL, scaling and responsive reflow; compact visuals must not shrink usable touch targets. No universal fixed width or height is prescribed. Inspect actual rendered bars across applicable viewports, themes, long labels and interaction states; correct defects before visual acceptance.
 
-The web candidate uses intrinsic content width capped at 480 CSS px, a compact token-based frame, and minimum 64px destination width / 52px height at normal scale. These are implementation choices, not universal platform requirements. Long labels retain internal horizontal scrolling and dynamic content clearance.
+The web dock uses intrinsic content width capped at 480 CSS px, a compact token-based frame, and minimum 64px destination width / 52px height at normal scale. These are implementation choices, not universal platform requirements. Long labels retain internal horizontal scrolling and dynamic content clearance.
 
 ### Bottom navigation authorization boundary
 

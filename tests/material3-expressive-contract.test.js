@@ -38,5 +38,9 @@ test("Android floating navigation enforces labeled, coherent destinations and av
   assert.match(nav,/horizontalScroll\(rememberScrollState\(\)\)/);
   assert.match(nav,/selectableGroup\(\)/);
   assert.match(nav,/role = Role\.Tab/);
+  assert.match(nav,/GeneratedGoreePalettes\.radiusLG\.dp/);
+  assert.match(nav,/GeneratedGoreePalettes\.radiusMD\.dp/);
+  assert.doesNotMatch(nav,/RoundedCornerShape\(\d/);
+  assert.doesNotMatch(nav,/\bNavigationBar\(/);
   assert.match(nav,/navigationBarsPadding\(\)/);
 });

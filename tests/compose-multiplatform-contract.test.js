@@ -65,5 +65,7 @@ test("native rounded geometry consumes canonical generated radius roles", () => 
     assert.doesNotMatch(source,/RoundedCornerShape\(\d+\.dp\)/);
   }
   for(const source of [read(android+"GoreeFloatingNavigationBar.kt"),read(common+"GoreeCloudUi.kt")])
-    assert.match(source,/\.clip\(RoundedCornerShape\(GeneratedGoreePalettes\.radiusLG\.dp\)\)/);
+    assert.match(source,/val barShape = RoundedCornerShape\(GeneratedGoreePalettes\.radiusLG\.dp\)/);
+    assert.match(source,/shape = barShape,/);
+    assert.doesNotMatch(source,/RoundedCornerShape\(\d/);
 });
