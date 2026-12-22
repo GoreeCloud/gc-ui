@@ -10,6 +10,18 @@
 
 No GoreeCloud product should ship with a generic, unfinished, flat-by-default or unconsidered interface. Premium does not mean gratuitous glass, ornamental gradients, saturated colors everywhere, animation without meaning, illegible text, or imitation of another brand. Premium requires distinct and coherent polish that survives screen size, workflow density, device capabilities and accessibility preferences.
 
+## Founder directive — always clean, elegant and eye-catching (December 15, 2026 CST)
+
+I require GoreeCloud UI to always look **clean, elegant and eye-catching**. All three qualities are mandatory across every existing, in-development and future GoreeCloud-controlled graphical interface, not optional finishing touches.
+
+- **Clean:** Content-first clarity, precise alignment, purposeful density, concise labels and uncluttered navigation; reject generic cards, redundant wrappers and competing actions.
+- **Elegant:** Refined typography, balanced proportions, coherent optical details, verified materials and smooth, purposeful interaction feedback; reject arbitrary styling and excessive effects.
+- **Eye-catching:** Recognizable product character, compelling task-appropriate hierarchy, meaningful color and memorable craftsmanship; reject generic templates, attention-seeking ornament and identity imitation.
+
+Maintain all three through the entire workflow, all supported platforms, themes, window sizes, input methods and interaction states. Preserve the current distinct product color directive, flat identity, selective Cloud Lens materials, content-first layouts, accessibility, functional honesty, performance and privacy. No new universal hue or competing design language is introduced.
+
+Correct material visual deficiencies within authorized work and re-review actual rendered evidence before visual acceptance. Record source revision, conditions, defects and before/after evidence using existing visual quality and fidelity rules, subject to the latest controlling founder governance. Documentation establishes the mandatory requirement, not consumer adoption or release qualification. Canonical authority: OpenCloud `GoreeCloud/Directive.md` §11 and the Exceptional UI Craftsmanship standard.
+
 ## Exceptional craftsmanship and rejection of generic design
 
 **Mandatory founder directive (November 14, 2026):** Every GoreeCloud-controlled screen must exhibit exceptional craftsmanship, intentional hierarchy, coherent product character, and distinctive polish. The authoritative OpenCloud craftsmanship and anti–AI-slop standard strengthens the existing visual-audit procedure. These requirements apply equally to first-party and imported/rebranded interfaces; implementation, adoption and visual acceptance remain independently verified.
