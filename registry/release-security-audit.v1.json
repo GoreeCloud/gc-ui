@@ -13,7 +13,9 @@
     "firstPartyIconSprite": true,
     "postBaselineAdditions": [
       "src/window-command-nodes.js",
-      "src/feedback.js"
+      "src/feedback.js",
+      "src/attachment-selection.js",
+      "src/adaptive-pane.js"
     ],
     "postBaselineReview": "not-covered-by-2026-11-13-security-baseline"
   },

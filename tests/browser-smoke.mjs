@@ -2817,6 +2817,9 @@ try {
   assert.ok(titleFit.text==="GoreeCloud Workspace"&&titleFit.wrap==="normal"&&titleFit.scroll<=titleFit.client+1,
     "Compact window title still clipped: "+JSON.stringify(titleFit));
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
+  await verifyNavigationFamily({browser,base,directory,join});
+  await verifyComponentFamilies({browser,base,directory,join});
+  await verifyWorkspacePreview({browser,base,directory,join});
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
   await verifyIdentityStudio({browser,base,directory,join});

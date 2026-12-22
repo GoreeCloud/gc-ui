@@ -12,8 +12,30 @@ import { platform, arch } from "node:os";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const shaPattern=/^[a-f0-9]{40}$/;
+export const MAX_SCREENSHOTS=320;
+export const MAX_SCREENSHOT_BYTES=16*1024*1024;
+export const MAX_ARCHIVE_BYTES=256*1024*1024;
 const signature=Buffer.from("89504e470d0a1a0a","hex");
+const familyViewports=Object.fromEntries(
+ ["buttons","composers","search","menus","styles","menu-open","composer-email","composer-note","search-scoped","menu-descriptive","menu-grouped","style-lens","split-open","composer-media","composer-reply","context-open","toolbars","toolbar-selection"].flatMap(family=>
+ [[1440,900],[390,844],[320,760]].map(([w,h])=>["gc-ui-families-"+family+"-"+w+".png",[w,h]]))
+);
+const stressFrames=Object.fromEntries(["buttons","composers","search","menus","styles","toolbars"].map(f=>["gc-ui-families-rtl-"+f+".png",[390,844]]));
+const navigationViewports=Object.fromEntries(
+  ["top","segmented","inline","stacked","path","rail","viewport","window"].flatMap(pattern=>
+    [[1440,900],[390,844],[320,760]].map(([width,height])=>["gc-ui-nav-"+pattern+"-"+width+".png",[width,height]]))
+);
+const navigationStressViewports=Object.fromEntries(
+  ["top","segmented","inline","stacked","path","rail","viewport","window"].map(pattern=>
+    ["gc-ui-nav-rtl-text-"+pattern+".png",[pattern==="rail"?820:390,900]])
+);
+const workspaceFrames=Object.fromEntries([[1440,900],[390,844],[320,760]].flatMap(([w,h])=>[["gc-ui-workspace-"+w+".png",[w,h]],["gc-ui-workspace-selected-"+w+".png",[w,h]]]));workspaceFrames["gc-ui-workspace-rtl.png"]=[390,844];workspaceFrames["gc-ui-workspace-empty-390.png"]=[390,844];workspaceFrames["gc-ui-workspace-selected-rtl.png"]=[390,844];
 const important=Object.freeze({
+ ...workspaceFrames,
+ ...navigationViewports,
+ ...navigationStressViewports,
+ ...stressFrames,
+ ...familyViewports,
   "gc-ui-light-desktop.png":[1440,900],
   "gc-ui-dark-mobile.png":[390,844],
   "gc-ui-light-mobile-320.png":[320,760],
@@ -33,7 +55,7 @@ const important=Object.freeze({
 export function pngReceipt(name,bytes) {
   if(typeof name!=="string" || !/^gc-ui-[a-z0-9-]+\.png$/.test(name))
     throw new Error("Unexpected screenshot file name: "+String(name));
-  if(!Buffer.isBuffer(bytes) || bytes.length<=10000 ||
+  if(!Buffer.isBuffer(bytes) || bytes.length<=10000 || bytes.length>MAX_SCREENSHOT_BYTES ||
     !bytes.subarray(0,8).equals(signature) ||
     bytes.toString("ascii",12,16)!=="IHDR" ||
     bytes.readUInt32BE(8)!==13)
@@ -54,18 +76,26 @@ export function verifyScreenshotManifest({sourceSha,browserVersion,files}){
   if(typeof browserVersion!=="string"||
     !/(?:Chromium|Chrome|Google Chrome)/i.test(browserVersion) ||
     browserVersion.length>170)throw new Error("Browser version missing");
-  if(!Array.isArray(files)||files.length<50 || files.length>200)
+  if(!Array.isArray(files)||files.length<50)
     throw new Error("Screenshot coverage floor failed (expect at least 50 screenshots)");
+  if(files.length>MAX_SCREENSHOTS)
+    throw new Error("Screenshot inventory exceeds bounded limit of "+MAX_SCREENSHOTS);
+  let totalBytes=0;
   const names=files.map(x=>x.name);
   if(new Set(names).size!==names.length)throw new Error("Duplicate screenshots");
   for(const name of Object.keys(important))
     if(!names.includes(name))throw new Error("Missing required reference viewport: "+name);
   for(const file of files){
     if(!file||!/^gc-ui-[a-z0-9-]+\.png$/.test(file.name) ||
-      !Number.isSafeInteger(file.bytes)||file.bytes<=10000 ||
-      !Number.isSafeInteger(file.width)||!Number.isSafeInteger(file.height)||
+      !Number.isSafeInteger(file.bytes)||file.bytes<=10000 || file.bytes>MAX_SCREENSHOT_BYTES ||
+      !Number.isSafeInteger(file.width)||file.width<100||file.width>8000||!Number.isSafeInteger(file.height)||file.height<100||file.height>8000||
       !/^[a-f0-9]{64}$/.test(file.sha256||""))
       throw new Error("Invalid screenshot hash/size metadata");
+    const expected=important[file.name];
+    if(expected&&(file.width!==expected[0]||file.height!==expected[1]))
+      throw new Error("Unexpected reference viewport dimensions: "+file.name);
+    totalBytes+=file.bytes;
+    if(totalBytes>MAX_ARCHIVE_BYTES)throw new Error("Screenshot archive exceeds byte budget");
   }
   return true;
 }
@@ -81,9 +111,14 @@ function main(){
   const browserVersion=command(binary,["--version"]);
   const dir=join(root,"qa/screenshots");
   const names=readdirSync(dir).filter(s=>s.endsWith(".png")).sort();
+  if(names.length>MAX_SCREENSHOTS)throw new Error("Screenshot inventory exceeds bounded limit of "+MAX_SCREENSHOTS);
+  let totalBytes=0;
   const files=names.map(name=>{
     const path=join(dir,name);
-    if(!lstatSync(path).isFile())throw new Error("Non-regular screenshot: "+name);
+    const stat=lstatSync(path);
+    if(!stat.isFile()||stat.size>MAX_SCREENSHOT_BYTES)throw new Error("Screenshot not a bounded regular file: "+name);
+    totalBytes+=stat.size;
+    if(totalBytes>MAX_ARCHIVE_BYTES)throw new Error("Screenshot archive exceeds byte budget");
     return pngReceipt(name,readFileSync(path));
   });
   verifyScreenshotManifest({sourceSha:sha,browserVersion,files});

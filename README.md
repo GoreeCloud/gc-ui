@@ -70,7 +70,10 @@ These stay in `lab/` and are not package exports: [first-run setup and tips](doc
 
 - [Design language and semantic roles](docs/DESIGN_LANGUAGE.md)
 - [Component patterns](docs/COMPONENTS.md)
+- [Mandatory component diversity](docs/COMPONENT_DIVERSITY.md) — [interactive family laboratory](lab/component-families.html).
+- [Atlas integrated workspace reference](docs/INTEGRATED_WORKSPACE.md) — [local workspace preview](lab/workspace-preview.html).
 - [Adaptive collapsible navigation rail](docs/NAVIGATION_RAIL.md)
+- [Multiple navigation bar types](docs/NAVIGATION_VARIANTS.md) — mandatory design direction and [source preview](lab/navigation.html).
 - [Accessibility and validation](docs/ACCESSIBILITY.md)
 - [Native and OS integration roadmap](docs/PLATFORM_ADAPTERS.md)
 - [Native color-resource bridge](docs/PLATFORM_BRIDGE.md)
@@ -173,6 +176,20 @@ Apps embedded in one document can choose light/dark/auto appearance, accents and
 ## Flutter Android Material 3 expressive-equivalent adapter
 
 The source-level [Flutter adapter](flutter/gc_ui_expressive/README.md) now shares canonical GC UI light/dark palettes and the four accent families with Android Compose, using rounded Material 3 widgets and inset floating navigation. This is an **expressive-equivalent Flutter baseline**, not the full native Jetpack Compose Expressive component/motion library, a published package or verified device adoption.
+
+### Component diversity previews
+
+For a compatible development checkout or locally packed candidate (not a published Stable promise), import the opt-in styles after the foundation CSS:
+
+```js
+import "@goreecloud/ui/tokens.css";
+import "@goreecloud/ui/components.css";
+import "@goreecloud/ui/navigation-variants.css";
+import "@goreecloud/ui/component-families.css";
+import { createAttachmentSelection } from "@goreecloud/ui/attachment-selection";
+```
+
+These three additional paths are deferred preview APIs. See [the component diversity standard](docs/COMPONENT_DIVERSITY.md), [navigation variants](docs/NAVIGATION_VARIANTS.md), and [Atlas workspace reference](docs/INTEGRATED_WORKSPACE.md) for usage and scope.
 
 ## Flat icon and logo direction
 

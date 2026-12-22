@@ -53,6 +53,9 @@ const base="http://127.0.0.1:"+server.address().port;
 const shots=join(root,"qa/screenshots");
 await mkdir(shots,{recursive:true});
 const observedVersions={};
+const workspaceCases=[];
+const dockStressCases=[];
+const tableFocusCases=[];
 const cases=[
   {name:"desktop-light",width:900,height:800,appearance:"light",accent:"iris"},
   {name:"mobile-dark",width:390,height:844,appearance:"dark",accent:"lagoon",
@@ -185,6 +188,9 @@ try{
             assert.match(initialDock.background,/^rgb\(/,engine+" compact dock must be opaque");
             assert.equal(initialDock.backdrop,"none",engine+" compact dock allows competing backdrop content");
 
+            const identity=await page.locator(".gc-lab-status-cluster .gc-badge").evaluate(el=>({direction:getComputedStyle(el).direction,version:el.textContent.trim()}));
+            assert.equal(identity.direction,"ltr");
+            assert.match(identity.version,/^1\.2\.0-dev\.1 · DEVELOPMENT PREVIEW$/);
             const link=nav.locator("a[href]").last();
             await link.focus();
             // Browser-native scrolling can be animated, especially for RTL.
@@ -507,9 +513,46 @@ try{
           await toast.locator('button[aria-label="Dismiss notification"]').click();
           assert.equal(await tracked.count(),0,
             engine+" persistent synthetic notification could not be dismissed by an actual pointer click");
+          // The earlier planned form notice can still be present. Dismiss
+          // remaining notices through their real controls before clean captures.
+          const remaining=page.locator('.gc-toast button[aria-label="Dismiss notification"]');
+          for(let i=0;i<4&&await remaining.count();i++){
+            await remaining.last().click({timeout:3000}).catch(async error=>{if(await remaining.count())throw error});
+          }
+          assert.equal(await page.locator(".gc-toast").count(),0);
           if(scenario.name!=="compact-light") {
             await page.evaluate(()=>scrollTo({top:0,left:0,behavior:"instant"}));
             await page.screenshot({path:join(shots,"gc-ui-"+engine+"-"+scenario.name+"-clean.png")});
+          }
+          if(scenario.width<=390){
+            const headers=await page.locator("#demo-sort-table th button").all();
+            const date=headers.at(-1), rows=page.locator("#demo-sort-table tbody tr");
+            const visible=async item=>page.waitForFunction(el=>{
+              const r=el.getBoundingClientRect(),w=el.closest(".gc-table-wrap"),b=w.getBoundingClientRect();
+              const left=b.left+w.clientLeft, right=left+w.clientWidth;
+              const cell=el.closest("th").getBoundingClientRect();
+              return el===document.activeElement&&r.left>=left-1&&r.right<=right+1&&
+                (cell.width>w.clientWidth||cell.left>=left-1&&cell.right<=right+1);
+            },await item.elementHandle(),{timeout:4000});
+            await headers[0].focus();await visible(headers[0]);
+            for(const item of headers.slice(1)){await page.keyboard.press("Tab");await visible(item);}
+            for(const [direction,expected] of [
+              ["ascending",["2026-09-15","2026-10-20","2026-11-01"]],
+              ["descending",["2026-11-01","2026-10-20","2026-09-15"]]
+            ]){
+              await page.keyboard.press("Enter");
+              await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+              await visible(date);
+              assert.equal(await date.locator("..").getAttribute("aria-sort"),direction);
+              assert.deepEqual(await rows.locator("td:last-child").allTextContents(),expected);
+            }
+            await page.screenshot({path:join(shots,"gc-ui-"+engine+"-table-focus-"+scenario.name+".png")});
+            await page.keyboard.press("Shift+Tab");await visible(headers[1]);
+            await page.keyboard.press("Shift+Tab");await visible(headers[0]);
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),true);
+            assert.deepEqual(errors,[],engine+" table focus errors");
+            tableFocusCases.push(engine+"/"+scenario.name);
+            console.log(engine+" "+scenario.name+": native Tab/Shift+Tab and Enter reveal sort controls without page overflow");
           }
           if(scenario.rootFontScale===2) {
             // The paired layout must relinquish vertical space on short
@@ -538,6 +581,48 @@ try{
           }
           console.log(engine+" "+scenario.name+": 200 response, native forms, "+
             "theme/accents, section reflow, no page overflow, focus and toast dismissal passed");
+          if(scenario.rtl){
+            // Studio's two-row layout is separately tested above. The generic
+            // opt-in dock uses the same actual native links/controller, but no
+            // Studio ID-specific styles, for arbitrary consumer labels.
+            await page.locator("#demo-bottom-nav").evaluate(el=>el.id="generic-dock-stress");
+            const nav=page.locator("#generic-dock-stress");
+            // Real labels in two scripts, deliberately wide fallback font.
+            // This is a targeted fixture, not a translated product.
+            for(const [dir,lang,labels,scale] of [
+              ["ltr","de",["Startseite","Gestaltung","Bibliothek","Formulare"],2],
+              ["rtl","ar",["الصفحة الرئيسية","التصميم","المكتبة","النماذج"],2],
+              ["rtl","en",["Home","Design","Library","Forms"],4]
+            ]){
+              await page.evaluate(({dir,lang,labels,scale})=>{
+                document.documentElement.dir=dir;
+                document.documentElement.style.fontSize=scale*100+"%";
+                const nav=document.querySelector("#generic-dock-stress");
+                nav.lang=lang;nav.style.fontFamily="monospace";
+                [...nav.querySelectorAll("a span")].forEach((e,i)=>e.textContent=labels[i]);
+              },{dir,lang,labels,scale});
+              const state=await nav.evaluate(n=>({overflow:n.scrollWidth>n.clientWidth, pageFits:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1,full:[...n.querySelectorAll("a")].every(a=>{const e=a.querySelector("span"),r=a.getBoundingClientRect();return r.width>=44&&r.height>=44&&e.scrollWidth<=e.clientWidth+1&&getComputedStyle(e).textOverflow==="clip"})}));
+              assert.ok(state.pageFits&&state.full,engine+" localized dock "+JSON.stringify(state));
+              if(lang==="de"||scale===4)assert.equal(state.overflow,true,engine+" deliberate overflow fixture must exercise scroll");
+              const items=await nav.locator("a[href]").all();
+              await items[0].focus();
+              const current=await nav.locator("[aria-current=page]").getAttribute("href");
+              for(let i=0;i<items.length;i++){
+                if(i)await page.keyboard.press(dir==="rtl"?"ArrowLeft":"ArrowRight");
+                await page.waitForFunction(el=>{const r=el.getBoundingClientRect(),b=el.parentElement.getBoundingClientRect();return r.left>=b.left-1&&r.right<=b.right+1&&el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))},await items[i].elementHandle(),{timeout:3000}).catch(async error=>{console.log("DOCK DEBUG",lang,scale,i,await nav.evaluate(n=>({left:n.scrollLeft,active:document.activeElement.textContent,frame:n.getBoundingClientRect().toJSON(),links:[...n.querySelectorAll("a")].map(a=>({text:a.textContent,rect:a.getBoundingClientRect().toJSON()}))})));throw error});
+              }
+              await page.screenshot({path:join(shots,"gc-ui-"+engine+"-dock-stress-"+lang+"-"+scale*100+".png"),animations:"disabled"});
+              dockStressCases.push(engine+"/"+lang+"-"+scale*100);
+              await page.keyboard.press("Home");
+              assert.equal(await items[0].evaluate(e=>e===document.activeElement),true);
+              assert.equal(await nav.locator("[aria-current=page]").getAttribute("href"),current);
+              console.log(engine+" compact dock "+lang+" "+scale*100+"%: full labels and real keyboard reachability passed");
+            }
+          }
+          assert.deepEqual(errors,[],engine+" uncaught Studio stress errors");
+          await verifyCrossEngineWorkspace({page,base,scenario,engine,shots});
+          assert.deepEqual(errors,[],engine+" uncaught workspace errors");
+          workspaceCases.push(engine+"/"+scenario.name);
         } finally { await ctx.close(); }
       }
       if(!selected)await verifyCorrespondencePortable({browser,base,engine});
@@ -547,6 +632,6 @@ try{
   await new Promise(done=>server.close(done));
 }
 await writeFile(join(root,"qa/cross-engine-runtimes.json"),
-  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,
+  JSON.stringify({playwrightCore:"1.64.1",engines:observedVersions,workspaceCases,dockStressCases,tableFocusCases,
     scope:"Linux Playwright Firefox/WebKit only; not official Apple Safari or global browser support"},
   null,2)+"\n");
