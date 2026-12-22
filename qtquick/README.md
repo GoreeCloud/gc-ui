@@ -33,6 +33,9 @@ state or blank text disables the control. Text is rendered literally.
 Operational setup and beta actions must use real separately verified
 controls. This is presentation, not an authorization boundary.
 
+Buttons, fields, selectors, menus, dialogs, toolbars and navigation are separate:
+they live in `qt/controls/` and are documented in `docs/PLATFORM_BRIDGE.md`.
+
 ## Qualification
 
 The test-only Linux x86_64 CPython 3.12 wheel lock is reused unchanged from

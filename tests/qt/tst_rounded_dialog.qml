@@ -59,6 +59,7 @@ Item {
                         verify(button !== null)
                         compare(button.background.radius, 18)
                         verify(button.height >= theme.controlMinimum)
+                        compare(button.gcBase, Qt.color(theme.colors[role === Basic.Dialog.Ok ? "brand" : "brand-container"]))
                     }
                 }
             }

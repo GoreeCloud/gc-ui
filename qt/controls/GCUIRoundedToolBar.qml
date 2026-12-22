@@ -5,7 +5,12 @@ Basic.ToolBar {
     id: control
     required property GCUIControlPalette gcTheme
     GCUIShapeTokens { id: shapes }
-    // Keep Basic's native safe-area padding. Consumer owns layout and actions.
+    // Keep small-radius buttons clear of the large rounded ends, plus any native safe area.
+    topPadding: 4 + SafeArea.margins.top
+    bottomPadding: 4 + SafeArea.margins.bottom
+    leftPadding: 8 + SafeArea.margins.left
+    rightPadding: 8 + SafeArea.margins.right
+    // Consumer owns layout and actions.
     background: Rectangle {
         radius: shapes.radiusLg
         color: control.gcTheme.colors["surface"]

@@ -48,7 +48,8 @@ Item {
                     compare(action.contentItem.text, action.text)
                     compare(action.contentItem.icon.name, action.icon.name)
                     compare(action.contentItem.color, action.gcForeground)
-                    compare(action.background.color, Qt.color(theme.colors[action.hovered || action.down || action.checked || action.highlighted ? "brand-container" : "brand"]))
+                    compare(action.background.color, action.gcFill)
+                    compare(action.gcBase, Qt.color(theme.colors["brand"]))
                     compare(field.color, Qt.color(theme.colors["text"]))
                     compare(field.background.color, Qt.color(theme.colors["surface"]))
                 }
@@ -61,13 +62,50 @@ Item {
             compare(field.opacity, theme.disabledOpacity)
         }
 
+        function channel(v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4) }
+        function luminance(c) { return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b) }
+        function contrast(a, b) {
+            const x = luminance(a), y = luminance(b)
+            return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
+        }
+        function test_emphasisStatesAndFocusContrast() {
+            for (const dark of [false, true]) {
+                theme.dark = dark
+                for (const accent of ["iris", "lagoon", "ember", "moss", "neutral"]) {
+                    theme.accent = accent
+                    for (const secondary of [false, true]) {
+                        action.gcSecondary = secondary
+                        const name = accent + (dark ? "/dark" : "/light") + (secondary ? " secondary" : " primary")
+                        compare(action.gcBase, Qt.color(theme.colors[secondary ? "brand-container" : "brand"]), name)
+                        for (const fill of [action.gcBase, Qt.darker(action.gcBase, 1.04), Qt.darker(action.gcBase, 1.1)])
+                            verify(contrast(fill, action.gcForeground) >= 4.5, name + " label contrast")
+                    }
+                    for (const surface of ["canvas", "surface"])
+                        verify(contrast(Qt.color(theme.colors["focus-ring"]), Qt.color(theme.colors[surface])) >= 3, accent + " focus contrast")
+                }
+            }
+            action.gcSecondary = false
+            theme.dark = false
+            theme.accent = "lagoon"
+            action.forceActiveFocus(Qt.TabFocusReason)
+            const ring = findChild(action, "gcFocusRing")
+            verify(ring.visible)
+            verify(ring.x + ring.border.width < 0 && ring.y + ring.border.width < 0, "ring stays outside the fill")
+            // Hover keeps the action's emphasis.
+            mouseMove(action, action.width / 2, action.height / 2)
+            tryCompare(action, "hovered", true)
+            compare(action.gcForeground, Qt.color(theme.colors["on-brand"]))
+            compare(action.background.color, Qt.darker(action.gcBase, 1.04))
+            mouseMove(field, 1, 1)
+        }
+
         function test_nativeButtonInput() {
             mouseClick(action)
             compare(clicks.count, 1)
             field.forceActiveFocus(Qt.TabFocusReason)
             keyClick(Qt.Key_Backtab)
             verify(action.activeFocus)
-            compare(action.background.border.width, 2)
+            verify(findChild(action, "gcFocusRing").visible)
             keyClick(Qt.Key_Space)
             compare(clicks.count, 2)
             action.enabled = false

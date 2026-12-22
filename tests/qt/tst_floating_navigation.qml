@@ -30,6 +30,11 @@ Item {
             viewport.width = 420
             nav.currentIndex = 0
         }
+        // Distance from the outer corner's center to the farthest point of an inner corner.
+        function cornerReach(outer, inner, x, y) {
+            const dx = Math.max(0, outer - x - inner), dy = Math.max(0, outer - y - inner)
+            return Math.hypot(dx, dy) + inner
+        }
         function test_geometryAndInsets() {
             for (const dark of [false,true]) {
                 theme.dark = dark
@@ -40,10 +45,11 @@ Item {
                     verify(nav.x >= nav.leftClearance)
                     verify(nav.x+nav.width <= viewport.width-nav.rightClearance+0.5)
                     compare(nav.y+nav.height,viewport.height-nav.bottomClearance)
+                    verify(cornerReach(nav.background.radius,18,nav.leftPadding,nav.topPadding)<=nav.background.radius-1)
                     compare(nav.reservedBottom,nav.height+nav.bottomClearance+nav.edgeGap)
                     for (let i=0;i<nav.count;i++) {
                         const destination=nav.itemAt(i)
-                        compare(destination.background.radius,12)
+                        compare(destination.background.radius,18)
                         verify(destination.height>=theme.controlMinimum)
                         verify(destination.width>=theme.controlMinimum)
                     }

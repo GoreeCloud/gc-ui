@@ -40,6 +40,11 @@ Item {
             refresh.enabled = true
             triggered.clear()
         }
+        // Distance from the outer corner's center to the farthest point of an inner corner.
+        function cornerReach(outer, inner, x, y) {
+            const dx = Math.max(0, outer - x - inner), dy = Math.max(0, outer - y - inner)
+            return Math.hypot(dx, dy) + inner
+        }
         function test_geometry() {
             for (const dark of [false,true]) {
                 theme.dark = dark
@@ -48,6 +53,9 @@ Item {
                     compare(toolbar.background.radius,26)
                     compare(refreshButton.background.radius,12)
                     verify(refreshButton.height >= theme.controlMinimum)
+                    const at=refreshButton.mapToItem(toolbar,0,0)
+                    verify(at.y>=4&&at.y+refreshButton.height<=toolbar.height-4)
+                    verify(cornerReach(26,12,at.x,at.y)<=25,"button stays inside the rounded end")
                     for (let i=0;i<tabs.count;i++) {
                         const tab = tabs.itemAt(i)
                         compare(tab.background.radius,12)

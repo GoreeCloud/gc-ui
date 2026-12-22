@@ -42,6 +42,9 @@ Basic.Dialog {
         spacing: 8
         delegate: GCUIRoundedButton {
             gcTheme: control.gcTheme
+            // Only confirming roles are primary; Cancel and other alternatives step back.
+            gcSecondary: ![Basic.DialogButtonBox.AcceptRole, Basic.DialogButtonBox.YesRole]
+                .includes(Basic.DialogButtonBox.buttonRole)
         }
         background: Item {}
     }
