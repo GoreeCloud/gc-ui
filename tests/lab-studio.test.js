@@ -272,3 +272,12 @@ test("transparent buttons carry no edge highlight or floating hover shadow",()=>
   assert.match(css,/\.gc-button--quiet,\.gc-button--outline \{ box-shadow:none; \}/);
   assert.match(css,/:enabled:not\(\[aria-pressed="true"\]\):hover,[\s\S]{0,120}\{\s*background:color-mix\(in srgb,currentColor 8%,transparent\); box-shadow:none; filter:none;/);
 });
+
+test("Studio rail boundary maps to its local dark material rather than page outline",()=>{
+ const dark=tokens.semantic.dark;
+ assert.ok(studio.includes("--gc-studio-ink-outline: "+dark.outline));
+ assert.ok(studio.includes("--gc-studio-ink-outline-soft: "+dark["outline-soft"]));
+ assert.ok(studio.includes("border-inline-end:1px solid var(--gc-studio-ink-outline-soft)"));
+ assert.ok(studio.includes(':root[data-gc-contrast="more"] .gc-lab-rail.gc-navigation-rail { border-inline-end-color:var(--gc-studio-ink-outline); }'));
+ assert.ok(contrastRatio(dark.outline,dark.surface)>=3);
+});
