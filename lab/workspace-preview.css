@@ -33,6 +33,9 @@ body{margin:0;padding:clamp(12px,3vw,36px)}
 .atlas-tools input::placeholder{color:var(--gc-text-soft);opacity:1}
 @media(max-width:760px){
  .atlas-header{gap:var(--gc-space-2)}
+ /* Supporting text wraps before the action does. Enlarged text still stacks. */
+ .atlas-brand{flex:1 1 9rem}
+ .atlas-header>#appearance{flex:none;max-inline-size:100%}
  .atlas-heading{padding-block:var(--gc-space-3)}
  .atlas-brand>gc-icon{inline-size:24px;block-size:24px}
  .atlas-library,.atlas-inspector{padding-block:var(--gc-space-3)}

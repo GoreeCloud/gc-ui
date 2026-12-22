@@ -9,7 +9,7 @@ export async function verifyWorkspacePreview({browser,base,directory,join}){
   await new Promise(r=>setTimeout(r,300));
   const state=JSON.parse(await browser.evaluate(`JSON.stringify({width:document.documentElement.scrollWidth,nav:document.querySelectorAll("nav").length,active:document.querySelector('[aria-current="page"]').textContent,rows:document.querySelectorAll(".atlas-row").length,targets:[...document.querySelectorAll("button,a")].filter(b=>b.getBoundingClientRect().width>0).map(b=>{const r=b.getBoundingClientRect();return [r.width,r.height,r.left,r.right]})})`));
   assert.ok(state.width<=w+1&&state.nav===1&&state.active==="Files"&&state.rows===3&&state.targets.every(([x,y,l,r])=>x>=44&&y>=44&&l>=-1&&r<=w+1),JSON.stringify({w,rtl,state}));
-  if(w===390&&!rtl)assert.equal(await browser.evaluate(`(()=>{const a=document.querySelector(".atlas-brand").getBoundingClientRect(),b=document.querySelector("#appearance").getBoundingClientRect();return b.top<a.bottom&&b.left>=a.right-1})()`),true,"the phone header wraps its action onto a second row");
+  if(w===390&&!rtl)assert.equal(await browser.evaluate(`(()=>{const a=document.querySelector(".atlas-brand").getBoundingClientRect(),b=document.querySelector("#appearance").getBoundingClientRect();const h=document.querySelector("h1"),oneLine=h.getBoundingClientRect().height<parseFloat(getComputedStyle(h).fontSize)*1.8;return b.top<a.bottom&&b.left>=a.right-1&&oneLine})()`),true,"the phone header wraps its action onto a second row");
   await browser.screenshot(join(directory,"gc-ui-workspace-"+(rtl?"rtl":w)+".png"));
   await browser.evaluate('document.querySelector("[data-density=comfortable]").focus()');
   await browser.pressFamilyKey(rtl?"ArrowLeft":"ArrowRight");
