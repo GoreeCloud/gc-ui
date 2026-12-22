@@ -4,7 +4,7 @@ Status: development guidance under GoreeCloud UI; no independent design system, 
 
 ## Compose around the task, not the container
 
-Use the existing Cloud Canvas / Cloud Surface / Cloud Lens hierarchy, canonical typography, semantic tokens, native-first controls and applicable platform standards. Use the product's distinct approved color identity, explicit user appearance choices, neutral readable content, and purposeful depth. Content-first is the governing philosophy; list, table, workspace, timeline and other layouts are task-specific expressions, not competing themes. Rounded windows, controls and legitimate floating navigation remain required where applicable; they do not justify rounded containers around every content item.
+Use the existing Cloud Canvas / Cloud Surface / Cloud Lens hierarchy, canonical typography, semantic tokens, native-first controls and applicable platform standards. Use the product's own colors, explicit user appearance choices, neutral readable content, and purposeful depth. Content-first is the governing philosophy; list, table, workspace, timeline and other layouts are task-specific expressions, not competing themes. Rounded windows, controls and legitimate floating navigation remain required where applicable; they do not justify rounded containers around every content item.
 
 See the [machine-readable layout catalogue](../registry/content-first-layouts.v1.json). Select a primary layout per workflow, not a single imposed layout per application. Combine layouts where they serve distinct tasks, preserve navigation and selection, and maintain keyboard, touch and assistive-technology access. On compact screens recompose into an equivalent workflow rather than merely shrinking desktop content.
 

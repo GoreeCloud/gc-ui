@@ -153,6 +153,8 @@
     "legacyAccentFamiliesStatus": "compatibility-fixtures-only",
     "founderClarifiedOn": "2026-12-15",
     "independentApplicationChoices": true,
+    "sharedOrSimilarProductColors": "allowed",
+    "sharedColorsDecidedOn": "2026-12-22",
     "userAccentOverrides": "honor-explicit-user-choice",
     "accessibility": [
       "semantic-color-roles",

@@ -18,7 +18,7 @@ I require GoreeCloud UI to always look **clean, elegant and eye-catching**. All 
 - **Elegant:** Refined typography, balanced proportions, coherent optical details, verified materials and smooth, purposeful interaction feedback; reject arbitrary styling and excessive effects.
 - **Eye-catching:** Recognizable product character, compelling task-appropriate hierarchy, meaningful color and memorable craftsmanship; reject generic templates, attention-seeking ornament and identity imitation.
 
-Maintain all three through the entire workflow, all supported platforms, themes, window sizes, input methods and interaction states. Preserve the current distinct product color directive, flat identity, selective Cloud Lens materials, content-first layouts, accessibility, functional honesty, performance and privacy. No new universal hue or competing design language is introduced.
+Maintain all three through the entire workflow, all supported platforms, themes, window sizes, input methods and interaction states. Preserve each product's own colors, flat identity, selective Cloud Lens materials, content-first layouts, accessibility, functional honesty, performance and privacy. No new universal hue or competing design language is introduced.
 
 Correct material visual deficiencies within authorized work and re-review actual rendered evidence before visual acceptance. Record source revision, conditions, defects and before/after evidence using existing visual quality and fidelity rules, subject to the latest controlling founder governance. Documentation establishes the mandatory requirement, not consumer adoption or release qualification. Canonical authority: OpenCloud `GoreeCloud/Directive.md` §11 and the Exceptional UI Craftsmanship standard.
 
