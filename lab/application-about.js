@@ -28,12 +28,14 @@ export function createApplicationAbout(document,{info,registry,productId}){
     if(cls)node.className=cls;
     return node;
   };
-  const root=el("section",undefined,"gc-stack");
+  const root=el("section",undefined,"gc-about");
   root.setAttribute("aria-label","About "+info.name);
   root.append(el("h2","About "+info.name,"gc-section-title"));
   const details=el("dl");
   for(const [label,value] of [["Application version",info.externalVersion],["Internal version",info.internalVersion],["Build number",info.buildId],["Build date (UTC)",info.builtAt],["Source revision",info.revision],["Release channel",info.channel],["License",info.license]]){
-    details.append(el("dt",label,"gc-label"),el("dd",value));
+    const row=el("div",undefined,"gc-about__row");
+    row.append(el("dt",label,"gc-label"),el("dd",value));
+    details.append(row);
   }
   root.append(details);
   root.append(el("h3","Official links","gc-heading"));

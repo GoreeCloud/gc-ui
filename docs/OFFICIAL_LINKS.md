@@ -10,6 +10,10 @@ The v1 registry is an experimental source-only artifact, not a published SDK or 
 
 Use reviewed, pinned source and the pure projectOfficialLinks function to derive nine rows for Launcher. Preserve pending entries with honest text, not fake clickable controls. Treat the registry as trusted, reviewed build-time input, not downloaded configuration or arbitrary user input. The validator checks shape and canonical URL forms; it does not authenticate ownership or establish reachability. Never activate a pending entry, and independently qualify documented destinations before enabling them. Prefer native platform links and explicit user activation, visible external-link semantics, keyboard/touch and assistive technology support. No automatic requests, embedded social content, tracking parameters, credential-bearing links or background sync. Keep the settings readable offline. Do not disclose private repository identity.
 
+## About reference
+
+`lab/application-about.js` renders build details and these links with host-supplied metadata; pair it with `lab/application-about.css`. `lab/about/` shows it with synthetic metadata. Chromium checks cover fit at 320, 390 and 1440 px, 44 px link targets and that only confirmed links are clickable.
+
 ## Release boundaries
 
 This branch adds source registry, pure projection, and tests only. No package exports, installed artifacts, native SDKs, settings UI, production deployment, release plan or Stable acceptance scope are changed. Before any consumer migration, confirm all active destinations, review security and accessibility, qualify the real platform settings and add per-consumer acceptance evidence. New official accounts require a reviewed registry revision and matching tests. Unknown products remain explicitly pending until their public repository mapping is verified.

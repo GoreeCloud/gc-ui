@@ -8,4 +8,6 @@ For the opt-in touch adapter use a dedicated internal scroll region, a discovera
 
 The gesture begins at the top, cancels on nested scrollers, interactive targets, multitouch, horizontal/upward motion or touch cancellation, and triggers only on qualifying release. Use data-gc-no-pull for custom interactive islands. The threshold is provisional pending real-device testing. All activation paths share one controller; text feedback is independent of color and motion. Dispose on view teardown. English defaults can be overridden with a validated labels map; consumers own translations and locale review.
 
-Acceptance outstanding: actual browser/device touch and nested scroll verification, focus and assistive technology review, token-based visual presentation, high contrast and reduced motion, translation review, package export qualification and native platform implementation. Do not represent mocks or successful source tests as device acceptance.
+Chromium acceptance covers synthetic touch at three widths: a short pull and a pull inside scrolled content do nothing, a full pull from the top refreshes once, the button works without touch, and an offline result keeps current content.
+
+Acceptance outstanding: physical-device and other-engine touch verification, focus and assistive technology review, token-based visual presentation, high contrast and reduced motion, translation review, package export qualification and native platform implementation. Do not represent mocks or successful source tests as device acceptance.

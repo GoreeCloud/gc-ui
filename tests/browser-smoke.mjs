@@ -20,6 +20,7 @@ import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
 import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
+import { verifyRefreshAndAbout } from "./browser-refresh-about-acceptance.mjs";
 
 const root = resolve(fileURLToPath(new URL("../", import.meta.url)));
 const candidates = process.env.GC_CHROME_BIN ? [process.env.GC_CHROME_BIN] :
@@ -37,7 +38,7 @@ const server = createServer(async (req, res) => {
     if (req.method !== "GET") { res.writeHead(405); res.end(); return; }
     const url = new URL(req.url, "http://localhost");
     const relative = url.pathname === "/lab/" ? "lab/index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (!/^(src|lab|tests|assets)\//.test(relative)) { res.writeHead(404); res.end(); return; }
+    if (!/^(?:(?:src|lab|tests|assets)\/|registry\/official-links\.(?:mjs|v1\.json)$)/.test(relative)) { res.writeHead(404); res.end(); return; }
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep)) { res.writeHead(403); res.end(); return; }
     const bytes = await readFile(file);
@@ -2797,6 +2798,7 @@ try {
   await verifyKeylineAtlas({browser,base,join});
   await verifyIdentityStudio({browser,base,directory,join});
   await verifyIdentityAtlas({browser,base,directory,join});
+  await verifyRefreshAndAbout({browser,base,directory,join});
 
 } finally {
   if (browser) await browser.close();
