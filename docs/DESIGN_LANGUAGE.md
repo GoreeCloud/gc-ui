@@ -133,3 +133,24 @@ Optional frosted Cloud Lens components use the shared semantic material roles, b
 Preserve approved neutral defaults, optional user accents, original icons, tokens, native conventions, readable density, safe areas, privacy, security, accessibility and selective Cloud Lens depth. No new brand palette or competing design system. This direction supersedes older card-first guidance without silently breaking compatibility primitives. Retrofit existing consumers incrementally. Generic card-first UI fails visual acceptance; no affected screen or product may claim visual acceptance or Stable based on nonconforming or unreviewed UI. Whole-workflow rendered, source-linked human review is required; automated checks screen for evidence, not aesthetic quality. Existing accessibility-only advisory treatment and independent mandatory release gates remain unchanged.
 
 Canonical authority: OpenCloud `GoreeCloud/GoreeCloud-Instructions.md` §11 and the existing Exceptional UI Craftsmanship and Purpose-Driven Application Interface Design standards.
+
+### Custom accent contrast on semantic surfaces
+
+The web resolver accepts any opaque six-digit sRGB seed. It preserves an
+already-readable seed; otherwise it blends toward an achromatic endpoint
+until the action foreground meets 4.5:1 on Canvas, Surface and tonal Surface.
+Filled action and container foregrounds are chosen for contrast. The algorithm
+uses the same 1% blend steps and 80% surface container mix as the new native
+custom-accent APIs. A 4,096-point RGB lattice plus boundary samples verifies
+against actual token values in both appearances, not an allowed-hue list.
+These checks apply to the reference surfaces; application-provided background
+colors, gradients, imagery, translucency and actual control states require
+their own rendered contrast review.
+
+Hosted Chromium run 49597011287 revealed a transient 4.01:1 button
+contrast during a theme switch despite readable resolved tokens. A background
+transition was still in flight while text updated immediately. Semantic
+button foreground/background pairs must update together; retain transform
+motion for press feedback, rather than independently animating the fill.
+The follow-up browser check requires both actual computed colors to match
+the resolved roles immediately. Re-run hosted qualification before acceptance.

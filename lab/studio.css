@@ -697,7 +697,6 @@
 .gc-app #forms .gc-lab-reference-region > .gc-field { max-inline-size:44rem; }
 .gc-app #forms .gc-lab-reference-region > .gc-button { align-self:flex-start; }
 .gc-app .gc-lab-color-context { border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0; background:transparent; padding-inline:0; }
-.gc-app #foundations .gc-lab-colors { max-inline-size:44rem; }
 .gc-app #foundations .gc-lab-shapes { max-inline-size:32rem; }
 .gc-app #foundations .gc-lab-type-sample { margin:0; }
 .gc-app #premium .gc-studio-showcase { border:0; border-radius:0; box-shadow:none; background:transparent; padding-inline:0; }
