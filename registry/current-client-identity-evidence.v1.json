@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "observedDate": "2026-12-15",
+  "brandRevision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+  "disposition": "source-inspection-not-acceptance",
+  "records": [
+    {
+      "id": "launcher",
+      "client": {
+        "repository": "launcher",
+        "revision": "99b0f7a0730a2fdd7396cf5d094a42c126d54ba1",
+        "path": "app/src/main/res/drawable/launcher_foreground.xml",
+        "blobSha": "b1d2d025ff458539349980395277e53815411b31",
+        "sha256": "a80e3a161da9e4b7af9f63b5aa98cabe28ac3ffa93c79850b8c52129d7656f02"
+      },
+      "status": "approved-preserve",
+      "finding": "Native foreground source located. Exact adaptive and themed geometry comparison remains pending.",
+      "sourceComparison": "not-performed",
+      "brand": {
+        "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+        "path": "products/launcher/app-icon.svg",
+        "sha256": "a0d488ab5b2ac80ff1d5457ce1f9ed760764f9fd7916a84e0a70c9b2555ba758",
+        "approvalRecordBlob": "01bacb8e4c6b217c377491d4cbf254742a2cb524"
+      }
+    },
+    {
+      "id": "contacts",
+      "client": {
+        "repository": "contacts",
+        "revision": "c896866d4f19e56e2c86b0b47f9a4b628a8ea4e7",
+        "path": "web/public/assets/contacts-icon.svg",
+        "blobSha": "2281264bda184023bb4586bc6ea590a4833aa9b4",
+        "sha256": "b41cbaae13ec5139576961ca34bcd15b9793663ef82a573c6890febb30a22bd3"
+      },
+      "status": "visual-review-pending",
+      "finding": "Existing contact-book/person identity; compare web source with central bytes. Native derivative review remains pending.",
+      "sourceComparison": "exact-match",
+      "brand": {
+        "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+        "path": "products/contacts/app-icon.svg",
+        "sha256": "b41cbaae13ec5139576961ca34bcd15b9793663ef82a573c6890febb30a22bd3",
+        "approvalRecordBlob": "a749d8f06a3a17d3cde322e9e0ff2d9da9a4770d"
+      }
+    },
+    {
+      "id": "dialer",
+      "client": {
+        "repository": "dialer",
+        "revision": "f355fc86d9a03516c5b4fb96c29855937757dbae",
+        "path": "dialer/brand-pin.json",
+        "blobSha": "b4528b6c7f1fb9d62f8ec65e2589bf8ed3f7f4c2",
+        "sha256": "5145f4b9a43d574f585e2ab8b4b29dbfec564b04d66396f777eb891beb0f0ab4"
+      },
+      "status": "approved-preserve",
+      "finding": "Existing approved handset; client brand-pin record present. Native resources and attribution still require exact verification.",
+      "sourceComparison": "not-performed",
+      "brand": {
+        "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+        "path": "products/dialer/app-icon.svg",
+        "sha256": "02d27c623b21075fac48fe1221d63f9e151809b1c3c48e1a314520488cd24f43",
+        "approvalRecordBlob": "de541778a6f983b3520e06eb779614c1f18bc0cd"
+      }
+    },
+    {
+      "id": "github-access",
+      "client": {
+        "repository": "github-access",
+        "revision": "6149e8efd8b764cf5f3ac93650f15b1a81c393fa",
+        "path": "web/public/favicon.svg",
+        "blobSha": "85761dfc25ea4b3ced8562f90ca3419a99ed3f69",
+        "sha256": "697d5a70e13f75f076bbb6697b0d1ec453ced1a4f65377a69d9714d69ac9eb4c"
+      },
+      "status": "visual-review-pending",
+      "finding": "Existing repository-branch motif; compare web favicon with central bytes. Native derivative review remains pending.",
+      "sourceComparison": "exact-match",
+      "brand": {
+        "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+        "path": "products/github-access/app-icon.svg",
+        "sha256": "697d5a70e13f75f076bbb6697b0d1ec453ced1a4f65377a69d9714d69ac9eb4c",
+        "approvalRecordBlob": "59cd522bde4c62097362628bd9796f1ec93f5c25"
+      }
+    },
+    {
+      "id": "system-manager",
+      "client": {
+        "repository": "linux-apps",
+        "revision": "8371c61a53612161eea9efa931c14bd25c4e923c",
+        "path": "apps/system-manager/packaging/README.md",
+        "blobSha": "b30a20fd5db49b83dc5ee5b291d534cd6dc01728",
+        "sha256": "bc0ad6831c2517058773d06e434648ba369c317363ee2c26edf6918bf8246a8d"
+      },
+      "status": "approved-preserve",
+      "finding": "Approved Pulse Frame; staging documentation requires qualified icon and byte-identical adoption. No installed bundle inspected.",
+      "sourceComparison": "not-performed",
+      "brand": {
+        "revision": "a6d66c1203e7a84977089c3dfac0ebe15895d99d",
+        "path": "products/system-manager/app-icon.svg",
+        "sha256": "3069fb4c7d7d70cf5e0c051a6ad295cf9de180af98290b8c72179e4a5f2e358c",
+        "approvalRecordBlob": "30c8b91abd93e820043c9916fe6b97201fa5e900"
+      }
+    },
+    {
+      "id": "gif",
+      "client": {
+        "repository": "GIF",
+        "revision": "31a561c19e86d43dd39054eab6e3a7b355124a8c",
+        "path": "app/src/main/AndroidManifest.xml",
+        "blobSha": "be12674b4543d43b8aa82a8be24b1bccf552811e",
+        "sha256": "b4907cf81f02301d4dbd1654ef8f1f441cd8e5bf48e294230751fdf3a82be1e0"
+      },
+      "status": "client-gap",
+      "finding": "Android manifest references platform generic gallery drawable. Dedicated product icon and adaptive/monochrome qualification needed.",
+      "sourceComparison": "packaging-gap"
+    },
+    {
+      "id": "memos",
+      "client": {
+        "repository": "memos",
+        "revision": "936995994229ee9172380919e470fdc924671dc8",
+        "path": "index.html",
+        "blobSha": "e6e924395faef4d5722c5e9ad809f040c3fa2722",
+        "sha256": "e22ae5b47a2ce50043d2c18749c83cbbe38e71485fc518386737bab5b241dc10"
+      },
+      "status": "client-gap",
+      "finding": "HTML entry has no favicon link. Develop recognizable memo identity and qualify web integration.",
+      "sourceComparison": "packaging-gap"
+    }
+  ]
+}
