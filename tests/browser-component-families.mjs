@@ -10,6 +10,10 @@ export async function verifyComponentFamilies({browser,base,directory,join}){
    assert.ok(state.targets.every(([w,h])=>w>=44&&h>=44),JSON.stringify({family,width,state}));
    await new Promise(r=>setTimeout(r,250));
    await browser.screenshot(join(directory,"gc-ui-families-"+family+"-"+width+".png"));
+   const finish=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const s=(q,p)=>[...document.querySelectorAll(q)].map(n=>getComputedStyle(n)[p]);return {toolbar:s(".gc-family-toolbar--inline","borderBottomStyle"),weights:s(".gc-composer-family textarea,.gc-composer-family input","fontWeight"),lastRows:s(".local-results li:last-child,.local-view li:last-child,.gc-toolbar-selection__row:last-child","borderBottomStyle")}})())`));
+   if(!forcedColors)assert.ok(finish.toolbar.every(x=>x==="none"),"a one-sided border curves under the document toolbar");
+   assert.ok(finish.weights.every(x=>x==="400"),"typed text must not inherit label weight");
+   assert.ok(finish.lastRows.every(x=>x==="none"),"a list ends in a doubled divider");
    if(family==="buttons"){
     assert.equal(await browser.evaluate(`(()=>{const buttons=[...document.querySelectorAll("#work button")];buttons.find(b=>b.textContent==="Create").click();const draft=document.querySelector('[aria-label="Local draft"]');draft.value="Sample draft";buttons.find(b=>b.textContent==="Preview").click();return document.querySelector(".local-preview").textContent==="Sample draft"})()`),true);
     assert.equal(await browser.evaluate(`(()=>{const b=document.querySelector('[aria-label="Grid view"]');b.click();return b.getAttribute("aria-pressed")==="true"&&document.querySelector('[aria-label="List view"]').getAttribute("aria-pressed")==="false"})()`),true);

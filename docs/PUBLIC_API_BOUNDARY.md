@@ -22,22 +22,6 @@ No signature brand hue exists. The default web foundation is neutral light; each
 
 The ten explicit Keyline sprite, registry and license subpaths are preview additions pending independent exact-source qualification; they do not change the frozen Stable API.
 
-### Component family preview imports — December 11, 2026
-
-The following additive package paths are explicitly deferred preview, not part of the frozen foundation or approved Stable 1.1 scope:
-
-- `@goreecloud/ui/navigation-variants.css`
-- `@goreecloud/ui/component-families.css`
-- `@goreecloud/ui/attachment-selection` (typed local File selection helper).
-
-Import the styles after tokens and base components. The attachment helper is in-memory selection only; it does not read file contents, upload, persist, or validate file safety. Consumers own service authorization and validation. Existing entry points and version remain unchanged. No npm publication is authorized by this addition.
-
-The development package identity is now `1.2.0-dev.1`. Preview imports remain deferred; the existing Stable 1.1.0 GitHub artifact is unchanged. The development publication gate is unconditional until a separately reviewed exact Stable version contract is implemented.
-
-### Adaptive pane preview
-
-`@goreecloud/ui/adaptive-pane` exposes `initAdaptivePane(options)` and its declaration interfaces. It owns only visibility and focus for connected same-document primary/detail panes. Consumers supply the detail heading, Back button, current return target, reachable primary fallback, and optional media query and pre-hide callback. Call setAvailable when selection changes, showDetail or showPrimary when navigating, and destroy before removing or remounting the workspace. Callbacks must be nonthrowing in normal operation. Use the preview for local web integration only; selection, routing, data, authorization and persistence remain consumer responsibilities. This is not part of the frozen foundation or root entry.
-
 **December 11 interaction feedback increment (draft):** seven additional typed helpers are available only through the existing advanced-preview `/feedback` direct entry. See [interaction repertoire](INTERACTION_FEEDBACK_REPERTOIRE.md). The root and `/foundation` exports are unchanged. No Stable API or release identity change is asserted.
 
 **December 15 task feedback parity (preview):** the existing createTaskProgress helper accepts cancelled, motion and statusLabel; unknown-duration inactive tasks now show status only. Reduced-motion CSS suppresses active indeterminate tracks. No new public specifier or Stable designation.

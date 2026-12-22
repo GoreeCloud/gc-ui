@@ -14,6 +14,8 @@ header h1 { margin-block:var(--gc-space-1) var(--gc-space-2); } header p { margi
 .example .gc-cluster { align-items:center; }
 .local-results { list-style:none; padding:0; margin:var(--gc-space-2) 0 0; }
 .local-results li { padding:var(--gc-space-2) 0; border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
+.local-results li:last-child,.local-view:not([data-view="grid"]) li:last-child { border-block-end:0; }
+.example .gc-search-family + p { margin-block-start:var(--gc-space-2); }
 #status { overflow-wrap:anywhere; }
 @media(max-width:700px) { .example { grid-template-columns:minmax(0,1fr); gap:var(--gc-space-2); } }
 

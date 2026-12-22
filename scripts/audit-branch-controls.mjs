@@ -7,7 +7,6 @@ export const REQUIRED_UI_CHECKS=Object.freeze([
   "source-and-contract (22)",
   "source-and-contract (24)",
   "browser-smoke",
-  "cross-engine-lab",
   "cross-node-package-reproducibility"
 ]);
 const present=(v)=>v!==null && v!==undefined;

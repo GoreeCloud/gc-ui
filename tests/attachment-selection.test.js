@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createAttachmentSelection} from "../src/attachment-selection.js";
+import {createAttachmentSelection} from "../lab/attachment-selection.js";
 const file=(name,size,lastModified=1)=>({name,size,type:"text/plain",lastModified});
 test("attachment limits, duplicate detection and local removal",()=>{
  const s=createAttachmentSelection({maxFiles:2,maxBytes:10});

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {join} from "node:path";
 
-/** Real pointer/keyboard qualification of the local Atlas reference, not a consumer certification. */
+/** Real pointer/keyboard qualification of the local document library, not a consumer certification. */
 export async function verifyCrossEngineWorkspace({page,base,scenario,engine,shots}){
  const response=await page.goto(base+"/lab/workspace-preview.html?view=files&theme="+scenario.appearance,{waitUntil:"domcontentloaded",timeout:15000});
  assert.equal(response?.status(),200);
@@ -64,5 +64,5 @@ export async function verifyCrossEngineWorkspace({page,base,scenario,engine,shot
  await checkBounds();
  await page.locator("#note").evaluate(e=>e.scrollIntoView({block:"center",behavior:"instant"}));
  await page.screenshot({path:join(shots,"gc-ui-"+engine+"-workspace-"+scenario.name+".png"),animations:"disabled"});
- console.log(engine+" "+scenario.name+" Atlas: search, focus, local note, appearance, keyboard archive, undo and route retention passed");
+ console.log(engine+" "+scenario.name+" document library: search, focus, local note, appearance, keyboard archive, undo and route retention passed");
 }

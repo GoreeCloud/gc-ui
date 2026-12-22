@@ -27,6 +27,10 @@ import { verifyApplicationReferenceBrowser } from "./browser-application-referen
 import { verifyFirstRunLab } from "./browser-first-run-acceptance.mjs";
 import { verifyIndependentServerLab } from "./browser-independent-server-acceptance.mjs";
 import { verifyCorrespondence, verifyCorrespondencePointer } from "./browser-correspondence.mjs";
+import { verifyNavigationFamily } from "./browser-navigation-family.mjs";
+import { verifyComponentFamilies } from "./browser-component-families.mjs";
+import { verifyWorkspacePreview } from "./browser-workspace-preview.mjs";
+import { verifyTableFocusReveal } from "./browser-table-focus.mjs";
 import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 import { verifyTaskWorkspace } from "./browser-task-workspace.mjs";
 import { verifyEditorialLibrary } from "./browser-editorial-library.mjs";
@@ -225,7 +229,14 @@ async function startBrowser() {
         properties:(node.properties || []).map(prop => ({name:prop.name,value:prop.value?.value}))
       }));
     };
-    return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree,
+    const pressFamilyKey=async key=>{
+      const keys={Tab:9,ArrowDown:40,ArrowRight:39,ArrowLeft:37,Escape:27,Enter:13};
+      if(!Object.hasOwn(keys,key))throw new Error("Unsupported family key");
+      const event={key,code:key,windowsVirtualKeyCode:keys[key],nativeVirtualKeyCode:keys[key]};
+      await command("Input.dispatchKeyEvent",{type:key==="Enter"?"keyDown":"rawKeyDown",...event,...(key==="Enter"?{text:"\r",unmodifiedText:"\r"}:{})});
+      await command("Input.dispatchKeyEvent",{type:"keyUp",...event});
+    };
+    return { evaluate, setViewport, navigate, waitFor, screenshot, accessibilityTree, pressFamilyKey, pressNavigationKey:pressFamilyKey,
       mouse:async(type,x,y,buttons=0)=>command("Input.dispatchMouseEvent",{type,x,y,button:type==="mouseMoved"&&!buttons?"none":"left",buttons,clickCount:type==="mouseMoved"?0:1,pointerType:"mouse"}),
       key:async(key,code,vk)=>{await command("Input.dispatchKeyEvent",{type:"rawKeyDown",key,code,windowsVirtualKeyCode:vk});await command("Input.dispatchKeyEvent",{type:"keyUp",key,code,windowsVirtualKeyCode:vk});},
       async pointer(type,x,y,modifiers=0){
@@ -2817,9 +2828,6 @@ try {
   assert.ok(titleFit.text==="GoreeCloud Workspace"&&titleFit.wrap==="normal"&&titleFit.scroll<=titleFit.client+1,
     "Compact window title still clipped: "+JSON.stringify(titleFit));
   await browser.screenshot(join(directory,"gc-ui-review-compact-window-title.png"));
-  await verifyNavigationFamily({browser,base,directory,join});
-  await verifyComponentFamilies({browser,base,directory,join});
-  await verifyWorkspacePreview({browser,base,directory,join});
   await verifySemanticFeedbackLab({browser,base,directory,join});
   await verifyKeylineAtlas({browser,base,join});
   await verifyIdentityStudio({browser,base,directory,join});
@@ -2829,6 +2837,12 @@ try {
   await verifyApplicationReferenceBrowser({browser,base,directory,join});
   await verifyFirstRunLab({browser,base,directory,join});
   await verifyIndependentServerLab({browser,base,directory,join});
+  // Over 100 review frames: kept apart from the bounded release evidence set.
+  const familyShots=join(root,"qa/family-screenshots");await mkdir(familyShots,{recursive:true});
+  await verifyTableFocusReveal({browser,base});
+  await verifyNavigationFamily({browser,base,directory:familyShots,join});
+  await verifyComponentFamilies({browser,base,directory:familyShots,join});
+  await verifyWorkspacePreview({browser,base,directory:familyShots,join});
   await verifyCorrespondence({browser,base});
   await verifyCorrespondencePointer({browser,base});
   await verifyWorkflowAtlas({browser,base});

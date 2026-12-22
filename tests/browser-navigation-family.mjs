@@ -18,6 +18,10 @@ export async function verifyNavigationFamily({browser,base,directory,join}) {
       assert.ok(state.targets.every(h=>h>=44),JSON.stringify({pattern,width,state}));
       if(pattern!=="rail")assert.ok(state.radius>0,pattern);
       await new Promise(r=>setTimeout(r,250));
+      if(pattern==="window"||pattern==="rail"&&width>600){
+        const gap=JSON.parse(await browser.evaluate(`JSON.stringify((()=>{const t=q=>document.querySelector(q).getBoundingClientRect(),win=document.querySelector(".gc-window"),box=win?t(".gc-window"):t(".gc-navigation-rail");return {header:box.top-t("main > header").bottom,title:win?t(".gc-window__titlebar").top-box.top:0,side:win?99:Math.abs(t("#destination").left-box.right)}})())`));
+        assert.ok(gap.header>=12&&gap.title<=2&&gap.side>=12,pattern+" spacing "+JSON.stringify(gap));
+      }
       await browser.screenshot(join(directory,"gc-ui-nav-"+pattern+"-"+width+".png"));
       await browser.evaluate(`[...document.querySelectorAll("nav a")].find(a=>a.getBoundingClientRect().width>0&&a.textContent==="Files").click()`);
       let changed=false;

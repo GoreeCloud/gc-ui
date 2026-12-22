@@ -396,3 +396,14 @@ test("modified, prevented and composing trigger keys preserve native handling",(
   assert.equal(f.isOpen(),false);
   api.dispose();
 });
+
+test("pointer menu opens at the pointer, stays in view and resets on normal opening",()=>{
+  const f=fixture(),api=initActionMenu(f.trigger,f.menu,{onSelect(){}});
+  api.open();const normal=[f.menu.style.left,f.menu.style.top];api.close();
+  api.openAt(18,25);assert.deepEqual([f.menu.style.left,f.menu.style.top],["18px","25px"]);
+  f.doc.emit("scroll",{target:f.menu});assert.equal(f.isOpen(),true);
+  api.openAt(900,900);assert.deepEqual([f.menu.style.left,f.menu.style.top],["162px","612px"]);
+  api.close();api.open();assert.deepEqual([f.menu.style.left,f.menu.style.top],normal,"a normal opening uses the trigger again");
+  for(const bad of [[NaN,0],[0,Infinity],["4",0]])assert.throws(()=>api.openAt(...bad),TypeError);
+  api.dispose();assert.throws(()=>api.openAt(1,1),/disposed/);
+});

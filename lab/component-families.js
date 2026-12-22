@@ -1,5 +1,5 @@
 import { defineCustomElements, initToggleGroup } from "../src/index.js";
-import { createAttachmentSelection } from "../src/attachment-selection.js";
+import { createAttachmentSelection } from "./attachment-selection.js";
 import { initActionMenu } from "../src/menu.js";
 defineCustomElements();
 const params=new URLSearchParams(location.search);
@@ -103,7 +103,7 @@ if(family==="composers"){
 }
 if(family==="search"){
  const entries=[["Project brief","Documents"],["Design notes","Documents"],["Family album","Media"],["Release checklist","Documents"],["Launch video","Media"]];
- for(const [kind,title,desc] of [["pill","Global-style search","Search the local sample catalogue."],["inline","Inline filter","Narrow the visible items in place."],["scoped","Scoped search","Combine a text query with a category."]]){
+ for(const [kind,title,desc] of [["pill","Global search","Search the local sample catalogue."],["inline","Inline filter","Narrow the visible items in place."],["scoped","Scoped search","Combine a text query with a category."]]){
   const block=el("div"),form=el("form","gc-search-family gc-search-family--"+kind);form.setAttribute("role","search");form.setAttribute("aria-label",title);
   const input=el("input");input.type="search";input.placeholder="Find items";input.setAttribute("aria-label",title);
   form.append(icon("search"),input);

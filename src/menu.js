@@ -52,7 +52,9 @@ export function initActionMenu(trigger, menu, { onSelect } = {}) {
     const viewportWidth = doc.documentElement.clientWidth || view.innerWidth;
     const viewportHeight = view.innerHeight;
     const rtl = view.getComputedStyle?.(trigger)?.direction === "rtl";
-    const anchor = rtl && Number.isFinite(rect.right) ? rect.right - width : rect.left;
+    // A pointer menu starts at the pointer and opens toward the reading direction.
+    const anchor = pointerAnchor ? pointerAnchor.x - (rtl ? width : 0)
+      : rtl && Number.isFinite(rect.right) ? rect.right - width : rect.left;
     const left = Math.max(inset, Math.min(anchor, viewportWidth - width - inset));
     const below = rect.bottom + inset;
     const above = rect.top - height - inset;

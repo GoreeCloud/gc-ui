@@ -159,7 +159,11 @@ Native popover supplies the top layer, click-outside dismissal, and Escape fallb
 
 Color, elevation, responsive width, reduced-contrast and forced-colors styling are handled by semantic `gc-menu` classes. Browser popover support and assistive-technology behavior must be verified on supported devices; non-supporting browsers should be offered a native alternative rather than a fabricated inert menu.
 
+Right-click menus: `openAt(x, y)` opens the menu at viewport coordinates, keeps it on screen and opens toward the reading direction. It requires finite numbers. A later normal opening uses the trigger again. Keep the trigger visible and keyboard accessible.
+
 ## Sortable native data tables
+
+In a table that scrolls sideways, focusing or using a sort button scrolls its column into view inside `gc-table-wrap`. The page itself does not scroll.
 
 Place real column-header buttons inside native th elements with scope=col and data-gc-sort=text, number or date. Wrap the table with gc-table-wrap, and supply a native caption. Initialize with initSortableTable(table, { locale, onSort }), exported from @goreecloud/ui/table or the root module.
 

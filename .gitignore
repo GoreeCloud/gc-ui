@@ -17,7 +17,6 @@ evidence/
 # Locally generated CI-only package source/hash receipt
 qa/package-evidence.json
 
-# Local portable workspace browser captures (not committed release evidence)
+# Local component and navigation review captures
+qa/family-screenshots/
 qa/workspace-portable/
-
-qa/packed-cross-engine.json

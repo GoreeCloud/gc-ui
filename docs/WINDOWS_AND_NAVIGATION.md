@@ -102,4 +102,4 @@ App-shell layout intentionally does not prescribe window width or height: a cons
 
 ## Multiple navigation bar types — December 10, 2026
 
-The mandatory [navigation bar family](NAVIGATION_VARIANTS.md) expands the existing floating-navigation standard with purpose-specific options. Existing rail and bottom-dock behavior remains intact.
+[Navigation bar patterns](NAVIGATION_VARIANTS.md) add purpose-specific options to the existing floating navigation. Existing rail and bottom-dock behavior remains intact.
