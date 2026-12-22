@@ -1003,6 +1003,10 @@
   ],
   "lifecycleReviewedDate": "2026-12-15",
   "scopeOverrides": {
+    "ai-chatroom": {
+      "status": "not-current-product",
+      "authority": "founder"
+    },
     "noteflow": {
       "status": "not-current-product",
       "authority": "founder"

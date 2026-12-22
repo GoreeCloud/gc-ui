@@ -542,11 +542,11 @@ export async function verifyUiWeb({browser,base,directory,join}){
    const r=document.querySelector(".identity-corrections");r.open=true;const proof=r.querySelector(".correction-proofs"),btn=t=>[...r.querySelectorAll(".collection-controls button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<100;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const decoded=()=>[...proof.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0);
-   const loaded=await wait(decoded),count=proof.querySelectorAll(".correction-row").length===3;
+   const loaded=await wait(decoded),count=proof.querySelectorAll(".correction-row").length===2;
    const micro=()=>proof.querySelectorAll('img[data-variant="micro"]').length;
-   const routed=micro()===6;
+   const routed=micro()===4;
    r.querySelector("input").click();const master=await wait(()=>micro()===0&&decoded());
-   r.querySelector("input").click();const restored=await wait(()=>micro()===6&&decoded());
+   r.querySelector("input").click();const restored=await wait(()=>micro()===4&&decoded());
    btn("Mono").click();const mono=await wait(()=>proof.dataset.appearance==="mono");
    btn("Reverse").click();const reverse=await wait(()=>proof.dataset.appearance==="reverse");
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let svg="",name="";
@@ -573,7 +573,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
    const choose=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(category,v);category.dispatchEvent(new Event("change",{bubbles:true}));};
    const decoded=()=>[...proof.querySelectorAll("img")].every(i=>i.complete&&i.naturalWidth>0);
    let subjects=0,allDecoded=true,allSizes=true;
-   for(const [group,count] of [["productivity",4],["communication",5],["media",3],["system",4],["services",2]]){
+   for(const [group,count] of [["productivity",4],["communication",4],["media",3],["system",4],["services",2]]){
     choose(group);const loaded=await wait(()=>proof.querySelectorAll(".semantic-row").length===count&&decoded());
     allDecoded&&=loaded;subjects+=proof.querySelectorAll(".semantic-row").length;
     allSizes&&=[...proof.querySelectorAll(".semantic-sizes")].every(e=>e.textContent==="16px24px32px48px");
@@ -589,20 +589,20 @@ export async function verifyUiWeb({browser,base,directory,join}){
    toggle.click();const masterOnly=await wait(()=>countMicro()===0&&decoded());
    toggle.click();const restored=await wait(()=>countMicro()===4&&decoded());
    const queue=r.querySelector(".semantic-inventory");queue.open=true;
-   const currentScope=queue.querySelectorAll(".semantic-queue>div").length===9;
+   const currentScope=queue.querySelectorAll(".semantic-queue>div").length===10;
    const qs=queue.querySelector("select");
    const filter=v=>{Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,"value").set.call(qs,v);qs.dispatchEvent(new Event("change",{bubbles:true}));};
-   filter("held");const heldScope=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===12);
+   filter("held");const heldScope=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===11);
    filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===21);const all=queue.querySelectorAll(".semantic-queue>div").length;
-   filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===8);
-   filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===1&&queue.querySelector(".semantic-queue").textContent.includes("browser"));
+   filter("source");const sourceQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===7);
+   filter("missing");const missingQueue=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===2&&["browser","goreeshield"].every(id=>queue.querySelector(".semantic-queue").textContent.includes(id)));
    filter("subject");const completeSubjects=await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===0);
    filter("inspected");const visualFindings=await wait(()=>queue.querySelectorAll(".semantic-finding").length===21);
-   filter("correction");const correctionQueue=await wait(()=>queue.querySelectorAll(".semantic-finding").length===4);
+   filter("correction");const correctionQueue=await wait(()=>queue.querySelectorAll(".semantic-finding").length===3);
    filter("all");await wait(()=>queue.querySelectorAll(".semantic-queue>div").length===all);
    queue.open=false;
    const mandatory=!document.querySelector('.review-dimensions details:first-child option[value="na"]');
-   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,currentScope,heldScope,sourceQueue,missingQueue,completeSubjects,visualFindings,correctionQueue,inventory:all===21,subjects:subjects===18,fit:document.documentElement.scrollWidth<=innerWidth};
+   return {allDecoded,allSizes,mono,reverse,hidden,mandatory,routed,masterOnly,restored,currentScope,heldScope,sourceQueue,missingQueue,completeSubjects,visualFindings,correctionQueue,inventory:all===21,subjects:subjects===17,fit:document.documentElement.scrollWidth<=innerWidth};
   })()`);
   for(const [key,value] of Object.entries(semantics))assert.equal(value,true,"semantic icons "+key);
   await browser.evaluate('document.querySelector(".semantic-references").scrollIntoView({block:"start"})');
@@ -625,18 +625,18 @@ export async function verifyUiWeb({browser,base,directory,join}){
    const btn=t=>[...r.querySelectorAll(".collection-detail button")].find(b=>b.textContent===t),vbtn=t=>[...v.querySelectorAll("button")].find(b=>b.textContent===t);
    const wait=async f=>{for(let i=0;i<120;i++){if(f())return true;await new Promise(r=>setTimeout(r,40));}return false;};
    const original=root.querySelector(".foundry-edit-surface").innerHTML,lettering=root.querySelector(".typography-name input").value;
-   const choices=[...r.querySelectorAll(".collection-row")];const count=choices.length===3;
-   choices[2].click();const selected=await wait(()=>r.querySelector(".collection-detail h3").textContent==="Relay Pair");
+   const choices=[...r.querySelectorAll(".collection-row")];const count=choices.length===2;
+   choices[1].click();const selected=await wait(()=>r.querySelector(".collection-detail h3").textContent==="Margin Fold");
    btn("Mono").click();const mono=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="mono");
    btn("Reverse").click();const reverse=await wait(()=>r.querySelector(".collection-proof").dataset.appearance==="reverse");
    const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;let data="",name="";
    URL.createObjectURL=function(b){if(b.type==="application/json")void b.text().then(t=>data=t);return oldURL.call(URL,b);};
    HTMLAnchorElement.prototype.click=function(){if(this.download)name=this.download;else return oldClick.call(this);};
    btn("Download candidate").click();const downloaded=await wait(()=>data.includes("goreecloud-identity-vault"));
-   const file=JSON.parse(data),draft=file.disposition==="draft-not-approved"&&file.micro.layers.length===2&&file.lettering.lettering.text==="AI Chatroom"&&name==="ai-chatroom-relay-pair.gcvault.json";
-   btn("Stage candidate").click();const staged=await wait(()=>!!vbtn("Open validated workspace")&&v.querySelector(".vault-pending").textContent.includes("Relay Pair"));
+   const file=JSON.parse(data),draft=file.disposition==="draft-not-approved"&&file.micro.layers.length===2&&file.lettering.lettering.text==="GoreeCloud Notes"&&name==="notes-margin-fold.gcvault.json";
+   btn("Stage candidate").click();const staged=await wait(()=>!!vbtn("Open validated workspace")&&v.querySelector(".vault-pending").textContent.includes("Margin Fold"));
    const safe=root.querySelector(".foundry-edit-surface").innerHTML===original;
-   vbtn("Open validated workspace").click();const opened=await wait(()=>root.querySelector(".typography-name input").value==="AI Chatroom");
+   vbtn("Open validated workspace").click();const opened=await wait(()=>root.querySelector(".typography-name input").value==="GoreeCloud Notes");
    vbtn("Recover previous workspace").click();const recovered=await wait(()=>root.querySelector(".typography-name input").value===lettering);
    URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;
    return {count,selected,mono,reverse,downloaded,draft,staged,safe,opened,recovered,untouched:root.querySelector(".foundry-edit-surface").innerHTML===original,fit:document.documentElement.scrollWidth<=innerWidth};
@@ -645,7 +645,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
   await browser.evaluate('document.querySelector(".identity-collection").scrollIntoView({block:"start"})');
   await browser.screenshot(join(directory,"gc-ui-web-collection-"+width+".png"));
   if(width===1440){
-   for(const [i,name] of ["index-leaf","margin-fold","relay-pair"].entries()){
+   for(const [i,name] of ["index-leaf","margin-fold"].entries()){
     for(const appearance of ["Color","Mono","Reverse"]){
      await browser.evaluate(`(async()=>{const r=document.querySelector(".identity-collection");r.querySelectorAll(".collection-row")[${i}].click();[...r.querySelectorAll(".collection-detail .collection-controls button")].find(b=>b.textContent==="${appearance}").click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));r.querySelector(".collection-detail").scrollIntoView({block:"center"});})()`);
      await browser.screenshot(join(directory,"gc-ui-collection-"+name+"-"+appearance.toLowerCase()+".png"));

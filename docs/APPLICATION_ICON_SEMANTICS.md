@@ -19,7 +19,6 @@ Effective December 13, 2026. Founder direction: application icons must look like
 | Notes | Note sheet/notepad, visible writing |
 | Tasks | Checklist, check marks/task rows |
 | Messenger | Speech/message bubble |
-| AI Chatroom | Conversation bubbles, multiple participants |
 | Calendar | Calendar page/date grid |
 | Contacts | Person/address book |
 | Dialer | Telephone/call |
