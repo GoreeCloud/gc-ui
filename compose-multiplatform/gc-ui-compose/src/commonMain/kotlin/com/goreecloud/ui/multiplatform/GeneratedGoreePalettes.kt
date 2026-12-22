@@ -2,6 +2,11 @@
 package com.goreecloud.ui.multiplatform
 
 internal object GeneratedGoreePalettes {
+    const val radiusSM: Int = 12
+    const val radiusMD: Int = 18
+    const val radiusLG: Int = 26
+    const val radiusXL: Int = 36
+
     val palettes: Map<String, Map<String, Long>> = mapOf(
         "iris/light" to mapOf(
             "canvas" to 0xFFF7F7F7L,

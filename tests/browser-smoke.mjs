@@ -265,6 +265,52 @@ const base = "http://127.0.0.1:" + server.address().port;
 let browser;
 try {
   browser = await startBrowser();
+  // Check discrete rounded controls, not flat content containers, in real CSS.
+  for (const [width,dark] of [[320,false],[390,true],[1440,false],[1440,true]]) {
+    await browser.setViewport(width,844,{dark});
+    await browser.navigate(base+"/tests/rounded-geometry.html");
+    const appearance=dark?"dark":"light";
+    const result=JSON.parse(await browser.evaluate(
+      '((appearance)=>{document.documentElement.dataset.gcTheme=appearance;'+
+      'return JSON.stringify({width:innerWidth,theme:getComputedStyle(document.documentElement).colorScheme,rows:window.gcRoundedGeometryReport()});})('+JSON.stringify(appearance)+')'));
+    assert.equal(result.width,width);
+    assert.equal(result.theme,appearance);
+    const rows=result.rows;
+    assert.equal(rows.length,18);
+    for(const dir of ["ltr","rtl"]) {
+      const expected=["selected-tab","unselected-tab","disabled-tab","standalone-search","combined-search","button","input","scoped-drawer","standalone-drawer"];
+      const group=rows.filter(row=>row.dir===dir);
+      assert.deepEqual(group.map(row=>row.name),expected);
+      for(const row of group) {
+        const radius=row.name.endsWith("drawer")?"36px":"12px";
+        assert.deepEqual(row.radii,Array(4).fill(radius),width+"px "+dir+" "+row.name);
+        if(row.name.endsWith("-tab")) assert.equal(row.indicatorWidth,"3px");
+        if(row.name.endsWith("drawer")) {
+          const b=row.bounds;
+          assert.equal(b.boxSizing,"border-box");
+          assert.ok(b.left>=-1 && b.top>=-1 && b.right<=b.viewportWidth+1 &&
+            b.bottom<=b.viewportHeight+1,width+"px "+dir+" "+row.name+" escaped viewport "+JSON.stringify(b));
+        }
+      }
+    }
+    console.log("Chromium rounded geometry @ "+width+"px: 18 checks passed");
+  }
+  // Glyphs share their control's center line and never stretch it.
+  await browser.setViewport(1440,900,{dark:false});
+  await browser.navigate(base+"/lab/");
+  const iconAlignment=JSON.parse(await browser.evaluate(
+    '(()=>{const center=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;};'+
+    'return JSON.stringify([...document.querySelectorAll(".gc-button > gc-icon,.gc-lab-search-field > gc-icon")]'+
+    '.filter(icon=>icon.getClientRects().length).map(icon=>{const control=icon.parentElement;'+
+    'return {label:control.textContent.trim().slice(0,30),height:control.getBoundingClientRect().height,'+
+    'large:control.classList.contains("gc-button--lg"),'+
+    'offset:Math.abs(center(icon.shadowRoot.querySelector("svg"))-center(control))};}));})()'));
+  assert.ok(iconAlignment.length>=6,"expected visible icon controls");
+  for(const row of iconAlignment){
+    assert.ok(row.offset<=1,row.label+" glyph is off center by "+row.offset+"px");
+    if(!row.large)assert.ok(row.height<=48,row.label+" is stretched to "+row.height+"px");
+  }
+  console.log("Chromium control glyphs: "+iconAlignment.length+" centered without stretching");
   // Capture exact content-first evidence before the wider design-lab matrix.
   const contentFirstShots=join(root,"qa/screenshots");
   await mkdir(contentFirstShots,{recursive:true});

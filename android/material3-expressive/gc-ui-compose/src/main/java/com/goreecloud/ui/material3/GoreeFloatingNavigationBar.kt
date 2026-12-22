@@ -40,7 +40,7 @@ fun GoreeFloatingNavigationBar(
     NavigationBar(
         modifier = modifier.navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(26.dp)),
+            .clip(RoundedCornerShape(GeneratedGoreePalettes.radiusLG.dp)),
         containerColor = GoreeCloudTheme.colors.lensSolid,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 3.dp,

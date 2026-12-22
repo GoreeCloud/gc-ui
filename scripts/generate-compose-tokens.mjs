@@ -24,7 +24,15 @@ function argb(s) {
   return [Math.round(a*255),...v].map(n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
 }
 function gen(t,pkg) {
-  const rows=["// Generated from tokens/gc.tokens.json. Do not edit.","package "+pkg,"","internal object GeneratedGoreePalettes {","    val palettes: Map<String, Map<String, Long>> = mapOf("];
+  const rows=["// Generated from tokens/gc.tokens.json. Do not edit.","package "+pkg,"","internal object GeneratedGoreePalettes {"];
+  for(const role of ["sm","md","lg","xl"]) {
+    const value=t.foundations?.radius?.[role];
+    const match=/^([1-9][0-9]*)px$/.exec(value??"");
+    if(!match||!Number.isSafeInteger(Number(match[1]))||Number(match[1])>2147483647)
+      throw Error("Invalid positive integral canonical radius "+role);
+    rows.push("    const val radius"+role.toUpperCase()+": Int = "+match[1]);
+  }
+  rows.push("","    val palettes: Map<String, Map<String, Long>> = mapOf(");
   for(const a of ["iris","lagoon","ember","moss","neutral"])for(const m of ["light","dark"]){
     if(!t.semantic?.[m]||!t.accents?.[a]?.[m])throw Error("Missing canonical accent/mode "+a+"/"+m);
     rows.push('        "'+a+'/'+m+'" to mapOf(');
