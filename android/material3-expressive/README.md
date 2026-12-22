@@ -30,6 +30,10 @@ selectedId must identify an existing destination. A tap on the already-selected
 destination does not emit another navigation event. The host still enforces
 route authorization and pending-action availability; this UI does not grant access.
 Changing the destination list requires selecting a valid ID before composition.
+The compact candidate uses a centered, content-sized surface (480dp maximum),
+60dp minimum destination width and 52dp minimum height, always-visible labels,
+scrollable overflow, tab selection semantics and navigation-bar insets. Larger
+text may increase the height. Runtime and TalkBack acceptance remain required.
 
 ## Contracts
 
