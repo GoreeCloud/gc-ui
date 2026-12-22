@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="lagoon">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Content refresh lab</title>
+<link rel="stylesheet" href="../../src/tokens.css"><link rel="stylesheet" href="../../src/components.css"><link rel="stylesheet" href="refresh.css"></head>
+<body class="gc-app"><main class="refresh-lab">
+<header><p class="gc-support">GoreeCloud UI · Experimental</p><h1 class="gc-title">Content refresh</h1><p>Local example only. Pull down from the top of the list or use Refresh.</p></header>
+<div class="refresh-actions"><button id="refresh" type="button" class="gc-button">Refresh</button><label>Example result <select id="outcome" class="gc-select"><option>updated</option><option>unchanged</option><option>offline</option><option>permission-denied</option><option>error</option></select></label></div>
+<div class="refresh-feedback"><p id="status" role="status" aria-live="polite" aria-atomic="true"></p><progress id="progress" class="gc-progress" aria-label="Refreshing content" hidden></progress></div>
+<section id="region" class="refresh-region" tabindex="0" aria-label="Example files"><ul id="files"></ul></section>
+<p class="gc-support">No network requests, accounts or real files.</p>
+</main><script type="module" src="refresh-lab.js"></script></body></html>
