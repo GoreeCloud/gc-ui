@@ -70,3 +70,14 @@ are bound to the same APK/source. Distinct synthetic dropdown labels avoid
 ambiguity with the command list. First hosted execution and screenshot review
 are required; gestures, assistive technology and physical devices remain
 separate. No release decision is inferred from this probe.
+
+## Arbitrary native color entry
+
+The synthetic lab exposes a freeform six-digit RGB editor, not a required
+palette. It validates the draft, applies only an explicit valid selection,
+shows the selected seed and actual Material primary role, and allows
+restoration of the compatibility fixture. The hosted probe enters a sample
+yellow seed and verifies observed primary-role contrast on reference reading
+surfaces in both appearances. The two PNGs and source/APK-bound receipt require
+independent screenshot review. This is one arbitrary sample, not an allowed
+hue or a comprehensive consumer contrast claim.

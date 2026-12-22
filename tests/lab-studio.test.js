@@ -219,7 +219,8 @@ test("compact preferences keep their native labels together without hiding setti
   for(const name of ["appearance","accent"])assert.ok(html.includes('<div class="gc-lab-preference"><label class="gc-lab-compact-label" for="'+name+'">'));
   assert.match(studio,/\.gc-app \.gc-lab-preference \{ flex:1 1 8rem; flex-direction:column;/);
   const links=html.match(/<nav class="gc-lab-overview-links"[\s\S]*?<\/nav>/)?.[0];
-  assert.equal((links.match(/<a href=/g)||[]).length,2);
+  assert.equal((links.match(/<a href=/g)||[]).length,3);
+  assert.match(links,/href="\.\/experiences\.html"/);
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
 });
@@ -234,4 +235,39 @@ test("Studio dock uses paired moderate text layout and preserves short/extreme s
   ])assert.equal(studioDockLayout(width,height,font),expected);
   assert.match(studio,/data-gc-studio-dock-layout="paired"/);
   assert.match(read("lab/app.js"),/initStudioDockLayout\(studioDock\)/);
+});
+
+test("Studio distinguishes development source from the published scoped web foundation",()=>{
+ const version="https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0";
+ assert.doesNotMatch(html,/UNPUBLISHED CANDIDATE|1\.1\.0 candidate/i);
+ assert.match(html,/STUDIO · DEVELOPMENT PREVIEW/);
+ assert.match(html,/Development source · Local preview/);
+ assert.match(html,/GoreeCloud UI Studio · Development preview/);
+ assert.ok(html.includes('href="'+version+'"'));
+ const readme=read("README.md"),roadmap=read("docs/RELEASE_ROADMAP.md");
+ for(const doc of [readme,roadmap]){
+   assert.ok(doc.includes(version));
+   assert.ok(doc.includes("62ba36999a7adde2636e69a6492d129012029a38"));
+   assert.match(doc,/forced-colors/);
+ }
+ assert.match(readme,/not current development source, the Studio/);
+ assert.match(roadmap,/current source are not newly Stable/);
+});
+
+test("Studio destinations use distinct purpose glyphs that match the Keyline source",()=>{
+  const sprite=read("assets/keyline-rounded-stroke.svg");
+  const glyphs=[...html.matchAll(/<svg class="gc-lab-glyph" data-keyline="([a-z-]+)" viewBox="0 0 24 24" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/g)];
+  assert.deepEqual(glyphs.map(match=>match[1]).sort(),["app-window","app-window","panels-top-left","shapes"]);
+  for(const [,name,body] of glyphs)
+    assert.ok(sprite.includes('<symbol id="keyline-'+name+'" viewBox="0 0 24 24">'+body+"</symbol>"),name+" drifted from its source glyph");
+  const overview=html.match(/class="gc-lab-overview-links"[\s\S]*?<\/(?:nav|div)>/)[0];
+  const marks=[...overview.matchAll(/<a [^>]*>(?:<gc-icon name="([^"]+)"|<svg class="gc-lab-glyph" data-keyline="([^"]+)")/g)].map(m=>m[1]||m[2]);
+  assert.equal(marks.length,3);
+  assert.equal(new Set(marks).size,3,"each overview destination needs its own glyph");
+});
+
+test("transparent buttons carry no edge highlight or floating hover shadow",()=>{
+  const css=read("src/components.css");
+  assert.match(css,/\.gc-button--quiet,\.gc-button--outline \{ box-shadow:none; \}/);
+  assert.match(css,/:enabled:not\(\[aria-pressed="true"\]\):hover,[\s\S]{0,120}\{\s*background:color-mix\(in srgb,currentColor 8%,transparent\); box-shadow:none; filter:none;/);
 });

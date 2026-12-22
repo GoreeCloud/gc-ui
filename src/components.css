@@ -30,14 +30,163 @@
 .gc-content-first .gc-content-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:0; align-items:start; }
 .gc-content-first .gc-content-pane { min-inline-size:0; padding:var(--gc-space-4); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-pane + .gc-content-pane { border-inline-start:1px solid var(--gc-outline-soft); }
+/* Opt-in split regions follow available container width, not the outer device. */
+.gc-content-first .gc-adaptive-workspace { container-type:inline-size; }
+.gc-content-first .gc-adaptive-workspace .gc-content-workspace {
+  grid-template-columns:minmax(0,var(--gc-workspace-leading,40%)) minmax(0,1fr);
+  align-items:stretch;
+  /* Prevent the global reduced-motion duration fallback from creating a
+     residual grid transition during direct width adjustment. */
+  transition:none!important;
+}
+.gc-content-first .gc-workspace-controls {
+  display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end;
+  gap:var(--gc-space-2); padding-block:var(--gc-space-2);
+  border-block-end:1px solid var(--gc-outline-soft);
+}
+.gc-content-first .gc-workspace-controls .gc-range { inline-size:clamp(7rem,22%,12rem); max-inline-size:100%; }
+.gc-content-first .gc-workspace-controls output { min-inline-size:3ch; font-variant-numeric:tabular-nums; }
+.gc-content-first .gc-workspace-controls .gc-button,
+.gc-content-first .gc-context-actions .gc-button { min-block-size:var(--gc-touch-min); white-space:normal; }
+.gc-content-first .gc-context-actions { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gc-space-1); }
+.gc-content-first .gc-content-inspector { margin-block-start:var(--gc-space-5); border-block-start:1px solid var(--gc-outline-soft); }
+.gc-content-first .gc-content-inspector > summary {
+  min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-3); cursor:pointer;
+  font-weight:650; border-radius:var(--gc-radius-sm);
+}
+.gc-content-first .gc-content-inspector > dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:var(--gc-space-2) var(--gc-space-4); margin-block:0 var(--gc-space-4); }
+.gc-content-first .gc-content-inspector :is(dt,dd) { margin:0; overflow-wrap:anywhere; }
+.gc-content-first .gc-content-inspector dt { color:var(--gc-text-soft); }
+@container (max-width:48rem) {
+  .gc-content-first .gc-adaptive-workspace .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+  .gc-content-first .gc-adaptive-workspace .gc-content-pane + .gc-content-pane { border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); }
+}
+@container (max-width:30rem) {
+  .gc-content-first .gc-content-inspector > dl { grid-template-columns:minmax(0,1fr); }
+}
+@supports not (container-type:inline-size) {
+  @media (max-width:48rem) {
+    .gc-content-first .gc-adaptive-workspace .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
+  }
+}
 .gc-content-first .gc-content-list { list-style:none; margin:0; padding:0; }
 .gc-content-first .gc-content-list > li { min-inline-size:0; display:flex; align-items:center; flex-wrap:wrap; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding:var(--gc-space-3) var(--gc-space-4); border-block-end:1px solid var(--gc-outline-soft); overflow-wrap:anywhere; }
 .gc-content-first .gc-content-list > li > * { min-inline-size:0; }
 .gc-content-first .gc-content-list > li:last-child { border-block-end:0; }
+/* Opt-in content typography and density; all colors resolve through the host. */
+.gc-content-first .gc-content-heading {
+  font-size:var(--gc-type-section); line-height:1.25; font-weight:700;
+  letter-spacing:normal; overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-meta {
+  font-size:var(--gc-type-support); line-height:1.5; font-weight:400;
+  color:var(--gc-text-soft); overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-numeric { font-variant-numeric:tabular-nums; }
+.gc-content-first .gc-content-prose {
+  max-inline-size:var(--gc-content-readable); min-inline-size:0;
+  font-size:var(--gc-type-body); line-height:var(--gc-line-body); overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-prose :is(h2,h3,h4) { text-wrap:balance; }
+.gc-content-first .gc-content-prose p { text-wrap:pretty; }
+.gc-content-first .gc-content-row-label {
+  display:grid; flex:1; min-inline-size:0; gap:var(--gc-space-1);
+  font-size:var(--gc-type-body); line-height:1.35; overflow-wrap:anywhere;
+}
+.gc-content-first .gc-content-row-label strong { font-weight:650; }
+.gc-content-first .gc-content-action {
+  display:flex; inline-size:100%; min-inline-size:0; min-block-size:var(--gc-touch-min);
+  justify-content:flex-start; gap:var(--gc-space-3); text-align:start;
+  white-space:normal; padding:var(--gc-space-2) var(--gc-space-3);
+  border:0; border-inline-start:3px solid transparent; border-radius:0;
+  box-shadow:none; transition:none!important;
+}
+.gc-content-first .gc-content-action:enabled:not([aria-pressed="true"]):hover { background:var(--gc-surface-tonal); box-shadow:none; filter:none; }
+.gc-content-first .gc-content-action:enabled:active { transform:none; }
+.gc-content-first .gc-content-action[aria-pressed="true"] {
+  background:var(--gc-brand-container); color:var(--gc-on-brand-container);
+  border-inline-start-color:var(--gc-brand); box-shadow:none;
+}
+.gc-content-first .gc-content-action[aria-pressed="true"] .gc-content-meta { color:inherit; }
+.gc-content-first [data-gc-density="compact"] .gc-content-action {
+  min-block-size:var(--gc-touch-min); padding-block:var(--gc-space-1);
+}
+@media (forced-colors:active) {
+  .gc-content-first .gc-content-action[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; border-inline-start-color:Highlight; }
+}
 .gc-content-first .gc-content-table { border-radius:0; border:0; box-shadow:none; max-inline-size:100%; overflow-x:auto; }
 .gc-content-first .gc-content-media { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--gc-space-1); }
 .gc-content-first .gc-content-media > * { min-inline-size:0; }
 .gc-content-first .gc-content-media img { display:block; inline-size:100%; aspect-ratio:1; object-fit:cover; }
+/* Media is the surface; avoid boxed cards around each image. */
+.gc-content-first .gc-media-gallery {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  gap:var(--gc-space-5) var(--gc-space-3); list-style:none; margin:0; padding:0;
+}
+.gc-content-first .gc-media-item {
+  display:grid; gap:var(--gc-space-2); inline-size:100%; padding:0; border:0;
+  background:transparent; color:var(--gc-text); text-align:start;
+  border-radius:var(--gc-radius-sm); overflow-wrap:anywhere;
+}
+.gc-content-first .gc-media-item img {
+  aspect-ratio:4/3; object-fit:contain; padding:var(--gc-space-3);
+  border-radius:var(--gc-radius-sm); background:var(--gc-surface-tonal);
+}
+.gc-content-first .gc-media-item > span { font-size:var(--gc-type-body); font-weight:650; }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-content-first .gc-media-item img { transition:filter var(--gc-motion-fast) var(--gc-ease); }
+  .gc-content-first .gc-media-item:hover img { filter:brightness(.94); }
+}
+.gc-content-first .gc-media-viewer {
+  max-inline-size:min(1100px,calc(100vw - 24px)); max-block-size:calc(100dvh - 24px);
+  padding:var(--gc-space-4); overflow:auto;
+}
+.gc-content-first .gc-media-viewer[open] { display:grid; gap:var(--gc-space-3); }
+.gc-content-first .gc-media-viewer__bar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--gc-space-2);
+}
+.gc-content-first .gc-media-viewer__bar > * { min-inline-size:0; }
+.gc-content-first .gc-media-viewer__bar h2 { margin:0; overflow-wrap:anywhere; }
+.gc-content-first .gc-media-viewer__image {
+  display:block; inline-size:100%; block-size:clamp(10rem,58dvh,36rem);
+  object-fit:contain; background:var(--gc-surface-tonal); border-radius:var(--gc-radius-sm);
+  /* Let the browser own vertical scrolling and pinch zoom. Only deliberate
+     horizontal touch gestures on the image can navigate the collection. */
+  touch-action:pan-y pinch-zoom;
+}
+.gc-content-first .gc-media-viewer__bar .gc-button { min-block-size:var(--gc-touch-min); white-space:normal; }
+.gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte="light"] { background:#F7F7F7; }
+.gc-content-first :is(.gc-media-item img,.gc-media-viewer__image)[data-gc-matte="dark"] { background:#202020; }
+.gc-content-first .gc-media-item img:is([data-gc-matte="light"],[data-gc-matte="dark"]) { outline:1px solid color-mix(in srgb,currentColor 16%,transparent); outline-offset:-1px; }
+@media (max-width:600px) {
+  .gc-content-first .gc-media-gallery {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
+    gap:var(--gc-space-4) var(--gc-space-2);
+  }
+  .gc-content-first .gc-media-item img { padding:var(--gc-space-2); }
+  .gc-content-first .gc-media-viewer__image {
+    block-size:clamp(8rem,min(58dvh,calc(100vw - 56px)),36rem);
+  }
+}
+@media (max-height:480px) {
+  .gc-content-first .gc-media-viewer__image { block-size:clamp(6rem,42dvh,16rem); }
+}
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image,.gc-media-viewer) {
+    animation:none!important; transition:none!important;
+  }
+}
+@media (forced-colors:active) {
+  .gc-content-first .gc-media-item img { border:1px solid CanvasText; }
+  .gc-content-first :is(.gc-media-item img,.gc-media-viewer__image):is([data-gc-matte="light"],[data-gc-matte="dark"]) { forced-color-adjust:none; }
+}
+
+.gc-content-first .gc-media-item:focus-visible { outline-offset:3px; }
+.gc-content-first .gc-media-viewer__bar [aria-disabled="true"] { opacity:.6; cursor:default; }
+.gc-content-first .gc-media-viewer__bar p { margin:0; }
+@media (forced-colors:active) {
+  .gc-content-first .gc-media-viewer__bar [aria-disabled="true"] { color:GrayText; opacity:1; }
+}
 @media (max-width: 48rem) {
   .gc-content-first .gc-content-workspace { grid-template-columns:minmax(0,1fr); }
   .gc-content-first .gc-content-pane + .gc-content-pane { border-inline-start:0; border-block-start:1px solid var(--gc-outline-soft); }
@@ -53,7 +202,8 @@
 .gc-card--tonal { background:var(--gc-surface-tonal); box-shadow:none; }
 .gc-card--interactive { transition:transform var(--gc-motion-base) var(--gc-ease),box-shadow var(--gc-motion-base) var(--gc-ease); }
 .gc-card--interactive:hover { transform:translateY(-2px); box-shadow:var(--gc-shadow-2); }
-.gc-button { appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:var(--gc-space-2); min-block-size:var(--gc-control-min); padding:var(--gc-space-2) var(--gc-space-5); background:var(--gc-brand); color:var(--gc-on-brand); border:1px solid transparent; border-radius:var(--gc-radius-sm); font-weight:680; line-height:1.2; text-decoration:none; white-space:nowrap; transition:transform var(--gc-motion-fast) var(--gc-ease),background-color var(--gc-motion-fast) var(--gc-ease); }
+/* Semantic foreground/background pairs switch together; independent color transitions can temporarily break contrast. */
+.gc-button { appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:var(--gc-space-2); min-block-size:var(--gc-control-min); padding:var(--gc-space-2) var(--gc-space-5); background:var(--gc-brand); color:var(--gc-on-brand); border:1px solid transparent; border-radius:var(--gc-radius-sm); font-weight:680; line-height:1.2; text-decoration:none; white-space:nowrap; transition:transform var(--gc-motion-fast) var(--gc-ease); }
 .gc-button:enabled:hover, a.gc-button:hover { filter:brightness(.96); box-shadow:var(--gc-shadow-1); text-decoration:none; }
 .gc-button:enabled:active { transform:scale(.98); }
 .gc-button--secondary { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
@@ -292,6 +442,46 @@
 @media (forced-colors:active) { .gc-menu[popover], .gc-menu__item { border:1px solid CanvasText; } }
 
 
+/* Opt-in native overlay entrance motion. Native closing and focus restoration
+   remain synchronous; never transition display/overlay or delay dismissal. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-app :is(.gc-dialog,.gc-command).gc-overlay-motion[open] {
+    animation:gc-overlay-enter var(--gc-motion-base) var(--gc-ease-expressive);
+  }
+  .gc-app .gc-drawer.gc-overlay-motion[open] {
+    animation:gc-drawer-enter var(--gc-motion-base) var(--gc-ease-expressive);
+  }
+  .gc-app .gc-drawer.gc-overlay-motion[open]:dir(rtl) {
+    animation-name:gc-drawer-enter-rtl;
+  }
+  .gc-app .gc-menu.gc-overlay-motion:popover-open {
+    animation:gc-menu-enter var(--gc-motion-fast) var(--gc-ease);
+  }
+}
+@keyframes gc-overlay-enter {
+  from { transform:scale(.985); }
+  to { transform:none; }
+}
+@keyframes gc-drawer-enter {
+  from { transform:translateX(4px); }
+  to { transform:none; }
+}
+@keyframes gc-drawer-enter-rtl {
+  from { transform:translateX(-4px); }
+  to { transform:none; }
+}
+@keyframes gc-menu-enter {
+  from { opacity:.96; }
+  to { opacity:1; }
+}
+
+/* The global .01ms fallback must not leave residual overlay transitions. */
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .gc-app :is(.gc-dialog,.gc-command,.gc-drawer,.gc-menu).gc-overlay-motion {
+    animation:none!important; transition:none!important;
+  }
+}
+
 /* Native semantic data table sorting */
 .gc-sort-button {
   display:inline-flex;
@@ -433,8 +623,15 @@
 .gc-button {
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gc-on-brand) 17%,transparent);
 }
-.gc-button--secondary,.gc-button--quiet,.gc-button--outline {
+.gc-button--secondary {
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--gc-surface) 75%,transparent);
+}
+/* An edge highlight or drop shadow needs a filled surface. On transparent
+   buttons either one reads as a detached line, so hover uses a tonal fill. */
+.gc-button--quiet,.gc-button--outline { box-shadow:none; }
+:is(button.gc-button--quiet,button.gc-button--outline):enabled:not([aria-pressed="true"]):hover,
+:is(a.gc-button--quiet,a.gc-button--outline):not([aria-pressed="true"]):hover {
+  background:color-mix(in srgb,currentColor 8%,transparent); box-shadow:none; filter:none;
 }
 .gc-input,.gc-select,.gc-textarea {
   transition:border-color var(--gc-motion-fast) var(--gc-ease),

@@ -1,0 +1,35 @@
+# Identity product scope — December 15, 2026
+
+The founder clarified that many applications in the historical identity atlas no longer exist. The pinned brand-assets inventory is historical asset evidence, not a current application roster. Do not commission new product-specific artwork, integration or release work solely because a brand directory, past design reference, or old catalog link exists.
+
+Current scope screening used the authenticated GitHub repository listing, OpenCloud project names, GoreeCloud Suite README rev.2 and UCLI-tools README. Eight historical records have matching current non-archived repository names. Thirteen are held: one consolidated (CLI-ADM into UCLI ADM), two with current project directories but no matching standalone repository, and ten unresolved. Missing repositories do not prove retirement or authorize deletion; some applications may have moved into a monorepo. The public Suite catalog itself contains stale links. Repository existence is not deployment or release acceptance.
+
+The default identity review queue lists repository-backed records only. Existing Messenger, AI Chatroom and TV Launcher correction studies are held as historical drafts. Keep historical sources, approval records, and generic semantic design examples without treating them as active product commitments. Refresh against the authoritative product lifecycle roster before each new product-specific identity increment. Do not publish private product details to the public Suite catalog.
+
+A fresh current catalog must include newer products absent from the historical atlas, such as Memos, PDF, Tasks, Dispatch, Maps, Work and Vault. Verify product ownership, scope and maturity; do not automatically map a retired identity to a similarly named replacement.
+
+## Current ecosystem source reconciliation
+
+The December 15 public GitHub snapshot now records 65 repositories and one verified member of the Linux applications monorepo (System Manager). The source inventory deliberately includes platforms, infrastructure, tooling and support repositories separately from application candidates. It is not an approved public product catalog or deployment roster. No private repositories or internal OpenCloud project details are included.
+
+The 29 rows of the Suite catalog at the recorded README blob revision reconcile to 12 matching sources, one recreated source (App Store), and 16 unresolved sources. Recreated App Store is a development-only record, not an installable product. Its December 13 README supersedes the older catalog's December 12 deletion note for source existence. Memos has a local-only web development preview; Tasks, PDF and AI are development foundations rather than complete graphical applications. System Manager is verified inside linux-apps and is now included in the source-backed historical queue, with a documented native Qt Quick/Rust development preview.
+
+The machine-readable registry is registry/ecosystem-source-roster.v1.json. It includes the exact README blob SHA for the verified source findings and Suite catalog, plus preliminary category assignments. Other repository maturity is explicitly unverified. The source inventory is a snapshot, not live synchronization. Reconcile it again against canonical sources before scheduling new product-specific identity work. All records require product-scope review before commissioning identities. Do not automatically replace or delete historical assets, modify the public Suite catalog, or designate unresolved entries as retired.
+
+## Application lifecycle review — December 15, 2026
+
+All 26 application candidates were reviewed against their component or repository README. The registry retains the documentation blob SHA and a concise finding per application. Launcher also has a verified published non-prerelease GitHub release record (v0.20.3, December 3); installation, signing and deployment are not independently verified here. Six other candidates have documented development previews, eight have engineering foundations without a complete client, nine are planning-only, and two remain unverified. The more specific System Manager component README supersedes the earlier monorepo summary: native Qt Quick/Rust preview exists.
+
+Recommended next review: inspect existing identities for Launcher, Contacts, Dialer, GitHub Access and System Manager; inspect client/brand sources for GIFs and Memos. Defer 17 candidates until client scope is established, and hold Drive and Keyboard pending reconciliation. These recommendations are not product lifecycle authority, automatic artwork replacement or publication approval. The 26 recognizable subjects are proposals based on documented functions, not new canonical marks. Historical products remain held; no retirement is inferred.
+
+The source inventory now supports review-priority filtering alongside category and search. The documentation link opens the current README; its recorded blob digest identifies the inspected version, which may differ from HEAD later. No private product data or runtime credentials were added.
+
+## Current client identity evidence
+
+Seven shortlisted applications have revision-pinned client inspections in registry/current-client-identity-evidence.v1.json. Preserve the approved Launcher, Dialer and System Manager masters. Contacts and GitHub Access web sources match their canonical SVG bytes exactly; this does not constitute founder visual acceptance or native derivative qualification. GIF uses a generic Android gallery drawable and Memos lacks a favicon reference at the inspected revisions. Neither has a dedicated central brand product directory at the inspected brand revision. These are concrete client integration gaps, not assertions that every possible artwork source is absent. New studies should address the current client purpose without inheriting historical Notes/Gallery identities. Preserve all prior approval records. The roster exposes these findings and exact client-source links; no application repositories or canonical artwork were modified.
+
+## Product scope authority
+
+Explicit founder exclusions override source discovery. Excluded products must not appear in the current roster, identity work queues or draft studies. Do not retain superseded product evidence in these registries. Keep only the minimal exclusion required to prevent automatic reinstatement. Current candidate inventory: 65 repositories, one verified monorepo application (System Manager), 26 application candidates, seven identity review candidates and two verified client artwork gaps (Memos and GIFs).
+
+The two remaining draft studies are Memos Ruled Ledger (written page) and GIFs Motion Frames (layered image with motion cue), each with an independent 16/24px micro source. Actual color, monochrome, reversed and responsive Chromium proofs inspected. Memos is recognizable but needs further distinctiveness review; GIFs may still be confused with a general media gallery at small sizes. No canonical asset or client adoption approved.

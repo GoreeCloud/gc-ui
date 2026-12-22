@@ -60,7 +60,9 @@ test("color freedom is a founder requirement, while accessible semantic roles st
   assert.equal(registry.colorPolicy.defaultAppearance,"light");
   assert.ok(registry.colorPolicy.accessibility.includes("contrast"));
   assert.ok(load("docs/DESIGN_LANGUAGE.md").includes("no signature brand hue"));
-  assert.ok(load("lab/index.html").includes("Four optional example accent families"));
+  assert.ok(load("lab/index.html").includes("Color without restrictions"));
+  assert.ok(load("lab/index.html").includes("Legacy color example"));
+  assert.ok(!load("lab/index.html").includes("Four expressive families"));
   assert.ok(!load("lab/index.html").includes("Four approved accent families"));
 });
 

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Embedded navigation shell fixture</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+</head>
+<body class="gc-app">
+<div class="gc-navigation-shell" data-gc-adapt-to-container="true" style="inline-size:1200px;max-inline-size:100%">
+  <aside class="gc-navigation-rail" aria-label="Application navigation">
+    <button class="gc-navigation-rail__toggle" data-gc-rail-toggle aria-controls="fixture-links">Navigation</button>
+    <label class="gc-navigation-rail__secondary">Filter destinations <input class="gc-input" type="search"></label>
+    <nav class="gc-nav gc-navigation-rail__links" id="fixture-links" aria-label="Destinations">
+      <a href="#overview" aria-current="page"><span class="gc-navigation-rail__label">Overview</span></a>
+      <a href="#disabled" aria-disabled="true"><span class="gc-navigation-rail__label">Unavailable</span></a>
+      <a href="#settings"><span class="gc-navigation-rail__label">Settings</span></a>
+    </nav>
+  </aside>
+  <main class="gc-content-first gc-content-pane"><h1 class="gc-title">Workspace</h1><p>Local shell verification fixture.</p></main>
+</div>
+</body>
+</html>

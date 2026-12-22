@@ -316,6 +316,55 @@ def main():
             "stableReleaseReady": False
         }, indent=2) + "\n")
         print("PASS: native menu, modal sheet and command action smoke; independent visual review pending")
+        # Arbitrary user-entered RGB seed, not a selected family or finite hue inventory.
+        tap("Controls", width, height)
+        wait("Action controls")
+        tap("Choose custom color", width, height)
+        wait("Custom color")
+        action_node(wait("Apply custom color"), "Apply custom color", enabled=False)
+        focus_and_type("Six-digit RGB color", "D1A600")
+        dismiss_keyboard_if_visible()
+        tap("Apply custom color", width, height)
+        wait("Selected color: #D1A600")
+        def observe_action_color():
+            labels = [n.get("text", "") for n in snapshot() if n.get("package") == PACKAGE
+                      and re.fullmatch(r"Action color: #[0-9A-F]{6}", n.get("text", ""))]
+            assert len(labels) == 1
+            return labels[0].split(": ")[1]
+        def contrast(a, b):
+            def luminance(value):
+                channels = [int(value[i:i+2],16)/255 for i in (1,3,5)]
+                linear = [x/12.92 if x <= .04045 else ((x+.055)/1.055)**2.4 for x in channels]
+                return sum(x*y for x,y in zip(linear,(.2126,.7152,.0722)))
+            x,y = luminance(a),luminance(b)
+            return (max(x,y)+.05)/(min(x,y)+.05)
+        color_captures = []
+        action_colors = {}
+        for mode, surfaces in (("light", ("#F7F7F7","#FFFFFF","#EEEEEE")),
+                               ("dark", ("#121212","#1C1C1C","#292929"))):
+            label = mode.title()+" appearance active"
+            if not find(snapshot(), label):
+                tap("Dark appearance", width, height)
+            wait(label)
+            wait("Selected color: #D1A600")
+            actual = observe_action_color()
+            assert all(contrast(actual,surface) >= 4.5 for surface in surfaces)
+            action_colors[mode] = actual
+            color_captures.append(capture_accessibility(f"gc-ui-android-custom-color-{mode}.png"))
+        if not find(snapshot(), "Light appearance active"):
+            tap("Dark appearance", width, height)
+        wait("Light appearance active")
+        tap("Restore legacy example", width, height)
+        wait("Legacy example: Lagoon")
+        (out / "custom-color-smoke.json").write_text(json.dumps({
+            "sourceSha": source, "apkSha256": expected, "enteredSeed": "#D1A600",
+            "observedActionColors": action_colors, "referenceSurfaceContrastPassed": True,
+            "legacyStateRestored": True, "captures": color_captures,
+            "visualAcceptance": False, "physicalDeviceAcceptance": False,
+            "stableReleaseReady": False
+        }, indent=2) + "\n")
+        print("PASS: arbitrary custom color entry and reference role contrast; visual review pending")
+
 
 
 

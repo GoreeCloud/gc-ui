@@ -174,11 +174,15 @@ async function startBrowser() {
       });
     };
     const navigate = async url => {
-      await command("Page.navigate", { url });
+      // Mark the outgoing document. A same-URL reload otherwise looks complete
+      // before its replacement exists. Chromium omits loaderId for fragment
+      // changes, which legitimately keep the current document.
+      await evaluate("window.__gcOutgoingDocument=true");
+      const { loaderId } = await command("Page.navigate", { url });
       for (let n=0; n<100; n++) {
-        const result = await evaluate("JSON.stringify({url:location.href,ready:document.readyState})");
+        const result = await evaluate("JSON.stringify({url:location.href,ready:document.readyState,outgoing:window.__gcOutgoingDocument===true})");
         const state = JSON.parse(result);
-        if (state.url===url && state.ready==="complete") return;
+        if (state.url===url && state.ready==="complete" && !(loaderId && state.outgoing)) return;
         await delay(100);
       }
       throw new Error("Chromium never completed navigation to "+url);
@@ -219,6 +223,13 @@ async function startBrowser() {
         return command("Input.dispatchMouseEvent",{
           type:"mouseWheel",x,y,deltaX,deltaY:0,pointerType:"mouse"
         });
+      },
+      swipeTouch:async(x,y,dx,dy)=>{
+        await command("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y,id:1}]});
+        for(const fraction of [.25,.5,.75,1]){
+          await command("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+dx*fraction,y:y+dy*fraction,id:1}]});
+        }
+        await command("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
       },
       pressSpace:async()=>{
         const key={key:" ",code:"Space",windowsVirtualKeyCode:32,nativeVirtualKeyCode:32};
@@ -307,6 +318,151 @@ try {
     assert.deepEqual(empty,{emptyVisible:true,previewCleared:true,count:"0 sample files",restored:4,emptyHidden:true});
     console.log("Chromium content-first reference lab @ "+width+"px: filter, selection, theme, reflow and screenshots passed");
   }
+  // Recover adaptive workspace controls without altering the newer review workflow.
+  await browser.setViewport(1440,844,{reducedMotion:true});
+  await browser.navigate(base+"/lab/content-first.html");
+  const restoredWorkspace=JSON.parse(await browser.evaluate(`(async()=>{
+    const wrapper=document.querySelector("#adaptive-workspace"),workspace=document.querySelector("#file-workspace"),
+      width=document.querySelector("#workspace-width"),controls=document.querySelector("#workspace-controls"),
+      filter=document.querySelector("#filter"),inspector=document.querySelector("#file-inspector");
+    const row=workspace.querySelector(".cf-browse"), ratio=()=>row.getBoundingClientRect().width/workspace.getBoundingClientRect().width;
+    const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const initial=!controls.hidden&&Math.abs(ratio()-.4)<.01;
+    width.focus();width.value="55";width.dispatchEvent(new Event("input",{bubbles:true}));
+    const resized=Math.abs(ratio()-.55)<.01&&document.activeElement===width&&width.getAttribute("aria-valuetext")==="55 percent";
+    wrapper.style.inlineSize="500px";await settle();
+    const stacked=controls.hidden&&Math.abs(ratio()-1)<.01&&document.activeElement===filter;
+    wrapper.style.removeProperty("inline-size");await settle();
+    const restored=!controls.hidden&&Math.abs(ratio()-.55)<.01;
+    document.querySelector("#workspace-reset").click();
+    const reset=Math.abs(ratio()-.4)<.01;
+    inspector.querySelector("summary").click();
+    const disclosed=inspector.open&&document.querySelector("#inspector-name").textContent==="Travel notes.md";
+    const first=document.querySelector("#files button");first.click();
+    const changed=inspector.open&&document.querySelector("#inspector-lines").textContent==="4";
+    document.querySelector("#show-in-browse").click();const focused=document.activeElement===first;
+    const clear=document.querySelector("#clear-preview");clear.focus();clear.click();
+    const cleared=inspector.hidden&&!inspector.open&&document.activeElement===filter&&document.querySelector("#preview-actions").hidden;
+    first.click();inspector.querySelector("summary").click();inspector.querySelector("summary").focus();
+    filter.value="recipe";filter.dispatchEvent(new Event("input",{bubbles:true}));
+    const filtered=inspector.hidden&&document.activeElement===filter;
+    const reviewLink=Boolean(document.querySelector('a[href="./review-workspace.html"]'));
+    return JSON.stringify({initial,resized,stacked,restored,reset,disclosed,changed,focused,cleared,filtered,reviewLink});
+  })()`));
+  assert.deepEqual(restoredWorkspace,{initial:true,resized:true,stacked:true,restored:true,reset:true,disclosed:true,changed:true,focused:true,cleared:true,filtered:true,reviewLink:true});
+  console.log("Chromium adaptive file workspace: container resizing, restored focus, inspector and review link passed");
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/content-first.html");
+    await browser.evaluate(`(()=>{const appearance=document.querySelector("#appearance");appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));document.querySelector("#file-inspector summary").click();document.querySelector("#file-inspector").scrollIntoView({block:"nearest"});})()`);
+    assert.equal(await browser.evaluate("document.documentElement.dataset.gcTheme"),dark?"dark":"light");
+    await browser.screenshot(join(contentFirstShots,"gc-ui-recovered-inspector-"+width+(dark?"-dark":"-light")+".png"));
+  }
+  // Density must preserve text, selection, geometry and keyboard focus.
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/content-first.html");
+    const density=JSON.parse(await browser.evaluate(`(()=>{
+      const appearance=document.querySelector("#appearance");appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));
+      const list=document.querySelector("#files"),control=document.querySelector("#density"),row=list.querySelector("button"),
+        label=row.querySelector("strong"),meta=row.querySelector(".gc-content-meta");
+      const measures=()=>({height:row.getBoundingClientRect().height,text:getComputedStyle(label).fontSize,meta:getComputedStyle(meta).fontSize});
+      const before=measures(),selection=document.querySelector("#selected-file").textContent;
+      control.focus();control.value="compact";control.dispatchEvent(new Event("change",{bubbles:true}));
+      const after=measures(),selected=list.querySelector('[aria-pressed="true"]');
+      return JSON.stringify({theme:document.documentElement.dataset.gcTheme,compact:list.dataset.gcDensity==="compact",smaller:after.height<before.height,
+        target:after.height>=44,type:before.text===after.text&&before.meta===after.meta,focus:document.activeElement===control,
+        selection:document.querySelector("#selected-file").textContent===selection&&Boolean(selected),
+        metadata:meta.getBoundingClientRect().height>0,readable:getComputedStyle(document.querySelector("#document-preview")).maxInlineSize!=="none",
+        count:getComputedStyle(document.querySelector("#result-count")).fontVariantNumeric.includes("tabular-nums"),
+        overflow:document.documentElement.scrollWidth>innerWidth+1});
+    })()`));
+    assert.deepEqual(density,{theme:dark?"dark":"light",compact:true,smaller:true,target:true,type:true,focus:true,selection:true,metadata:true,readable:true,count:true,overflow:false});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-recovered-density-"+width+(dark?"-dark":"-light")+".png"));
+    const enlarged=JSON.parse(await browser.evaluate(`(()=>{
+      document.documentElement.dir="rtl";document.documentElement.style.fontSize="200%";
+      const row=document.querySelector("#files button"),label=row.querySelector("strong"),meta=row.querySelector(".gc-content-meta");
+      label.textContent="ملفات محلية طويلة للاختبار "+("LongFileName".repeat(8));
+      const r=row.getBoundingClientRect(),m=meta.getBoundingClientRect();
+      return JSON.stringify({target:r.height>=44,visible:m.height>0,contained:m.bottom<=r.bottom+1,
+        overflow:document.documentElement.scrollWidth>innerWidth+1});
+    })()`));
+    assert.deepEqual(enlarged,{target:true,visible:true,contained:true,overflow:false});
+  }
+  console.log("Chromium recovered typography and density: unchanged text, selection, focus, enlarged RTL and no overflow passed");
+  // Local media gallery: real image decode, modal navigation, bounded positions and focus.
+  for(const [width,dark] of [[1440,false],[390,true]]) {
+    await browser.setViewport(width,844,{dark,reducedMotion:true});
+    await browser.navigate(base+"/lab/media.html");
+    const media=JSON.parse(await browser.evaluate(`(async()=>{
+      const tiles=[...document.querySelectorAll("#media-gallery button")],dialog=document.querySelector("#media-viewer");
+      await Promise.all(tiles.map(tile=>tile.querySelector("img").decode()));
+      const appearance=document.querySelector("#appearance");
+      appearance.value="${dark?"dark":"light"}";appearance.dispatchEvent(new Event("change",{bubbles:true}));
+      const count=tiles.length, noCards=document.querySelectorAll(".gc-card").length===0;
+      const noOverflow=document.documentElement.scrollWidth<=innerWidth+1;
+      return JSON.stringify({count,noCards,noOverflow,theme:document.documentElement.dataset.gcTheme});
+    })()`));
+    assert.deepEqual(media,{count:5,noCards:true,noOverflow:true,theme:dark?"dark":"light"});
+    await browser.screenshot(join(contentFirstShots,"gc-ui-media-gallery-"+width+(dark?"-dark":"-light")+".png"));
+    const viewer=JSON.parse(await browser.evaluate(`(async()=>{
+      const tiles=[...document.querySelectorAll("#media-gallery button")],dialog=document.querySelector("#media-viewer");
+      const prev=document.querySelector("#media-prev"),next=document.querySelector("#media-next"),img=document.querySelector("#media-image");
+      const key=key=>dialog.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      const position=()=>document.querySelector("#media-position").textContent;
+      tiles[0].focus();tiles[0].click();
+      const opened=dialog.open&&document.activeElement.id==="media-close"&&prev.getAttribute("aria-disabled")==="true";
+      prev.click();const bounded=position()==="1 of 5";
+      next.click();const moved=position()==="2 of 5";
+      key("End");const end=position()==="5 of 5"&&next.getAttribute("aria-disabled")==="true";
+      dialog.dir="rtl";key("ArrowRight");const rtl=position()==="4 of 5";
+      key("Home");const home=position()==="1 of 5";
+      await img.decode();
+      const fit=getComputedStyle(img).objectFit==="contain",motion=img.getAnimations().length===0;
+      const rect=dialog.getBoundingClientRect();
+      return JSON.stringify({opened,bounded,moved,end,rtl,home,fit,motion,contained:rect.width<=innerWidth&&rect.height<=innerHeight});
+    })()`));
+    assert.deepEqual(viewer,{opened:true,bounded:true,moved:true,end:true,rtl:true,home:true,fit:true,motion:true,contained:true});
+    // Reset the test-only direction before taking the default LTR evidence.
+    await browser.evaluate('document.querySelector("#media-viewer").removeAttribute("dir")');
+    await browser.screenshot(join(contentFirstShots,"gc-ui-media-viewer-"+width+(dark?"-dark":"-light")+".png"));
+    if(width===390){
+      const stage=JSON.parse(await browser.evaluate(`(()=>{
+        const tiles=[...document.querySelectorAll("#media-gallery button")],image=document.querySelector("#media-image"),r=image.getBoundingClientRect();
+        return JSON.stringify({x:r.x+r.width*.75,y:r.y+r.height*.5,twoColumns:tiles[0].getBoundingClientRect().top===tiles[1].getBoundingClientRect().top,
+          width:r.width,height:r.height,touch:getComputedStyle(image).touchAction});
+      })()`));
+      assert.equal(stage.twoColumns,true);assert.ok(stage.height<=stage.width+4);
+      assert.match(stage.touch,/pan-y/);assert.match(stage.touch,/pinch-zoom/);
+      await browser.swipeTouch(Math.round(stage.x),Math.round(stage.y),-Math.round(stage.width*.5),0);
+      assert.equal(await browser.evaluate('document.querySelector("#media-position").textContent'),"2 of 5","Actual touch swipe must advance media");
+      const ignored=JSON.parse(await browser.evaluate(`(()=>{
+        const image=document.querySelector("#media-image"),dialog=document.querySelector("#media-viewer");
+        const position=()=>document.querySelector("#media-position").textContent;
+        const emit=(type,id,x,y,primary=true,pointerType="touch")=>image.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType,isPrimary:primary,clientX:x,clientY:y,bubbles:true}));
+        emit("pointerdown",10,200,200);emit("pointerup",10,205,330);const vertical=position()==="2 of 5";
+        emit("pointerdown",11,200,200);emit("pointercancel",11,100,200);emit("pointerup",11,100,200);const cancelled=position()==="2 of 5";
+        emit("pointerdown",12,200,200);emit("pointerdown",13,210,210,false);emit("pointerup",13,100,210,false);emit("pointerup",12,100,200);const multiple=position()==="2 of 5";
+        emit("pointerdown",14,200,200,true,"mouse");emit("pointerup",14,100,200,true,"mouse");const mouse=position()==="2 of 5";
+        dialog.dir="rtl";emit("pointerdown",15,100,200);emit("pointerup",15,200,200);const rtl=position()==="3 of 5";
+        dialog.removeAttribute("dir");
+        return JSON.stringify({vertical,cancelled,multiple,mouse,rtl});
+      })()`));
+      assert.deepEqual(ignored,{vertical:true,cancelled:true,multiple:true,mouse:true,rtl:true});
+    }
+    const recovery=JSON.parse(await browser.evaluate(`(()=>{
+      const img=document.querySelector("#media-image"),message=document.querySelector("#media-error");
+      img.dispatchEvent(new Event("error"));const failed=img.hidden&&!message.hidden;
+      const key=key=>document.querySelector("#media-viewer").dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+      key("End");const restored=!img.hidden&&message.hidden&&document.querySelector("#media-position").textContent==="5 of 5";
+      return JSON.stringify({failed,restored});
+    })()`));
+    assert.deepEqual(recovery,{failed:true,restored:true});
+    const closed=await browser.evaluate(`(async()=>{document.querySelector("#media-close").click();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));return !document.querySelector("#media-viewer").open&&document.activeElement===document.querySelector("#media-gallery button");})()`);
+    assert.equal(closed,true,"Media dialog must close and restore invoker focus");
+  }
+  console.log("Chromium media gallery: decoding, reflow, bounded RTL navigation, containment and restored focus passed");
+
   // Light is now the unconfigured default, including on an OS-dark device.
   // Select appearance through the real lab controls for named dark evidence.
   const selectLabAppearance=async(dark)=>{
@@ -818,6 +974,36 @@ try {
     console.log("Chromium adaptive navigation rail @ "+width+"px: focus, collapse, route and geometry passed");
   }
 
+  // Embedded shell: observe local width rather than outer desktop viewport.
+  await browser.setViewport(1440,900,{reducedMotion:true});
+  await browser.navigate(base+"/tests/navigation-rail-browser.html");
+  const embedded=JSON.parse(await browser.evaluate(`(async()=>{
+    const {initNavigationRail}=await import("/src/navigation-rail.js");
+    const shell=document.querySelector(".gc-navigation-shell"),rail=shell.querySelector("aside");
+    const toggle=rail.querySelector("button"),search=rail.querySelector("input"),links=[...rail.querySelectorAll("a")];
+    const controller=initNavigationRail(rail);
+    const settle=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    const width=()=>Math.round(rail.getBoundingClientRect().width);
+    const initial=controller.collapsed===false&&width()===248;
+    search.focus();shell.style.inlineSize="820px";await settle();
+    const compact=controller.collapsed&&width()===76&&document.activeElement===toggle;
+    const key=(link,key)=>link.dispatchEvent(new KeyboardEvent("keydown",{key,bubbles:true,cancelable:true}));
+    links[0].focus();key(links[0],"ArrowDown");
+    const skipDisabled=document.activeElement===links[2];
+    key(links[2],"Home");const home=document.activeElement===links[0];
+    const unchanged=links[0].getAttribute("aria-current")==="page";
+    shell.style.inlineSize="1200px";await settle();
+    const expanded=!controller.collapsed&&width()===248;
+    controller.setCollapsed(true);shell.style.inlineSize="1100px";await settle();
+    const manual=controller.collapsed&&width()===76;
+    controller.dispose();await settle();
+    const disposed=!rail.hasAttribute("data-gc-collapsed")&&!shell.hasAttribute("data-gc-rail-collapsed");
+    return JSON.stringify({initial,compact,skipDisabled,home,unchanged,expanded,manual,disposed,
+      noOverflow:document.documentElement.scrollWidth<=innerWidth+1});
+  })()`));
+  assert.deepEqual(embedded,{initial:true,compact:true,skipDisabled:true,home:true,unchanged:true,expanded:true,manual:true,disposed:true,noOverflow:true});
+  console.log("Chromium embedded application shell: local width, keyboard and focus continuity, manual override and disposal passed");
+
   // Functional studio sidebar discovery: filtering, empty state, Escape,
   // keyboard / shortcut, Enter navigation, and collapsed-rail recovery.
   await browser.setViewport(1440,900);
@@ -1009,8 +1195,8 @@ try {
     assert.deepEqual(layout.checks.map(x=>x.label),["More contrast","Reduce transparency"]);
     assert.ok(layout.boxes.every((r,i)=>Math.abs(r.left-layout.boxes[0].left)<=1&&Math.abs(r.width-layout.boxes[0].width)<=1&&(i===0||r.top>=layout.boxes[i-1].top+layout.boxes[i-1].height-1)),
       "Foundation samples must be full-width and sequential: "+JSON.stringify(layout));
-    const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:document.querySelectorAll(".gc-lab-overview-links a").length});})()`));
-    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:2});
+    const sequence=JSON.parse(await browser.evaluate(`(()=>{const groups=[...document.querySelectorAll(".gc-lab-reference-flow")];return JSON.stringify({groups:groups.length,continuous:groups.every(g=>{const box=g.getBoundingClientRect();const children=[...g.children].map(e=>e.getBoundingClientRect());return getComputedStyle(g).display==="block"&&children.every((r,i)=>r.width>=box.width-2&&(i===0||r.top>=children[i-1].bottom-1));}),mock:!!document.querySelector(".gc-lab-scene"),links:[...document.querySelectorAll(".gc-lab-overview-links a")].map(a=>a.getAttribute("href"))});})()`));
+    assert.deepEqual(sequence,{groups:4,continuous:true,mock:false,links:["./experiences.html","./content-first.html","#rounded-windows"]});
     const contextual=JSON.parse(await browser.evaluate(`(()=>{const o=document.querySelector("#overview"),components=document.querySelector("#components");const surface=getComputedStyle(o);return JSON.stringify({command:!!o.querySelector("#open-command"),overviewDemos:o.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,componentDemos:components.querySelectorAll("#open-dialog,#notify,[data-gc-feature=\\"Mesh integrations\\"]").length,background:surface.backgroundColor});})()`));
     assert.deepEqual(contextual,{command:true,overviewDemos:0,componentDemos:3,background:"rgba(0, 0, 0, 0)"});
     if(width<=390){
@@ -1966,6 +2152,46 @@ try {
     console.log("Chromium independent app color/appearance "+(osDark?"dark":"light")+": passed");
   }
 
+  // Verify the actual free-color control and CSS-rendered foreground pairs.
+  const freeColors = JSON.parse(await browser.evaluate(`(async () => {
+    const {applyTheme, contrastRatio} = await import("/src/theme.js");
+    const input = document.querySelector("#demo-custom-color");
+    const enabled = document.querySelector("#demo-custom-accent");
+    const appearance = document.querySelector("#appearance");
+    enabled.checked = true;
+    enabled.dispatchEvent(new Event("change"));
+    input.value = "#ffff00";
+    input.dispatchEvent(new Event("input"));
+    const receipt = document.querySelector("#demo-color-receipt").textContent;
+    const host = document.createElement("section");
+    host.className = "gc-app";
+    host.innerHTML = '<button class="gc-button">Primary action</button>';
+    document.body.append(host);
+    const rows = [];
+    for (const mode of ["light","dark"]) {
+      for (const seed of ["#FFFF00","#00FFFF","#FF00FF","#000000","#FFFFFF","#B13571"]) {
+        applyTheme(host,{mode,customAccent:seed});
+        const styles = getComputedStyle(host);
+        const role = name => styles.getPropertyValue("--gc-"+name).trim();
+        const button = getComputedStyle(host.firstElementChild);
+        const hex = value => "#"+value.match(/\\d+/g).slice(0,3).map(n=>Number(n).toString(16).padStart(2,"0")).join("");
+        rows.push({mode,seed,minimum:Math.min(...["canvas","surface","surface-tonal"].map(name=>contrastRatio(role("brand"),role(name)))),button:contrastRatio(hex(button.color),hex(button.backgroundColor)),paired:hex(button.backgroundColor).toUpperCase()===role("brand").toUpperCase() && hex(button.color).toUpperCase()===role("on-brand").toUpperCase()});
+      }
+    }
+    host.remove();
+    enabled.checked = false;
+    enabled.dispatchEvent(new Event("change"));
+    return JSON.stringify({receipt,rows});
+  })()`));
+  assert.match(freeColors.receipt,/Selected #FFFF00 · Action #[0-9A-F]{6}/);
+  assert.equal(freeColors.rows.length,12);
+  for (const row of freeColors.rows) {
+    assert.ok(row.minimum >= 4.5,JSON.stringify(row));
+    assert.ok(row.button >= 4.5,JSON.stringify(row));
+    assert.equal(row.paired,true,JSON.stringify(row));
+  }
+  console.log("Chromium arbitrary-color picker and rendered action contrast: passed");
+
   // Reduced-motion preferences must override primitives on each configured app root.
   await browser.setViewport(900,760,{dark:true,reducedMotion:true});
   await browser.navigate(base+"/lab/");
@@ -2417,6 +2643,64 @@ try {
 
   // Exercise the dedicated semantic-feedback lab in a real browser. Keep
   // this separate from Node DOM mocks and retain source-bound screenshots.
+  // Native overlays must animate only on opt-in, never delay focus or dismissal.
+  for (const [reducedMotion,forcedColors] of [[false,false],[true,false],[false,true]]) {
+    await browser.setViewport(1440,900,{reducedMotion,forcedColors});
+    await browser.navigate(base+"/lab/");
+    for (const [trigger,selector,close,expected] of [
+      ["#open-dialog","#demo-dialog","#dialog-cancel","gc-overlay-enter"],
+      ["#demo-drawer-open","#demo-drawer","#demo-drawer-close","gc-drawer-enter"],
+      ["#open-command","#command-dialog",null,"gc-overlay-enter"],
+      ["#demo-action-trigger","#demo-action-menu",null,"gc-menu-enter"]
+    ]) {
+      await browser.evaluate(`(()=>{const t=document.querySelector(${JSON.stringify(trigger)});t.scrollIntoView({block:"center",behavior:"instant"});t.focus({preventScroll:true});})()`);
+      await delay(120);
+      const overlay=JSON.parse(await browser.evaluate(`(()=>{
+        const t=document.querySelector(${JSON.stringify(trigger)}), e=document.querySelector(${JSON.stringify(selector)});
+        t.click();
+        const open=e.localName==="dialog"?e.open:e.matches(":popover-open");
+        const result={open,animation:getComputedStyle(e).animationName,
+          running:e.getAnimations().some(a=>a.playState==="running"),focused:e.contains(document.activeElement)};
+        if (${JSON.stringify(close)}) document.querySelector(${JSON.stringify(close)}).click();
+        else if(e.localName==="dialog") e.close();
+        else e.hidePopover();
+        result.closed=e.localName==="dialog"?!e.open:!e.matches(":popover-open");
+        return JSON.stringify(result);
+      })()`));
+      assert.equal(overlay.open,true,selector);
+      assert.equal(overlay.animation,(reducedMotion||forcedColors)?"none":expected,selector);
+      assert.equal(overlay.running,!reducedMotion&&!forcedColors,selector);
+      assert.equal(overlay.focused,true,selector);
+      assert.equal(overlay.closed,true,selector);
+    }
+  }
+  // Real long popup scrolling remains interactive, even under native focus changes.
+  await browser.setViewport(900,760,{reducedMotion:true});
+  await browser.navigate(base+"/lab/");
+  const longMenu=JSON.parse(await browser.evaluate(`(async()=>{
+    const {initActionMenu}=await import("/src/menu.js");
+    const host=document.createElement("section"),trigger=document.createElement("button"),menu=document.createElement("div");
+    host.style.cssText="position:fixed;top:20px;left:20px;z-index:1000";
+    trigger.textContent="Local actions";menu.className="gc-menu gc-overlay-motion";
+    menu.setAttribute("role","menu");menu.setAttribute("popover","auto");
+    menu.style.maxBlockSize="100px";
+    for(let i=0;i<12;i++){const b=document.createElement("button");b.className="gc-menu__item";b.setAttribute("role","menuitem");b.textContent="Action "+i;menu.append(b);}
+    host.append(trigger,menu);document.body.append(host);
+    const api=initActionMenu(trigger,menu,{onSelect(){}});
+    try {
+      trigger.focus();
+      trigger.dispatchEvent(new KeyboardEvent("keydown",{key:"F10",shiftKey:true,bubbles:true,cancelable:true}));
+      const opened=menu.matches(":popover-open");
+      menu.scrollTop=menu.scrollHeight;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const internal=menu.matches(":popover-open")&&menu.scrollTop>0;
+      document.dispatchEvent(new Event("scroll"));
+      return JSON.stringify({opened,internal,closed:!menu.matches(":popover-open")});
+    } finally {api.dispose();host.remove();}
+  })()`));
+  assert.deepEqual(longMenu,{opened:true,internal:true,closed:true});
+  console.log("Chromium overlay entrances, native dismissal, reduced motion and scrollable menus passed");
+
   // Screenshot-led review of the actual preview controls (not mockups).
   for (const [name,width,height,dark] of [["desktop-light",1440,900,false],["mobile-dark",390,844,true]]) {
     await browser.setViewport(width,height,{dark,reducedMotion:true});

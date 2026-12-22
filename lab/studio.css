@@ -67,13 +67,14 @@
 }
 .gc-lab-rail .gc-lab-nav-group:first-child { margin-block-start:4px; }
 .gc-lab-rail .gc-navigation-rail__links a {
-  gap:13px; min-block-size:46px; padding:11px 12px;
+  gap:8px; min-block-size:46px; padding:11px 12px;
   border:1px solid transparent; border-radius:12px;
   color:var(--gc-studio-ink-muted); background:transparent;
   font-size:13px; line-height:1.32; font-weight:590;
   transition:background-color 120ms ease,color 120ms ease;
 }
-.gc-lab-rail .gc-navigation-rail__links a gc-icon { inline-size:19px; block-size:19px; }
+/* The box matches the 24px glyph, so every mark centers on its label. */
+.gc-lab-rail .gc-navigation-rail__links a :is(gc-icon,.gc-lab-glyph) { display:flex; flex:none; inline-size:24px; block-size:24px; }
 .gc-lab-rail .gc-navigation-rail__links a:hover {
   background:rgba(242,244,251,.08); color:var(--gc-studio-ink-text);
 }
@@ -685,7 +686,7 @@
 .gc-app .gc-lab-hero-copy { max-inline-size:none; }
 .gc-app .gc-lab-overview-links { margin-block-start:var(--gc-space-5); }
 .gc-app .gc-lab-overview-links a { display:flex; align-items:center; min-block-size:var(--gc-control-lg); gap:var(--gc-space-3); border-block-start:1px solid var(--gc-outline-soft); padding:var(--gc-space-3) 0; text-decoration:none; color:var(--gc-text); }
-.gc-lab-overview-links a > gc-icon { flex:none; }
+.gc-lab-overview-links a > :is(gc-icon,.gc-lab-glyph) { display:flex; flex:none; inline-size:24px; block-size:24px; }
 .gc-lab-overview-links a > span { display:grid; flex:1; min-inline-size:0; gap:var(--gc-space-1); overflow-wrap:anywhere; }
 .gc-lab-overview-links small { color:var(--gc-text-soft); }
 .gc-lab-overview-links a:focus-visible { outline-offset:-2px; }
@@ -697,7 +698,6 @@
 .gc-app #forms .gc-lab-reference-region > .gc-field { max-inline-size:44rem; }
 .gc-app #forms .gc-lab-reference-region > .gc-button { align-self:flex-start; }
 .gc-app .gc-lab-color-context { border:0; border-block-start:1px solid var(--gc-outline-soft); border-radius:0; background:transparent; padding-inline:0; }
-.gc-app #foundations .gc-lab-colors { max-inline-size:44rem; }
 .gc-app #foundations .gc-lab-shapes { max-inline-size:32rem; }
 .gc-app #foundations .gc-lab-type-sample { margin:0; }
 .gc-app #premium .gc-studio-showcase { border:0; border-radius:0; box-shadow:none; background:transparent; padding-inline:0; }

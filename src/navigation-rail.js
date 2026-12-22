@@ -40,12 +40,24 @@ export function initNavigationRail(rail, { collapsed, unknownRoute = "preserve" 
   // Tablet starts with an icon rail, large desktop with a full sidebar.
   // A manual toggle wins over later viewport resizes for this controller lifetime.
   const media = win.matchMedia?.("(min-width: 601px) and (max-width: 1023px)");
+  // Embedded windows can opt into their own available width rather than the
+  // outer viewport. A zero-width (not yet laid out) shell uses the viewport.
+  const containerAdaptive = shell.getAttribute("data-gc-adapt-to-container") === "true" &&
+    typeof win.ResizeObserver === "function";
+  const automaticCollapsed = () => containerAdaptive && shell.clientWidth > 0
+    ? shell.clientWidth < 1024 : Boolean(media?.matches);
+  let observer = null;
   let manual = collapsed !== undefined;
   let isCollapsed = false, disposed = false;
   toggle.type = "button";
 
   const apply = next => {
     if (disposed) return false;
+    // A viewport-driven collapse can hide a focused search or secondary
+    // control. Move focus before hiding it, without activating any route.
+    const focused = doc.activeElement;
+    if (next && !isCollapsed && focused && rail.contains?.(focused) &&
+        focused.closest?.(".gc-navigation-rail__secondary")) toggle.focus();
     isCollapsed = next;
     rail.setAttribute("data-gc-collapsed",String(next));
     shell.setAttribute("data-gc-rail-collapsed",String(next));
@@ -97,14 +109,40 @@ export function initNavigationRail(rail, { collapsed, unknownRoute = "preserve" 
       event.preventDefault();
     }
   };
+  const onKey = event => {
+    if (disposed || event.defaultPrevented || event.isComposing || event.keyCode === 229 ||
+        event.key === "Process" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const link = event.target?.closest?.("a[href]");
+    const available = links.filter(item => !item.hidden && !item.closest?.("[hidden]") &&
+      item.getAttribute("aria-disabled") !== "true");
+    const index = available.indexOf(link);
+    if (index < 0) return;
+    let next;
+    if (event.key === "ArrowDown") next = (index + 1) % available.length;
+    else if (event.key === "ArrowUp") next = (index - 1 + available.length) % available.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = available.length - 1;
+    else return;
+    event.preventDefault();
+    available[next].focus();
+  };
   const onToggle = () => setCollapsed(!isCollapsed);
-  const onMedia = () => { if (!manual) apply(Boolean(media?.matches)); };
+  const onMedia = () => {
+    if (manual || disposed) return;
+    const next = automaticCollapsed();
+    if (next !== isCollapsed) apply(next);
+  };
   toggle.addEventListener("click",onToggle);
   nav.addEventListener("click",onClick);
+  nav.addEventListener("keydown",onKey);
   win.addEventListener("hashchange",sync);
   win.addEventListener("popstate",sync);
   media?.addEventListener?.("change",onMedia);
-  apply(collapsed ?? Boolean(media?.matches));
+  apply(collapsed ?? automaticCollapsed());
+  if (containerAdaptive) {
+    observer = new win.ResizeObserver(onMedia);
+    observer.observe(shell);
+  }
   sync();
   return Object.freeze({
     get collapsed() { return isCollapsed; },
@@ -114,8 +152,11 @@ export function initNavigationRail(rail, { collapsed, unknownRoute = "preserve" 
     dispose() {
       if (disposed) return;
       disposed = true;
+      observer?.disconnect();
+      observer = null;
       toggle.removeEventListener("click",onToggle);
       nav.removeEventListener("click",onClick);
+      nav.removeEventListener("keydown",onKey);
       win.removeEventListener("hashchange",sync);
       win.removeEventListener("popstate",sync);
       media?.removeEventListener?.("change",onMedia);
