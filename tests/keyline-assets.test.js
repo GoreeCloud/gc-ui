@@ -20,3 +20,14 @@ test("SVG admission rejects active content, links, event attributes and unbalanc
   for(const body of ['<script/>','<path d="M0 0" onclick="x"/>','<path d="M0 0" fill="url(x)"/>','<use href="x"/>','<g><path d="M0 0"/>','<path d="M0 0" id="x"/>'])assert.throws(()=>validateBody(body));
   validateBody('<g fill="none"><path d="M0 0L1 1" stroke="currentColor"/></g>');
 });
+
+test("Glyph Atlas distinguishes intended icon size from enlarged detail and provides small-style guidance",()=>{
+ const html=read("lab/keyline.html"),js=read("lab/keyline.js"),css=read("lab/keyline.css");
+ assert.match(html,/id="actual-preview"/);
+ assert.match(html,/64px detail/);
+ assert.match(html,/id="size-guidance"[^>]*role="status"[^>]*hidden/);
+ assert.match(js,/actual-preview"\)\.append\(icon\(name,size\(\)\)\)/);
+ assert.match(js,/size\(\)<=20&&\["two-tone","duotone"\]/);
+ assert.match(js,/Prefer rounded stroke for functional controls/);
+ assert.match(css,/\.preview-sample\+\.preview-sample/);
+});

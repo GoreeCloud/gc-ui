@@ -17,9 +17,16 @@ function filterGlyphs(all,query){
 }
 function inspect(name){
  selected=name;byId("selected").textContent=name??"Select a glyph";byId("preview").replaceChildren();
+ byId("actual-preview").replaceChildren();
+ byId("actual-size").textContent=name?size()+"px actual size":"Actual size";
+ const guidance=byId("size-guidance");
+ const smallMuted=name&&size()<=20&&["two-tone","duotone"].includes(byId("style").value);
+ guidance.hidden=!smallMuted;
+ guidance.textContent=smallMuted?"Small muted details can be difficult to distinguish. Prefer rounded stroke for functional controls, retain an accessible name, and use a visible label where meaning is unclear.":"";
+
  byId("variant").textContent=name?variant()+" · "+size()+"px":"";
  byId("snippet").value=name?'<svg width="'+size()+'" height="'+size()+'" viewBox="0 0 24 24" aria-hidden="true">\n  <use href="/assets/keyline-'+variant()+'.svg#keyline-'+name+'"></use>\n</svg>':"";
- if(name)byId("preview").append(icon(name,64));
+ if(name){byId("preview").append(icon(name,64));byId("actual-preview").append(icon(name,size()));}
  byId("copy").disabled=!name;byId("copy-status").textContent="";
  for(const button of grid.querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.name===name));
 }
