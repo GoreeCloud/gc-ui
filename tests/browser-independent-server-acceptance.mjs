@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-export async function verifyIndependentServerLab({browser,base}) {
+export async function verifyIndependentServerLab({browser,base,directory,join}) {
   for(const c of [{width:1440,height:900,dark:false,forcedColors:false},{width:320,height:760,dark:true,forcedColors:true}]) {
     await browser.setViewport(c.width,c.height,{dark:c.dark,forcedColors:c.forcedColors,reducedMotion:true});
     await browser.navigate(base+"/lab/independent-server.html");
@@ -18,6 +18,8 @@ export async function verifyIndependentServerLab({browser,base}) {
       const cleared=consent.disabled&&!consent.checked&&input.value===""&&document.activeElement===input;
       return {start,invalid,saved,enabled,switched,cleared,fit:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1};
     })())`));
+    assert.deepEqual(await browser.evaluate('[...document.querySelectorAll("h1,h2,h3")].map(h=>h.tagName)'),["H1","H2"]);
+    await browser.screenshot(join(directory,"gc-ui-independent-server-"+c.width+".png"));
     assert.deepEqual(result,{start:true,invalid:true,saved:true,enabled:true,switched:true,cleared:true,fit:true});
   }
 }

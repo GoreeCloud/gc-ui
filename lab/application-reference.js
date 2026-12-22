@@ -3,10 +3,12 @@ export function mountApplicationReference(doc,container,{registry,createGroupedS
   const views=[];
   let settings;
   try {
-    const support=createSupportDraftView(doc);views.push(support);
-    const feature=createSupportDraftView(doc,"feature-request");views.push(feature);
-    const feedback=createSupportDraftView(doc,"feedback");views.push(feedback);
-    const about=createApplicationAbout(doc,{registry,productId:"gc-ui",info:{
+    // Each settings row already names its panel.
+    const embedded={headingLevel:4,showTitle:false};
+    const support=createSupportDraftView(doc,"bug-report",embedded);views.push(support);
+    const feature=createSupportDraftView(doc,"feature-request",embedded);views.push(feature);
+    const feedback=createSupportDraftView(doc,"feedback",embedded);views.push(feedback);
+    const about=createApplicationAbout(doc,{registry,productId:"gc-ui",...embedded,info:{
       name:"GoreeCloud UI reference (synthetic)",externalVersion:"0.0.0-demo",internalVersion:"demo.1",buildId:"fixture-1",
       builtAt:"2026-12-10T00:00:00Z",revision:"0".repeat(40),channel:"development",license:"MIT",
       releaseNotes:["Synthetic integration reference; not a released application."],
@@ -34,7 +36,7 @@ const status=document.querySelector("#reference-status");
 if(container&&status){
   try {
     const [{createGroupedSettings},{createApplicationAbout},{createSupportDraftView}]=await Promise.all([
-      import("./grouped-settings.js"),import("./application-about.js"),import("../src/support-draft.js")
+      import("./grouped-settings.js"),import("./application-about.js"),import("./support-draft.js")
     ]);
     const url=new URL("../registry/official-links.v1.json",import.meta.url);
     if(url.origin!==location.origin)throw new Error("Registry origin mismatch");

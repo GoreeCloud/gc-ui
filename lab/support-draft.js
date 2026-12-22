@@ -175,7 +175,11 @@ export function createSupportDraft(kind = "bug-report") {
  * This is a local draft/review surface, not a submission or export interface.
  * The host owns placement, localization, and qualified support links.
  */
-export function createSupportDraftView(doc = globalThis.document, kind = "bug-report") {
+export function createSupportDraftView(doc = globalThis.document, kind = "bug-report", { headingLevel = 2, showTitle = true } = {}) {
+  if (!Number.isInteger(headingLevel) || headingLevel < 2 || headingLevel > 5 || typeof showTitle !== "boolean") {
+    throw new TypeError("Invalid support view presentation");
+  }
+  const subheading = "h" + (headingLevel + 1);
   if (!doc || typeof doc.createElement !== "function") {
     throw new TypeError("A document is required");
   }
@@ -194,12 +198,13 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
     el.type = "button";
     return el;
   };
-  const root = make("section", undefined, "gc-stack");
+  const root = make("section", undefined, "gc-support-draft");
   root.setAttribute("aria-label", title);
-  const heading = make("h2", title);
+  const heading = make("h" + headingLevel, title, "gc-section-title");
   const intro = make("p", (bug ? "Report a bug locally." : "Prepare " + title.toLowerCase() + " locally.") + " Delivery is not configured. Do not enter passwords, recovery keys or other sensitive information.");
-  const editor = make("div", undefined, "gc-stack");
-  editor.append(make("h3", bug ? "Report a bug" : kind === "feature-request" ? "Describe the requested improvement" : "Describe your experience"));
+  const editor = make("div", undefined, "gc-support-draft__part");
+  const actions = make("div", undefined, "gc-support-draft__actions");
+  editor.append(make(subheading, bug ? "Report a bug" : kind === "feature-request" ? "Describe the requested improvement" : "Describe your experience", "gc-heading"));
   const fields = new Map();
   const contextFields = new Map();
   const labels = {
@@ -227,9 +232,9 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
   };
   setHidden(confirm, true);
   setHidden(keep, true);
-  const review = make("div", undefined, "gc-card gc-stack");
+  const review = make("div", undefined, "gc-support-draft__review");
   setHidden(review, true);
-  const reviewHeading = make("h3", bug ? "Local report preview" : "Local " + title.toLowerCase() + " preview");
+  const reviewHeading = make(subheading, bug ? "Local report preview" : "Local " + title.toLowerCase() + " preview", "gc-heading");
   reviewHeading.tabIndex = -1;
   const reviewNotice = make("p", "Destination: none. Nothing has been sent.");
   const reviewFields = make("dl");
@@ -279,14 +284,14 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
   };
   for (const key of allowed) {
     const label = make("label", undefined, "gc-field");
-    const caption = make("span", labels[key] + " — maximum " + LIMITS[key] + " characters");
+    const caption = make("span", labels[key]);
     const input = make(key === "summary" ? "input" : "textarea", undefined, key === "summary" ? "gc-input" : "gc-textarea");
     if (key === "summary") input.type = "text";
     else input.rows = 3;
     input.maxLength = LIMITS[key];
     input.required = key === "summary" || key === "description";
     input.autocomplete = "off";
-    label.append(caption, input);
+    label.append(caption, make("span", "Up to " + LIMITS[key] + " characters", "gc-support-draft__hint"), input);
     editor.append(label);
     fields.set(key, input);
     listen(input, "input", () => {
@@ -302,7 +307,7 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
     });
   }
   if (bug) {
-  const context = make("fieldset", undefined, "gc-stack");
+  const context = make("fieldset", undefined, "gc-support-draft__part");
   context.append(make("legend", "Optional troubleshooting context"));
   context.append(make("p", "Nothing is collected automatically. Choose only observations you want included in the local preview.", "gc-field__hint"));
   for (const [key, config] of Object.entries(CONTEXT)) {
@@ -325,10 +330,11 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
   }
   editor.append(context);
   }
-  editor.append(previewButton, discard, confirm, keep);
+  actions.append(previewButton, discard, confirm, keep);
+  editor.append(actions);
   // Built-in offline help: no network, provider assumptions or destructive remedies.
-  const help = make("div", undefined, "gc-stack");
-  help.append(make("h3", "Help and troubleshooting"));
+  const help = make("div", undefined, "gc-support-draft__part");
+  help.append(make(subheading, "Help and troubleshooting", "gc-heading"));
   for (const [question, answer] of [
     ["Something is not working", "Keep any unsaved work safe. Note what you were doing, the expected result and what actually happened. Try again only if the action is safe to repeat."],
     ["A service is unavailable", "Check your connection and the service status through your authorized administration tools. Do not repeatedly submit an action if its outcome is uncertain."],
@@ -339,9 +345,10 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
     topic.append(make("summary", question), make("p", answer));
     help.append(topic);
   }
-  help.append(make("h3", "Product resources"));
+  help.append(make(subheading, "Product resources", "gc-heading"));
   help.append(make("p", "Product documentation, official links and version information must be supplied by the host application. No external destination is configured here."));
-  root.append(heading, intro, editor, status, review);
+  if (showTitle) root.append(heading);
+  root.append(intro, editor, status, review);
   if (bug) root.append(help);
   listen(previewButton, "click", () => {
     hideReview();

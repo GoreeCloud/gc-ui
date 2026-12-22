@@ -11,7 +11,7 @@ export async function verifySupportDraftBrowser({ browser, base }) {
     await browser.setViewport(scenario.width, 844, scenario);
     await browser.navigate(base + "/tests/support-browser.html");
     const result = JSON.parse(await browser.evaluate(`(async () => {
-      const {createSupportDraftView} = await import("/src/support-draft.js");
+      const {createSupportDraftView} = await import("/lab/support-draft.js");
       const {applyTheme} = await import("/src/theme.js");
       applyTheme(document.documentElement, {mode:${JSON.stringify(scenario.dark ? "dark" : "light")},accent:"iris"});
       const storage = [localStorage.length,sessionStorage.length,document.cookie];
@@ -83,7 +83,7 @@ export async function verifySupportDraftBrowser({ browser, base }) {
     console.log("Chromium support draft: "+scenario.width+"px, forced colors "+scenario.forcedColors+" passed");
     for(const [kind,title,action] of [["feature-request","Feature request","Review feature request"],["feedback","Application feedback","Review feedback"]]){
       const result=JSON.parse(await browser.evaluate(`(async()=>{
-        const {createSupportDraftView}=await import("/src/support-draft.js");
+        const {createSupportDraftView}=await import("/lab/support-draft.js");
         const storage=JSON.stringify([localStorage.length,sessionStorage.length,document.cookie]);
         const url=location.href;
         const view=createSupportDraftView(document,${JSON.stringify(kind)});

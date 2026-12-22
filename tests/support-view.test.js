@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createSupportDraftView, reviewSupportContext } from "../src/support-draft.js";
+import { createSupportDraftView, reviewSupportContext } from "../lab/support-draft.js";
 
 class Element {
   constructor(tag, doc) {
@@ -39,7 +39,7 @@ function setup() {
   const nodes = () => all(view.element);
   const byText = text => nodes().find(node => node.textContent === text);
   const fields = nodes().filter(node => ["INPUT", "TEXTAREA"].includes(node.tagName));
-  const review = nodes().find(node => node.className === "gc-card gc-stack");
+  const review = nodes().find(node => node.className === "gc-support-draft__review");
   const report = nodes().find(node => node.tagName === "DL");
   const enter = (index, text) => { fields[index].value = text; fields[index].fire("input"); };
   return { doc, view, nodes, byText, fields, review, report, enter };
@@ -55,6 +55,15 @@ test("native labels, bounded fields, non-submitting buttons and truthful local s
   assert.ok(review.hidden);
   assert.equal(byText("Draft not submitted.").getAttribute("role"), "status");
   assert.equal(fields[0].fire("keydown", { key:"Enter" }).prevented, true);
+});
+test("embedded view keeps the host's title and heading outline", () => {
+  const doc = { createElement(tag) { return new Element(tag, this); } };
+  const nodes = all(createSupportDraftView(doc, "bug-report", { headingLevel: 4, showTitle: false }).element);
+  assert.ok(!nodes.some(n => ["H2", "H3", "H4"].includes(n.tagName)));
+  assert.equal(nodes.filter(n => n.tagName === "H5").length, 4);
+  assert.ok(!nodes.some(n => /gc-card/.test(n.className || "")));
+  for (const options of [{ headingLevel: 1 }, { headingLevel: 6 }, { headingLevel: "4" }, { showTitle: 0 }])
+    assert.throws(() => createSupportDraftView(doc, "bug-report", options), TypeError);
 });
 test("required fields and oversize or invalid content fail before preview", () => {
   const { doc, fields, enter, review, byText } = setup();

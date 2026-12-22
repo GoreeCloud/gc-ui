@@ -1,11 +1,25 @@
 import assert from "node:assert/strict";
 
-export async function verifyApplicationReferenceBrowser({browser,base}){
+export async function verifyApplicationReferenceBrowser({browser,base,directory,join}){
   for(const scenario of [{width:1440,dark:false,forcedColors:false},{width:390,dark:true,forcedColors:false},{width:320,dark:false,forcedColors:true}]){
     await browser.setViewport(scenario.width,844,scenario);
     const url=base+"/lab/application-reference.html";
     await browser.navigate(url);
     assert.equal((await browser.waitFor("referenceState",url)).state,"pass");
+    const layout=await browser.evaluate(`(()=>{
+      const root=document.querySelector("#reference-root"),box=e=>e.getBoundingClientRect(),entries=[...root.querySelectorAll(".gc-settings__entry")];
+      const collapsed=entries.length===4&&entries.every(e=>!e.open)&&box(root).height<900;
+      entries.forEach(e=>{e.open=true;});
+      const levels=[...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(h=>+h.tagName[1]);
+      const actions=[...root.querySelectorAll(".gc-support-draft__actions>button")].filter(b=>box(b).width>0);
+      return {collapsed,flat:!root.querySelector(".gc-card"),
+        outline:levels[0]===1&&levels.every((l,i)=>i===0||(l>1&&l<=levels[i-1]+1)),
+        titlesOnce:["Support","Feature request","Application feedback"].every(t=>[...root.querySelectorAll("h2,h3,h4,h5")].filter(h=>h.textContent===t).length===1),
+        contentSizedActions:actions.length===6&&actions.every(b=>box(b).width<260),
+        targets:[...root.querySelectorAll("summary,button,input,select,textarea,a")].filter(e=>box(e).width>0).every(e=>box(e).height>=44)};
+    })()`);
+    assert.deepEqual(layout,{collapsed:true,flat:true,outline:true,titlesOnce:true,contentSizedActions:true,targets:true},"Application reference layout "+scenario.width);
+    await browser.screenshot(join(directory,"gc-ui-application-settings-"+scenario.width+".png"));
     const result=JSON.parse(await browser.evaluate(`(async()=>{
       const {applyTheme}=await import("/src/theme.js");
       applyTheme(document.documentElement,{mode:${JSON.stringify(scenario.dark?"dark":"light")},accent:"iris"});

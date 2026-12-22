@@ -1,0 +1,20 @@
+/* Flat layout for createGroupedSettings and createSupportDraftView. Existing tokens only, no cards. */
+.gc-settings, .gc-settings__group, .gc-support-draft, .gc-support-draft__part { display:grid; gap:var(--gc-space-4); min-inline-size:0; }
+.gc-settings { gap:var(--gc-space-5); }
+.gc-settings :is(h2,h3,h4,h5), .gc-support-draft :is(h2,h3,h4,h5,p,dl,dd) { margin:0; }
+.gc-settings__group { gap:0; }
+.gc-settings__group>h3 { padding-block-end:var(--gc-space-3); border-block-end:1px solid var(--gc-outline-soft); }
+.gc-settings__entry { border-block-end:1px solid var(--gc-outline-soft); }
+.gc-settings__entry>summary { min-block-size:var(--gc-touch-min); display:list-item; align-content:center; padding-block:var(--gc-space-2); cursor:pointer; }
+.gc-settings__entry>summary>h4 { display:inline; font-size:inherit; font-weight:600; letter-spacing:normal; }
+.gc-settings__entry>:not(summary) { padding-block:var(--gc-space-3) var(--gc-space-6); }
+.gc-support-draft { overflow-wrap:anywhere; }
+.gc-support-draft fieldset { border:0; margin:0; padding:0; min-inline-size:0; }
+.gc-support-draft legend { padding:0; font-weight:650; }
+.gc-support-draft__hint { color:var(--gc-text-soft); font-size:var(--gc-type-support); }
+.gc-support-draft__actions { display:flex; flex-wrap:wrap; gap:var(--gc-space-3); }
+.gc-support-draft summary { min-block-size:var(--gc-touch-min); display:list-item; align-content:center; cursor:pointer; }
+.gc-support-draft__review { display:grid; justify-items:start; gap:var(--gc-space-3); padding-inline-start:var(--gc-space-4); border-inline-start:3px solid var(--gc-brand); }
+.gc-support-draft__review dt { font-weight:650; font-size:var(--gc-type-support); }
+.gc-support-draft__review dd { margin-block-end:var(--gc-space-3); }
+@media (forced-colors:active) { .gc-settings__entry, .gc-settings__group>h3, .gc-support-draft__review { border-color:CanvasText; } }

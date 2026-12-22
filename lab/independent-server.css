@@ -7,6 +7,8 @@
 #server-error { color: var(--gc-negative); }
 #server-error:empty { display: none; }
 .server-consent { margin-top: var(--gc-space-8); overflow-wrap: anywhere; }
+.fr-rail-title { margin-block:var(--gc-space-3); font-size:var(--gc-type-heading); font-weight:650; }
+#consent-help { margin-block-start:var(--gc-space-4); }
 .server-consent h2 { font-size: var(--gc-type-heading); }
 #server-status { color: var(--gc-text); font-weight: 600; }
 @media (forced-colors: active) { #server-error { color: CanvasText; } }

@@ -29,7 +29,7 @@ export function createGroupedSettings(doc,{groups,prefix}){
     if(cls)node.className=cls;
     return node;
   };
-  const root=el("section",undefined,"gc-stack");
+  const root=el("section",undefined,"gc-settings");
   root.setAttribute("aria-label","Settings");
   root.append(el("h2","Settings","gc-section-title"));
   const label=el("label",undefined,"gc-field");
@@ -42,16 +42,18 @@ export function createGroupedSettings(doc,{groups,prefix}){
   root.append(status);
   const rows=[];
   for(const group of groups){
-    const section=el("section",undefined,"gc-stack");
+    const section=el("section",undefined,"gc-settings__group");
     section.id=prefix+"-"+group.id;
     section.setAttribute("aria-label",group.label);
     section.append(el("h3",group.label,"gc-heading"));
     const entries=[];
     for(const entry of group.entries){
-      const article=el("section",undefined,"gc-card gc-stack");
+      // Native disclosure: long panels stay closed until asked for.
+      const article=el("details",undefined,"gc-settings__entry");
       article.id=prefix+"-"+entry.id;
-      article.setAttribute("aria-label",entry.label);
-      article.append(el("h4",entry.label,"gc-heading"),entry.panel);
+      const summary=el("summary");
+      summary.append(el("h4",entry.label,"gc-heading"));
+      article.append(summary,entry.panel);
       section.append(article);
       entries.push({article,label:entry.label,keywords:entry.keywords,panel:entry.panel});
     }

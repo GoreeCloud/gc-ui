@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSupportDraft,validateSupportReportEnvelope} from "../src/support-draft.js";
+import {createSupportDraft,validateSupportReportEnvelope} from "../lab/support-draft.js";
 import {createPrivateSupportDelivery} from "../lab/private-support-delivery.js";
 const kinds=["feature-request","feedback"];
 function ready(kind){const draft=createSupportDraft(kind);draft.update({summary:"Synthetic "+kind,description:"Synthetic description"});return draft;}

@@ -1,6 +1,6 @@
 // Experimental private report handoff. Transport, authorization and verified
 // receipts belong to the trusted product host; no built-in network or storage.
-import {validateSupportReportEnvelope} from "../src/support-draft.js";
+import {validateSupportReportEnvelope} from "./support-draft.js";
 const id=s=>typeof s==="string"&&/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(s);
 const exact=(o,keys)=>o&&typeof o==="object"&&Object.getPrototypeOf(o)===Object.prototype&&Reflect.ownKeys(o).length===keys.length&&keys.every(k=>Object.hasOwn(Object.getOwnPropertyDescriptor(o,k)||{},"value"));
 const label=s=>typeof s==="string"&&s.length>0&&s.length<=120&&s.trim()===s&&!/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(s);

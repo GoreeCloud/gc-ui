@@ -1,6 +1,6 @@
 /* Layout for createApplicationAbout. Uses existing GoreeCloud UI tokens only. */
 .gc-about { display:grid; gap:var(--gc-space-4); min-inline-size:0; }
-.gc-about :is(h2,h3,dl,dd,ul,p) { margin:0; }
+.gc-about :is(h2,h3,h4,h5,h6,dl,dd,ul,p) { margin:0; }
 .gc-about dl { display:grid; border-block-start:1px solid var(--gc-outline-soft); }
 .gc-about__row { display:grid; grid-template-columns:minmax(9rem,14rem) minmax(0,1fr); gap:var(--gc-space-1) var(--gc-space-4); align-items:baseline; padding-block:var(--gc-space-3); border-block-end:1px solid var(--gc-outline-soft); }
 /* Revisions and build numbers have no spaces to wrap at. */

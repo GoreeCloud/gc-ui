@@ -21,6 +21,12 @@ Reuse existing GC UI tokens, controls, navigation and accessible feedback. The e
 
 GC UI owns presentation and accessible interaction. Product-owned adapters own authorized routing, transport, receipt verification, data handling and application-specific lifecycle. Mesh coordinates qualified integrations; Identity controls access; Open Sync may synchronize explicitly authorized support state; Wardveil governs secure handling; GoreeShield governs consent and minimization. No new endpoint, credential, identity scope, storage policy or third-party dependency is introduced by this proposal.
 
+## Package boundary — 2026-12-22
+
+The support model and view stay in `lab/` and are not shipped in the package: there is no delivery route, and no application uses them yet. A test keeps them out of `src/`. Moving them into the package needs an adopting application, a qualified private route and a fresh source review. A source review on this date found no network, storage, clipboard, log or device access; free text can still contain sensitive information.
+
+The settings reference is one flat list of native disclosures with `lab/application-settings.css`, not cards. Embedded views take `headingLevel` and `showTitle` so the page keeps one heading outline.
+
 ## Acceptance checklist
 
 - Discoverable settings entry and accessible form labels, errors, focus order, keyboard navigation, screen reader status and native input equivalents.
@@ -32,12 +38,12 @@ GC UI owns presentation and accessible interaction. Product-owned adapters own a
 
 ## First experimental implementation
 
-The internal `src/support-draft.js` model now implements bounded in-memory fields, required-field validation, immutable local previews, review invalidation on accepted edits, cancellation, and a one-use reviewed-field handoff. `tests/support-draft.test.js` covers 11 focused cases including atomic validation failures, forged and stale previews, and absence of implicit browser storage, clipboard or network access. The reviewed data remains plain text; this model does not sanitize free text or authorize sending it. No recipient, diagnostics, attachment handling, persistence, public package export or submission adapter is implemented yet. The model is an experimental source-level component, not a complete support feature. Full CI and downstream product adoption remain pending.
+The internal `lab/support-draft.js` model now implements bounded in-memory fields, required-field validation, immutable local previews, review invalidation on accepted edits, cancellation, and a one-use reviewed-field handoff. `tests/support-draft.test.js` covers 11 focused cases including atomic validation failures, forged and stale previews, and absence of implicit browser storage, clipboard or network access. The reviewed data remains plain text; this model does not sanitize free text or authorize sending it. No recipient, diagnostics, attachment handling, persistence, public package export or submission adapter is implemented yet. The model is an experimental source-level component, not a complete support feature. Full CI and downstream product adoption remain pending.
 
 
 ## Experimental rendered review surface
 
-The internal `createSupportDraftView(document)` in `src/support-draft.js` constructs a Support section with native labeled fields, visible bounds, a local preview, status announcements, focus management, and two-step draft discard. It uses literal text rendering and existing GC UI classes. The caller must mount outside a form, supply the qualified product placement and official help links, and call `dispose()` on unmount. There is no destination or send action, and no report export or diagnostic access. Local draft disposal clears the view and removes listeners; it is not guaranteed memory erasure. Mock-DOM interaction tests exercise these boundaries; actual browser, assistive-technology, native and consumer qualification are still required. This internal source is not a public package API or completed product-level Settings integration.
+The internal `createSupportDraftView(document)` in `lab/support-draft.js` constructs a Support section with native labeled fields, visible bounds, a local preview, status announcements, focus management, and two-step draft discard. It uses literal text rendering and existing GC UI classes. The caller must mount outside a form, supply the qualified product placement and official help links, and call `dispose()` on unmount. There is no destination or send action, and no report export or diagnostic access. Local draft disposal clears the view and removes listeners; it is not guaranteed memory erasure. Mock-DOM interaction tests exercise these boundaries; actual browser, assistive-technology, native and consumer qualification are still required. This internal source is not a public package API or completed product-level Settings integration.
 
 ## Support-specific browser acceptance — 2026-12-08
 

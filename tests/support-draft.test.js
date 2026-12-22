@@ -1,6 +1,7 @@
 import test from "node:test";
+import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { createSupportDraft, validateSupportReportEnvelope } from "../src/support-draft.js";
+import { createSupportDraft, validateSupportReportEnvelope } from "../lab/support-draft.js";
 
 const ready = () => {
   const model = createSupportDraft();
@@ -155,4 +156,10 @@ test("envelope rejects unknown versions, routing, extra properties and incomplet
   const accessor={...envelope,get fields(){called=true;return envelope.fields;}};
   assert.throws(()=>validateSupportReportEnvelope(accessor),TypeError);
   assert.equal(called,false);
+});
+
+test("support drafts stay out of the published package", () => {
+  assert.ok(!readdirSync(new URL("../src/", import.meta.url)).some(name => /support/i.test(name)));
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.ok(!JSON.stringify([pkg.exports, pkg.files]).match(/support|lab\//));
 });

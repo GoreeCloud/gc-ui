@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSupportDraftView} from "../src/support-draft.js";
+import {createSupportDraftView} from "../lab/support-draft.js";
 class Element{
  constructor(tag,doc){this.tagName=tag.toUpperCase();this.doc=doc;this.children=[];this.attributes=new Map();this.listeners=new Map();this.style={};this.textContent="";this.value="";this.hidden=false;}
  append(...items){this.children.push(...items);}

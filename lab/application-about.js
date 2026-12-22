@@ -18,7 +18,9 @@ function validate(info){
 // info is host-owned verified build metadata, not a declaration of compliance.
 // Only the reviewed registry may provide external destinations. "documented"
 // social profiles are not activated until the authority confirms ownership.
-export function createApplicationAbout(document,{info,registry,productId}){
+// headingLevel and showTitle let a host that already labels the section keep one outline.
+export function createApplicationAbout(document,{info,registry,productId,headingLevel=2,showTitle=true}){
+  if(!(Number.isInteger(headingLevel)&&headingLevel>=2&&headingLevel<=5)||typeof showTitle!=="boolean")fail();
   validate(info);
   const links=projectOfficialLinks(registry,productId);
   if(!document||typeof document.createElement!=="function")fail();
@@ -30,7 +32,7 @@ export function createApplicationAbout(document,{info,registry,productId}){
   };
   const root=el("section",undefined,"gc-about");
   root.setAttribute("aria-label","About "+info.name);
-  root.append(el("h2","About "+info.name,"gc-section-title"));
+  if(showTitle)root.append(el("h"+headingLevel,"About "+info.name,"gc-section-title"));
   const details=el("dl");
   for(const [label,value] of [["Application version",info.externalVersion],["Internal version",info.internalVersion],["Build number",info.buildId],["Build date (UTC)",info.builtAt],["Source revision",info.revision],["Release channel",info.channel],["License",info.license]]){
     const row=el("div",undefined,"gc-about__row");
@@ -38,7 +40,7 @@ export function createApplicationAbout(document,{info,registry,productId}){
     details.append(row);
   }
   root.append(details);
-  root.append(el("h3","Official links","gc-heading"));
+  root.append(el("h"+(headingLevel+1),"Official links","gc-heading"));
   const list=el("ul");
   for(const link of links){
     const item=el("li");

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createSupportDraft} from "../src/support-draft.js";
+import {createSupportDraft} from "../lab/support-draft.js";
 import {createPrivateSupportDelivery} from "../lab/private-support-delivery.js";
 function fixture(overrides={}){
  const draft=createSupportDraft();draft.update({summary:"Synthetic bug",description:"Synthetic description"});
