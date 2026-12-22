@@ -110,7 +110,7 @@ qualify the colors it uses. Preserve existing selections without forcing
 migration. This clarification supersedes conflicting color restrictions
 throughout the ecosystem.
 
-GoreeCloud UI has no signature brand hue. Founder direction (2026-12-01): the default web foundation is neutral grayscale and light; dark or system appearance and chromatic accents are explicit user choices. Existing named values are retained for compatibility only; preserve existing explicit selections. Semantic and meaningful content colors remain functional. Native consumer migration is separately qualified.
+**Founder decision, December 22, 2026:** each application uses its own colors, and applications may share the same or similar colors. Color uniqueness and cross-product collision checks are not required. GoreeCloud UI has no signature brand hue. Neutral light is only the fallback for pages that set no colors; it is not a product identity. Existing named values are kept for compatibility. Preserve explicit user choices, and keep semantic and meaningful content colors functional.
 
 All choices must still preserve semantic foreground/background roles, text and focus contrast, forced-colors and reduced-transparency support, and independent light/dark behavior. Current local deriveAccent supports opaque hex custom colors with contrast adjustment, not comprehensive wallpaper-derived color or native platform harmonization. The written design authority retains its 100 active UX principles; this clarifies the founder's separate no-mandated-hue decision rather than replacing it.
 

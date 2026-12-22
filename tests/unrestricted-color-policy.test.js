@@ -14,3 +14,10 @@ test('founder color freedom is cross-platform and not a finite palette contract'
  assert.match(theme,/customAccent: Color/);
  assert.match(theme,/customColorRoles\(customAccent, false\)/);
 });
+test('applications may share the same or similar colors',()=>{
+ const policy=JSON.parse(read('registry/design-authority.v1.json')).colorPolicy;
+ assert.equal(policy.sharedOrSimilarProductColors,'allowed');
+ assert.match(read('docs/DESIGN_LANGUAGE.md'),/applications may share the same or similar colors/);
+ for(const file of ['docs/DESIGN_LANGUAGE.md','docs/VISUAL_QUALITY.md','docs/CONTENT_FIRST_ADAPTIVE_LAYOUTS.md','docs/APPLICATION_ICON_SEMANTICS.md'])
+  assert.doesNotMatch(read(file),/distinct (?:product (?:color|palette)|approved color|chromatic default)/i,file);
+});
