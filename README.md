@@ -1,5 +1,8 @@
 # GoreeCloud UI
 
+**Internal document revision:** rev.1 (first controlled baseline)  
+**Last edited:** 2026-12-09T09:49:43-06:00
+
 **Official identity:** The founder-approved Aperture Weave [logo, favicon and interface artwork](docs/OFFICIAL_IDENTITY.md) are centrally maintained in GoreeCloud/brand-assets and integrated into the experimental lab. Consumer visual acceptance remains separate from Stable release status.
 
 **Rejected identity experiment:** The founder reviewed **Frame Relay v1** on November 15, 2026 and rejected its visual design. See the [archived design decision](docs/OFFICIAL_IDENTITY.md#november-15-founder-rejection-of-the-frame-relay-experiment). It is **not an active candidate** and must not be adopted. The founder-approved interim Aperture Weave asset pins remain unchanged. A genuinely new identity is still needed.
@@ -59,6 +62,10 @@ Open the lab from a static local web server:
     # http://localhost:8080/lab/
 
 Use web CSS from the package exports in a bundler: @goreecloud/ui/tokens.css and @goreecloud/ui/components.css. Import applyTheme from @goreecloud/ui/foundation; defineCustomElements is a preview-compatibility root export. Add class gc-app to the document body and use native buttons/labels/inputs. Test changes with npm test or npm run check. Check the release record for actual distribution availability; do not assume npm publication.
+
+## Experimental first-run experience
+
+The [first-run Design Lab prototype](lab/first-run.html) demonstrates a continuous non-card wizard and interactive tips using sample data only. See the [first-run experience contract](docs/FIRST_RUN_EXPERIENCE.md). This is not a published component or consumer migration.
 
 ## Contracts and documentation
 

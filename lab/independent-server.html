@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Independent server — GoreeCloud UI Design Lab</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./first-run.css">
+<link rel="stylesheet" href="./independent-server.css">
+<script type="module" src="./independent-server.js"></script>
+</head>
+<body class="gc-app first-run">
+<header class="fr-header"><a href="./index.html">GoreeCloud UI / Design Lab</a><span>Experimental · Local sample</span></header>
+<noscript><p>This demonstration requires JavaScript. No configuration or permission changes have been made.</p></noscript>
+<main class="fr-main" id="server-setup" hidden aria-labelledby="server-heading">
+<aside class="fr-rail"><p class="fr-eyebrow">INDEPENDENT SETUP</p><h2>Choose your infrastructure</h2><p class="fr-muted">Use your own server or a server whose owner explicitly authorizes you. No default destination and no automatic fallback.</p></aside>
+<section class="fr-content">
+<p class="fr-eyebrow">SERVER CONFIGURATION</p><h1 id="server-heading">Connect on your terms</h1>
+<p class="fr-intro">Choose where optional synchronization would run. Offline use remains available in this sample.</p>
+<form id="server-form" novalidate>
+<label for="server-origin">Your HTTPS server origin</label>
+<input id="server-origin" class="gc-input" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="https://sync.example" aria-describedby="server-help server-error">
+<p id="server-help" class="fr-muted">Host and optional port only. Do not enter credentials, paths, or access tokens.</p>
+<p id="server-error" role="alert"></p>
+<div class="fr-actions"><button type="submit" class="gc-button" id="save-server">Save sample server</button><button type="button" class="gc-button gc-button--quiet" id="clear-server">Clear server</button></div>
+</form>
+<section aria-labelledby="consent-heading" class="server-consent">
+<h2 id="consent-heading">Optional sync</h2>
+<p id="saved-origin" class="fr-muted">No server configured.</p>
+<label class="fr-choice"><input id="server-consent" type="checkbox" disabled aria-describedby="consent-help"><span>Enable sample synchronization</span></label>
+<p class="fr-muted" id="consent-help">This simulated choice applies to the displayed origin only. Saving or clearing the server revokes consent. No actual data is sent, no permission is granted, and nothing is stored.</p>
+<p role="status" id="server-status">Offline sample · not configured</p>
+</section>
+</section>
+</main>
+</body>
+</html>
