@@ -295,6 +295,22 @@ try {
     }
     console.log("Chromium rounded geometry @ "+width+"px: 18 checks passed");
   }
+  // Glyphs share their control's center line and never stretch it.
+  await browser.setViewport(1440,900,{dark:false});
+  await browser.navigate(base+"/lab/");
+  const iconAlignment=JSON.parse(await browser.evaluate(
+    '(()=>{const center=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2;};'+
+    'return JSON.stringify([...document.querySelectorAll(".gc-button > gc-icon,.gc-lab-search-field > gc-icon")]'+
+    '.filter(icon=>icon.getClientRects().length).map(icon=>{const control=icon.parentElement;'+
+    'return {label:control.textContent.trim().slice(0,30),height:control.getBoundingClientRect().height,'+
+    'large:control.classList.contains("gc-button--lg"),'+
+    'offset:Math.abs(center(icon.shadowRoot.querySelector("svg"))-center(control))};}));})()'));
+  assert.ok(iconAlignment.length>=6,"expected visible icon controls");
+  for(const row of iconAlignment){
+    assert.ok(row.offset<=1,row.label+" glyph is off center by "+row.offset+"px");
+    if(!row.large)assert.ok(row.height<=48,row.label+" is stretched to "+row.height+"px");
+  }
+  console.log("Chromium control glyphs: "+iconAlignment.length+" centered without stretching");
   // Capture exact content-first evidence before the wider design-lab matrix.
   const contentFirstShots=join(root,"qa/screenshots");
   await mkdir(contentFirstShots,{recursive:true});

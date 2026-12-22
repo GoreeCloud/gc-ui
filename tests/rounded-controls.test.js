@@ -14,6 +14,7 @@ for(const selector of ['.gc-tabs [role="tab"]',".gc-command__search"]){
 }
 test("tab selection indicator and flat tab strip remain intact",()=>{
  assert.match(rule('.gc-tabs [role="tab"]'),/border-block-end:3px solid transparent;/);
- assert.match(rule('.gc-tabs [role="tab"][aria-selected="true"]'),/border-block-end-color:var\(--gc-brand\)/);
+ assert.match(rule('.gc-tabs [role="tab"][aria-selected="true"]::after'),/inset-inline:var\(--gc-radius-sm\);[^}]*block-size:3px;[^}]*background:var\(--gc-brand\)/);
+ assert.doesNotMatch(rule('.gc-tabs [role="tab"][aria-selected="true"]'),/border-block-end-color/,"a border line would curve around the rounded corners");
  assert.doesNotMatch(rule(".gc-tabs"),/border-radius:/);
 });
