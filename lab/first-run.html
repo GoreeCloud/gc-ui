@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>First-run experience — GoreeCloud UI Design Lab</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./first-run.css">
+<script type="module" src="./first-run.js"></script>
+</head>
+<body class="gc-app first-run">
+<header class="fr-header"><a href="./index.html">GoreeCloud UI / Design Lab</a><span>Experimental · Local sample</span></header>
+<div class="fr-continuity"><label><input type="checkbox" id="remember" aria-describedby="continuity-help"> Remember demo setup in this tab</label><p id="continuity-help">Optional. Only sample setup choices and tip progress are retained until the tab session ends. Search text is never saved.</p><p id="continuity-status" role="status"></p></div>
+<noscript><p>This interactive prototype requires JavaScript. No setup or changes have been made.</p></noscript>
+<main class="fr-main" id="wizard" hidden aria-labelledby="step-heading">
+  <aside class="fr-rail" aria-label="Setup progress">
+    <p class="fr-eyebrow">FIRST RUN / FILES</p>
+    <ol id="steps"><li>Welcome</li><li>Workspace</li><li>Appearance</li></ol>
+    <p class="fr-muted">Your choices apply only to this demonstration. No accounts, network requests or personal files.</p>
+  </aside>
+  <section class="fr-content">
+    <p class="fr-eyebrow" id="progress" role="status"></p>
+    <h1 id="step-heading" tabindex="-1"></h1>
+    <section data-step="0" hidden><p class="fr-intro">A quieter place to find what matters. Learn how to navigate a sample workspace, then try its search.</p><p>Start with a simple workspace preference. You can change your appearance before exploring.</p></section>
+    <section data-step="1" hidden><p class="fr-intro">Choose the spacing that works for you.</p><fieldset><legend>Workspace density (required)</legend><label class="fr-choice"><input type="radio" name="density" value="comfortable" aria-describedby="validation"><span><strong>Comfortable</strong><small>More room between file rows.</small></span></label><label class="fr-choice"><input type="radio" name="density" value="compact" aria-describedby="validation"><span><strong>Compact</strong><small>More files in less space.</small></span></label></fieldset><p id="validation" role="alert"></p></section>
+    <section data-step="2" hidden><p class="fr-intro">Choose a light or dark workspace, or keep the current appearance.</p><fieldset><legend>Appearance (optional)</legend><label class="fr-choice"><input type="radio" name="appearance" value="light" checked>Light</label><label class="fr-choice"><input type="radio" name="appearance" value="dark">Dark</label></fieldset></section>
+    <div class="fr-actions"><button type="button" id="back" class="gc-button gc-button--quiet">Back</button><div><button type="button" id="skip" class="gc-button gc-button--quiet" hidden>Skip</button><button type="button" id="next" class="gc-button">Continue</button></div></div>
+  </section>
+</main>
+<main id="workspace" class="fr-workspace" aria-labelledby="workspace-heading" hidden>
+  <p class="fr-eyebrow">SETUP COMPLETE · SAMPLE WORKSPACE</p><h1 id="workspace-heading" tabindex="-1">Find your files</h1>
+  <p class="fr-muted">Practice with four fictional filenames. No storage service is connected.</p>
+  <section id="tip" class="fr-tip" aria-labelledby="tip-title"><h2 id="tip-title">Interactive tip</h2><p id="tip-text" role="status"></p><button type="button" id="dismiss" class="gc-button gc-button--quiet">Dismiss tip</button></section>
+  <label for="filter">Search sample files</label><div class="fr-search"><input class="gc-input" id="filter" type="search" autocomplete="off" aria-controls="results"><button id="clear" type="button" class="gc-button gc-button--quiet">Clear</button></div>
+  <p id="count" role="status"></p><ul id="results" class="fr-results"></ul>
+  <footer><button type="button" id="replay" class="gc-button gc-button--quiet">Replay interactive tips</button><p class="fr-muted">Demo only. Reloading resets the sample unless tab continuity is enabled above. Production clients must own safe per-profile persistence and recovery.</p></footer>
+</main>
+</body>
+</html>
