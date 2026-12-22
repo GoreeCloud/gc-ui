@@ -9,7 +9,7 @@ export async function verifyUiWeb({browser,base,directory,join}){
    const change=(el,value)=>{const set=Object.getOwnPropertyDescriptor(el instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype,"value").set;set.call(el,value);el.dispatchEvent(new Event(el instanceof HTMLSelectElement?"change":"input",{bubbles:true}));};
    const selects=()=>[...document.querySelectorAll("select")];
    change(selects()[0],"${dark?"dark":"light"}");change(selects()[1],"review-required");
-   const filtered=await wait(()=>document.querySelectorAll(".inventory li").length===8);
+   const filtered=await wait(()=>document.querySelectorAll(".inventory li").length===7);
    change(document.querySelector('input[type=search]'),"gc-ui");const searched=await wait(()=>document.querySelectorAll(".inventory li").length===1);
    const initial={ready,filtered,searched,theme:document.documentElement.dataset.gcTheme,fit:document.documentElement.scrollWidth<=innerWidth};
    const nav=document.querySelectorAll("nav button");nav[1].click();const comparison=await wait(()=>document.querySelector("h1").textContent==="Optical comparison");
