@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'src/generated/gc_ui_palettes.g.dart';
 
 export 'src/feedback.dart';
+export 'src/notification_inbox.dart';
 export 'src/availability.dart';
 
 /// Historical compatibility identifiers, not a list of allowed colors.
