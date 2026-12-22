@@ -747,7 +747,6 @@
    Moderate enlarged text uses two rows; short and extreme viewports scroll. */
 @media (max-width:600px) {
   .gc-app #demo-bottom-nav {
-    inline-size:min(620px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
     padding:4px;
     gap:2px;
     /* The compact reading viewport cannot afford competing text through
@@ -757,7 +756,6 @@
     -webkit-backdrop-filter:none;
   }
   .gc-app #demo-bottom-nav .gc-bottom-nav__link {
-    min-inline-size:var(--gc-touch-min);
     padding-inline:2px;
   }
 }
@@ -770,6 +768,7 @@
   .gc-app #demo-bottom-nav[data-gc-studio-dock-layout="paired"] {
     display:grid;
     grid-template-columns:repeat(2,minmax(0,1fr));
+    inline-size:min(620px,calc(100vw - 16px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));
     border-radius:var(--gc-radius-lg);
     scroll-snap-type:none;
   }

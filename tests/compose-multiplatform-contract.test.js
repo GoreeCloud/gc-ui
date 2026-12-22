@@ -64,6 +64,9 @@ test("native rounded geometry consumes canonical generated radius roles", () => 
       assert.ok(source.includes(shape+" = RoundedCornerShape(GeneratedGoreePalettes.radius"+role+".dp)"),"missing canonical shape: "+shape);
     assert.doesNotMatch(source,/RoundedCornerShape\(\d+\.dp\)/);
   }
-  for(const source of [read(android+"GoreeFloatingNavigationBar.kt"),read(common+"GoreeCloudUi.kt")])
-    assert.match(source,/\.clip\(RoundedCornerShape\(GeneratedGoreePalettes\.radiusLG\.dp\)\)/);
+  assert.match(read(common+"GoreeCloudUi.kt"),/\.clip\(RoundedCornerShape\(GeneratedGoreePalettes\.radiusLG\.dp\)\)/);
+  const bar=read(android+"GoreeFloatingNavigationBar.kt");
+  assert.match(bar,/val barShape = RoundedCornerShape\(GeneratedGoreePalettes\.radiusLG\.dp\)/);
+  assert.match(bar,/shape = barShape,/);
+  assert.doesNotMatch(bar,/RoundedCornerShape\(\d/);
 });
