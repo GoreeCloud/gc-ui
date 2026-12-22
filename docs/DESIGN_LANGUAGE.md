@@ -154,3 +154,7 @@ button foreground/background pairs must update together; retain transform
 motion for press feedback, rather than independently animating the fill.
 The follow-up browser check requires both actual computed colors to match
 the resolved roles immediately. Re-run hosted qualification before acceptance.
+
+## Purpose-first experience families
+
+The [experience architecture](EXPERIENCE_ARCHITECTURE.md) extends the mandatory content-first direction with workflow-specific topology, interactions and independently chosen application identity. The 32-family registry and three initial web-lab prototypes are implementation candidates, not release or adoption evidence.
