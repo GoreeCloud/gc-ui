@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 const dir=new URL('../src/correction-icons/',import.meta.url);
 test('priority correction artwork is separate, flat and complete for each draft pair',()=>{
- const ids=['ai-chatroom','messenger','tv-launcher'];
+ const ids=['messenger','tv-launcher'];
  assert.deepEqual(readdirSync(dir).sort(),ids.flatMap(id=>[id+'-micro.svg',id+'.svg']).sort());
  const geometry=new Set();
  for(const id of ids)for(const suffix of ['','-micro']){

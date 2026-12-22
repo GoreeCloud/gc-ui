@@ -6,7 +6,7 @@ const sources=import.meta.glob('./semantic-icons/*.svg',{eager:true,query:'?url'
 const microSources=import.meta.glob('./semantic-micro/*.svg',{eager:true,query:'?url',import:'default'});
 const groups=[
  ['productivity','Productivity',[['notes','Notes'],['tasks','Tasks'],['calendar','Calendar'],['files','Files']]],
- ['communication','Communication',[['messenger','Messenger'],['ai-chatroom','AI Chatroom'],['contacts','Contacts'],['dialer','Dialer'],['notify','Notify']]],
+ ['communication','Communication',[['messenger','Messenger'],['contacts','Contacts'],['dialer','Dialer'],['notify','Notify']]],
  ['media','Media',[['photos','Photos'],['gallery','Gallery'],['music','Music']]],
  ['system','System tools',[['search','Search'],['keyboard','Keyboard'],['settings','Settings'],['system-manager','System Manager']]],
  ['services','Services',[['browser','Browser'],['banking','Banking']]]

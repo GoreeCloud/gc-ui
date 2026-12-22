@@ -47,11 +47,15 @@ test('excluded product source evidence is not retained in either registry',async
  const roster=JSON.parse(await readFile(new URL('../../../registry/ecosystem-source-roster.v1.json',import.meta.url),'utf8'));
  const clients=JSON.parse(await readFile(new URL('../../../registry/current-client-identity-evidence.v1.json',import.meta.url),'utf8'));
  const excluded=Object.keys(roster.scopeOverrides??{});
- assert.ok(excluded.length>0);
+ assert.ok(excluded.includes('ai-chatroom')&&excluded.includes('noteflow'));
+ const json=async name=>JSON.parse(await readFile(new URL('../../../'+name,import.meta.url),'utf8'));
+ const [scope,findings,subjects,semantics,atlas]=await Promise.all(['registry/identity-product-scope.v1.json','registry/canonical-icon-visual-findings.v1.json','registry/application-icon-product-subjects.v1.json','registry/application-icon-semantics.v1.json','lab/identity-atlas-snapshot.json'].map(json));
  for(const id of excluded){
   assert.deepEqual(Object.keys(roster.scopeOverrides[id]).sort(),['authority','status']);
   assert.equal(roster.repositories.some(r=>r.id===id),false);
   assert.equal(clients.records.some(r=>r.id===id),false);
+  for(const products of [scope.products,findings.products,subjects.products,semantics.motifs])assert.equal(Object.hasOwn(products,id),false,id+' must stay excluded');
+  assert.equal(atlas.products.some(p=>p.id===id),false,id+' must stay out of the Atlas');
  }
  assert.equal(roster.historicalRecords,undefined);
  assert.equal(clients.historicalRecords,undefined);

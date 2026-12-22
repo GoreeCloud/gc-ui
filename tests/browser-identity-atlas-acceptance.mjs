@@ -24,9 +24,9 @@ export async function verifyIdentityAtlas({browser,base,directory,join}){
    change("search","","input");change("filter","review-required");window.scrollTo(0,0);
    return {initial,flagged,missing,empty,selected,source,rejected,verified,verifiedFits,cleared,jumpFocus,backFocus,overflow:document.documentElement.scrollWidth>innerWidth};
   })()`);
-  assert.deepEqual(result.initial,{ready:true,count:21,totals:["21","12","8","1"],overflow:false});
-  assert.equal(result.flagged,8);assert.equal(result.missing,"browser");assert.equal(result.selected,"gc-ui");
-  assert.match(result.source,/259647184ec6c89ba730c65c05e79cabfb6ae976\/products\/gc-ui$/);
+  assert.deepEqual(result.initial,{ready:true,count:21,totals:["21","12","7","2"],overflow:false});
+  assert.equal(result.flagged,7);assert.equal(result.missing,"browser");assert.equal(result.selected,"gc-ui");
+  assert.match(result.source,/cd114429fab6021a841525f7ac7119da18a43bf3\/products\/gc-ui$/);
   for(const k of ["empty","rejected","verified","verifiedFits","cleared","jumpFocus","backFocus"])assert.equal(result[k],true,k);
   assert.equal(result.overflow,false);
   await browser.screenshot(join(directory,"gc-ui-identity-atlas-"+width+"-"+(dark?"dark":"light")+".png"));

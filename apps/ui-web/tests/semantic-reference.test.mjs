@@ -43,8 +43,8 @@ test('pinned canonical inventory never claims recognition or approval',()=>{
  assert.ok(rows.some(r=>r.gradient===true));
  assert.ok(rows.every(r=>r.subject));
  assert.equal(rows.filter(r=>r.inspection).length,21);
- assert.equal(rows.filter(r=>r.inspection?.assessment==='correction-required').length,4);
- assert.equal(rows.filter(r=>r.handling==='approved-mark-preserve').length,12);
+ assert.equal(rows.filter(r=>r.inspection?.assessment==='correction-required').length,3);
+ assert.equal(rows.filter(r=>r.handling==='approved-mark-preserve').length,13);
 });
 
 test('product-specific visual findings are pinned to the exact inventory source bytes',()=>{
@@ -53,7 +53,7 @@ test('product-specific visual findings are pinned to the exact inventory source 
  assert.equal(definitions.sourceRevision,atlas.revision);
  assert.equal(definitions.disposition,'review-subjects-not-asset-approval');
  for(const [id,d] of Object.entries(definitions.products)){
-  const asset=atlas.products.find(p=>p.id===id).assets.find(a=>a.role==='app-icon');
+  const assets=atlas.products.find(p=>p.id===id).assets,asset=assets.find(a=>a.role==='app-icon')??assets.find(a=>a.role==='symbol');
   assert.equal(d.assetPath,asset.path);assert.equal(d.assetSha256,asset.sha256);
   assert.match(d.briefSha256,/^[a-f0-9]{64}$/);
   assert.equal(d.inspection.independentRecognition,'pending');
@@ -64,7 +64,7 @@ test('all direct canonical assets and the shared Browser source have pinned prel
  const findings=JSON.parse(readFileSync(new URL('../../../registry/canonical-icon-visual-findings.v1.json',import.meta.url),'utf8'));
  const atlas=JSON.parse(readFileSync(new URL('../../../lab/identity-atlas-snapshot.json',import.meta.url),'utf8'));
  assert.equal(findings.sourceRevision,atlas.revision);
- assert.equal(Object.keys(findings.products).length,14);
+ assert.equal(Object.keys(findings.products).length,13);
  for(const [id,r] of Object.entries(findings.products)){
   const a=atlas.products.find(p=>p.id===id).assets.find(a=>a.role==='app-icon');
   assert.equal(r.assetSha256,a.sha256);assert.equal(r.assetPath,a.path);
@@ -77,9 +77,9 @@ test('all direct canonical assets and the shared Browser source have pinned prel
 
 test('historical asset presence never establishes current product scope',()=>{
  const rows=semanticInventory();
- assert.equal(rows.filter(r=>r.lifecycle.state==='repository-backed').length,8);
- assert.equal(rows.filter(r=>!['repository-backed','monorepo-backed'].includes(r.lifecycle.state)).length,12);
+ assert.equal(rows.filter(r=>r.lifecycle.state==='repository-backed').length,9);
+ assert.equal(rows.filter(r=>!['repository-backed','monorepo-backed'].includes(r.lifecycle.state)).length,11);
  assert.equal(rows.find(r=>r.id==='system-manager').lifecycle.state,'monorepo-backed');
  assert.equal(rows.find(r=>r.id==='cli-adm').lifecycle.state,'consolidated');
- for(const id of ['messenger','ai-chatroom','tv-launcher','notes'])assert.equal(rows.find(r=>r.id===id).lifecycle.state,'unverified');
+ for(const id of ['messenger','tv-launcher','notes'])assert.equal(rows.find(r=>r.id===id).lifecycle.state,'unverified');
 });

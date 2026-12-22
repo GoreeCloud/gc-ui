@@ -8,10 +8,10 @@ test("identity snapshot is pinned and keeps source screening separate from visua
  assert.equal(snapshot.repository,"GoreeCloud/brand-assets");
  assert.equal(new Set(snapshot.products.map(p=>p.id)).size,21);
  const products=snapshot.products, assets=products.flatMap(p=>p.assets);
- assert.equal(assets.length,49);
- assert.deepEqual(["source-pass","review-required","not-found"].map(s=>products.filter(p=>p.appIconStatus===s).length),[12,8,1]);
- assert.equal(products.find(p=>p.appIconStatus==="not-found").id,"browser");
- assert.equal(assets.filter(a=>a.sourceStatus==="review-required").length,34);
+ assert.equal(assets.length,47);
+ assert.deepEqual(["source-pass","review-required","not-found"].map(s=>products.filter(p=>p.appIconStatus===s).length),[12,7,2]);
+ assert.deepEqual(products.filter(p=>p.appIconStatus==="not-found").map(p=>p.id),["browser","goreeshield"]);
+ assert.equal(assets.filter(a=>a.sourceStatus==="review-required").length,32);
  assert.ok(products.every(p=>p.visualAcceptance==="not-reviewed"));
  for(const a of assets){
   assert.match(a.sha256,/^[a-f0-9]{64}$/);assert.match(a.gitBlob,/^[a-f0-9]{40}$/);

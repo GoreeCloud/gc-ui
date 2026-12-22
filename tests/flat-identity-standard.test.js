@@ -45,6 +45,6 @@ test('application icon recognition is mandatory and purpose cannot be waived',()
  assert.equal(semantics.purposeMayBeNotApplicable,false);
  assert.equal(semantics.abstractOnlyMarksAllowed,false);
  assert.deepEqual(review.requiredApplicableDimensions,['purpose']);
- for(const id of ['notes','tasks','messenger','ai-chatroom'])assert.ok(semantics.motifs[id]);
+ for(const id of ['notes','tasks','messenger','contacts'])assert.ok(semantics.motifs[id]);
  assert.match(read(semantics.document),/non-waivable/);
 });

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "revision": "1.0",
   "repository": "GoreeCloud/brand-assets",
-  "sourceRevision": "259647184ec6c89ba730c65c05e79cabfb6ae976",
+  "sourceRevision": "cd114429fab6021a841525f7ac7119da18a43bf3",
   "disposition": "review-subjects-not-asset-approval",
   "products": {
     "chatgpt-enhancer": {
@@ -40,7 +40,7 @@
       "scope": "design system and independent UI workspace",
       "handling": "historical-interim-preserve",
       "briefPath": "products/gc-ui/README.md",
-      "briefSha256": "b6fbcbac5e0fe89b92b29a5ca45cd6fc6ad892fd80edf8f3d6d74dac4e050e98",
+      "briefSha256": "7f3c5bc493b1f14c2271d9032a62320402fe6410039bf0d38fd016a58360f2a1",
       "assetPath": "products/gc-ui/app-icon.svg",
       "assetSha256": "a1bf6370761f247a56666c0d61ba615dce3e5789c6e7845c630caecf6d9de418",
       "inspection": {
@@ -62,6 +62,21 @@
         "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
         "assessment": "recognizable-subject",
         "finding": "Branch nodes remain identifiable at small sizes; independent product recognition and approval are still pending.",
+        "independentRecognition": "pending"
+      }
+    },
+    "goreeshield": {
+      "subject": "Shield with a check mark for confirmed privacy choices",
+      "scope": "privacy and consent platform",
+      "handling": "approved-mark-preserve",
+      "briefPath": "products/goreeshield/README.md",
+      "briefSha256": "004d57b284eb3972e5d309b2dd46c94d5ea8d7b7fb699f4151990e109b86937c",
+      "assetPath": "products/goreeshield/symbol.svg",
+      "assetSha256": "47eb5c4b4b2095a991f48136dab4ee07c76ff2d26a1096679e85e0e85fa60ba9",
+      "inspection": {
+        "method": "Chromium rendered color, grayscale, dark background and 16/24/32/48px source proofs; labeled, single reviewer",
+        "assessment": "scope-specific-ambiguity",
+        "finding": "Shield and check mark stay clear at every inspected size, but a shield alone can suggest cybersecurity, which belongs to Wardveil. Preserve approved symbol. No app icon exists yet.",
         "independentRecognition": "pending"
       }
     },

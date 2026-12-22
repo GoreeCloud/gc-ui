@@ -1,77 +1,9 @@
 {
   "schemaVersion": 1,
   "repository": "GoreeCloud/brand-assets",
-  "revision": "259647184ec6c89ba730c65c05e79cabfb6ae976",
+  "revision": "cd114429fab6021a841525f7ac7119da18a43bf3",
   "scope": "Direct recognized SVG roles in product directories; not full coverage or approval.",
   "products": [
-    {
-      "id": "ai-chatroom",
-      "path": "products/ai-chatroom",
-      "assets": [
-        {
-          "role": "app-icon",
-          "path": "products/ai-chatroom/app-icon.svg",
-          "gitBlob": "1923dbad5a3f4f97dc80c1f4caf824a03eaa2e8f",
-          "sha256": "c8fad5ce480439fb8a31754b300d574597edbe7e88db241c363643687c00efaf",
-          "bytes": 2020,
-          "sourceStatus": "review-required",
-          "findingsCount": 37,
-          "gradient": true,
-          "explicitColors": [
-            "#00697a",
-            "#5146c8",
-            "#8be7f1",
-            "#a9e0b3",
-            "#bfb8ff",
-            "#f2f4fb"
-          ],
-          "visualAcceptance": "not-reviewed"
-        },
-        {
-          "role": "logo-light",
-          "path": "products/ai-chatroom/logo.svg",
-          "gitBlob": "59906d77a9c8c5192acea3e59ab4280687fd8068",
-          "sha256": "f1f2526286bf1139a5dc73468d1a8125fe3eae4ace43942b58e8c2b451d41d22",
-          "bytes": 2529,
-          "sourceStatus": "review-required",
-          "findingsCount": 50,
-          "gradient": true,
-          "explicitColors": [
-            "#00697a",
-            "#1b2030",
-            "#505b70",
-            "#5146c8",
-            "#8be7f1",
-            "#a9e0b3",
-            "#bfb8ff",
-            "#f2f4fb"
-          ],
-          "visualAcceptance": "not-reviewed"
-        },
-        {
-          "role": "logo-dark",
-          "path": "products/ai-chatroom/logo-dark.svg",
-          "gitBlob": "b5338b6546927fae0936c7d1269124adf0ddf4b8",
-          "sha256": "7a4eb3fb7b8752a8555ea3593d4ef5c69ab4917c4c24cc510fb575a4d264dfbe",
-          "bytes": 2529,
-          "sourceStatus": "review-required",
-          "findingsCount": 50,
-          "gradient": true,
-          "explicitColors": [
-            "#00697a",
-            "#5146c8",
-            "#8be7f1",
-            "#a9e0b3",
-            "#bfb8ff",
-            "#ced5e5",
-            "#f2f4fb"
-          ],
-          "visualAcceptance": "not-reviewed"
-        }
-      ],
-      "appIconStatus": "review-required",
-      "visualAcceptance": "not-reviewed"
-    },
     {
       "id": "browser",
       "path": "products/browser",
@@ -79,11 +11,11 @@
         {
           "role": "logo-light",
           "path": "products/browser/logo.svg",
-          "gitBlob": "5380ea8aebdddc1415ad20742b0b94c5793d3755",
-          "sha256": "e81394fbe5a1eec8f99a22dd7eec6f0648e0b0b0b3000f5a99e1985b1634ce4d",
-          "bytes": 3751,
+          "gitBlob": "ab80f9b794834a79cb13430d70f6b23cb1725df7",
+          "sha256": "dfa9f0fd06fdece79dd1097719373f72e54a07dc7afdc29814efee0290cd632d",
+          "bytes": 11113,
           "sourceStatus": "review-required",
-          "findingsCount": 79,
+          "findingsCount": 68,
           "gradient": true,
           "explicitColors": [
             "#101b39",
@@ -103,11 +35,11 @@
         {
           "role": "logo-dark",
           "path": "products/browser/logo-dark.svg",
-          "gitBlob": "734348ecd3d7464d6254a6342a7e2c34fec4844e",
-          "sha256": "87fca3aa1aecd52e433cb29961f896a00568ce41e3e6dc19c58d74984f3f2fd3",
-          "bytes": 3750,
+          "gitBlob": "a021704c2225c962d07968ddc5294e2d9d89b0b0",
+          "sha256": "5e477a025833f3186a76092402f39a0bfe18a96e9caa3f17165481e842250469",
+          "bytes": 11112,
           "sourceStatus": "review-required",
-          "findingsCount": 79,
+          "findingsCount": 68,
           "gradient": true,
           "explicitColors": [
             "#101b39",
@@ -178,11 +110,11 @@
         {
           "role": "logo-light",
           "path": "products/browser-mobile/logo.svg",
-          "gitBlob": "f21054e801b5ed909004d69220418153e0367961",
-          "sha256": "e03477a1f0445fd3cc3fe562351f1966140de739a082074f43fa61f80762c590",
-          "bytes": 3765,
+          "gitBlob": "b0533693b3204b63d19c942f389b7bc4a286f710",
+          "sha256": "7395bea777aafc4ade3e2432ecb6ede3aaa79beb1c37c1bc6af48acba13d69bf",
+          "bytes": 13049,
           "sourceStatus": "review-required",
-          "findingsCount": 79,
+          "findingsCount": 68,
           "gradient": true,
           "explicitColors": [
             "#101b39",
@@ -202,11 +134,11 @@
         {
           "role": "logo-dark",
           "path": "products/browser-mobile/logo-dark.svg",
-          "gitBlob": "2bdf175bc963e437717294283de5fc88df230d2b",
-          "sha256": "460b391112a998c9b0e0d0704af590bc9ddbe9d96c601bf6378f43df8a97d520",
-          "bytes": 3764,
+          "gitBlob": "8fd76d152f0599c3ce2d59c508bb0663251694de",
+          "sha256": "95397fb8874a37275e7a307ce44498314fddc5001a38105f1ba65fe0efc5b214",
+          "bytes": 13048,
           "sourceStatus": "review-required",
-          "findingsCount": 79,
+          "findingsCount": 68,
           "gradient": true,
           "explicitColors": [
             "#101b39",
@@ -525,6 +457,28 @@
       "visualAcceptance": "not-reviewed"
     },
     {
+      "id": "goreeshield",
+      "path": "products/goreeshield",
+      "assets": [
+        {
+          "role": "symbol",
+          "path": "products/goreeshield/symbol.svg",
+          "gitBlob": "5a969aee5b061883fa595dda5bad3920c2bd611b",
+          "sha256": "47eb5c4b4b2095a991f48136dab4ee07c76ff2d26a1096679e85e0e85fa60ba9",
+          "bytes": 505,
+          "sourceStatus": "review-required",
+          "findingsCount": 2,
+          "gradient": false,
+          "explicitColors": [
+            "#326b42"
+          ],
+          "visualAcceptance": "not-reviewed"
+        }
+      ],
+      "appIconStatus": "not-found",
+      "visualAcceptance": "not-reviewed"
+    },
+    {
       "id": "keyboard",
       "path": "products/keyboard",
       "assets": [
@@ -595,11 +549,11 @@
         {
           "role": "logo-light",
           "path": "products/messenger/logo.svg",
-          "gitBlob": "2169ba4d003fa36beb4c6ff6ec2c66a2d9e4cd5d",
-          "sha256": "6b692e62f47b3160029ab4b2e712a177325b16b16a7ed05e6471c29054b8777b",
-          "bytes": 2001,
+          "gitBlob": "c41ee16b8b65010693a7433f53abc9497cdec543",
+          "sha256": "ee92c7914e360cfd485b8bf7b26ca8057001be0b8505f4fe15c60efb6f655214",
+          "bytes": 9788,
           "sourceStatus": "review-required",
-          "findingsCount": 43,
+          "findingsCount": 31,
           "gradient": true,
           "explicitColors": [
             "#18243e",
@@ -614,11 +568,11 @@
         {
           "role": "logo-dark",
           "path": "products/messenger/logo-dark.svg",
-          "gitBlob": "61195af10615b917438fab22eb6357b0e2e86fa6",
-          "sha256": "d2c315ad9b808fbd94798b3874e942b29ef1a9ebae5f8607c6b66828b6800a29",
-          "bytes": 2001,
+          "gitBlob": "73644736e8b44892dfe557965a1195b9cbd022fb",
+          "sha256": "22afb2984415abdd56b89e9f789cf32ce3e4d15a5a770cbdb8971443496b59d7",
+          "bytes": 9788,
           "sourceStatus": "review-required",
-          "findingsCount": 43,
+          "findingsCount": 31,
           "gradient": true,
           "explicitColors": [
             "#193557",
@@ -660,11 +614,11 @@
         {
           "role": "logo-light",
           "path": "products/music/logo.svg",
-          "gitBlob": "bc474645bc8d8372bf60fc252c8228a995ef4034",
-          "sha256": "5a749aa0d24e0f56a016538d2a6ea5b462043e019f5b81fac8982a0b52118192",
-          "bytes": 2276,
+          "gitBlob": "477151a7860d90259e0a6f787a0547250d52bf31",
+          "sha256": "853a48290e460e64b02ee79d804dec6a069defa258664f5d75fc942533d65728",
+          "bytes": 8759,
           "sourceStatus": "review-required",
-          "findingsCount": 58,
+          "findingsCount": 46,
           "gradient": true,
           "explicitColors": [
             "#142b49",
@@ -681,11 +635,11 @@
         {
           "role": "logo-dark",
           "path": "products/music/logo-dark.svg",
-          "gitBlob": "2e5b625d95e7db214257cf8c5b1d1834abef447b",
-          "sha256": "1b746f384535fce245f6de2a34cf4c24a3b55fa8107580b16fd704480e45ae24",
-          "bytes": 2276,
+          "gitBlob": "2b0f87624bc01a681fc6c61d57cad724a08a9845",
+          "sha256": "cc9464d57950e8c997775b527df4ba7510f4a01b36b481a6ad2da9dca738e1f2",
+          "bytes": 8759,
           "sourceStatus": "review-required",
-          "findingsCount": 58,
+          "findingsCount": 46,
           "gradient": true,
           "explicitColors": [
             "#142b49",
@@ -731,11 +685,11 @@
         {
           "role": "logo-light",
           "path": "products/notes/logo.svg",
-          "gitBlob": "15b4a9ef877505ed4f9d2f54bfb4f5a8d406b854",
-          "sha256": "297ec3141a03b99d4023e7c0ca92139d0e8ffc1cfb5a72f714775578be09ffe7",
-          "bytes": 2758,
+          "gitBlob": "789c8102f6945fbb066717aa99f8270b6fc3cafa",
+          "sha256": "7d43ea0a31f0b21c1cec9bee76479c8b2d90e387a375fd99294814f2b8708b42",
+          "bytes": 8760,
           "sourceStatus": "review-required",
-          "findingsCount": 51,
+          "findingsCount": 39,
           "gradient": true,
           "explicitColors": [
             "#00697a",
@@ -754,11 +708,11 @@
         {
           "role": "logo-dark",
           "path": "products/notes/logo-dark.svg",
-          "gitBlob": "c9c4fbb36bbcda36468c07e72971eba84b69042b",
-          "sha256": "32a01ac21ad7f95cebe8e75a308968000a97f0a52d8a7fc456f07936b6ff1d53",
-          "bytes": 2758,
+          "gitBlob": "7278d5648c34f2ff25445a8cbccfbfa0363026e2",
+          "sha256": "ad7e445b86852adb892d922abd4042b22c9ff8c21101bf672369d5d4cc332a7f",
+          "bytes": 8760,
           "sourceStatus": "review-required",
-          "findingsCount": 51,
+          "findingsCount": 39,
           "gradient": true,
           "explicitColors": [
             "#00697a",
@@ -801,11 +755,11 @@
         {
           "role": "logo-light",
           "path": "products/notify/logo.svg",
-          "gitBlob": "3b292de275815b855e06010b3cd83fccc146063e",
-          "sha256": "57ae9b5879524120f6952ec4f114299f78a01810211d04063c18c0fb0ab143df",
-          "bytes": 1222,
+          "gitBlob": "bb879c5491a103a2e80f6549a8a951955e711e70",
+          "sha256": "f42e829d8148834a039b1129541b62ce0c53d354588a379bc8db29352ed9385c",
+          "bytes": 6616,
           "sourceStatus": "review-required",
-          "findingsCount": 22,
+          "findingsCount": 10,
           "gradient": true,
           "explicitColors": [
             "#182740",
@@ -819,11 +773,11 @@
         {
           "role": "logo-dark",
           "path": "products/notify/logo-dark.svg",
-          "gitBlob": "ff09790832571536c5db62f08df3fd52678a9e0d",
-          "sha256": "20e45eb1d8eaa82daff33c878d546918f12efe6e9a232ff3f3fb0f416e9f50f3",
-          "bytes": 1222,
+          "gitBlob": "823587ab5c8bee6433c61c4989fb47287bef34ef",
+          "sha256": "eab1fb5c3bc92adf08836e467a9682ff87f38dd6bc1f85b47e6b35130c785fa2",
+          "bytes": 6616,
           "sourceStatus": "review-required",
-          "findingsCount": 22,
+          "findingsCount": 10,
           "gradient": true,
           "explicitColors": [
             "#4b62c8",
@@ -862,11 +816,11 @@
         {
           "role": "logo-light",
           "path": "products/photos/logo.svg",
-          "gitBlob": "88091928819ba91539240fc024d3d0dc54eab1fb",
-          "sha256": "5955b3f5653f48302d18b1ffbd173b2adce1211d531b7f81da892f6e5bf2d6e0",
-          "bytes": 846,
+          "gitBlob": "194e19d163cfebc8a36de098cdd1aa5aca61de90",
+          "sha256": "2de7fe5bf9c7525048fd31792b8ab4c971e2120111d63729caca2a3957993941",
+          "bytes": 7396,
           "sourceStatus": "review-required",
-          "findingsCount": 13,
+          "findingsCount": 1,
           "gradient": false,
           "explicitColors": [
             "#222342",
@@ -881,11 +835,11 @@
         {
           "role": "logo-dark",
           "path": "products/photos/logo-dark.svg",
-          "gitBlob": "9195bb3dfcdd545c8beae0e9a8d8d61452a07b5f",
-          "sha256": "f549bcb33ae0962bafa0d1e7e7bab635e42a54835e46999daff0bf97467be302",
-          "bytes": 846,
+          "gitBlob": "44a840214e437d6671eb1c6709bf43b4cc6eebdb",
+          "sha256": "06eee7bd08909136222db805e7b5ec0b1d9176d058d372837cfa4ef9a4cf0d2f",
+          "bytes": 7396,
           "sourceStatus": "review-required",
-          "findingsCount": 13,
+          "findingsCount": 1,
           "gradient": false,
           "explicitColors": [
             "#302f64",
@@ -923,11 +877,11 @@
         {
           "role": "logo-light",
           "path": "products/search/logo.svg",
-          "gitBlob": "226c223f4880a313eebc0cf3c5a960b9b2dc45fd",
-          "sha256": "9e9c81d3863eb61d4f1fa546945856be077a3ec2841c6ae1786942909ce0a43f",
-          "bytes": 836,
+          "gitBlob": "32ce0f0a48777e0a415bd151e78a275a93c02888",
+          "sha256": "10661e887fb3a1665d313fc1f65547a895db898f85d432991f77291c9df7f104",
+          "bytes": 6903,
           "sourceStatus": "review-required",
-          "findingsCount": 13,
+          "findingsCount": 1,
           "gradient": false,
           "explicitColors": [
             "#111b32",
@@ -940,11 +894,11 @@
         {
           "role": "logo-dark",
           "path": "products/search/logo-dark.svg",
-          "gitBlob": "16ee4f1bfea7017186d5d2792c555e61b116af5f",
-          "sha256": "c24e5e7c2524f19466a5ed587697344ddbd34d734f81fea488c6f23234f257d1",
-          "bytes": 836,
+          "gitBlob": "6471a2ee6c8c3c218ea8d05d24285971c349b26a",
+          "sha256": "733766cb7191e332d5c94ce4d3e2235b64abdc899cf82dcfe5b96e6f29bdc883",
+          "bytes": 6903,
           "sourceStatus": "review-required",
-          "findingsCount": 13,
+          "findingsCount": 1,
           "gradient": false,
           "explicitColors": [
             "#111b32",
@@ -1016,11 +970,11 @@
         {
           "role": "logo-light",
           "path": "products/tv-launcher/logo.svg",
-          "gitBlob": "aa3ab1c28d8fd9eb02087fae0f6c80a9f25e5add",
-          "sha256": "abefd0bc7cb27a6d27790beeb2dcc4355b80cff679d998e591e5f52b37696820",
-          "bytes": 1151,
+          "gitBlob": "60b51a1bff0005f9544f64b4999010d10e8494df",
+          "sha256": "a6ef25bbbcfdd9b53b74ab678be44dcd0206896877eea1be3bcd238974a3257a",
+          "bytes": 5031,
           "sourceStatus": "review-required",
-          "findingsCount": 29,
+          "findingsCount": 20,
           "gradient": true,
           "explicitColors": [
             "#1b2846",
@@ -1033,11 +987,11 @@
         {
           "role": "logo-dark",
           "path": "products/tv-launcher/logo-dark.svg",
-          "gitBlob": "be200ffe097ecbc62ff1b7a4f166c72bfe7404a6",
-          "sha256": "abd07fb056d9549646d65c14681e7a8690dbbbf49138f030f6056f282ef064d6",
-          "bytes": 1151,
+          "gitBlob": "cb04252457f836da0b73abb4dca31a05ba63193a",
+          "sha256": "359cab5ac3b9bddf0ba9900ffbb5cee6f5aaf8086fcbe5030caa56f0bbdbb5cd",
+          "bytes": 5031,
           "sourceStatus": "review-required",
-          "findingsCount": 29,
+          "findingsCount": 20,
           "gradient": true,
           "explicitColors": [
             "#6defdf",

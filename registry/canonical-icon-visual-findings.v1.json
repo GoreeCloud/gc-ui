@@ -1,22 +1,11 @@
 {
   "schemaVersion": 1,
-  "sourceRevision": "259647184ec6c89ba730c65c05e79cabfb6ae976",
+  "sourceRevision": "cd114429fab6021a841525f7ac7119da18a43bf3",
   "disposition": "preliminary-not-approval",
   "sharedSources": {
     "browser": "browser-mobile"
   },
   "products": {
-    "ai-chatroom": {
-      "assetPath": "products/ai-chatroom/app-icon.svg",
-      "assetSha256": "c8fad5ce480439fb8a31754b300d574597edbe7e88db241c363643687c00efaf",
-      "handling": "visual-acceptance-pending",
-      "inspection": {
-        "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
-        "assessment": "correction-required",
-        "finding": "Conversation shapes are recognizable at larger sizes, but overlapping translucent outlines and tiny dots weaken the 16px mark. Differentiate from Messenger with a meaningful participant cue and flatter geometry.",
-        "independentRecognition": "pending"
-      }
-    },
     "browser-mobile": {
       "assetPath": "products/browser-mobile/app-icon.svg",
       "assetSha256": "d99784423ac237a01b520153953842cbfecf1a838f2d2fcfaa9a0d2eff704769",
@@ -90,7 +79,7 @@
       "inspection": {
         "method": "Labeled single-reviewer Chromium color, grayscale, dark-background and 16/24/32/48px source proofs",
         "assessment": "correction-required",
-        "finding": "Message bubbles communicate messaging, but overlap and blue-violet palette are close to AI Chatroom. Separate the messaging and multi-participant silhouettes; review flat treatment.",
+        "finding": "Message bubbles communicate messaging, but the overlapping silhouettes need clearer separation; review flat treatment.",
         "independentRecognition": "pending"
       }
     },

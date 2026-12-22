@@ -3,7 +3,6 @@ const sources=import.meta.glob('./correction-icons/*.svg',{eager:true,query:'?ra
 const urls=import.meta.glob('./correction-icons/*.svg',{eager:true,query:'?url',import:'default'});
 const studies=[
  ['messenger','Messenger','Message Line','One speech bubble with written lines.'],
- ['ai-chatroom','AI Chatroom','Conversation Ensemble','Participant counters with a secondary reply.'],
  ['tv-launcher','TV Launcher','Screen Select','Widescreen television with a play target and navigation tiles.']
 ];
 const path=(id,micro=false)=>'./correction-icons/'+id+(micro?'-micro':'')+'.svg';

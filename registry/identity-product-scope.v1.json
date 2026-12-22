@@ -1,13 +1,9 @@
 {
   "schemaVersion": 1,
   "observedDate": "2026-12-15",
-  "atlasRevision": "259647184ec6c89ba730c65c05e79cabfb6ae976",
+  "atlasRevision": "cd114429fab6021a841525f7ac7119da18a43bf3",
   "disposition": "scope-screening-not-release-or-retirement-authority",
   "products": {
-    "ai-chatroom": {
-      "state": "unverified",
-      "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
-    },
     "browser": {
       "state": "unverified",
       "evidence": "No matching standalone current repository in the December 15 GitHub listing. A catalog or brand record alone cannot establish current product existence; possible retirement, rename or consolidation remains unresolved."
@@ -48,6 +44,10 @@
     "github-access": {
       "state": "repository-backed",
       "evidence": "Current non-archived GoreeCloud/github-access repository listed by GitHub on 2026-12-15; release status not inferred."
+    },
+    "goreeshield": {
+      "state": "repository-backed",
+      "evidence": "Current non-archived GoreeCloud/goreeshield repository listed by GitHub on 2026-12-22; release status not inferred."
     },
     "keyboard": {
       "state": "repository-backed",
