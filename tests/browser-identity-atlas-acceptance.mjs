@@ -26,7 +26,7 @@ export async function verifyIdentityAtlas({browser,base,directory,join}){
   })()`);
   assert.deepEqual(result.initial,{ready:true,count:21,totals:["21","12","8","1"],overflow:false});
   assert.equal(result.flagged,8);assert.equal(result.missing,"browser");assert.equal(result.selected,"gc-ui");
-  assert.match(result.source,/a6d66c1203e7a84977089c3dfac0ebe15895d99d\/products\/gc-ui$/);
+  assert.match(result.source,/259647184ec6c89ba730c65c05e79cabfb6ae976\/products\/gc-ui$/);
   for(const k of ["empty","rejected","verified","verifiedFits","cleared","jumpFocus","backFocus"])assert.equal(result[k],true,k);
   assert.equal(result.overflow,false);
   await browser.screenshot(join(directory,"gc-ui-identity-atlas-"+width+"-"+(dark?"dark":"light")+".png"));
