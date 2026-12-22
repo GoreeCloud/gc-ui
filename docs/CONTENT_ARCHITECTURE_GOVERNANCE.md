@@ -4,7 +4,9 @@ GoreeCloud UI remains the sole design authority. The [layout catalogue](../regis
 
 ## Product workflow profiles
 
-[Thirty proposed profiles](../registry/content-architecture-profiles.v1.json) select a primary composition for one representative task, secondary layouts for related tasks, and compact continuity guidance. These are proposals based on product purpose and the existing catalogue; every profile is not-audited. Product naming, workflow ownership, actual source, supported devices and approved design references must be reconciled per consumer before adoption. The list is not exhaustive. A profile does not impose one layout on every screen or imply MIPS integration. Retain app-specific approved identity, platform-native controls, accessibility, privacy and authorization.
+[Twenty proposed profiles](../registry/content-architecture-profiles.v1.json) select a primary composition for one representative task, secondary layouts for related tasks, and compact continuity guidance. These are proposals based on product purpose and the existing catalogue; every profile is not-audited. Product naming, workflow ownership, actual source, supported devices and approved design references must be reconciled per consumer before adoption. The list is not exhaustive. A profile does not impose one layout on every screen or imply MIPS integration. Retain app-specific approved identity, platform-native controls, accessibility, privacy and authorization.
+
+Ten profiles were removed on December 22, 2026: Notes, Documents, Projects, Finance, Health, Photos, Camera, Browser, Terminal and Gateway. They are not in the current product roster. A test now requires every profile to name a listed product. Earlier dated records below still say thirty.
 
 ## Advisory scanner
 

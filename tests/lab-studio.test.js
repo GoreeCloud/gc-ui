@@ -219,7 +219,8 @@ test("compact preferences keep their native labels together without hiding setti
   for(const name of ["appearance","accent"])assert.ok(html.includes('<div class="gc-lab-preference"><label class="gc-lab-compact-label" for="'+name+'">'));
   assert.match(studio,/\.gc-app \.gc-lab-preference \{ flex:1 1 8rem; flex-direction:column;/);
   const links=html.match(/<nav class="gc-lab-overview-links"[\s\S]*?<\/nav>/)?.[0];
-  assert.equal((links.match(/<a href=/g)||[]).length,3);
+  assert.equal((links.match(/<a href=/g)||[]).length,4);
+  assert.match(links,/href="\.\/reference-catalog\.html"/);
   assert.match(links,/href="\.\/experiences\.html"/);
   assert.match(links,/href="\.\/content-first\.html"/);
   assert.match(links,/href="#rounded-windows"/);
@@ -262,8 +263,8 @@ test("Studio destinations use distinct purpose glyphs that match the Keyline sou
     assert.ok(sprite.includes('<symbol id="keyline-'+name+'" viewBox="0 0 24 24">'+body+"</symbol>"),name+" drifted from its source glyph");
   const overview=html.match(/class="gc-lab-overview-links"[\s\S]*?<\/(?:nav|div)>/)[0];
   const marks=[...overview.matchAll(/<a [^>]*>(?:<gc-icon name="([^"]+)"|<svg class="gc-lab-glyph" data-keyline="([^"]+)")/g)].map(m=>m[1]||m[2]);
-  assert.equal(marks.length,3);
-  assert.equal(new Set(marks).size,3,"each overview destination needs its own glyph");
+  assert.equal(marks.length,4);
+  assert.equal(new Set(marks).size,4,"each overview destination needs its own glyph");
 });
 
 test("transparent buttons carry no edge highlight or floating hover shadow",()=>{

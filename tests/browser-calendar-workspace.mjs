@@ -12,6 +12,11 @@ export async function verifyCalendarWorkspace({browser,base}){
  assert.equal(await ev('document.getElementById("ca-grid-section").hidden'),width===320);
  assert.equal(await value(),"2026-12-10");assert.equal(await ev('document.querySelectorAll("#ca-events button").length'),2);
  assert.ok(await ev('Array.from(document.querySelectorAll("#ca-grid button")).filter(b=>b.getClientRects().length).every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})'));
+ const cells=await ev(`(()=>{const shown=[...document.querySelectorAll("#ca-grid button")].filter(b=>b.getClientRects().length);
+  return {contained:shown.every(b=>{const r=b.getBoundingClientRect();return [...b.querySelectorAll("span")].filter(e=>e.getClientRects().length).every(e=>{const q=document.createRange();q.selectNodeContents(e);const t=q.getBoundingClientRect(),x=t.width?t:e.getBoundingClientRect();return x.left>=r.left&&x.right<=r.right&&x.top>=r.top+2&&x.bottom<=r.bottom-2;});}),
+   marked:shown.filter(b=>b.querySelector("[data-events]")).length,named:shown.filter(b=>/, [1-9]\\d* events?$/.test(b.getAttribute("aria-label"))).length,
+   ring:getComputedStyle(document.querySelector(".ca-scope [aria-pressed=true]")).outlineStyle};})()`);
+ assert.equal(cells.contained,true,"Calendar cell text leaves its box at "+width);assert.equal(cells.marked,cells.named);assert.equal(cells.marked,width===320?0:3);assert.equal(cells.ring,"none");
  await click("ca-all");assert.equal(await ev('document.querySelectorAll("#ca-events button").length'),4);await click("ca-day");
  }
  }

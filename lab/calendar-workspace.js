@@ -30,7 +30,7 @@ function render(focusDay=false){
  const tr=document.createElement("tr");
  for(const day of cells.slice(i,i+7)){
  const td=document.createElement("td");
- if(day){const b=document.createElement("button"),n=document.createElement("span"),marker=document.createElement("span"),count=events.filter(e=>e.day===day).length;b.type="button";b.className="gc-button gc-button--quiet";b.dataset.day=day;b.tabIndex=day===selected?0:-1;b.setAttribute("aria-pressed",String(day===selected));b.setAttribute("aria-label",dateLabel.format(parseDay(day))+", "+count+" event"+(count===1?"":"s"));n.textContent=String(Number(day.slice(-2)));marker.className="ca-dot";marker.textContent=count?String(count)+" event"+(count===1?"":"s"):"";marker.setAttribute("aria-hidden","true");b.append(n,marker);td.append(b);}
+ if(day){const b=document.createElement("button"),n=document.createElement("span"),marker=document.createElement("span"),count=events.filter(e=>e.day===day).length;b.type="button";b.className="gc-button gc-button--quiet";b.dataset.day=day;b.tabIndex=day===selected?0:-1;b.setAttribute("aria-pressed",String(day===selected));b.setAttribute("aria-label",dateLabel.format(parseDay(day))+", "+count+" event"+(count===1?"":"s"));n.textContent=String(Number(day.slice(-2)));marker.className="ca-dot";if(count){const words=document.createElement("span");words.textContent=String(count)+" event"+(count===1?"":"s");marker.dataset.events=String(count);marker.append(words);}marker.setAttribute("aria-hidden","true");b.append(n,marker);td.append(b);}
  tr.append(td);
  }rows.push(tr);
  }grid.replaceChildren(...rows);

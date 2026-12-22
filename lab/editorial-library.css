@@ -38,3 +38,5 @@
 .el-filter-fields {display:flex;align-items:center;flex-wrap:wrap;gap:var(--gc-space-2);padding-block-end:var(--gc-space-2)}
 #el-count {margin-block:var(--gc-space-2)}
 @container (max-width:27rem) {.el-tools {display:flex;align-items:flex-start}.el-filter {flex:1 1 auto}.el-filter[open] {flex-basis:100%}.el-filter-fields {display:grid;grid-template-columns:minmax(0,1fr)}.el-filter-fields select {inline-size:100%}}
+
+#el-list-title {margin-block:var(--gc-space-5) var(--gc-space-2)}

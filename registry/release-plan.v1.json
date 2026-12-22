@@ -50,8 +50,7 @@
       "./keyline-sharp-duotone",
       "./keyline-sharp-fill",
       "./keyline-registry",
-      "./keyline-license",
-      "./compositions.css"
+      "./keyline-license"
     ],
     "requiringClassification": [],
     "releaseLimitations": [

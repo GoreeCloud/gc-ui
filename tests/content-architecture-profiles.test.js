@@ -9,8 +9,8 @@ test("profiles preserve design authority and do not assert acceptance",()=>{
   assert.equal(registry.criterion,catalogue.criterion);
   assert.equal(registry.waivable,false);
   assert.equal(registry.status,"proposed-workflow-guidance-not-consumer-acceptance");
-  assert.equal(registry.profiles.length,30);
-  assert.equal(new Set(registry.profiles.map(p=>p.id)).size,30);
+  assert.equal(registry.profiles.length,20);
+  assert.equal(new Set(registry.profiles.map(p=>p.id)).size,20);
   const layouts=new Set(catalogue.layouts.map(l=>l.id));
   for(const p of registry.profiles){
     assert.match(p.id,/^[a-z]+(?:-[a-z]+)*$/);
@@ -25,6 +25,18 @@ test("mandatory platform domains and sensitive workflows retain explicit boundar
   const profiles=new Map(registry.profiles.map(p=>[p.id,p]));
   for(const id of ["ui","mesh","identity","open-sync","wardveil","goreeshield"])assert.ok(profiles.has(id));
   assert.match(profiles.get("vault").compact,/masked/);
-  assert.match(profiles.get("health").compact,/consent/);
+  assert.match(profiles.get("goreeshield").compact,/consent/);
   assert.match(profiles.get("backup").compact,/restore/);
+});
+
+test("every profile names a product in the current roster",()=>{
+  const roster=read("ecosystem-source-roster.v1.json");
+  const names=new Set([...roster.repositories,...roster.suiteEntries].flatMap(e=>[e.id,e.name].filter(Boolean)));
+  // Hosted privately, so the public source roster does not list it. Named in the Directive.
+  const authorityNamed=new Set(["code"]);
+  for(const p of registry.profiles){
+    const id=p.id==="ui"?"gc-ui":p.id;
+    assert.ok(names.has(id)||names.has(p.name)||authorityNamed.has(p.id),p.name+" is not a listed product");
+    assert.ok(!Object.hasOwn(roster.scopeOverrides,p.id),p.name+" is excluded");
+  }
 });

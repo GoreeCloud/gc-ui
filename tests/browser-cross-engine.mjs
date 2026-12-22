@@ -5,6 +5,7 @@
  * Unlike Chromium's CDP zoom acceptance, this checks ordinary CSS viewports.
  */
 import assert from "node:assert/strict";
+import {verifyCorrespondencePortable} from "./browser-correspondence-portable.mjs";
 import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailabilityFixture} from "./availability-inventory.mjs";
 import {createServer} from "node:http";
 import {readFile, mkdir, writeFile} from "node:fs/promises";

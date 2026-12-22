@@ -30,3 +30,5 @@
 .gw-field {display:flex;align-items:center;gap:var(--gc-space-2);max-inline-size:100%;min-inline-size:0;flex-wrap:wrap}
 .gw-main :is(h1,h2):focus-visible {border-radius:var(--gc-radius-sm);outline-offset:2px}
 @container(max-width:32rem){.gw-tools {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gw-field {display:grid;gap:var(--gc-space-1)}.gw-field select {inline-size:100%;min-inline-size:0}.gw-navigation .gw-field {display:flex;flex-basis:100%;justify-content:center}.gw-navigation .gw-field select {inline-size:auto}}
+
+#gw-count {margin-block:var(--gc-space-3)}

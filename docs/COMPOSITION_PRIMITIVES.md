@@ -1,10 +1,10 @@
 # Content-first composition primitives
 
-**Status:** deferred preview, not Stable or released. A reusable opt-in stylesheet extracted from Workflow Atlas, separate from the accepted release baseline. No new dependencies or JavaScript runtime.
+**Status:** lab only since December 22, 2026; not exported, Stable or released. A reusable opt-in stylesheet extracted from Workflow Atlas, separate from the accepted release baseline. No new dependencies or JavaScript runtime.
 
 ## Consumption
 
-Import `@goreecloud/ui/tokens.css`, `@goreecloud/ui/components.css`, then `@goreecloud/ui/compositions.css` in a consumer built from this reviewed candidate. The last import is not available in the published Stable baseline. Use `gc-composition` on an ancestor of the layout; the rules do not apply without that explicit opt-in. Retain native semantic elements, labels, focus, contextual actions and app-specific identity. The preview can be removed without altering the legacy foundation imports.
+The stylesheet is `lab/compositions.css`. It is not a package export: no application uses it yet. Load it after the token and component styles. Use `gc-composition` on an ancestor of the layout; the rules do not apply without that explicit opt-in. Retain native semantic elements, labels, focus, contextual actions and app-specific identity. The preview can be removed without altering the legacy foundation imports.
 
 | Class | Purpose |
 | --- | --- |
