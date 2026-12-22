@@ -17,6 +17,7 @@ import assert from "node:assert/strict";
 import {availabilityFixtureInventory, auditAvailabilityInventory, observeAvailabilityFixture} from "./availability-inventory.mjs";
 import { assertGlassTextContrast } from "../scripts/glass-contrast-guard.mjs";
 import { verifyKeylineAtlas } from "./browser-keyline-acceptance.mjs";
+import {verifyRailDivider} from "./browser-rail-divider.mjs";
 import { verifySemanticFeedbackLab } from "./browser-feedback-acceptance.mjs";
 import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
 import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
@@ -966,6 +967,8 @@ try {
   assert.deepEqual(railUnknown,{cold:0,known:["#forms"],missing:0},
     "Chromium optional rail synchronization announced an unknown destination");
   console.log("Chromium optional rail: unmatched routes clear, recognized routes restore");
+
+  await verifyRailDivider({browser,base,directory,join});
 
   // Navigation rail: real Chromium geometry, native focus/links, and tablet behavior.
   for (const [width,height,expectCollapsed] of [[1440,900,false],[820,900,true],[390,844,null]]) {
