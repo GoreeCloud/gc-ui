@@ -4,7 +4,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 ## Unreleased — 1.3.0 development
 
-No change to shipped styles, scripts or icons since 1.2.0.
+**Fixed**
+
+- On phones, tablets and smaller windows, notifications sit just above the bottom bar instead of covering it. This follows the bar's real height, so larger text works too. The notification area must come after the bar in the page. Browsers without CSS anchor positioning keep the old position.
+- Notifications no longer show gray corners, or a gray box behind several at once.
 
 ## 1.2.0 — Stable web foundation (December 23, 2026)
 

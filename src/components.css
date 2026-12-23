@@ -1571,3 +1571,24 @@
   overscroll-behavior-block:contain;
 }
 .gc-app .gc-toast-region:has(> .gc-toast) { pointer-events:auto; }
+
+/* Keep notifications above a floating bottom bar that comes before them in the
+   page. The browser measures the real bar, so larger text and hidden bars work.
+   Above 1343px there is room beside it. Browsers without anchors are unchanged. */
+.gc-bottom-nav:not(.gc-bottom-nav--window) { anchor-name:--gc-bottom-nav; }
+@supports (max-block-size:anchor-size(--gc-bottom-nav height,0px)) {
+  @media (max-width:1343px) {
+    .gc-toast-region {
+      inset-block-end:max(var(--gc-space-6),env(safe-area-inset-bottom),min(40dvh,anchor(--gc-bottom-nav top,0px) + var(--gc-space-3)));
+    }
+    .gc-app .gc-toast-region {
+      max-block-size:max(60dvh - 24px,100dvh - 52px - env(safe-area-inset-bottom,0px) - anchor-size(--gc-bottom-nav height,0px));
+    }
+  }
+}
+
+/* The scrolling region clips the shadow of each notification into gray corners
+   and bands. Cast one soft shadow from the whole stack instead. */
+.gc-app .gc-toast-region > .gc-toast { box-shadow:none; }
+.gc-app .gc-toast-region:has(> .gc-toast) { filter:drop-shadow(var(--gc-shadow-1)); }
+@media (forced-colors:active) { .gc-app .gc-toast-region:has(> .gc-toast) { filter:none; } }
