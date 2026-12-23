@@ -9,6 +9,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 - On phones, tablets and smaller windows, notifications sit just above the bottom bar instead of covering it. This follows the bar's real height, so larger text works too. The notification area must come after the bar in the page. Browsers without CSS anchor positioning keep the old position.
 - Notifications no longer show gray corners, or a gray box behind several at once.
 
+**Linux desktop source (not part of the web package, not released)**
+
+- The first step of the GoreeCloud Window Framework: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
+
 **Android source (not part of the web package, not released)**
 
 - A shared screenshot setting: block, allow until leaving, or always allow, with a separate choice for password, PIN and key screens.
