@@ -38,8 +38,8 @@ const refreshCustom=(message="")=>{
  const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Choose a saved theme";customFamily.append(placeholder);
  for(const t of vaultSnapshot.themes){const opt=document.createElement("option");opt.value=t.name;opt.textContent=t.name;customFamily.append(opt);}
  customFamily.value=vaultSnapshot.themes.some(t=>t.name===previous)?previous:"";
- const state=vaultSnapshot.status==="ready"?vaultSnapshot.themes.length+" qualified saved themes.":vaultSnapshot.status==="invalid"?"Saved collection invalid; original data preserved.":"Local collection unavailable.";
- customStatus.textContent=(message?message+" ":"")+state+(custom.active?" Active session preview: "+custom.active.name+".":"");
+ const state=vaultSnapshot.status==="ready"?vaultSnapshot.themes.length+" saved themes.":vaultSnapshot.status==="invalid"?"Saved themes could not be read. Nothing was changed.":"Saved themes are unavailable in this browser.";
+ customStatus.textContent=(message?message+" ":"")+state+(custom.active?" Previewing: "+custom.active.name+".":"");
  customControls();
 };
 const restoredTheme=themeStore.read();
@@ -71,14 +71,14 @@ const onCustomApply=()=>{
  if(current.status!=="ready"||current.revision!==vaultSnapshot.revision){refreshCustom("Collection changed or unavailable. No theme applied.");return;}
  const draft=current.themes.find(t=>t.name===customFamily.value);if(!draft)return;
  const previous=priorAtlas||currentTheme();
- if(!custom.apply(draft,customMode.value)){refreshCustom("Theme did not qualify. No theme applied.");return;}
+ if(!custom.apply(draft,customMode.value)){refreshCustom("This theme did not pass the contrast check. Nothing was applied.");return;}
  priorAtlas=previous;customControls();
- atlasStatus.textContent="Custom session preview active. Curated preference unchanged.";
- customStatus.textContent="Applied "+draft.name+" · "+({auto:"System",light:"Light",dark:"Dark"}[customMode.value])+". Session only.";
+ atlasStatus.textContent="Previewing your theme. Your saved choice is unchanged.";
+ customStatus.textContent="Applied "+draft.name+" · "+({auto:"System",light:"Light",dark:"Dark"}[customMode.value])+". For this visit only.";
 };
 const onCustomReturn=()=>{
  if(!custom.active)return;
- showTheme(priorAtlas||appTheme);previewStatus();refreshCustom("Returned to Atlas.");
+ showTheme(priorAtlas||appTheme);previewStatus();refreshCustom("Preview stopped.");
 };
 customFamily.addEventListener("change",onCustomSelection);
 customApply.addEventListener("click",onCustomApply);

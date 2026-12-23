@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="../src/tokens.css">
 <link rel="stylesheet" href="../src/components.css">
 <link rel="stylesheet" href="./content-first.css">
-<link rel="stylesheet" href="./action-trail.css">
 <script type="module" src="./content-first.js"></script>
 </head>
 <body class="gc-app gc-content-first">
@@ -34,7 +33,6 @@
         </div>
       </div>
       <label class="cf-search"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-search"></use></svg><span class="cf-sr">Filter sample files</span><input type="search" class="gc-input" id="filter" placeholder="Filter files" autocomplete="off" aria-controls="files"></label>
-      <label class="cf-favorites-filter"><input id="favorites-only" type="checkbox"> Favorites only</label>
       <ul class="gc-content-list" id="files">
       <li><button type="button" class="gc-button gc-button--quiet gc-content-action cf-row" data-file="Family photos" data-kind="Folder" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-folder"></use></svg><span class="gc-content-row-label"><strong>Family photos</strong><span class="gc-content-meta">Folder · 4 sample items</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
       <li><button type="button" class="gc-button gc-button--quiet gc-content-action cf-row" data-file="Travel notes.md" data-kind="Markdown document" aria-pressed="false"><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-file"></use></svg><span class="gc-content-row-label"><strong>Travel notes.md</strong><span class="gc-content-meta">Markdown document · 3 sections</span></span><svg class="cf-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="../assets/gc-icons.svg#gc-icon-chevronRight"></use></svg></button></li>
@@ -43,7 +41,6 @@
       </ul>
       <p id="empty-results" class="gc-support cf-empty" hidden>No matching files. Change your filter.</p>
     </section>
-    <div id="split-handle" class="cf-split-handle" role="separator" tabindex="0" aria-label="Browse pane width" aria-orientation="vertical" aria-controls="browse-pane" aria-valuemin="30" aria-valuemax="55" aria-valuenow="40" hidden></div>
     <section class="gc-content-pane cf-detail" aria-labelledby="detail-heading">
       <div class="cf-section-head"><h2 class="gc-heading" id="detail-heading">Preview</h2>
         <div class="gc-context-actions" role="group" aria-label="Preview actions" id="preview-actions" hidden>
@@ -69,13 +66,5 @@
   </div>
   <p class="gc-support"><a href="./review-workspace.html">Open the integrated review workspace</a> · <a href="./media.html">Browse local media samples</a></p>
 </main>
-<dialog id="file-command-dialog" class="gc-command" aria-labelledby="file-command-title">
-  <div class="gc-command__header"><h2 class="gc-heading" id="file-command-title">File commands</h2><button id="file-command-close" class="gc-button gc-button--quiet" type="button">Close</button></div>
-  <label for="file-command-search" class="gc-label">Find an action</label><input id="file-command-search" class="gc-input gc-command__search" type="search" autocomplete="off" placeholder="Search commands">
-  <p data-gc-command-status role="status"></p>
-  <ul id="file-command-list" class="gc-command__list"></ul>
-  <p data-gc-command-empty hidden>No matching commands.</p>
-  <div class="gc-command__footer"><span>↑ ↓ Navigate</span><span>Enter Select</span></div>
-</dialog>
 </body>
 </html>

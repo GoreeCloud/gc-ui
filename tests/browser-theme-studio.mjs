@@ -27,14 +27,11 @@ try{
   const c=await browser.newContext({viewport:{width,height},colorScheme:scheme,reducedMotion:"reduce",serviceWorkers:"block"});
   try{
    await c.route("**/*",r=>r.request().url().startsWith(url+"/")?r.continue():r.abort());
-   const errors=[],parent=await c.newPage();parent.on("pageerror",e=>errors.push(e.message));
-   await parent.goto(url+"/lab/theme-harmony.html");
-   await parent.locator("#harmony-text").fill("#123456");
-   const tab=c.waitForEvent("page");await parent.locator('a[href="./theme-studio.html"]').click();const page=await tab;
-   page.on("pageerror",e=>errors.push(e.message));page.setDefaultTimeout(10000);
+   const errors=[],page=await c.newPage();page.on("pageerror",e=>errors.push(e.message));page.setDefaultTimeout(10000);
+   await page.goto(url+"/lab/theme-studio.html");
    await page.locator("#studio-status").waitFor();await page.setViewportSize({width,height});
    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
-   const $=id=>page.locator("#studio-"+id),ok="Qualified for sampled preview and export. 240 of 240 checks passed.";
+   const $=id=>page.locator("#studio-"+id),ok="Ready to preview, save and export. 240 of 240 checks passed.";
    const rootTokens=()=>page.evaluate(()=>{const s=getComputedStyle(document.documentElement);return ["canvas","text","brand"].map(k=>s.getPropertyValue("--gc-"+k).trim());});
    const before=await rootTokens();
    const capture=async suffix=>{if(shots)await page.screenshot({path:resolve(shots,engine+"-"+name+"-"+suffix+".png"),fullPage:true,animations:"disabled"});};
@@ -45,7 +42,7 @@ try{
    await $("name").fill("Desert Studio");await $("opacity").fill("90");
    assert.equal(await $("preview").isEnabled(),false);assert.equal(await $("export").isEnabled(),false);
    await $("mode").selectOption("dark");assert.equal(await $("opacity").inputValue(),"90");
-   await check.click();assert.match(await $("status").textContent(),/^Both variants must pass/);
+   await check.click();assert.match(await $("status").textContent(),/^Light and dark must both pass/);
    assert.equal(await $("export").isEnabled(),false);
    await $("failures").locator("summary").click();assert.match(await $("failure-list").textContent(),/light \/ warning \/ Lens over black/);
    await capture("rejected");
@@ -66,6 +63,11 @@ try{
    await $("base").selectOption("tidal");await $("load").click();assert.equal(await $("name").inputValue(),"Tidal custom");
    await $("json").fill(exported);await $("import").click();assert.equal(await $("name").inputValue(),"Desert Studio");assert.equal(await $("status").textContent(),ok);
    await $("mode").selectOption("light");assert.equal(await $("canvas").inputValue(),"#F5E9D7");
+   // The picker and the code stay in step, and either one needs a new check.
+   assert.equal(await $("canvas-picker").inputValue(),"#f5e9d7");
+   await $("canvas-picker").evaluate(n=>{n.value="#f3e8d6";n.dispatchEvent(new Event("input",{bubbles:true}));});
+   assert.equal(await $("canvas").inputValue(),"#F3E8D6");assert.equal(await $("export").isEnabled(),false);
+   assert.ok(await page.locator("#studio-fields input[type=text]").evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).fontWeight==="400"&&n.scrollWidth<=n.clientWidth+1)),"color codes must be readable in full");
    await $("text").fill("invalid");await check.click();assert.equal(await $("export").isEnabled(),false);assert.equal(await $("preview").isEnabled(),false);assert.equal(await $("specimen").isVisible(),false);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    assert.ok(await page.locator("#studio-fields input").evaluateAll(nodes=>nodes.every(n=>getComputedStyle(n).direction==="ltr"&&n.getBoundingClientRect().height>=44)));
@@ -180,8 +182,8 @@ try{
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
    await capture("vault-denied");
    console.log("PASS",engine,name,"Theme Vault explicit save, duplicate rejection, reload, load, remove, stale collection, invalid and denied storage");
-   await page.close();assert.equal(await parent.locator("#harmony-text").inputValue(),"#123456");assert.deepEqual(errors,[]);
-   console.log("PASS",engine,name,"Theme Studio paired validation, gated preview/export, transactional import, original draft retained");
+   await page.close();assert.deepEqual(errors,[]);
+   console.log("PASS",engine,name,"Theme Studio paired validation, gated preview/export, transactional import");
   }finally{await c.close();}
  }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));}

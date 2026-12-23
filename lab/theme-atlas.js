@@ -1,4 +1,4 @@
-/** Theme Atlas — optional source-only surface families, independent of accents. */
+/** Optional starting palettes for surfaces and text. App accents stay independent. */
 const palette=(canvas,surface,tonal,text,soft,outline,subtle,lens,fill,focus)=>Object.freeze({
  canvas,surface,"surface-tonal":tonal,text,"text-soft":soft,outline,"outline-soft":subtle,"lens-solid":lens,"lens-fill":fill,"focus-ring":focus
 });

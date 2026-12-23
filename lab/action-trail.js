@@ -6,8 +6,8 @@ export function projectActionTrail(snapshot){
    (snapshot.canRedo?!label(snapshot.redoLabel):snapshot.redoLabel!==null))
   throw new TypeError("Invalid history snapshot");
  return Object.freeze({
-  previous:snapshot.canUndo?"Last change: "+snapshot.undoLabel:"No previous change",
-  next:snapshot.canRedo?"Next redo: "+snapshot.redoLabel:null
+  previous:snapshot.canUndo?"Last change: "+snapshot.undoLabel:"Nothing to undo",
+  next:snapshot.canRedo?"Can be redone: "+snapshot.redoLabel:null
  });
 }
 export function renderActionTrail({previous,next},snapshot){

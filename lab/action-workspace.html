@@ -2,16 +2,16 @@
 <html lang="en" data-gc-theme="auto" data-gc-accent="lagoon">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Action workspace — GoreeCloud UI</title>
+<title>Review queue · GoreeCloud UI lab</title>
 <link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./action-workspace.css">
 <link rel="stylesheet" href="./action-trail.css">
 <link rel="stylesheet" href="./theme-atlas.css"><link rel="stylesheet" href="./custom-appearance.css">
 <script type="module" src="./action-workspace.js"></script>
 </head>
 <body class="gc-app gc-content-first">
-<header class="aw-top"><a href="./index.html">GoreeCloud UI</a><span class="gc-support">Fluid Experience / Reference</span>
+<header class="aw-top"><a href="./index.html">GoreeCloud UI</a>
 <details class="aw-theme">
- <summary>Theme Atlas</summary>
+ <summary>Theme</summary>
  <div class="aw-theme-fields">
   <label>Surface family<select id="atlas-family" class="gc-select"><option value="default">App default</option></select></label>
   <label>Appearance<select id="atlas-mode" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
@@ -28,24 +28,24 @@
   <button class="gc-button gc-button--quiet" type="button" id="atlas-forget">Forget saved</button>
  </div>
  <p class="gc-support" id="atlas-status" role="status" aria-live="polite" aria-atomic="true"></p>
- <p class="gc-support">Save only the family and appearance in this browser. App accent stays independent. <a href="./theme-harmony.html" target="_blank" rel="noopener">Check a theme draft (new tab)</a>.</p>
+ <p class="gc-support">Saved in this browser only. The app accent does not change. <a href="./theme-studio.html" target="_blank" rel="noopener">Make a theme (new tab)</a>.</p>
  <details class="aw-custom">
- <summary>Custom themes</summary>
- <p class="gc-support">Preview a qualified theme from Theme Vault in this session. Your saved Atlas preference is unchanged.</p>
+ <summary>Your themes</summary>
+ <p class="gc-support">Try a theme you saved in Theme studio. Your saved choice above does not change.</p>
  <div class="aw-theme-fields">
- <label>Saved custom theme<select id="custom-family" class="gc-select"><option value="">Choose a saved theme</option></select></label>
+ <label>Saved theme<select id="custom-family" class="gc-select"><option value="">Choose a saved theme</option></select></label>
  <label>Preview appearance<select id="custom-mode" class="gc-select"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
  </div>
  <div class="aw-theme-actions">
  <button class="gc-button gc-button--outline" id="custom-apply" type="button" disabled>Apply preview</button>
- <button class="gc-button gc-button--quiet" id="custom-return" type="button" disabled>Return to Atlas</button>
- <button class="gc-button gc-button--quiet" id="custom-refresh" type="button">Refresh collection</button>
+ <button class="gc-button gc-button--quiet" id="custom-return" type="button" disabled>Stop preview</button>
+ <button class="gc-button gc-button--quiet" id="custom-refresh" type="button">Refresh list</button>
  </div>
  <p id="custom-status" role="status" aria-live="polite" aria-atomic="true" class="gc-support"></p>
  </details>
 </details></header>
 <main class="aw-main">
-<header class="aw-heading"><div><p class="aw-overline">LOCAL REVIEW WORKSPACE</p><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>
+<header class="aw-heading"><div><h1 class="gc-title">Review queue</h1><p class="gc-support">Select documents and update their review status. Changes stay in this session.</p></div><button id="open-actions" class="gc-button gc-button--outline" type="button"><gc-icon name="search" aria-hidden="true"></gc-icon> Commands <span class="gc-kbd">Ctrl K</span></button></header>
 <section id="action-scope" aria-label="Review queue">
 <div class="aw-summary"><strong id="queue-count"></strong><span id="review-count" class="gc-support"></span></div>
 <div class="aw-toolbar" role="group" aria-label="Selection actions">
@@ -71,18 +71,18 @@
 <ul id="queue" class="gc-content-list aw-list"></ul>
 <div class="aw-feedback"><p id="action-status" role="status" aria-live="polite">Select a document to begin.</p></div>
 <section id="pulse-region" class="aw-pulse" aria-labelledby="pulse-heading" hidden>
-<h2 id="pulse-heading" class="gc-heading">Pulse · Queue refresh</h2>
+<h2 id="pulse-heading" class="gc-heading">Queue refresh</h2>
 <div id="pulse-meter"></div><p id="pulse-count" class="gc-support"></p>
 <p id="pulse-status" class="gc-support"></p>
 <button id="cancel-refresh" class="gc-button gc-button--quiet" type="button" hidden>Cancel refresh</button>
 </section>
 <section class="gc-action-trail" aria-labelledby="trail-heading">
-<h2 id="trail-heading" class="gc-heading">Action Trail</h2>
+<h2 id="trail-heading" class="gc-heading">Recent change</h2>
 <p id="history-status" class="gc-support"></p>
 <p id="history-redo" class="gc-support" hidden></p>
 </section>
 </section>
-<footer class="aw-footer gc-support"><span>Reference data · no external delivery or storage</span><span>Cross-device review sync — planned, not connected</span></footer>
+<footer class="aw-footer gc-support"><span>Sample data only</span><span>Sync between devices is planned, not connected</span></footer>
 </main>
 <dialog class="gc-command" id="action-dialog" aria-labelledby="action-title" aria-describedby="action-hint">
 <div class="gc-command__header"><h2 class="gc-heading" id="action-title">Review commands</h2><button id="close-actions" type="button" class="gc-button gc-button--quiet">Close</button></div>
