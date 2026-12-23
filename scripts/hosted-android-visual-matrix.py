@@ -364,6 +364,48 @@ def main():
             "stableReleaseReady": False
         }, indent=2) + "\n")
         print("PASS: arbitrary custom color entry and reference role contrast; visual review pending")
+        # An unfinished feature explains itself once and performs nothing.
+        def scroll_to(label):
+            for _ in range(6):
+                if find(snapshot(), label):
+                    return
+                foreground()
+                call("shell", "input", "swipe", str(width//2), str(height*3//4), str(width//2), str(height//3), "400")
+                time.sleep(0.8)
+            raise AssertionError("Not reachable by scrolling: " + label)
+        unfinished = "Backup automation \u00b7 In development"
+        notice = "Backup automation is in development."
+        scroll_to(unfinished)
+        assert not find(snapshot(), notice), "Notice appeared before activation"
+        target = require_target(action_node(snapshot(), unfinished), width, height, density)
+        tap(unfinished, width, height)
+        scroll_to(notice)
+        scroll_to(unfinished)
+        tap(unfinished, width, height)
+        assert len(find(wait(notice), notice)) == 1, "Repeated activation duplicated the notice"
+        unfinished_capture = capture_accessibility("gc-ui-android-unfinished-feature.png")
+        glyph_captures = []
+        for mode in ("light", "dark"):
+            label = mode.title()+" appearance active"
+            if not find(snapshot(), label):
+                tap("Dark appearance", width, height)
+            wait(label)
+            if not find(snapshot(), "Keyline glyphs"):
+                tap("Glyphs", width, height)
+            nodes = wait("Keyline glyphs")
+            for name in ("Two-tone", "Duotone", "Fill"):
+                assert len(find(nodes, name)) == 2, "Missing glyph style: " + name
+            for name in ("Albums", "Video", "AI model"):
+                assert find(nodes, name), "Missing glyph purpose: " + name
+            glyph_captures.append(capture_accessibility(f"gc-ui-android-keyline-glyphs-{mode}.png"))
+        (out / "unfinished-and-glyph-smoke.json").write_text(json.dumps({
+            "sourceSha": source, "apkSha256": expected,
+            "noticeShownOnceAfterRepeatedActivation": True, "exposedTargetBounds": target,
+            "captures": [unfinished_capture] + glyph_captures,
+            "talkBackAcceptance": False, "physicalDeviceAcceptance": False,
+            "visualAcceptance": False, "stableReleaseReady": False
+        }, indent=2) + "\n")
+        print("PASS: unfinished-feature notice and native Keyline glyphs; visual and TalkBack review pending")
 
 
 

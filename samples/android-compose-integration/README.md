@@ -89,3 +89,10 @@ list, disabled settings action and modal sheet; all receipts are local.
 The workspace consumes the adaptive host's insets rather than padding them
 twice. Verify phone/tablet layouts, menu dismissal, disabled rows, IME and
 large-text behavior on a dedicated emulator before claiming visual acceptance.
+
+## Keyline glyphs
+
+The visual lab's Glyphs screen draws twelve generated Keyline vectors with Android's own
+`painterResource` and `Icon`: one symbol in all eight styles, and four chosen by purpose.
+`node scripts/generate-keyline-compose-fixture.mjs --check` confirms that the files and the
+packaged MIT license match the pinned source; `--write` regenerates them.
