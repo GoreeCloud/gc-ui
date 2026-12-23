@@ -35,6 +35,25 @@ The compact bar uses canonical corner radii and a centered, content-sized surfac
 scrollable overflow, tab selection semantics and navigation-bar insets. Larger
 text may increase the height. Runtime and TalkBack acceptance remain required.
 
+## Unfinished features
+
+Use `GoreeCloudUnavailableAction` when a planned feature should be visible but does not work yet:
+
+    GoreeCloudUnavailableAction(
+        GoreeUnavailableFeature(
+            state = GoreeUnavailableState.InDevelopment,
+            label = "Backup automation",
+            status = "In development",
+            message = "Backup automation is in development."
+        )
+    )
+
+Pressing it shows the message below the button and announces it politely. It takes no
+action callback, so it cannot start the feature, and it is not a permission check. Do
+not use it for working features that need setup or access. Localize all the text
+together, and set `copyDirection` when the text direction differs from the screen.
+Leave room for the button and message to grow. TalkBack acceptance remains required.
+
 ## Contracts
 
 - Canonical JSON: ../../tokens/gc.tokens.json

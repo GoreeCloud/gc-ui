@@ -98,3 +98,32 @@ geometry were refined after the initial review. This is synthetic
 runtime evidence only, not an installed desktop, human AT, independent
 premium visual approval, consumer deployment, or Stable release.
 No new dependency or package export is introduced.
+
+## Actions and workspace controls
+
+Development source. No application uses these files yet. The host application always owns
+permissions, storage and the work itself.
+
+| File | Purpose |
+| --- | --- |
+| `GoreeActionCoordinator.qml` | One list of actions shared by toolbar, menu, shortcut and command palette. An action stays locked until the host reports how it ended |
+| `GoreeActionButton.qml` | Button that shows an action's real state, such as Working or Planned |
+| `GoreeCommandPalette.qml` | Searchable command list with keyboard control |
+| `GoreeActionLens.qml`, `ActionLens.js` | Up to three suggested actions for the current selection. Nothing runs by itself |
+| `GoreeActionTrail.qml`, `MembershipHistory.js` | Last undoable change, with bounded local undo and redo |
+| `GoreePulse.qml` | Measured progress with cancel and an optional time limit |
+| `GoreeFlow.qml` | One short movement, off unless the host allows motion |
+| `GoreeWorkspaceSplit.qml` | Two resizable panes that stack when narrow |
+| `GoreeContinuum.qml`, `continuum_store.py` | Saves or forgets the pane width in a file the host chooses |
+| `GoreeDisclosure.qml` | Show and hide behavior that returns focus |
+
+Rules for hosts:
+
+- Call `refresh()` when availability changes, and `finish(id, token, outcome)` only when the result is known. An action that never finishes stays busy.
+- A cancel or time limit is a request. Show the outcome the host confirms.
+- Undo covers local membership changes only. It is not an audit log and cannot reverse outside work.
+- Store files must be in a private folder. They hold a version and a width, nothing else.
+
+`qtquick/tests/` covers keyboard, pointer, right-to-left, enlarged text, stale requests and
+invalid storage on Qt 6.12.0 without a display. Screen readers, Wayland, X11 and real
+devices are not covered. For task progress without cancellation use `GoreeTaskFeedback`.

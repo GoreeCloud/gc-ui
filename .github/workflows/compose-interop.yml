@@ -7,6 +7,9 @@ on:
       - "android/material3-expressive/**"
       - "tokens/gc.tokens.json"
       - "scripts/generate-compose-tokens.mjs"
+      - "scripts/*keyline*.mjs"
+      - "assets/keyline-*"
+      - "registry/keyline-semantic-packs.json"
       - "tests/compose-interop-contract.test.js"
       - ".github/workflows/compose-interop.yml"
   push:
@@ -17,6 +20,9 @@ on:
       - "android/material3-expressive/**"
       - "tokens/gc.tokens.json"
       - "scripts/generate-compose-tokens.mjs"
+      - "scripts/*keyline*.mjs"
+      - "assets/keyline-*"
+      - "registry/keyline-semantic-packs.json"
       - "tests/compose-interop-contract.test.js"
       - ".github/workflows/compose-interop.yml"
   workflow_dispatch:
@@ -34,6 +40,7 @@ jobs:
         with:
           node-version: "22"
       - run: node scripts/generate-compose-tokens.mjs --check
+      - run: node scripts/generate-keyline-compose-fixture.mjs --check
       - run: node --test tests/compose-interop-contract.test.js
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
