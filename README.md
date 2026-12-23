@@ -15,7 +15,7 @@ GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled
 
 Use the published [1.1.0 archive](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0); 1.0.0 is the rollback. In 1.1.0, progress bars can be invisible in Chromium's forced-colors mode, so also show status as text.
 
-This source is `1.2.0-dev.1`: in development, not released and blocked from publication. It keeps everything Stable in 1.1.0. See the [changelog](CHANGELOG.md) and the [release roadmap](docs/RELEASE_ROADMAP.md). `npm run release:status` lists what is left.
+This source is the 1.2.0 release candidate: not released, and blocked from publication until it is tested and approved. It keeps everything Stable in 1.1.0. See the [changelog](CHANGELOG.md) and the [release roadmap](docs/RELEASE_ROADMAP.md). `npm run release:status` lists what is left.
 
 ## Official links in settings (experimental source contract)
 

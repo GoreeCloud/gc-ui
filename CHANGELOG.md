@@ -2,21 +2,22 @@
 
 Changes are grouped by released versions only when their corresponding artifact is actually published or otherwise explicitly designated Stable. This is not an npm publication record.
 
-## Unreleased — 1.2.0-dev.1
+## Unreleased — 1.2.0 release candidate
 
-Development source for 1.2.0. Everything Stable in 1.1.0 still works: no export, function, class, design token or icon was removed, and no token value changed.
+Not published yet. Everything Stable in 1.1.0 still works: no export, function, class, design token or icon was removed, and no token value changed.
 
 **Fixed**
 
 - Progress bars were invisible in forced-colors mode. They now show an outline, the filled part and a pattern when the amount is unknown.
 - Keyboard focus on a sortable column scrolls it into view on narrow screens.
-- Transparent buttons no longer show stray lines. The selected tab's underline stays straight, and icons sit in the center.
+- Transparent buttons no longer show stray lines. The selected tab's underline stays straight.
 - Menus stay open while you scroll inside them, open the right way in right-to-left pages, and open from the Menu key or Shift+F10.
 - Notifications wait while you point at them or focus them, and long ones scroll instead of covering a phone screen.
 - Bottom-bar arrow keys follow the bar's own direction and leave input methods and Shift alone.
 
 **Changed: check these when upgrading**
 
+- Icons sit in the center of buttons and rows. The gap that used to sit under them is gone, so controls with icons are about 6 px shorter, but never below their minimum touch size. A width or height set on `gc-icon` now applies.
 - Custom accent colors are now checked against every shared surface, so more than half come out slightly darker or lighter. Text on them is now pure black or white, whichever is easier to read, so it can switch from one to the other. The five named accents are unchanged.
 - The bottom bar is as wide as its links, up to 480 px, instead of filling the screen.
 - Loading areas show their label. Placeholders pulse three times, then stay still.
@@ -34,7 +35,7 @@ Development source for 1.2.0. Everything Stable in 1.1.0 still works: no export,
 
 ## 1.1.0 — Stable content-first web foundation (December 4, 2026)
 
-[Published GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), source `62ba36999a7adde2636e69a6492d129012029a38`. Added opt-in content-first layouts. Known issue: progress bars can be invisible in Chromium's forced-colors mode; fixed in 1.2.0 development.
+[Published GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), source `62ba36999a7adde2636e69a6492d129012029a38`. Added opt-in content-first layouts. Known issue: progress bars can be invisible in Chromium's forced-colors mode; fixed in 1.2.0.
 
 ## 1.1.1 — not released
 

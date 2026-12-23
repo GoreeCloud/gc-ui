@@ -6,17 +6,14 @@
 
 **Published update (December 4, 2026):** [Stable 1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), exact source `62ba36999a7adde2636e69a6492d129012029a38`, delivers the same ten scoped Stable web-foundation paths and 15 foundation symbols with backward-compatible content-first additions. The GitHub release notes record the founder's scoped approval, independent verification, the known Chromium forced-colors progress visibility limitation, and deferred work tracked in [issue #202](https://github.com/GoreeCloud/gc-ui/issues/202). The experimental Studio, native adapters, advanced controllers and current source are not newly Stable. Earlier candidate records below are historical planning evidence; they do not supersede the published release.
 
-## 1.2.0 — in development (December 23, 2026)
+## 1.2.0 — release candidate (December 23, 2026)
 
-The founder chose to skip 1.1.1 and prepare 1.2.0 from `main`. The source now carries `1.2.0-dev.1`, so it can no longer be mistaken for the released 1.1.0. This version cannot be published: `npm run release:verify` always refuses it. See the [changelog](../CHANGELOG.md) for what changes for apps.
+The founder chose to skip 1.1.1 and prepare 1.2.0 from `main`. The scope is now frozen: only fixes for problems found while testing the candidate should change shipped files. **It is not published.** `npm run release:verify` refuses it until evidence for the exact revision and the founder's approval are supplied. See the [changelog](../CHANGELOG.md) for what changes for apps.
 
-Work left, in order:
+- **Done:** Keyline is a separate optional package, five new classes are settled, and the 1.2.0 gate is in place.
+- **Left:** test the exact archive, rehearse the upgrade and return to 1.1.0 (`npm run verify:upgrade`), record how each core platform applies, then ask the founder to review the screenshots and decide.
 
-1. **Done — Keyline is a separate optional package.** The main download is about the size of 1.1.0 again. Keyline stays unpublished until it has its own release gate.
-2. **Done — new classes settled.** Five are added. The other fifteen moved to `lab/content-layouts.css`, because no application uses them and a released class must keep working. A test now requires every new class to be listed on purpose.
-3. **Freeze the source** and add the exact-version 1.2.0 gate.
-4. **Test the exact archive:** all required checks, install, upgrade from 1.1.0 and return to it.
-5. **Founder review** of screenshots from that revision, then a separate decision to publish.
+Visual review for 1.2.0 is a self-review, labelled as one. It compares each page with 1.1.0, lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026 that no separate reviewer is required. The older 1.1 check asked for one.
 
 `registry/stable-contract-1.1.0.json` records what 1.1.0 promised. A test fails if any of it disappears.
 

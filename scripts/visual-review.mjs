@@ -178,15 +178,47 @@ function fidelity(reportPath, expectedSha) {
   process.stdout.write("VFS evidence structure passed; independent reference provenance, capture and review must still be verified.\n");
 }
 
+/**
+ * Release candidates since 1.2.0. The founder directive of December 14, 2026 does not require
+ * a separate reviewer. So the report must say it is a self-review, compare every surface with
+ * the previous release, name what was not tested, and carry the founder's own decision.
+ */
+function candidate(reportPath, expectedSha) {
+  const report = readJson(reportPath);
+  ensure(/^[a-f0-9]{40}$/.test(expectedSha ?? "") && report.sourceSha === expectedSha, "Review is for a different source revision");
+  const c = report.candidate;
+  ensure(c?.schema === "gc.visual-candidate.v1", "Candidate review section required");
+  ensure(c.reviewKind === "self-review", "Label the review as a self-review");
+  ensure(!/independent/i.test(report.reviewer), "A self-review must not be called independent");
+  ensure(/^\d+\.\d+\.\d+$/.test(c.referenceVersion ?? ""), "Name the previous release used for comparison");
+  ensure(Array.isArray(c.comparisons) && c.comparisons.length === report.surfaces.length && unique(c.comparisons.map(x => x.surfaceId)), "Compare every surface exactly once");
+  for (const surface of report.surfaces) {
+    const x = c.comparisons.find(v => v.surfaceId === surface.id);
+    ensure(x?.reference && x.actual, `Previous and new screenshots required for ${surface.id}`);
+    const before = safeEvidence(reportPath, x.reference), after = safeEvidence(reportPath, x.actual);
+    ensure(before.real !== after.real && (before.dev !== after.dev || before.ino !== after.ino), `Use separate screenshot files for ${surface.id}`);
+    ensure(surface.evidence.some(e => e.path === x.actual.path && e.sha256 === x.actual.sha256), `Comparison is not the reviewed screenshot for ${surface.id}`);
+    ensure(Array.isArray(x.differences) && x.differences.every(d => meaningful(d.description, 10) && ["intended", "minor"].includes(d.disposition)), `Describe and settle every difference for ${surface.id}`);
+  }
+  ensure(c.genericCardViolations === 0 && meaningful(c.cardReview, 15), "Card-layout review required, with no violations");
+  ensure(Array.isArray(c.notTested) && c.notTested.length > 0 && c.notTested.every(x => meaningful(x, 10)), "List what was not tested");
+  let url;
+  try { url = new URL(c.founderDecision?.reference); } catch {}
+  ensure(c.founderDecision?.status === "approved" && url?.protocol === "https:" && !url.username && !url.password &&
+    /^\d{4}-\d{2}-\d{2}$/.test(c.founderDecision.decidedAt ?? "") && c.founderDecision.decidedAt >= report.reviewedAt, "Founder approval of these screenshots required");
+  process.stdout.write("Candidate review structure passed. This checks the record, not the pictures.\n");
+}
+
 try {
   const items = rubric().criteria;
   const [flag, path, extra] = process.argv.slice(2);
-  ensure(process.argv.slice(2).length <= 3 && (!extra || flag === "--fidelity"), "Unexpected extra argument");
+  ensure(process.argv.slice(2).length <= 3 && (!extra || ["--fidelity", "--candidate"].includes(flag)), "Unexpected extra argument");
   if (flag === "--registry" && !path) process.stdout.write("20-point rubric is structurally valid.\n");
   else if (flag === "--init" && path) init(resolve(path), items);
   else if (flag === "--gate" && path) gate(resolve(path), items);
   else if (flag === "--fidelity" && path && extra) { gate(resolve(path), items); fidelity(resolve(path), extra); }
-  else throw new Error("Usage: node scripts/visual-review.mjs --registry | --init report.json | --gate report.json | --fidelity report.json source-sha");
+  else if (flag === "--candidate" && path && extra) { gate(resolve(path), items); candidate(resolve(path), extra); }
+  else throw new Error("Usage: node scripts/visual-review.mjs --registry | --init report.json | --gate report.json | --fidelity report.json source-sha | --candidate report.json source-sha");
 } catch (error) {
   process.stderr.write(`Visual-review gate: ${error.message}\n`);
   process.exitCode = 1;

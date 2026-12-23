@@ -1,9 +1,14 @@
-/** Pure, no-network validation of the frozen 1.0 and scoped 1.1 web release gates. */
-const NEXT_STABLE_VERSION="1.1.0";
+/** Pure, no-network validation of each release's own gates. */
 const PUBLISHED_1_0_SHA="31513cd3fd72c760b4540cd864fd0e0d87446d95";
 /** Released versions and their exact source. They can never be published again. */
 export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0":"62ba36999a7adde2636e69a6492d129012029a38"});
-const supportedTarget=v=>v==="1.0.0"||v===NEXT_STABLE_VERSION;
+/** Each later release has its own scope and rollback version. */
+const TRACKS=Object.freeze({
+  "1.1.0":Object.freeze({from:"1.0.0",scopeId:"content-first-web-foundation"}),
+  "1.2.0":Object.freeze({from:"1.1.0",scopeId:"compatible-web-corrections"})
+});
+const supportedTarget=v=>v==="1.0.0"||Object.hasOwn(TRACKS,v??"");
+const baselineOf=(track,version)=>track?.baselineTag==="v"+version&&track?.baselineSourceSha===PUBLISHED_RELEASES[version];
 export const REQUIRED_RELEASE_GATES=Object.freeze([
   "public-api-contract",
   "reproducible-package",
@@ -91,7 +96,7 @@ function evaluateDevelopment(plan,pkg,{sourceSha,cleanTree,targetVersion}){
   fail(blockers,track?.version===pkg?.version&&plan?.currentPackageVersion===pkg?.version,"Package/development plan version mismatch");
   fail(blockers,targetVersion===pkg?.version||targetVersion===track?.targetVersion,"Package is not version "+targetVersion);
   fail(blockers,track?.status==="development"&&track?.published===false&&track?.publicationAllowed===false,"Development publication lock is missing");
-  fail(blockers,track?.baselineTag==="v1.1.0"&&track?.baselineSourceSha===PUBLISHED_RELEASES["1.1.0"],"Published 1.1 rollback baseline is missing or changed");
+  fail(blockers,baselineOf(track,Object.keys(PUBLISHED_RELEASES).at(-1)),"Published rollback baseline is missing or changed");
   fail(blockers,shaPattern.test(sourceSha||""),"Exact development source SHA unavailable");
   fail(blockers,cleanTree===true,"Development working tree is not verified clean");
   const gates=Array.isArray(track?.gates)?track.gates:[];
@@ -128,15 +133,15 @@ export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=fals
   fail(blockers,supportedTarget(targetVersion)&&plan?.targetStableVersion==="1.0.0","Unexpected Stable target");
   fail(blockers,plan?.currentPackageVersion===pkg?.version,"Package/plan version mismatch");
   fail(blockers,pkg?.version===targetVersion,"Package is not version "+targetVersion);
-  const minor=targetVersion===NEXT_STABLE_VERSION;
-  const tracks=Array.isArray(plan?.followOnReleases)?plan.followOnReleases.filter(x=>x?.version===NEXT_STABLE_VERSION):[];
+  const minor=Object.hasOwn(TRACKS,targetVersion);
+  const tracks=Array.isArray(plan?.followOnReleases)?plan.followOnReleases.filter(x=>x?.version===targetVersion):[];
   const track=minor&&tracks.length===1?tracks[0]:null;
   if(minor){
-    fail(blockers,track?.status==="candidate-verified","1.1 candidate has not been verified");
-    fail(blockers,track?.baselineTag==="v1.0.0"&&track?.baselineSourceSha===PUBLISHED_1_0_SHA,
-      "Published 1.0 rollback baseline is missing or changed");
-    fail(blockers,track?.scopeId==="content-first-web-foundation","Unqualified 1.1 release scope");
-    fail(blockers,externalEvidence!==null,"Independent post-commit 1.1 evidence is required");
+    fail(blockers,track?.status==="candidate-verified",targetVersion+" scope has not been frozen");
+    fail(blockers,baselineOf(track,TRACKS[targetVersion].from),
+      "Published "+TRACKS[targetVersion].from+" rollback baseline is missing or changed");
+    fail(blockers,track?.scopeId===TRACKS[targetVersion].scopeId,"Unqualified "+targetVersion+" release scope");
+    fail(blockers,externalEvidence!==null,"Evidence collected after the commit is required for "+targetVersion);
   }else fail(blockers,plan?.status==="candidate-verified","Candidate has not been verified");
   const foundation=plan?.webFoundations;
   fail(blockers,foundation?.status==="verified","Web foundation has not been verified");
@@ -177,7 +182,7 @@ export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=fals
     if(!gate) {blockers.push("Missing mandatory gate: "+id);continue;}
     if(gate.blocking!==true){blockers.push("Mandatory gate disabled: "+id);continue;}
     if(minor&&(gate.status!=="open"||!Array.isArray(gate.evidence)||gate.evidence.length!==0)){
-      blockers.push("1.1 source gate must remain open pending external review: "+id);continue;
+      blockers.push("Source gate must stay open; evidence belongs outside the source: "+id);continue;
     }
     // Evidence collected after the tested commit must live OUTSIDE its Git
     // tree. Otherwise the commit hash changes as soon as the proof is saved.

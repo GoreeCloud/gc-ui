@@ -143,3 +143,27 @@ test("VFS accepts byte-identical independent captures but rejects reused files a
     f.save();assert.match(run("--fidelity",f.reportPath,f.report.sourceSha).stderr,/separate files/);
   }finally{f.dispose();}
 });
+
+function candidateFixture(){
+  const f=fidelityFixture();delete f.report.fidelity;f.report.reviewer="Release engineer";
+  const reference=join(f.dir,"before.png");writeFileSync(reference,tinyPng);
+  const hash=createHash("sha256").update(tinyPng).digest("hex");
+  f.report.candidate={schema:"gc.visual-candidate.v1",reviewKind:"self-review",referenceVersion:"1.1.0",
+    comparisons:f.report.surfaces.map(s=>({surfaceId:s.id,reference:{path:"before.png",sha256:hash},actual:s.evidence[0],
+      differences:[{description:"Icons are centered in buttons.",disposition:"intended"}]})),
+    genericCardViolations:0,cardReview:"No surface uses a generic card grid.",notTested:["Screen readers were not tested."],
+    founderDecision:{status:"approved",decidedAt:f.report.reviewedAt,reference:"https://github.com/GoreeCloud/gc-ui/issues/202"}};
+  f.save();return f;
+}
+test("a release candidate review is honest, compared and approved by the founder",()=>{
+  const f=candidateFixture();
+  try{const r=run("--candidate",f.reportPath,f.report.sourceSha);assert.equal(r.status,0,r.stderr);
+    assert.notEqual(run("--candidate",f.reportPath,"b".repeat(40)).status,0);}finally{f.dispose();}
+  for(const [edit,message] of [
+    [r=>r.reviewer="Independent reviewer",/must not be called independent/],[r=>r.candidate.reviewKind="independent",/self-review/],
+    [r=>r.candidate.comparisons.pop(),/every surface/],[r=>r.candidate.comparisons[0].reference=r.candidate.comparisons[0].actual,/separate screenshot/],
+    [r=>r.candidate.comparisons[0].differences[0].disposition="major",/settle every difference/],[r=>r.candidate.genericCardViolations=1,/Card-layout/],
+    [r=>r.candidate.notTested=[],/not tested/],[r=>r.candidate.founderDecision.status="pending",/Founder approval/],
+    [r=>r.candidate.founderDecision.decidedAt="2020-01-01",/Founder approval/],[r=>r.candidate.founderDecision.reference="http://github.com/x",/Founder approval/]
+  ]){const g=candidateFixture();try{edit(g.report);g.save();const r=run("--candidate",g.reportPath,g.report.sourceSha);assert.notEqual(r.status,0,String(message));assert.match(r.stderr,message);}finally{g.dispose();}}
+});
