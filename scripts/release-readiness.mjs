@@ -66,9 +66,9 @@ if(targetVersion!=="1.0.0"){
     if(out===""||(!out.startsWith(".."+sep)&&out!==".."&&!isAbsolute(out)))throw new Error("VFS report must be outside worktree");
     const info=statSync(path);
     if(!info.isFile()||info.size>1048576)throw new Error("Invalid VFS report size/type");
-    execFileSync(process.execPath,[join(root,"scripts/visual-review.mjs"),"--fidelity",path,sha||""],{cwd:root,timeout:15000,stdio:"pipe"});
+    execFileSync(process.execPath,[join(root,"scripts/visual-review.mjs"),targetVersion==="1.1.0"?"--fidelity":"--candidate",path,sha||""],{cwd:root,timeout:15000,stdio:"pipe"});
   }catch{
-    result.blockers.push("VFS: missing, invalid or stale independent visual fidelity report");
+    result.blockers.push("Visual review: missing, invalid or stale report");
     result.ready=false;
   }
 }
@@ -76,7 +76,7 @@ blockRepublication(result,plan,pkg);
 if(strict){
   if(result.ready){
     console.log("Stable "+targetVersion+" candidate metadata validated for "+sha+
-      "; reviewer must independently verify source evidence before any release");
+      "; open and check the linked evidence before any release");
   }else{
     console.error("Stable "+targetVersion+" blocked:\n"+result.blockers.map(s=>"- "+s).join("\n"));
     process.exitCode=1;

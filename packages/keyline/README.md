@@ -2,7 +2,7 @@
 
 Optional icon files for GoreeCloud UI: 2,429 [Keyline](https://github.com/keyline-icons/keyline-icons) icons in eight styles. The main `@goreecloud/ui` package has its own 42 icons and does not need this one.
 
-**In development. Not released, and blocked from publication.**
+**Not released, and blocked from publication.**
 
 ## Use
 
