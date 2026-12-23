@@ -9,6 +9,8 @@ Not published yet. Everything Stable in 1.1.0 still works: no export, function, 
 **Fixed**
 
 - Progress bars were invisible in forced-colors mode. They now show an outline, the filled part and a pattern when the amount is unknown.
+- In forced-colors mode, switches, pressed buttons and pressed chips looked the same on and off. They now keep a visible fill, and unselected tabs no longer show a heavy line.
+- Progress bars use the app's color. Chromium showed its own green instead. When the amount is unknown, part of the bar slides, or shows a still pattern with reduced motion.
 - Keyboard focus on a sortable column scrolls it into view on narrow screens.
 - Transparent buttons no longer show stray lines. The selected tab's underline stays straight.
 - Menus stay open while you scroll inside them, open the right way in right-to-left pages, and open from the Menu key or Shift+F10.

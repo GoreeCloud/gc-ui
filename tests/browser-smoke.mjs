@@ -35,6 +35,7 @@ import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 import { verifyTaskWorkspace } from "./browser-task-workspace.mjs";
 import { verifyNotesWorkspace } from "./browser-notes-workspace.mjs";
 import { verifyCharts } from "./browser-charts.mjs";
+import { verifyControlStates } from "./browser-control-states.mjs";
 import { verifyEditorialLibrary } from "./browser-editorial-library.mjs";
 import { verifySpatialWorkspace } from "./browser-spatial-workspace.mjs";
 import { verifyReferenceCatalog } from "./browser-reference-catalog.mjs";
@@ -2851,6 +2852,7 @@ try {
   await verifyTaskWorkspace({browser,base});
   await verifyNotesWorkspace({browser,base});
   await verifyCharts({browser,base});
+  await verifyControlStates({browser,base});
   await verifyEditorialLibrary({browser,base});
   await verifySpatialWorkspace({browser,base});
   await verifyReferenceCatalog({browser,base});
