@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{
     if(req.method!=='GET'){res.writeHead(405);res.end();return;}
     const raw=new URL(req.url,'http://localhost').pathname;
     const name=raw==='/lab/'?'lab/index.html':decodeURIComponent(raw.slice(1));
-    if(!/^(src|lab|assets|tests)\//.test(name)){res.writeHead(404);res.end();return;}
+    if(!/^(src|lab|assets|tests)\/|^packages\/keyline\/assets\//.test(name)){res.writeHead(404);res.end();return;}
     const path=resolve(root,name);
     if(!path.startsWith(root+sep)){res.writeHead(403);res.end();return;}
     const data=await readFile(path);

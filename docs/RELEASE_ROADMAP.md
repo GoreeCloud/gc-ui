@@ -13,7 +13,7 @@ The founder chose to skip 1.1.1 and prepare 1.2.0 from `main`. The source now ca
 Work left, in order:
 
 1. **Done — Keyline is a separate optional package.** The main download is about the size of 1.1.0 again. Keyline stays unpublished until it has its own release gate.
-2. **Settle new class names and looks.** Classes added since 1.1.0 can still change freely. After release they cannot.
+2. **Done — new classes settled.** Five are added. The other fifteen moved to `lab/content-layouts.css`, because no application uses them and a released class must keep working. A test now requires every new class to be listed on purpose.
 3. **Freeze the source** and add the exact-version 1.2.0 gate.
 4. **Test the exact archive:** all required checks, install, upgrade from 1.1.0 and return to it.
 5. **Founder review** of screenshots from that revision, then a separate decision to publish.

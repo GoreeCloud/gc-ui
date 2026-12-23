@@ -16,7 +16,7 @@ test("media reference uses existing local assets and native, named controls",()=
  assert.match(script,/value<0 \|\| value>=gallery.length/);
 });
 test("media uses contain fit and suppresses animation in preference modes",()=>{
- const css=read("src/components.css"),script=read("lab/media.js");
+ const css=read("lab/content-layouts.css"),script=read("lab/media.js");
  assert.match(css,/\.gc-content-first \.gc-media-viewer__image \{[^}]*object-fit:contain/);
  assert.match(css,/\.gc-content-first :is\(\.gc-media-item img,\.gc-media-viewer__image,\.gc-media-viewer\) \{\s*animation:none!important; transition:none!important/);
  assert.match(script,/preferences.some\(p=>p.matches\)/);

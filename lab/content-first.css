@@ -34,5 +34,5 @@
   #selected-file { margin-block-start:var(--gc-space-3); }
 }
 @media (forced-colors:active) {
-  #files .cf-row[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; border-inline-start-color:Highlight; }
+  #files .cf-row[aria-pressed="true"] { outline:2px solid Highlight; outline-offset:-2px; }
 }

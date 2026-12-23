@@ -25,7 +25,7 @@ Development source for 1.2.0. Everything Stable in 1.1.0 still works: no export,
 
 **Added (optional)**
 
-- Classes for adjustable two-part layouts, reading text, compact rows, image galleries and viewers, anchored tooltips, bottom-sheet drawers, overlay motion and bottom-bar motion.
+- Five classes: anchored tooltips, bottom-sheet drawers on phones, overlay motion, bottom-bar motion and wrapping text for unfinished features.
 - Preview only, and may still change: notification inbox, text streaming, scroll position and tooltip helpers, and menus at the pointer.
 
 **Separate and optional**

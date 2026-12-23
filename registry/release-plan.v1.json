@@ -238,7 +238,7 @@
     {
       "version": "1.2.0",
       "status": "candidate-scope",
-      "scope": "Compatible web release from protected main: forced-colors progress, table, menu, notification, navigation and loading corrections, plus optional layout, media and motion classes. Preview controllers stay preview. No native adapter."
+      "scope": "Compatible web release from protected main: forced-colors progress, table, menu, notification, navigation and loading corrections, plus five optional classes for motion, tooltips, drawers and unfinished features. Preview controllers stay preview. No native adapter."
     },
     {
       "version": "1.3.0",
@@ -280,6 +280,13 @@
     "scopeId": "compatible-web-corrections",
     "baselineTag": "v1.1.0",
     "baselineSourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+    "addedStableClasses": [
+      "gc-availability-copy",
+      "gc-bottom-nav--motion",
+      "gc-drawer--adaptive",
+      "gc-overlay-motion",
+      "gc-tooltip--anchored"
+    ],
     "published": false,
     "publicationAllowed": false,
     "gates": [
