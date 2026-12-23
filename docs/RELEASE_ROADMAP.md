@@ -15,7 +15,7 @@
 - `registry/stable-contract-1.2.0.json` records what 1.2.0 promised. A test fails if any of it disappears.
 - `npm run verify:upgrade` now starts from the published 1.2.0 archive.
 - Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026.
-- Keyline needs its own release gate before it can be published.
+- Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version. It needs a comparison with the original icon package, a reproducible archive, passing checks and the founder's approval of the icons. It is not scheduled.
 
 ## Planned scope by release
 

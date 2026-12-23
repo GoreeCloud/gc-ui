@@ -21,7 +21,7 @@ export function verifyKeylinePackage({archivePath=null,expectedVersion=null}={})
   assert.equal(pkg.name,"@goreecloud/ui-keyline");
   assert.equal(pkg.version,main.version,"Both packages carry the same version");
   if(expectedVersion!==null)assert.equal(pkg.version,expectedVersion,"Expected package version does not match the checkout");
-  assert.equal(pkg.private,true,"Publication stays blocked until this package has its own release gate");
+  assert.equal(pkg.private,true,"Private keeps this package off the npm registry");
   for(const key of ["scripts","bin","dependencies","devDependencies","peerDependencies","optionalDependencies"])assert.equal(pkg[key],undefined,"Icon files only: "+key);
   const temp=mkdtempSync(join(tmpdir(),"gc-ui-keyline-package-"));
   const run=(args,cwd)=>execFileSync(npm,args,{cwd,encoding:"utf8",timeout:120000,maxBuffer:1<<24,env:{...process.env,npm_config_cache:join(temp,"cache"),npm_config_update_notifier:"false"}});

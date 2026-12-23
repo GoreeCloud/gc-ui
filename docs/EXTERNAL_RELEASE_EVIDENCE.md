@@ -9,3 +9,7 @@ The schema requires `schemaVersion: 1`, `packageName: "@goreecloud/ui"`, `target
 For clarity: the design is **metadata validation, not independent attestation**. URLs and names can be forged, and a reviewer must inspect them. The externally supplied file is not automatically considered canonical documentation or an official Stable release. The source still requires the matching candidate track to be `candidate-verified` (for 1.1 use `followOnReleases`), `webFoundations.status="verified"`, exact matching package version, a clean Git checkout, approved branch controls, package/build/browser security/license checks, and exact evidence for each gate. This feature only fixes the hash self-reference; it does not authorize publication, forge approval, bypass branch protections, or close existing gates.
 
 For 1.1, independently review the actual whole-workflow screenshot archive, non-waivable VQ-11, compatibility, recovery and protected-main revision. Never reuse the 1.0 approval record. The default `npm run release:verify` and `prepublishOnly` remain blocked with no evidence file. Founder accessibility advisories and native/consumer deferrals are unchanged.
+
+## Keyline icons
+
+The optional icon package has a separate record with the same fields, named in `GC_UI_KEYLINE_EVIDENCE_FILE`. Its `packageName` is `@goreecloud/ui-keyline` and its five gates are in `scripts/keyline-release.mjs`. Approval of GoreeCloud UI does not approve Keyline.
