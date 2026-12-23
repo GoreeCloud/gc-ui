@@ -87,6 +87,20 @@ def main():
         call("shell", "input", "tap", str((box[0] + box[2]) // 2), str((box[1] + box[3]) // 2))
         time.sleep(0.8)
 
+    def scroll(start, end):
+        call("shell", "input", "swipe", str(WIDTH // 2), str(int(HEIGHT * start)), str(WIDTH // 2), str(int(HEIGHT * end)), "500")
+        time.sleep(1)
+
+    def tap_for_secrets(label):
+        """The second group repeats the labels, so only a match below its own heading counts."""
+        for _ in range(6):
+            heading, found = find("Passwords, PINs and keys"), find(label)
+            if heading and found and found[-1][1] > heading[0][1]:
+                tap(label, -1)
+                return
+            scroll(0.7, 0.5)
+        raise AssertionError("The PIN choice must be separate: " + label)
+
     def expect(step, blocked, windows=1):
         """The flag and the real capture must agree on every window of the app that is on screen."""
         for attempt in range(10):
@@ -171,14 +185,18 @@ def main():
         restart()
         expect("Always allow is remembered", False)
         open_lab()
-        assert len(wait("Always allow")) == 2, "The PIN choice must be separate"
-        tap("Always allow", 1)
+        tap_for_secrets("Always allow")
+        for _ in range(3):
+            scroll(0.7, 0.3)
+        assert find("Hide the picture in recent apps"), "The recent apps choice must be reachable"
+        picture("gc-ui-android-screenshots-all-allowed.png")
+        for _ in range(3):
+            scroll(0.3, 0.7)
         tap("Open PIN screen")
         wait("Sample PIN screen")
         expect("a PIN screen the person allowed", False)
         tap("Close PIN screen")
         wait("Screenshots")
-        picture("gc-ui-android-screenshots-all-allowed.png")
         tap("Block")
         tap("Always allow")
         tap("Open PIN screen")
