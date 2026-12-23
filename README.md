@@ -13,18 +13,18 @@ GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled
 
 ## Releases
 
-This is version 1.2.0. Install a released archive from the [GitHub releases page](https://github.com/GoreeCloud/gc-ui/releases), and check it against the published checksum first:
+The latest release is [1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0). Source in this repository can be newer. Download the archive and `SHA256SUMS`, then check the archive before installing it:
 
 ```sh
 sha256sum -c SHA256SUMS
 npm install ./goreecloud-ui-1.2.0.tgz
 ```
 
-1.2.0 keeps everything Stable in [1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md). Source in this repository can be newer than the latest release.
+1.2.0 keeps everything Stable in [1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
 
 ## Official links in settings (experimental source contract)
 
-The [official-links registry and adoption contract](docs/OFFICIAL_LINKS.md) centralize ecosystem and product-specific destinations, preserve unverified social destinations as pending, and provide a pure offline projection with focused tests. This is source-only and does not expand Stable 1.1 scope or imply any consumer implementation.
+The [official-links registry and adoption contract](docs/OFFICIAL_LINKS.md) centralize ecosystem and product-specific destinations, preserve unverified social destinations as pending, and provide a pure offline projection with focused tests. This is source-only and does not expand Stable scope or imply any consumer implementation.
 
 ## Android: Material 3 Expressive foundation
 

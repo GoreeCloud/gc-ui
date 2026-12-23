@@ -1,7 +1,8 @@
 /** Pure, no-network validation of each release's own gates. */
 const PUBLISHED_1_0_SHA="31513cd3fd72c760b4540cd864fd0e0d87446d95";
 /** Released versions and their exact source. They can never be published again. */
-export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0":"62ba36999a7adde2636e69a6492d129012029a38"});
+export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0":"62ba36999a7adde2636e69a6492d129012029a38",
+  "1.2.0":"a7a4028de66309b98f14b59fac939d22fc0554df"});
 /** Each later release has its own scope and rollback version. */
 const TRACKS=Object.freeze({
   "1.1.0":Object.freeze({from:"1.0.0",scopeId:"content-first-web-foundation"}),

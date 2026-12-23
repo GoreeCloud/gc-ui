@@ -239,8 +239,8 @@ test("Studio dock uses paired moderate text layout and preserves short/extreme s
 });
 
 test("Studio distinguishes development source from the published scoped web foundation",()=>{
- const version="https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0";
- assert.doesNotMatch(html,/UNPUBLISHED CANDIDATE|1\.1\.0 candidate/i);
+ const version="https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0";
+ assert.doesNotMatch(html,/UNPUBLISHED CANDIDATE|1\.\d\.0 candidate/i);
  assert.match(html,/STUDIO · DEVELOPMENT PREVIEW/);
  assert.match(html,/Development source · Local preview/);
  assert.match(html,/GoreeCloud UI Studio · Development preview/);
@@ -249,6 +249,7 @@ test("Studio distinguishes development source from the published scoped web foun
  assert.ok(readme.includes(version));
  assert.ok(roadmap.includes(version));
  assert.ok(roadmap.includes("62ba36999a7adde2636e69a6492d129012029a38"));
+ assert.ok(roadmap.includes("a7a4028de66309b98f14b59fac939d22fc0554df"));
  assert.match(roadmap,/forced-colors/);
  // The README ships inside the archive, so it must stay true before and after a release.
  assert.match(readme,/does not cover later source, the Studio/);

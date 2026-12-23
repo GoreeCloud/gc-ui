@@ -2,9 +2,13 @@
 
 Changes are grouped by released versions only when their corresponding artifact is actually published or otherwise explicitly designated Stable. This is not an npm publication record.
 
-## Unreleased — 1.2.0 release candidate
+## Unreleased — 1.3.0 development
 
-Not published yet. Everything Stable in 1.1.0 still works: no export, function, class, design token or icon was removed, and no token value changed.
+No change to shipped styles, scripts or icons since 1.2.0.
+
+## 1.2.0 — Stable web foundation (December 23, 2026)
+
+[Published GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), source `a7a4028de66309b98f14b59fac939d22fc0554df`. Archive SHA-256 `45384de813a7e4246b72c68d9980e779e7bd4eb88454c600097a86b212f01ef7`. Everything Stable in 1.1.0 still works: no export, function, class, design token or icon was removed, and no token value changed.
 
 **Fixed**
 
@@ -33,7 +37,7 @@ Not published yet. Everything Stable in 1.1.0 still works: no export, function, 
 
 **Separate and optional**
 
-- Keyline icons are in their own package, `@goreecloud/ui-keyline`. The main package does not include or need them.
+- Keyline icons are in their own package, `@goreecloud/ui-keyline`, which is not published. The main package does not include or need them.
 
 ## 1.1.0 — Stable content-first web foundation (December 4, 2026)
 
