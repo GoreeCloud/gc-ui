@@ -69,5 +69,7 @@ slider.addEventListener("input",()=>choose(Number(slider.value)));
 $("days").addEventListener("change",()=>{chosen=Number($("days").value)-1;refresh();});
 for(const id of ["shape","compare"])$(id).addEventListener("change",refresh);
 for(const [id,key] of [["theme","gcTheme"],["accent","gcAccent"]])$(id).addEventListener("change",e=>{document.documentElement.dataset[key]=e.target.value;});
-new ResizeObserver(draw).observe(plot);
+// Redraw on the next frame: drawing inside the resize step makes WebKit report a loop.
+let frame=0;
+new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(draw);}).observe(plot);
 refresh();
