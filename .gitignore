@@ -20,3 +20,10 @@ qa/package-evidence.json
 # Local component and navigation review captures
 qa/family-screenshots/
 qa/workspace-portable/
+
+# Local Android and Compose build output
+.gradle/
+.kotlin/
+/android/**/build/
+/samples/**/build/
+/compose-multiplatform/**/build/

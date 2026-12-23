@@ -22,7 +22,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.*
 
@@ -115,7 +117,10 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
             destinations = listOf(
                 GoreeDestination("controls", "Controls") { LabGlyph("controls") },
                 GoreeDestination("text", "Text") { LabGlyph("text") },
-                GoreeDestination("menus", "Menus") { LabGlyph("menus") }
+                GoreeDestination("menus", "Menus") { LabGlyph("menus") },
+                GoreeDestination("glyphs", "Glyphs") {
+                    Icon(painterResource(R.drawable.gc_keyline_rounded_stroke_gallery_image), contentDescription = null)
+                }
             ),
             selectedId = section,
             onDestinationSelected = { section = it },
@@ -161,6 +166,15 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                     Surface(shape = goreeAnimatedShape(notifications), color = MaterialTheme.colorScheme.primaryContainer) {
                         Text("Shape state: ${if (notifications) "emphasized" else "resting"}", Modifier.padding(16.dp))
                     }
+                    Text("Unfinished features", style = MaterialTheme.typography.titleMedium)
+                    GoreeCloudUnavailableAction(GoreeUnavailableFeature(
+                        GoreeUnavailableState.InDevelopment, "Backup automation", "In development",
+                        "Backup automation is in development."
+                    ))
+                    GoreeCloudUnavailableAction(GoreeUnavailableFeature(
+                        GoreeUnavailableState.InDevelopment, "النسخ الاحتياطي", "قيد التطوير",
+                        "النسخ الاحتياطي قيد التطوير.", TextDirection.Rtl
+                    ))
                 } else if (section == "text") {
                     Text("Text controls", style = MaterialTheme.typography.titleLarge)
                     GoreeExpressiveSearch(query, { query = it }, { receipt = "Local search: $it" }, "Search sample", "Search", "Clear")
@@ -170,6 +184,9 @@ private fun ExpressiveLab(onAppearanceChanged: (Boolean, Int) -> Unit, onClose: 
                     GoreeExpressiveTextInput(draft, { draft = it }, "Shared synthetic draft",
                         supportingText = "Edits the same local draft")
                     Text(receipt, style = MaterialTheme.typography.bodyMedium)
+                } else if (section == "glyphs") {
+                    Text("Keyline glyphs", style = MaterialTheme.typography.titleLarge)
+                    LabKeylineGlyphs()
                 } else {
                     Text("Menus and settings", style = MaterialTheme.typography.titleLarge)
                     Box {
@@ -274,6 +291,43 @@ private fun labParseHex(value: String): Color? {
 
 private fun labHex(color: Color): String =
     "#" + (color.toArgb() and 0xffffff).toString(16).padStart(6, '0').uppercase()
+
+/** Generated Keyline vectors drawn by Android itself. Labels carry the meaning. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LabKeylineGlyphs() {
+    val groups = listOf(
+        "Rounded" to listOf(
+            "Stroke" to R.drawable.gc_keyline_rounded_stroke_credit_card,
+            "Two-tone" to R.drawable.gc_keyline_rounded_two_tone_credit_card,
+            "Duotone" to R.drawable.gc_keyline_rounded_duotone_credit_card,
+            "Fill" to R.drawable.gc_keyline_rounded_fill_credit_card),
+        "Sharp" to listOf(
+            "Stroke" to R.drawable.gc_keyline_sharp_stroke_credit_card,
+            "Two-tone" to R.drawable.gc_keyline_sharp_two_tone_credit_card,
+            "Duotone" to R.drawable.gc_keyline_sharp_duotone_credit_card,
+            "Fill" to R.drawable.gc_keyline_sharp_fill_credit_card),
+        "By purpose" to listOf(
+            "Albums" to R.drawable.gc_keyline_rounded_stroke_gallery_image,
+            "Video" to R.drawable.gc_keyline_rounded_stroke_video,
+            "AI model" to R.drawable.gc_keyline_rounded_stroke_brain_circuit,
+            "Settings" to R.drawable.gc_keyline_rounded_stroke_settings)
+    )
+    groups.forEachIndexed { index, (title, glyphs) ->
+        if (index > 0) HorizontalDivider()
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        // Wraps instead of shrinking when text is enlarged.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            glyphs.forEach { (label, resource) ->
+                Column(Modifier.widthIn(min = 80.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(painterResource(resource), contentDescription = null, Modifier.size(28.dp))
+                    Text(label, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
 
 // Decorative, purpose-matched fixture glyphs; the navigation labels provide names.
 @Composable

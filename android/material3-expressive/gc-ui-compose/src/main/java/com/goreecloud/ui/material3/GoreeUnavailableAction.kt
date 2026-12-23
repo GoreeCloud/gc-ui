@@ -4,8 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,11 +54,13 @@ fun GoreeCloudUnavailableAction(
 ) {
     var announced by remember(feature) { mutableStateOf(false) }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Same pill shape and target size as GoreeExpressiveButton. Its label
+        // cannot carry a text direction, so the Material button is used here.
         OutlinedButton(
             onClick = { announced = true },
             modifier = Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp),
-            shape = MaterialTheme.shapes.medium,
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+            shape = RoundedCornerShape(50),
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
         ) {
             Text(
                 text = "${feature.label} · ${feature.status}",

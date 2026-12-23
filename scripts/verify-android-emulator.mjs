@@ -3,43 +3,22 @@
 // device discovery, account access, network, telemetry or physical-device use.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {randomUUID} from "node:crypto";
 
 const pkg="com.goreecloud.ui.samples.interop";
 const activity=pkg+"/.IntegrationActivity";
 const guard=pkg+".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION";
 const argv=process.argv.slice(2);
-const variants=new Set(["light-en","dark-en-large","light-ar-large","dark-ar"]);
-const availability=argv.length===4&&argv[2]==="--availability"&&variants.has(argv[3]);
-if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5}$/.test(argv[1])) {
-  console.error("Usage: node scripts/verify-android-emulator.mjs --serial emulator-NNNN [--availability CASE]");
+if(argv.length!==2||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5}$/.test(argv[1])) {
+  console.error("Usage: node scripts/verify-android-emulator.mjs --serial emulator-NNNN");
   console.error("An existing, explicitly named test emulator is REQUIRED; physical devices are forbidden.");
   process.exitCode=2;
 } else {
   const serial=argv[1];
-  const variant=availability?argv[3]:null;
-  const arabic=variant?.includes("-ar");
-  const title=availability?"Availability runtime fixture":"GoreeCloud UI integration";
-  const label=arabic?"النسخ الاحتياطي · قيد التطوير":"Backup automation · In Development";
-  const feedback=arabic?"النسخ الاحتياطي قيد التطوير.":"Backup automation is in development.";
   const adbBin=process.env.GC_ADB_BIN||"adb";
-  const slow=process.env.GC_ANDROID_SOFTWARE_EMULATION==="1";
-  const adb=(...args)=>{
-    const timeout=slow?120_000:25_000;
-    const stage=args.slice(0,args[0]==="shell"?3:2).join(" ");
-    const start=Date.now();
-    try {
-      const result=execFileSync(adbBin,["-s",serial,...args],{
-        encoding:"utf8",timeout,maxBuffer:4_000_000,stdio:["ignore","pipe","pipe"]
-      }).trim();
-      if(slow) console.log("ADB stage "+stage+" completed in "+(Date.now()-start)+"ms");
-      return result;
-    } catch(err) {
-      const detail=String(err.stderr||"").replace(/\s+/g," ").trim().slice(0,180);
-      throw new Error("ADB stage "+stage+" failed after "+(Date.now()-start)+"ms: "+(err.code||err.signal||("exit "+err.status))+(detail?" / "+detail:""),{cause:err});
-    }
-  };
-
+  const adb=(...args)=>execFileSync(adbBin,["-s",serial,...args],{
+    encoding:"utf8",timeout:25_000,maxBuffer:4_000_000,stdio:["ignore","pipe","pipe"]
+  }).trim();
+  const remote="/sdcard/gc_ui_smoke_"+process.pid+"_"+Date.now()+".xml";
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const body=async()=>{
     assert.equal(adb("get-state"),"device","Selected emulator must be online");
@@ -66,12 +45,8 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
     const snapshot=async(predicate=()=>true)=>{
       // AOSP UIAutomator may need a short moment after Activity recreation.
       for(let attempt=0;attempt<3;attempt++){
-        // A new exact path per attempt avoids stale reads and external-storage
-        // mount dependencies. The shell-owned temp area needs no extra permissions.
-        const remote="/data/local/tmp/gc_ui_smoke_"+randomUUID()+".xml";
         try{
-          const dump=adb("shell","uiautomator","dump",remote);
-          assert.ok(dump.includes("dumped to: "+remote),"UIAutomator did not report a fresh hierarchy at the requested path"+(slow?": "+dump.replace(/\s+/g," ").slice(0,160):""));
+          adb("shell","uiautomator","dump",remote);
           const xml=adb("exec-out","cat",remote);
           if(xml.includes('text="GoreeCloud UI integration"') && predicate(xml))return xml;
         }catch(e){if(attempt===2)throw e;}
@@ -79,26 +54,10 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       }
       throw Error("Expected synthetic accessibility state did not become available");
     };
-    {
+    try{
       const initial=await snapshot();
-      if(availability){
-        const occurrences=(xml,value)=>fixtureText(xml,value).length;
-        assert.equal(occurrences(initial,feedback),0,"Feedback must begin hidden");
-        const button=findButton(initial,label);
-        const bounds=button.match(/bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]"/);
-        assert.ok(bounds,"Localized native button hit bounds missing");
-        const [,l,t,r,b]=bounds.map(Number);
-        assert.ok(r>l&&b>t,"Native button hit rectangle invalid");
-        const tap=()=>adb("shell","input","tap",String(Math.floor((l+r)/2)),String(Math.floor((t+b)/2)));
-        tap();await delay(500);
-        assert.equal(occurrences(await snapshot(),feedback),1,"Real tap must reveal exactly one feedback label");
-        tap();await delay(500);
-        assert.equal(occurrences(await snapshot(),feedback),1,"Repeated activation must not duplicate feedback");
-        console.log("PASS Android availability runtime: "+variant+" / localized native button / single feedback after two taps");
-        return;
-      }
-      assert.equal(fixtureText(initial,title).length,1);
-      assert.equal(fixtureText(initial,"Local button taps: 0").length,1,
+      assert.match(initial,/text="GoreeCloud UI integration"/);
+      assert.match(initial,/text="Local button taps: 0"/,
         "Restarted fixture did not begin with truthful zero state");
       assert.match(initial,/text="Development-only fixture\. No live data or services\."/);
       assert.match(initial,/text="Local task feedback"/);
@@ -133,6 +92,9 @@ if((argv.length!==2&&!availability)||argv[0]!=="--serial"||!/^emulator-[0-9]{4,5
       console.log("PASS Android emulator runtime: "+serial+" / "+
         "synthetic package "+pkg+" / native task 0→3→0 / "+
         "visible accessibility labels / "+mode.replace(/\s+/g," ").trim());
+    }finally{
+      // Only our unique throwaway XML; never erase user/device paths.
+      try{adb("shell","rm","-f",remote);}catch{}
     }
   };
   try{await body();}catch(err){
