@@ -51,6 +51,7 @@ try{
    if(rtl)await page.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);
    const noOverflow=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
    assert.ok(await noOverflow(),name+" document overflow");
+   assert.ok(await page.evaluate(()=>{const edge=n=>{const r=n.getBoundingClientRect();return document.documentElement.dir==="rtl"?r.right:r.left;},all=edge(document.querySelector("#select-all"));return [...document.querySelectorAll(".aw-item input")].every(n=>Math.abs(edge(n)-all)<=1);}),"row checkboxes must line up with Select all");
    const mark=page.locator('.aw-tools [data-aw-action="review.mark"]'),reopen=page.locator('.aw-tools [data-aw-action="review.reopen"]'),refresh=page.locator('.aw-tools [data-aw-action="review.refresh"]');
    const dialog=page.locator("#action-dialog"), menu=page.locator("#action-menu");
    assert.equal(await mark.getAttribute("aria-disabled"),"true");

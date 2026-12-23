@@ -5,7 +5,7 @@ import {createStudioDraft,qualifyStudioDraft,importStudioTheme,exportStudioTheme
 import {createThemeVault,VAULT_CAPACITY} from "./theme-vault.js";
 const $=id=>document.getElementById(id);
 const base=$("studio-base"),mode=$("studio-mode"),name=$("studio-name"),status=$("studio-status"),preview=$("studio-preview"),specimen=$("studio-specimen"),output=$("studio-json"),transfer=$("studio-transfer-status"),exportButton=$("studio-export");
-const fields=new Map(),labels={"canvas":"Background","surface":"Surface","surface-tonal":"Tinted surface","text":"Main text","text-soft":"Secondary text","outline":"Outline","outline-soft":"Separator","lens-solid":"Translucent surface","focus-ring":"Focus ring","opacity":"Translucent opacity (%)"},pickers=new Map();
+const fields=new Map(),labels={"canvas":"Background","surface":"Surface","surface-tonal":"Tinted surface","text":"Main text","text-soft":"Secondary text","outline":"Outline","outline-soft":"Separator","lens-solid":"Translucent surface","focus-ring":"Focus ring","opacity":"Opacity (%)"},pickers=new Map();
 let draft=createStudioDraft("porcelain"),qualified=null;
 const vault=createThemeVault(()=>window.localStorage),vaultSelect=$("vault-selection"),vaultStatus=$("vault-status"),vaultSave=$("vault-save"),vaultLoad=$("vault-load"),vaultRemove=$("vault-remove");
 let vaultState=vault.read();
