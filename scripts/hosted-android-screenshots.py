@@ -1,7 +1,7 @@
 """Prove the shared screenshot setting on the disposable hosted emulator.
 
-Each step reads Android's own window flags and takes a real screen capture: a blocked window comes out as
-one flat color. Only the made-up lab screens are used.
+Each step reads Android's own window flags and takes a real screen capture: Android draws a
+blocked window as pure black. Only the made-up lab screens are used.
 """
 import json
 import os
@@ -30,17 +30,12 @@ def secure_windows(dump, package=PACKAGE):
     return windows
 
 
-def is_flat(raw):
-    """Whether the middle of a raw `screencap` is one color."""
+def is_black(raw):
+    """Whether a raw `screencap` is pure black between the system bars. The lab itself is light."""
     width, height = struct.unpack("<II", raw[:8])
     pixels = raw[len(raw) - width * height * 4:]
-    colors = set()
-    for y in range(height * 3 // 10, height * 7 // 10, 3):
-        row = pixels[y * width * 4:(y + 1) * width * 4]
-        colors.update(row[x:x + 3] for x in range(0, len(row), 12))
-        if len(colors) > 1:
-            return False
-    return True
+    area = pixels[height * 8 // 100 * width * 4:height * 90 // 100 * width * 4]
+    return not any(any(area[channel::4]) for channel in range(3))
 
 
 def main():
@@ -105,13 +100,13 @@ def main():
         """The flag and the real capture must agree on every window of the app that is on screen."""
         for attempt in range(10):
             state = secure_windows(call("shell", "dumpsys", "window", "visible").decode(errors="replace"))
-            flat = is_flat(call("exec-out", "screencap"))
-            if len(state) == windows and set(state.values()) == {blocked} and flat == blocked:
+            black = is_black(call("exec-out", "screencap"))
+            if len(state) == windows and set(state.values()) == {blocked} and black == blocked:
                 steps.append({"step": step, "blocked": blocked, "windows": len(state)})
                 print("PASS:", step, "->", "blocked" if blocked else "allowed")
                 return
             time.sleep(1)
-        raise AssertionError(f"{step}: expected blocked={blocked} in {windows} window(s), got {state}, flat capture={flat}")
+        raise AssertionError(f"{step}: expected blocked={blocked} in {windows} window(s), got {state}, black capture={black}")
 
     def launch():
         call("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER",
