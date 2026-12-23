@@ -1,6 +1,6 @@
 # Android Expressive + Compose Multiplatform source integration fixture
 
-**Development-only source and APK compile smoke, not a product release or signed distribution artifact.**
+**Development-only source, APK compile and emulator smoke, not a product release or signed distribution artifact.**
 
 This isolated Gradle composite build integrates both canonical GoreeCloud UI source modules without inventing Maven publication coordinates:
 

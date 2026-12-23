@@ -1,5 +1,11 @@
 # GoreeCloud Material 3 Expressive — Android source adapter
 
+| Document control | Value |
+| --- | --- |
+| Internal document revision | rev.1 (first explicitly numbered baseline) |
+| External document version | Not assigned — prior edition unnumbered |
+| Last edited | 2026-12-11T23:26:26+00:00 |
+
 This is an alpha Kotlin / Jetpack Compose library source module, **not** a released
 binary, SDK, signed APK or proof that consuming applications have adopted it.
 
@@ -34,6 +40,21 @@ The compact bar uses canonical corner radii and a centered, content-sized surfac
 60dp minimum destination width and 52dp minimum height, always-visible labels,
 scrollable overflow, tab selection semantics and navigation-bar insets. Larger
 text may increase the height. Runtime and TalkBack acceptance remain required.
+
+## Visible unfinished features (development candidate)
+
+Use the shared native control for intended functionality that is not yet implemented:
+
+    GoreeCloudUnavailableAction(
+        feature = GoreeUnavailableFeature(
+            state = GoreeUnavailableState.InDevelopment,
+            label = "Backup automation",
+            status = "In Development",
+            message = "Backup automation is in development."
+        )
+    )
+
+Localize all copy together. Supply optional `copyDirection` (Compose TextDirection) when the localized copy differs from the surrounding interface; null preserves the ambient text style. The action uses the medium theme shape (18dp under GoreeCloudExpressiveTheme), 16dp horizontal and 12dp vertical content padding, centered wrapping, 8dp feedback separation and a minimum 48dp target. Consumers must allow vertical growth. Direction is not automatic translation; device rendering and TalkBack remain separate acceptance gates. The Material button reveals a persistent polite live-region explanation and has no operational callback. The state is not a permission boundary. Keep real setup and beta controls on their operational paths with separate authorization. Unit tests check the data contract; compile and device/TalkBack acceptance are separate, and consumer integration is not implied.
 
 ## Contracts
 

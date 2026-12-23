@@ -32,6 +32,8 @@ if(cmd==="get-state")done("device");
 else if(cmd==="shell getprop ro.kernel.qemu")done(s.isEmulator?"1":"0");
 else if(cmd==="shell getprop sys.boot_completed")done("1");
 else if(cmd==="shell pm path com.goreecloud.ui.samples.interop")done("package:/data/app/mock/base.apk");
+else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop"&&s.missingPermissions)done("versionName=0.0.0-dev");
+else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop"&&s.failPackage){done();process.exit(7);}
 else if(cmd==="shell dumpsys package com.goreecloud.ui.samples.interop")done(
   "Package: com.goreecloud.ui.samples.interop\nversionName=0.0.0-dev\n"+
   (s.malformedPermissions?"unrecognized permissions block\n":"requested permissions:\n"+
@@ -55,11 +57,14 @@ else if(cmd.startsWith("shell input tap ")){
   done();
 }
 else if(cmd==="shell cmd uimode night")done("Night mode: no");
-else if(cmd.startsWith("shell rm -f /sdcard/gc_ui_smoke_"))done();
+else if(cmd.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")){
+  s.cleaned??=[];s.cleaned.push(a.at(-1));done();
+  if(s.failCleanup){console.error("synthetic cleanup failure");process.exit(9);}
+}
 else {done();console.error("Unexpected fake ADB command: "+cmd);process.exit(51);}
 `;
 
-const runWithMock=overrides=>{
+const runWithMock=(overrides,args=[])=>{
   const dir=mkdtempSync(join(tmpdir(),"gc-ui-emulator-contract-"));
   try{
     const adb=join(dir,"fake-adb.mjs"),state=join(dir,"state.json");
@@ -70,7 +75,7 @@ const runWithMock=overrides=>{
       permissions:["com.goreecloud.ui.samples.interop.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"],
       ...overrides
     }));
-    const result=spawnSync(process.execPath,[runner.pathname,"--serial","emulator-5588"],{
+    const result=spawnSync(process.execPath,[runner.pathname,"--serial","emulator-5588",...args],{
       encoding:"utf8",timeout:20000,
       env:{...process.env,GC_ADB_BIN:adb,GC_TEST_ADB_STATE:state}
     });
@@ -100,7 +105,7 @@ test("real runner exercises only an installed synthetic app's accessible tap fee
   assert.equal(state.reset,true);
   assert.equal(state.commands.filter(c=>c.startsWith("shell input tap ")).length,4);
   assert.ok(state.commands.some(c=>c.startsWith("shell input tap ")));
-  assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /sdcard/gc_ui_smoke_")));
+  assert.ok(state.commands.some(c=>c.startsWith("shell rm -f /data/local/tmp/gc_ui_smoke_")));
   assert.equal(state.commands.some(c=>/\binstall\b|\buninstall\b|\bdevices\b/.test(c)),false);
   assert.equal(state.commands.some(c=>/wm size|wm density|cmd uimode night yes/.test(c)),false);
 });
