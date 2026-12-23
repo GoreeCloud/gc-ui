@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Notes workspace — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./notes-workspace.css">
+<script type="module" src="./notes-workspace.js"></script>
+</head>
+<body class="gc-app nw-app" data-note-view="library">
+<header class="nw-top"><a href="./reference-catalog.html">Application references</a><label>Appearance <select id="nw-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></header>
+<main class="nw-main">
+<section class="nw-library" aria-labelledby="nw-title">
+<header><div><h1 id="nw-title" class="gc-title" tabindex="-1">Notes</h1><p class="gc-support">Sample notes · nothing is saved</p></div><button type="button" class="gc-button" id="nw-new"><gc-icon name="plus" size="20" aria-hidden="true"></gc-icon>New note</button></header>
+<label class="nw-search"><gc-icon name="search" size="20" aria-hidden="true"></gc-icon><span class="nw-sr">Search notes</span><input type="search" id="nw-search" dir="auto" placeholder="Search notes" autocomplete="off" maxlength="120"></label>
+<div class="nw-filters"><div role="group" aria-label="Show"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="pinned" aria-pressed="false">Pinned</button></div><p id="nw-count" class="gc-support" role="status"></p></div>
+<ul id="nw-list" aria-label="Notes"></ul>
+<p id="nw-empty" class="gc-support" hidden></p>
+</section>
+<section class="nw-editor" aria-label="Note editor">
+<header><button type="button" class="gc-button gc-button--quiet" id="nw-back"><gc-icon name="arrowLeft" size="20" aria-hidden="true"></gc-icon>All notes</button><p class="gc-support" id="nw-category"></p><button type="button" class="gc-button gc-button--outline" id="nw-pin">Pin</button></header>
+<div class="nw-page">
+<label for="nw-note-title" class="nw-sr">Note title</label><textarea id="nw-note-title" dir="auto" rows="1" placeholder="Untitled note" maxlength="100" autocomplete="off"></textarea>
+<label for="nw-body" class="nw-sr">Note text</label><textarea id="nw-body" dir="auto" rows="14" maxlength="12000" placeholder="Start writing"></textarea>
+<p id="nw-words" class="gc-support"></p>
+</div>
+</section>
+</main>
+</body></html>

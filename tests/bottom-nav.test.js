@@ -341,3 +341,29 @@ test("resize clearance coalesces frame writes and cancels pending work on dispos
  height=200;observer();assert.equal(frames.size,1);
  ctrl.dispose();assert.equal(frames.size,0);assert.equal(styles.has("--gc-bottom-nav-clearance"),false);
 });
+
+test("arrow keys follow the bar's own direction and ignore input methods",()=>{
+ const f=fixture();f.doc.documentElement.dir="rtl";f.win.getComputedStyle=()=>({direction:"ltr"});
+ const api=initBottomNavigation(f.nav);
+ for(const extra of [{isComposing:true},{keyCode:229},{shiftKey:true},{defaultPrevented:true}]){
+  f.nav.emit("keydown",{target:f.links[0],key:"ArrowRight",...extra});assert.equal(f.doc.activeElement,null);
+ }
+ f.nav.emit("keydown",{target:f.links[0],key:"ArrowRight"});assert.equal(f.doc.activeElement,f.links[1]);
+ api.dispose();
+});
+test("icon motion is opt-in, reads live preferences and never delays selection",()=>{
+ const moving=f=>f.links.filter(l=>l.getAttribute("data-gc-dock-motion")!==null);
+ const plain=fixture();plain.win.matchMedia=()=>({matches:false});
+ const p=initBottomNavigation(plain.nav);p.select(plain.links[1]);assert.deepEqual(moving(plain),[]);p.dispose();
+ const f=fixture();let reduce=false,forced=false;
+ f.nav.classList={contains:name=>name==="gc-bottom-nav--motion"};
+ f.win.matchMedia=q=>({matches:q.includes("reduced-motion")?reduce:forced});
+ const api=initBottomNavigation(f.nav);assert.deepEqual(moving(f),[],"the first page does not animate");
+ api.select(f.links[1]);assert.deepEqual(moving(f),[f.links[1]]);
+ api.select(f.links[2]);assert.deepEqual(moving(f),[f.links[2]],"a new choice replaces the last");
+ f.nav.emit("animationend");assert.deepEqual(moving(f),[]);
+ api.select(f.links[2]);assert.deepEqual(moving(f),[],"choosing the same page does nothing");
+ reduce=true;api.select(f.links[3]);assert.deepEqual(moving(f),[]);assert.equal(f.links[3].getAttribute("aria-current"),"page");
+ reduce=false;forced=true;api.select(f.links[0]);assert.deepEqual(moving(f),[]);
+ forced=false;api.select(f.links[1]);api.dispose();assert.deepEqual(moving(f),[]);
+});
