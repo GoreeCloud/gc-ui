@@ -9,6 +9,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 - On phones, tablets and smaller windows, notifications sit just above the bottom bar instead of covering it. This follows the bar's real height, so larger text works too. The notification area must come after the bar in the page. Browsers without CSS anchor positioning keep the old position.
 - Notifications no longer show gray corners, or a gray box behind several at once.
 
+**Android source (not part of the web package, not released)**
+
+- A shared screenshot setting: block, allow until leaving, or always allow, with a separate choice for password, PIN and key screens.
+
 ## 1.2.0 — Stable web foundation (December 23, 2026)
 
 [Published GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), source `a7a4028de66309b98f14b59fac939d22fc0554df`. Archive SHA-256 `45384de813a7e4246b72c68d9980e779e7bd4eb88454c600097a86b212f01ef7`. Everything Stable in 1.1.0 still works: no export, function, class, design token or icon was removed, and no token value changed.

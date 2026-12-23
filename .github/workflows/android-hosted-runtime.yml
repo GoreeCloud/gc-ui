@@ -7,6 +7,7 @@ on:
       - "scripts/hosted-android-lab-smoke.sh"
       - "scripts/hosted-android-visual-matrix.py"
       - "scripts/hosted_android_accessibility.py"
+      - "scripts/hosted-android-screenshots.py"
       - "tests/android-hosted-accessibility.test.js"
       - "tests/android-hosted-rtl-text.test.js"
       - "tests/android-hosted-menu-interactions.test.js"
