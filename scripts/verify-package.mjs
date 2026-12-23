@@ -47,6 +47,8 @@ try {
   auditPackedRuntimeBoundary(files);
   for(const f of meta.files){
     if(!Number.isSafeInteger(f.size)||f.size<=0)throw new Error("Empty or invalid packed file: "+f.path);
+    // Private file modes change the archive checksum and can make installed files unreadable to others.
+    if((f.mode&0o644)!==0o644)throw new Error("Pack from a checkout with ordinary file permissions (umask 022): "+f.path);
     if(/(?:^|\/)(?:\.env(?:\.|$)|\.github|node_modules|tests)(?:\/|$)/.test(f.path))
       throw new Error("Non-runtime or secret material in package: "+f.path);
   }

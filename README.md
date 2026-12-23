@@ -9,13 +9,18 @@
 
 GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled applications, websites, dashboards and future operating-system interfaces. It synthesizes ergonomic layout, adaptive semantic color and purposeful translucent depth into an original visual system.
 
-> **Published Stable 1.1.0:** [GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), published December 4, 2026, exact source `62ba36999a7adde2636e69a6492d129012029a38`. Stable applies only to the released web-foundation archive, not current development source, the Studio, preview controllers, native adapters or consuming applications. [Stable 1.0.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0), source `31513cd3fd72c760b4540cd864fd0e0d87446d95`, remains the rollback archive. No npm registry publication is implied.
+> **Stable releases** are on the [GitHub releases page](https://github.com/GoreeCloud/gc-ui/releases). Stable covers only the released web-foundation archive. It does not cover later source, the Studio, preview controllers, native adapters or apps that use it. Nothing is published to the npm registry.
 
 ## Releases
 
-Use the published [1.1.0 archive](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0); 1.0.0 is the rollback. In 1.1.0, progress bars can be invisible in Chromium's forced-colors mode, so also show status as text.
+This is version 1.2.0. Install a released archive from the [GitHub releases page](https://github.com/GoreeCloud/gc-ui/releases), and check it against the published checksum first:
 
-This source is the 1.2.0 release candidate: not released, and blocked from publication until it is tested and approved. It keeps everything Stable in 1.1.0. See the [changelog](CHANGELOG.md) and the [release roadmap](docs/RELEASE_ROADMAP.md). `npm run release:status` lists what is left.
+```sh
+sha256sum -c SHA256SUMS
+npm install ./goreecloud-ui-1.2.0.tgz
+```
+
+1.2.0 keeps everything Stable in [1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md). Source in this repository can be newer than the latest release.
 
 ## Official links in settings (experimental source contract)
 
