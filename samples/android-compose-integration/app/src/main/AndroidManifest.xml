@@ -4,6 +4,7 @@
     <application
         android:allowBackup="false"
         android:label="GC UI Android interop test"
+        android:icon="@drawable/gc_ui_official_icon"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:usesCleartextTraffic="false">
