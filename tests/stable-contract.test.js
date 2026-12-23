@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import * as foundation from "../src/foundation.js";
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const contract=JSON.parse(read("registry/stable-contract-1.1.0.json")),pkg=JSON.parse(read("package.json"));
+const bare=css=>css.replace(/\/\*[\s\S]*?\*\//g,"");
+const missing=(wanted,have)=>wanted.filter(x=>!have.has(x));
+test("everything Stable in 1.1.0 is still present",()=>{
+ assert.equal(contract.sourceSha,"62ba36999a7adde2636e69a6492d129012029a38");
+ assert.ok(contract.classes["components.css"].length>150&&contract.tokens.length>50&&contract.icons.length===42&&contract.symbols.length===15);
+ for(const [path,target] of Object.entries(contract.exports))assert.deepEqual(pkg.exports[path],target,path);
+ assert.deepEqual(contract.symbols.filter(name=>foundation[name]===undefined),[]);
+ for(const [file,classes] of Object.entries(contract.classes)){
+  const have=new Set(Array.from(bare(read("src/"+file)).matchAll(/\.(gc-[A-Za-z0-9_-]+)/g),m=>m[1]));
+  assert.deepEqual(missing(classes,have),[],file);
+ }
+ const tokens=new Set(Array.from(bare(read("src/tokens.css")).matchAll(/(--gc-[a-z0-9-]+)\s*:/g),m=>m[1]));
+ assert.deepEqual(missing(contract.tokens,tokens),[]);
+ assert.deepEqual(missing(contract.icons,new Set(foundation.ICON_NAMES)),[]);
+});
+test("design token values are unchanged since 1.1.0",()=>{
+ // A deliberate value change belongs in the changelog, and then in this test.
+ assert.equal(createHash("sha256").update(read("src/tokens.css")).digest("hex"),contract.tokensSha256);
+});

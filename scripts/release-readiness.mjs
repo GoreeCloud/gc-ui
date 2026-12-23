@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Read-only, fail-closed Stable 1.0/1.1 evidence gate. No release/publish side effects.
+ * Read-only, fail-closed release evidence gate. No release/publish side effects.
  * Structured metadata checks are not independent verification of linked evidence.
  */
 import { readFileSync, realpathSync, statSync } from "node:fs";
@@ -8,14 +8,14 @@ import { isAbsolute, relative, sep } from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
-import { evaluateReleaseReadiness } from "./release-gate-core.mjs";
+import { blockRepublication, evaluateReleaseReadiness } from "./release-gate-core.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
 const read=path=>JSON.parse(readFileSync(join(root,path),"utf8"));
 const args=process.argv.slice(2);
-const nextStatus=args.length===3&&args[0]==="--status"&&args[1]==="--target"&&args[2]==="1.1.0";
+const nextStatus=args.length===3&&args[0]==="--status"&&args[1]==="--target"&&args[2]==="1.2.0";
 if(!nextStatus&&(args.length!==1||!["--status","--require-ready"].includes(args[0]))){
-  console.error("Usage: release-readiness.mjs --status [--target 1.1.0] | --require-ready");
+  console.error("Usage: release-readiness.mjs --status [--target 1.2.0] | --require-ready");
   process.exit(2);
 }
 const strict=args[0]==="--require-ready";
@@ -52,11 +52,12 @@ if(process.env.GC_UI_RELEASE_EVIDENCE_FILE){
   }
 }
 const pkg=read("package.json");
-const targetVersion=nextStatus||pkg.version==="1.1.0"?"1.1.0":"1.0.0";
-const result=evaluateReleaseReadiness(read("registry/release-plan.v1.json"),pkg,{
+const targetVersion=nextStatus?args[2]:pkg.version;
+const plan=read("registry/release-plan.v1.json");
+const result=evaluateReleaseReadiness(plan,pkg,{
   sourceSha:sha,cleanTree:clean,externalEvidence,targetVersion
 });
-if(targetVersion==="1.1.0"){
+if(targetVersion!=="1.0.0"){
   try{
     const input=process.env.GC_UI_VFS_REPORT_FILE;
     if(!input||!isAbsolute(input))throw new Error("Private absolute VFS report path required");
@@ -71,6 +72,7 @@ if(targetVersion==="1.1.0"){
     result.ready=false;
   }
 }
+blockRepublication(result,plan,pkg);
 if(strict){
   if(result.ready){
     console.log("Stable "+targetVersion+" candidate metadata validated for "+sha+

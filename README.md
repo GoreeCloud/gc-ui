@@ -11,9 +11,11 @@ GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled
 
 > **Published Stable 1.1.0:** [GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), published December 4, 2026, exact source `62ba36999a7adde2636e69a6492d129012029a38`. Stable applies only to the released web-foundation archive, not current development source, the Studio, preview controllers, native adapters or consuming applications. [Stable 1.0.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.0.0), source `31513cd3fd72c760b4540cd864fd0e0d87446d95`, remains the rollback archive. No npm registry publication is implied.
 
-## Targeted release strategy — web-first Stable 1.1
+## Releases
 
-The 1.1 scope is backward-compatible content-first web compositions and the permanent VQ-11 generic-card prohibition. The [release roadmap](docs/RELEASE_ROADMAP.md), [release gates](registry/release-plan.v1.json) and [acceptance tracker](https://github.com/GoreeCloud/gc-ui/issues/193) define independent qualification. `npm run release:status` reports the current target; `npm run release:verify` fails closed until exact-version, exact-source independent review of all eight gates. The ten Stable public paths and existing root preview-compatibility remain unchanged; no preview-controller promotion, new glyph catalogue, native certification or consumer-wide migration is implied. Neutral light defaults, explicit user preferences, accessibility and the independent safety gates are preserved. Use the exact published v1.1.0 archive for Stable installations, and v1.0.0 for rollback. Track deferred maintenance and qualification in [issue #202](https://github.com/GoreeCloud/gc-ui/issues/202). The released archive has a known Chromium forced-colors progress-bar visibility limitation; consult the release notes for the verified alternatives. Later source changes require separate qualification.
+Use the published [1.1.0 archive](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0); 1.0.0 is the rollback. In 1.1.0, progress bars can be invisible in Chromium's forced-colors mode, so also show status as text.
+
+This source is `1.2.0-dev.1`: in development, not released and blocked from publication. It keeps everything Stable in 1.1.0. See the [changelog](CHANGELOG.md) and the [release roadmap](docs/RELEASE_ROADMAP.md). `npm run release:status` lists what is left.
 
 ## Official links in settings (experimental source contract)
 

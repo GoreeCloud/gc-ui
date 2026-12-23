@@ -95,3 +95,9 @@ variant is chosen. Gzip sizes are reproducible measurements in the executing
 Node runtime, not guaranteed HTTP transfer sizes or browser timing. The full
 npm distribution and public export map remain unchanged; the plan supports
 smaller application-specific asset deployment, not smaller npm installs.
+
+## Checking an existing archive
+
+    node scripts/verify-package.mjs --archive /path/to/goreecloud-ui-VERSION.tgz --expect-version VERSION
+
+This repacks a clean checkout offline and passes only if the supplied file is byte-for-byte identical. The file is never opened or run. Use it before uploading a release and again on the downloaded copy.

@@ -6,16 +6,31 @@
 
 **Published update (December 4, 2026):** [Stable 1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), exact source `62ba36999a7adde2636e69a6492d129012029a38`, delivers the same ten scoped Stable web-foundation paths and 15 foundation symbols with backward-compatible content-first additions. The GitHub release notes record the founder's scoped approval, independent verification, the known Chromium forced-colors progress visibility limitation, and deferred work tracked in [issue #202](https://github.com/GoreeCloud/gc-ui/issues/202). The experimental Studio, native adapters, advanced controllers and current source are not newly Stable. Earlier candidate records below are historical planning evidence; they do not supersede the published release.
 
+## 1.2.0 — in development (December 23, 2026)
+
+The founder chose to skip 1.1.1 and prepare 1.2.0 from `main`. The source now carries `1.2.0-dev.1`, so it can no longer be mistaken for the released 1.1.0. This version cannot be published: `npm run release:verify` always refuses it. See the [changelog](../CHANGELOG.md) for what changes for apps.
+
+Work left, in order:
+
+1. **Decide how Keyline ships.** Its icon files grow the download from 65 KB to 2.9 MB. They have never been in a release, so moving them to a separate optional archive breaks nothing.
+2. **Settle new class names and looks.** Classes added since 1.1.0 can still change freely. After release they cannot.
+3. **Freeze the source** and add the exact-version 1.2.0 gate.
+4. **Test the exact archive:** all required checks, install, upgrade from 1.1.0 and return to it.
+5. **Founder review** of screenshots from that revision, then a separate decision to publish.
+
+`registry/stable-contract-1.1.0.json` records what 1.1.0 promised. A test fails if any of it disappears.
+
 ## Planned scope by release
 
 | Target | Stable deliverable if its own gates pass | Explicitly not inferred |
 | --- | --- | --- |
 | **1.0.0** | Web foundations: semantic tokens, CSS Canvas/Surface/Lens materials, independent theme/appearance configuration, core patterns and icons, package integrity, frozen API subset and verified browser support | No native SDKs, consumer-wide adoption, backend security services, or blanket accessibility certification |
 | **1.1.0** | Stabilize backward-compatible content-first web layouts and the mandatory VQ-11 policy; qualify all included changes on the exact new source | No unqualified preview-controller promotion, native certification or automatic consumer migration |
-| **1.2.0** | *Candidate:* first working, compiled and runtime-verified native adapter, e.g. Android Compose, while maintaining the Stable web contract | Generated Kotlin/XML tokens alone are not an Android SDK |
-| **1.3.0** | *Candidate:* verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint native adapter capabilities | A Windows or Linux UI token file is not an installable OS component |
-| **1.4.0** | *Candidate:* verified SwiftUI iOS/macOS adapter capabilities and additional consumer integrations | Apple support requires its own toolchain, device and release evidence |
-| **1.5.0+** | Additional prioritized consumer migrations, platform parity and design system capabilities, gated separately | No date, automatic platform certification or universal Stable claim |
+| **1.2.0** | Compatible web corrections and optional layout classes from protected `main` | No native adapter, no newly Stable preview controllers |
+| **1.3.0** | *Candidate:* first working, compiled and runtime-verified native adapter, e.g. Android Compose, while maintaining the Stable web contract | Generated Kotlin/XML tokens alone are not an Android SDK |
+| **1.4.0** | *Candidate:* verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint native adapter capabilities | A Windows or Linux UI token file is not an installable OS component |
+| **1.5.0** | *Candidate:* verified SwiftUI iOS/macOS adapter capabilities and additional consumer integrations | Apple support requires its own toolchain, device and release evidence |
+| **1.6.0+** | Additional prioritized consumer migrations, platform parity and design system capabilities, gated separately | No date, automatic platform certification or universal Stable claim |
 
 Targets after 1.0 are **sequencing candidates**, not commitments to unverified features or a compulsory OS order. If a native track fails its gate, defer *that* track rather than hold back independently tested improvements or overstate the release. Any new supported native OS must satisfy the governing OS deliverable and acceptance rules. Consumer apps independently remain alpha/preview until their own releases.
 
@@ -53,7 +68,7 @@ The read-only `release:status` and `release:verify` checks independently require
 
 Feature expansion is frozen for this stabilization track. Reuse [PR #191](https://github.com/GoreeCloud/gc-ui/pull/191), last qualified pre-stabilization revision `b3345fb53ab6801b38a01abf1d314cd8f6ef851c` ([six hosted jobs](https://github.com/GoreeCloud/gc-ui/actions/runs/47244792980)). The independently developed icon, Workspace Craft and Cloud Lens previews are not implicitly included. Older overlapping drafts require reconciliation. The next release scope is content-first web foundations, with the 1.0 public paths and symbols preserved and no automatic promotion of preview controllers. No candidate version bump, tag or publication occurred here.
 
-The existing registry now contains an independent 1.1 track with eight open blocking gates. Run `node scripts/release-readiness.mjs --status --target 1.1.0` to inspect the next target while the actual package still says 1.0.0. Once the exact package version is deliberately changed to 1.1.0 and all version-specific contracts are requalified, the existing `release:verify` publication guard selects the 1.1 gate automatically. The next track requires a clean exact source SHA, the verified previous Stable tag, a reviewed candidate scope, independent same-version post-commit evidence and affirmative maintainer review. It rejects the old 1.0 decision record. Source gate records stay open; do not manufacture approval in the source tree. The existing 1.0 gate is unchanged in purpose. A metadata pass is never visual acceptance or authority to publish. Human screenshot-backed VQ-11 review remains mandatory; no release promotion until all eight gates and actual external evidence pass.
+The existing registry now contains an independent 1.1 track with eight open blocking gates. At that time, `--status --target 1.1.0` was used to inspect the next target while the actual package still says 1.0.0. Once the exact package version is deliberately changed to 1.1.0 and all version-specific contracts are requalified, the existing `release:verify` publication guard selects the 1.1 gate automatically. The next track requires a clean exact source SHA, the verified previous Stable tag, a reviewed candidate scope, independent same-version post-commit evidence and affirmative maintainer review. It rejects the old 1.0 decision record. Source gate records stay open; do not manufacture approval in the source tree. The existing 1.0 gate is unchanged in purpose. A metadata pass is never visual acceptance or authority to publish. Human screenshot-backed VQ-11 review remains mandatory; no release promotion until all eight gates and actual external evidence pass.
 
 **Exact-version candidate preparation:** the stabilization branch now uses package `1.1.0` with the independent track still `stabilizing`. All eight source gates remain open; the historic 1.0 records and published tag are retained for comparison and rollback. Version-specific hosted and actual installed-consumer evidence must be refreshed on this revision. No publication or approval is implied.
 
