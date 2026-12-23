@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-gc-theme="auto" data-gc-accent="lagoon">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme studio · GoreeCloud UI lab</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css">
+<link rel="stylesheet" href="./theme-studio.css">
+<script type="module" src="./theme-studio-workspace.js"></script>
+</head>
+<body class="gc-app gc-content-first">
+<header class="th-header"><a href="./reference-catalog.html">Design references</a><a href="./action-workspace.html">Review queue sample</a></header>
+<main class="th-main">
+<header><h1 class="gc-title">Theme studio</h1><p class="gc-support">Make a matching light and dark palette. App accents and status colors stay the same. A theme must pass the contrast check before you can preview, save or export it.</p></header>
+<div class="th-workspace">
+<form id="studio-form" novalidate aria-label="Paired theme draft">
+<h2 class="gc-heading">Palette editor</h2>
+<div class="th-fields">
+<label>Start from<select id="studio-base" class="gc-select"></select></label>
+<button type="button" id="studio-load" class="gc-button gc-button--outline">Use this palette</button>
+<label>Theme name<input class="gc-input" id="studio-name" maxlength="40" autocomplete="off"></label>
+<label>Edit appearance<select id="studio-mode" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</div>
+<p class="gc-support">A starting palette replaces both light and dark. Names can use up to 40 letters, numbers, spaces, hyphens and underscores.</p>
+<div id="studio-fields" class="th-fields ts-colors"></div>
+<div class="th-actions"><button class="gc-button gc-button--round" type="submit">Check both variants</button></div>
+</form>
+<section aria-labelledby="studio-result-title">
+<h2 id="studio-result-title" class="gc-heading">Contrast check</h2>
+<p id="studio-status" role="status" aria-live="polite" aria-atomic="true"></p>
+<dl class="th-groups" id="studio-results"></dl>
+<details id="studio-failures" hidden><summary>Failed pairs</summary><ul id="studio-failure-list"></ul></details>
+<p class="gc-support">240 color pairs across light and dark. This does not replace a full accessibility review.</p>
+<button class="gc-button gc-button--outline" type="button" id="studio-preview" disabled>Preview selected variant</button>
+<section id="studio-specimen" aria-label="Qualified palette specimen" hidden>
+<div class="th-preview-body"><h3 class="gc-heading">Reading workspace</h3><p>Primary content stays readable.</p><p class="gc-support">Secondary information</p><div class="th-preview-line"><span class="ts-positive">Ready for review</span><span>Sample record</span></div></div>
+<div class="th-preview-lens"><p>Translucent surface</p><span class="th-preview-accent">Application accent</span></div>
+</section>
+</section>
+</div>
+<section class="ts-portable" aria-labelledby="vault-title">
+<h2 class="gc-heading" id="vault-title">Saved themes</h2>
+<p class="gc-support">Keep up to 12 themes in this browser, each with its own name. Loading one replaces the draft. Removing one leaves the draft alone.</p>
+<div class="ts-vault-controls">
+<label>Theme<select id="vault-selection" class="gc-select"></select></label>
+<div class="th-actions"><button class="gc-button gc-button--outline" id="vault-save" type="button" disabled>Save theme</button><button class="gc-button gc-button--outline" id="vault-load" type="button" disabled>Load into draft</button><button class="gc-button gc-button--quiet" id="vault-remove" type="button" disabled>Remove selected theme</button><button class="gc-button gc-button--quiet" id="vault-refresh" type="button">Refresh list</button></div>
+</div>
+<p id="vault-status" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+<section class="ts-portable" aria-labelledby="studio-portable-title">
+<h2 class="gc-heading" id="studio-portable-title">Import and export</h2>
+<p class="gc-support">Export the draft as text, or paste a theme to import. An import replaces the draft only if both light and dark pass. Nothing is sent anywhere.</p>
+<label for="studio-json">Theme JSON (up to 4096 characters)</label>
+<textarea id="studio-json" class="gc-textarea" rows="8" dir="ltr" spellcheck="false" autocomplete="off"></textarea>
+<div class="th-actions"><button class="gc-button gc-button--outline" id="studio-export" type="button" disabled>Export JSON</button><button class="gc-button gc-button--outline" id="studio-import" type="button">Import JSON</button></div>
+<p id="studio-transfer-status" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+</main>
+</body></html>

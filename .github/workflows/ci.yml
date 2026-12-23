@@ -176,6 +176,12 @@ jobs:
             mkdir -p "qa/interaction-feedback/$engine"
             GC_FEEDBACK_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" GC_FEEDBACK_SCREENSHOT_DIR="$PWD/qa/interaction-feedback/$engine" node tests/browser-interaction-feedback.mjs || exit 1
           done
+      - name: Run review queue and theme studio in all three engines
+        run: |
+          for engine in chromium firefox webkit; do
+            GC_ACTION_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" node tests/browser-action-workspace.mjs || exit 1
+            GC_ACTION_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" node tests/browser-theme-studio.mjs || exit 1
+          done
       - name: Retain dedicated feedback screenshots (nonpublishing)
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
