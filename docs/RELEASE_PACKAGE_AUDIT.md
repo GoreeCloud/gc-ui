@@ -65,22 +65,16 @@ Source revision evidence requires a **clean Git working tree**, not merely a val
 Disposable Git-fixture tests prove tracked modifications and untracked files are rejected. This complements per-file hashes, but does not constitute a signed source attestation or guarantee that the GitHub registry ultimately publishes the same bytes. A clean checkout is required at the exact candidate revision; the release remains blocked while eight final gates are open.
 
 
-## Development distribution footprint budget — December 15, 2026
+## Size limits
 
-An independent exact-main reproduction at 05a0ea1ceecf16668709de369d06835cc2371e33
-confirmed a 2,943,609-byte compressed archive with 13,294,906 installed bytes.
-The ten Keyline assets account for 13,012,179 bytes; remaining foundation
-and metadata account for 282,727 bytes. The published v1.1.0 archive is
-64,633 bytes. This development-only guard measures actual archive bytes
-and independently verified installed file sizes (not source-directory estimates).
-The provisional ceilings are 3,100,000 compressed, 13,600,000 total installed,
-320,000 non-Keyline and 13,250,000 Keyline bytes. Each ceiling is independent.
-Growth beyond a ceiling requires explicit distribution review and a deliberate
-budget change. These are regression limits, not performance guarantees or
-a new Stable qualification. No public exports or runtime assets are removed.
-Separate optional distribution remains a follow-up requiring compatibility,
-license and consumer acceptance. Existing published releases remain unchanged.
+| Archive | Download | Installed |
+| --- | --- | --- |
+| `@goreecloud/ui` | 90 KB at most | 340 KB at most |
+| `@goreecloud/ui-keyline` (optional) | 3 MB at most | 13.25 MB at most |
 
+Verification fails above a limit. Raise one only after reviewing why the package grew. Since December 23, 2026 the Keyline icon files are a separate package. Inside the main one they made it 45 times larger than the 1.1.0 download.
+
+Check the optional package with `npm run verify:keyline-package`. It packs and installs offline, compares every icon file with the registry and accepts the same `--archive` options as below.
 
 ## Read-only Keyline subset planning
 

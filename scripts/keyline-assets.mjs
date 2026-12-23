@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
-const root = new URL("../assets/", import.meta.url);
+const root = new URL("../packages/keyline/assets/", import.meta.url);
 const variants = Object.freeze({
   "rounded-stroke": "", "rounded-two-tone": "-two-tone",
   "rounded-duotone": "-duotone", "rounded-fill": "-fill",

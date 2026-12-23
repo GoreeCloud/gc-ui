@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL("../",import.meta.url));
 const sha=text=>createHash("sha256").update(text).digest("hex");
 const read=(path)=>readFileSync(join(root,path),"utf8");
 const safe=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const registry=JSON.parse(read("assets/keyline-registry.json"));
+const registry=JSON.parse(read("packages/keyline/assets/keyline-registry.json"));
 const packs=JSON.parse(read("registry/keyline-semantic-packs.json"));
 const known=new Set(registry.names);
 export function validatePacks(){
@@ -34,7 +34,7 @@ export function buildKeylinePack({packNames=[],names=[],variant=registry.default
   }
   for(const name of names){if(typeof name!=="string"||!known.has(name))throw new RangeError("Unknown glyph name");selection.add(name);}
   if(!selection.size)throw new RangeError("Select at least one glyph or pack");
-  const asset=registry.assets[variant],original=read("assets/"+asset.file),license=read("assets/keyline-license.txt");
+  const asset=registry.assets[variant],original=read("packages/keyline/assets/"+asset.file),license=read("packages/keyline/assets/keyline-license.txt");
   assert.equal(sha(original),asset.sha256,"Source sprite digest mismatch");
   assert.equal(sha(license),registry.licenseSha256,"License digest mismatch");
   const lines=new Map();
@@ -52,7 +52,7 @@ export function buildKeylinePack({packNames=[],names=[],variant=registry.default
 export function planKeylinePacks({packNames=[],names=[]}={}){
   const variants=Object.keys(registry.assets).map(variant=>{
     const {sprite,license,manifest}=buildKeylinePack({packNames,names,variant});
-    const source=read("assets/"+registry.assets[variant].file);
+    const source=read("packages/keyline/assets/"+registry.assets[variant].file);
     const gzipBytes=text=>gzipSync(text,{level:9}).byteLength;
     const sourceGzipBytes=gzipBytes(source),spriteGzipBytes=gzipBytes(sprite);
     return Object.freeze({

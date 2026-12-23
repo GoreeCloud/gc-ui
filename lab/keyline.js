@@ -5,7 +5,7 @@ const grid=byId("glyphs"),status=byId("status"),prev=byId("prev"),next=byId("nex
 let names=[], selected=null, page=0;
 const variant=()=>byId("corners").value+"-"+byId("style").value;
 const size=()=>Number(byId("size").value);
-const href=name=>"../assets/keyline-"+variant()+".svg#keyline-"+name;
+const href=name=>"../packages/keyline/assets/keyline-"+variant()+".svg#keyline-"+name;
 function icon(name,pixels){
  const svg=document.createElementNS(ns,"svg"),use=document.createElementNS(ns,"use");
  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("width",pixels);svg.setAttribute("height",pixels);svg.setAttribute("aria-hidden","true");
@@ -25,7 +25,7 @@ function inspect(name){
  guidance.textContent=smallMuted?"Small muted details can be difficult to distinguish. Prefer rounded stroke for functional controls, retain an accessible name, and use a visible label where meaning is unclear.":"";
 
  byId("variant").textContent=name?variant()+" · "+size()+"px":"";
- byId("snippet").value=name?'<svg width="'+size()+'" height="'+size()+'" viewBox="0 0 24 24" aria-hidden="true">\n  <use href="/assets/keyline-'+variant()+'.svg#keyline-'+name+'"></use>\n</svg>':"";
+ byId("snippet").value=name?'<svg width="'+size()+'" height="'+size()+'" viewBox="0 0 24 24" aria-hidden="true">\n  <use href="/icons/keyline-'+variant()+'.svg#keyline-'+name+'"></use>\n</svg>':"";
  if(name){byId("preview").append(icon(name,64));byId("actual-preview").append(icon(name,size()));}
  byId("copy").disabled=!name;byId("copy-status").textContent="";
  for(const button of grid.querySelectorAll("button"))button.setAttribute("aria-pressed",String(button.dataset.name===name));
@@ -50,7 +50,7 @@ byId("copy").addEventListener("click",async()=>{
  catch{byId("snippet").focus();byId("snippet").select();byId("copy-status").textContent="Markup selected. Copy it with your device’s copy command.";}
 });
 try{
- const response=await fetch("../assets/keyline-registry.json");if(!response.ok)throw new Error("Registry unavailable");
+ const response=await fetch("../packages/keyline/assets/keyline-registry.json");if(!response.ok)throw new Error("Registry unavailable");
  const manifest=await response.json();if(manifest.count!==2429||!Array.isArray(manifest.names)||manifest.names.length!==manifest.count||manifest.names.some(n=>typeof n!=="string"||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(n)))throw new Error("Invalid registry");
  names=manifest.names;render();
 }catch{status.textContent="The local registry could not be loaded. Serve the repository using a local HTTP server.";prev.disabled=true;next.disabled=true;}

@@ -1,0 +1,31 @@
+{
+  "name": "@goreecloud/ui-keyline",
+  "version": "1.2.0-dev.1",
+  "private": true,
+  "description": "Optional Keyline icon files for GoreeCloud UI",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GoreeCloud/gc-ui.git",
+    "directory": "packages/keyline"
+  },
+  "exports": {
+    "./rounded-stroke": "./assets/keyline-rounded-stroke.svg",
+    "./rounded-two-tone": "./assets/keyline-rounded-two-tone.svg",
+    "./rounded-duotone": "./assets/keyline-rounded-duotone.svg",
+    "./rounded-fill": "./assets/keyline-rounded-fill.svg",
+    "./sharp-stroke": "./assets/keyline-sharp-stroke.svg",
+    "./sharp-two-tone": "./assets/keyline-sharp-two-tone.svg",
+    "./sharp-duotone": "./assets/keyline-sharp-duotone.svg",
+    "./sharp-fill": "./assets/keyline-sharp-fill.svg",
+    "./registry": "./assets/keyline-registry.json",
+    "./license": "./assets/keyline-license.txt"
+  },
+  "files": [
+    "assets/",
+    "LICENSE",
+    "README.md"
+  ]
+}

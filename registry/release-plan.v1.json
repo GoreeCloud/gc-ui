@@ -40,17 +40,7 @@
       "./signal-board",
       ".",
       "./window-command-nodes",
-      "./feedback",
-      "./keyline-rounded-stroke",
-      "./keyline-rounded-two-tone",
-      "./keyline-rounded-duotone",
-      "./keyline-rounded-fill",
-      "./keyline-sharp-stroke",
-      "./keyline-sharp-two-tone",
-      "./keyline-sharp-duotone",
-      "./keyline-sharp-fill",
-      "./keyline-registry",
-      "./keyline-license"
+      "./feedback"
     ],
     "requiringClassification": [],
     "releaseLimitations": [
@@ -302,7 +292,7 @@
       },
       {
         "id": "reproducible-package",
-        "requirement": "Verify the exact 1.2.0 archive offline on Node 20, 22 and 24, compare its bytes with a clean source pack, and settle whether Keyline ships inside it.",
+        "requirement": "Verify the exact 1.2.0 archive offline on Node 20, 22 and 24, and compare its bytes with a clean source pack. Do the same for the separate Keyline archive.",
         "blocking": true,
         "status": "open",
         "evidence": []

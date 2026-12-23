@@ -12,7 +12,7 @@ The founder chose to skip 1.1.1 and prepare 1.2.0 from `main`. The source now ca
 
 Work left, in order:
 
-1. **Decide how Keyline ships.** Its icon files grow the download from 65 KB to 2.9 MB. They have never been in a release, so moving them to a separate optional archive breaks nothing.
+1. **Done — Keyline is a separate optional package.** The main download is about the size of 1.1.0 again. Keyline stays unpublished until it has its own release gate.
 2. **Settle new class names and looks.** Classes added since 1.1.0 can still change freely. After release they cannot.
 3. **Freeze the source** and add the exact-version 1.2.0 gate.
 4. **Test the exact archive:** all required checks, install, upgrade from 1.1.0 and return to it.

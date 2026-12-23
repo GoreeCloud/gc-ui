@@ -256,7 +256,7 @@ test("Studio distinguishes development source from the published scoped web foun
 });
 
 test("Studio destinations use distinct purpose glyphs that match the Keyline source",()=>{
-  const sprite=read("assets/keyline-rounded-stroke.svg");
+  const sprite=read("packages/keyline/assets/keyline-rounded-stroke.svg");
   const glyphs=[...html.matchAll(/<svg class="gc-lab-glyph" data-keyline="([a-z-]+)" viewBox="0 0 24 24" aria-hidden="true" focusable="false">([\s\S]*?)<\/svg>/g)];
   assert.deepEqual(glyphs.map(match=>match[1]).sort(),["app-window","app-window","panels-top-left","shapes"]);
   for(const [,name,body] of glyphs)
