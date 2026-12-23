@@ -213,6 +213,10 @@ For premium mobile layouts, use concise visible destination names (for example, 
 
 Pass `{ content: scrollRegionElement }` to `initBottomNavigation` when the dock overlays a scrolling application. The controller measures the actual capsule and its bottom inset, sets the local `--gc-bottom-nav-clearance` on the supplied element, tracks changes with ResizeObserver and window resize fallback, and restores the previous value at disposal. The existing `.gc-bottom-nav-content` class retains conservative CSS padding if JavaScript is unavailable. This avoids obscuring last-row content when larger text or translations increase dock height. The content must belong to the same document.
 
+### Notifications and the bottom bar
+
+Put `.gc-toast-region` after `.gc-bottom-nav` in the page. Up to 1343 px wide, notifications then sit 12 px above the bar at any text size. A hidden bar, or a bar inside a window, does not move them. On wider pages they stay beside the bar. At extreme text sizes the area keeps more than half of the screen, so it can cover part of a very tall bar until it is dismissed. Browsers without CSS anchor positioning keep the usual 24 px position.
+
 ### Accessibility-tree acceptance evidence
 
 The real Chromium browser-smoke runner now inspects non-ignored accessibility-tree roles and names for the named floating dock navigation, destination links, rounded window heading, native modal dialog and actionable buttons in desktop light and mobile dark. A button that becomes unnamed in the accessibility tree fails CI. This strengthens automated semantics checks but is not a substitute for platform screen-reader or real-device acceptance.
