@@ -26,7 +26,11 @@ Development source for 1.2.0. Everything Stable in 1.1.0 still works: no export,
 **Added (optional)**
 
 - Classes for adjustable two-part layouts, reading text, compact rows, image galleries and viewers, anchored tooltips, bottom-sheet drawers, overlay motion and bottom-bar motion.
-- Preview only, and may still change: notification inbox, text streaming, scroll position and tooltip helpers, menus at the pointer, and Keyline icon files.
+- Preview only, and may still change: notification inbox, text streaming, scroll position and tooltip helpers, and menus at the pointer.
+
+**Separate and optional**
+
+- Keyline icons are in their own package, `@goreecloud/ui-keyline`. The main package does not include or need them.
 
 ## 1.1.0 — Stable content-first web foundation (December 4, 2026)
 

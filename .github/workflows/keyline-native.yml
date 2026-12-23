@@ -2,7 +2,7 @@ name: GC UI Keyline native resources
 on:
   pull_request:
     paths:
-      - "assets/keyline-*"
+      - "packages/keyline/**"
       - "registry/keyline-semantic-packs.json"
       - "scripts/*keyline*.mjs"
       - "tests/keyline-native.test.js"
@@ -10,7 +10,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "assets/keyline-*"
+      - "packages/keyline/**"
       - "registry/keyline-semantic-packs.json"
       - "scripts/*keyline*.mjs"
       - "tests/keyline-native.test.js"

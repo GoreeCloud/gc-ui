@@ -1,25 +1,20 @@
-/** Development distribution budget. Changes require explicit package review. */
-export const packageFootprintBudget=Object.freeze({
-  archiveBytes:3_100_000,
-  unpackedBytes:13_600_000,
-  foundationBytes:320_000,
-  keylineBytes:13_250_000
-});
+/** Size limits for each archive. Raising one needs a deliberate review. */
+export const packageFootprintBudget=Object.freeze({archiveBytes:90_000,unpackedBytes:340_000});
+export const keylineFootprintBudget=Object.freeze({archiveBytes:3_000_000,unpackedBytes:13_250_000});
 
 export function auditPackageFootprint(files,archiveBytes,budget=packageFootprintBudget){
   if(!Array.isArray(files)||!files.length||!Number.isSafeInteger(archiveBytes)||archiveBytes<=0)
     throw new Error("Invalid package footprint evidence");
   const seen=new Set();
-  let foundationBytes=0,keylineBytes=0;
+  let unpackedBytes=0;
   for(const file of files){
     if(typeof file?.path!=="string"||!file.path||seen.has(file.path)||
       !Number.isSafeInteger(file.size)||file.size<=0)
       throw new Error("Invalid package footprint inventory");
     seen.add(file.path);
-    if(/^assets\/keyline-/.test(file.path))keylineBytes+=file.size;
-    else foundationBytes+=file.size;
+    unpackedBytes+=file.size;
   }
-  const result={archiveBytes,unpackedBytes:foundationBytes+keylineBytes,foundationBytes,keylineBytes};
+  const result={archiveBytes,unpackedBytes};
   for(const [key,value] of Object.entries(result)){
     if(!Number.isSafeInteger(value)||!Number.isSafeInteger(budget[key])||budget[key]<=0)
       throw new Error("Invalid package footprint budget: "+key);

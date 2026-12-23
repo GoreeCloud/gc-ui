@@ -3,17 +3,16 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {checkKeyline,validateBody} from "../scripts/keyline-assets.mjs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-test("Keyline sprites are complete, deterministic, attributed and separately exported",()=>{
+test("Keyline files are complete, attributed and kept out of the main package",()=>{
   checkKeyline();
-  const registry=JSON.parse(read("assets/keyline-registry.json"));
+  const registry=JSON.parse(read("packages/keyline/assets/keyline-registry.json"));
+  const optional=JSON.parse(read("packages/keyline/package.json"));
   const pkg=JSON.parse(read("package.json"));
   for(const [variant,asset] of Object.entries(registry.assets)){
-    assert.equal(pkg.exports["./keyline-"+variant],"./assets/"+asset.file);
-    assert.ok(pkg.files.includes("assets/"+asset.file));
+    assert.equal(optional.exports["./"+variant],"./assets/"+asset.file);
   }
-  assert.ok(pkg.files.includes("assets/keyline-license.txt"));
-  assert.equal(pkg.exports["./keyline-license"],"./assets/keyline-license.txt");
-  assert.equal(pkg.exports["./keyline-registry"],"./assets/keyline-registry.json");
+  assert.doesNotMatch(JSON.stringify([pkg.exports,pkg.files]),/keyline/);
+  assert.equal(optional.version,pkg.version);
   for(const n of ["banknote","credit-card","image","video","brain","bell","search","settings","corner-sharp"])assert.ok(registry.names.includes(n),n);
 });
 test("SVG admission rejects active content, links, event attributes and unbalanced groups",()=>{

@@ -6,7 +6,7 @@ import {tmpdir} from "node:os";
 import {createHash} from "node:crypto";
 import {vectorDrawable,buildNativePack,writeNativePack} from "../scripts/export-keyline-native.mjs";
 const variants=["rounded-stroke","rounded-two-tone","rounded-duotone","rounded-fill","sharp-stroke","sharp-two-tone","sharp-duotone","sharp-fill"];
-const all=JSON.parse(readFileSync(new URL("../assets/keyline-registry.json",import.meta.url))).names;
+const all=JSON.parse(readFileSync(new URL("../packages/keyline/assets/keyline-registry.json",import.meta.url))).names;
 test("native conversion preserves inherited presentation and path order",()=>{
  const xml=vectorDrawable('<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0L1 1"/><path fill="currentColor" fill-opacity=".4" fill-rule="evenodd" d="M1 1L2 2Z"/></g>');
  assert.match(xml,/android:viewportWidth="24"/);
