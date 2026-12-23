@@ -1,0 +1,6 @@
+/* Shared local-reference summary, not a new public component surface. */
+.gc-action-trail {border-block-start:1px solid var(--gc-outline-soft); padding-block:var(--gc-space-3); margin-block:var(--gc-space-2); min-inline-size:0;}
+.gc-action-trail :is(h2,h3,p) {margin:0; overflow-wrap:anywhere;}
+.gc-action-trail .gc-heading {color:var(--gc-text); margin-block-end:var(--gc-space-1);}
+.gc-action-trail p + p {margin-block-start:var(--gc-space-1);}
+.gc-action-trail [hidden] {display:none!important;}
