@@ -270,15 +270,21 @@ The native command palette now passes a second `onSelect(button, { signal })` ar
 
 For eight badge families, labeled status indicators, privacy-aware counts, native progress, and skeleton/terminal asynchronous states, see [Semantic badges and indicators](SEMANTIC_BADGES_INDICATORS.md). The implementation is in `src/feedback.js` (`@goreecloud/ui/feedback`); use existing `gc-badge`, `gc-chip`, `gc-progress`, `gc-skeleton`, and semantic tokens. These passive visual primitives do not issue achievements, grant Identity permissions, verify claims, or enforce GoreeShield controls. The [lab](../lab/badges.html) uses illustrative states.
 
-### Adaptive file workspace and integrated inspector (web development source)
+### Adaptive file workspace and integrated inspector (lab only)
+
+Styles: `lab/content-layouts.css`. Not in the package, because no application uses them yet.
 
 Opt into `gc-adaptive-workspace` around a continuous `gc-content-workspace` to adapt to the available container width. The local file lab offers a native labeled width range (30–60%, default 40%) with reset; at 48rem or narrower the panes stack and controls hide, returning focus to search if needed. The selection and in-session width remain intact on reflow. `gc-context-actions` and native `details.gc-content-inspector` expose selected sample metadata and clear/show-in-list actions without extra card surfaces. Filtering clears invalid selection and focus is restored before hiding controls. No persistence, network or storage integration is introduced. The separate integrated review workspace and newer feedback lifecycle remain unchanged.
 
-### Content typography and density (web development source)
+### Content typography and density (lab only)
 
-Use opt-in content headings, metadata, tabular numerals, readable prose and row-label classes within the content-first root. These use existing typography and semantic color tokens, including custom host colors. Native buttons with `gc-content-action` retain stable leading border geometry and selection state; compact density reduces vertical padding only, preserving the canonical minimum target and text sizes. The native selector is session-only. No font downloads, palette restrictions, card wrappers or new JS exports.
+Styles: `lab/content-layouts.css`. Not in the package, because no application uses them yet.
 
-### Adaptive media collection and viewer (web development source)
+Use opt-in content headings, metadata, tabular numerals, readable prose and row-label classes within the content-first root. These use existing typography and semantic color tokens, including custom host colors. Native buttons with `gc-content-action` show selection with a rounded tonal fill; compact density reduces vertical padding only, preserving the canonical minimum target and text sizes. The native selector is session-only. No font downloads, palette restrictions, card wrappers or new JS exports.
+
+### Adaptive media collection and viewer (lab only)
+
+Styles: `lab/content-layouts.css`. Not in the package, because no application uses them yet.
 
 The local media lab uses the existing five identity SVGs without modifications or network/storage integration. A continuous semantic gallery reflows on narrow screens; a native modal shows uncropped artwork with readable captions, previous/next controls, bounded logical-direction keyboard navigation and restored invoker focus. The single-primary-touch classifier accepts deliberate horizontal swipes and rejects vertical, multi-touch, mouse, cancelled and slow gestures; browser vertical pan and pinch zoom remain available. Image errors produce a readable fallback without blocking navigation. Preference-aware reveal motion never delays selection. Fixed neutral image mattes are artwork contrast treatments, not application palettes. Existing wordmark clipping is tracked separately in issue #7; this gallery does not constitute identity approval or a photo service.
 
