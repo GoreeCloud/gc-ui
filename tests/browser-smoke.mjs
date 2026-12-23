@@ -58,7 +58,7 @@ const server = createServer(async (req, res) => {
     if (req.method !== "GET") { res.writeHead(405); res.end(); return; }
     const url = new URL(req.url, "http://localhost");
     const relative = url.pathname === "/lab/" ? "lab/index.html" : decodeURIComponent(url.pathname).slice(1);
-    if (!/^(?:(?:src|lab|tests|assets)\/|registry\/official-links\.(?:mjs|v1\.json)$)/.test(relative)) { res.writeHead(404); res.end(); return; }
+    if (!/^(?:(?:src|lab|tests|assets|packages\/keyline\/assets)\/|registry\/official-links\.(?:mjs|v1\.json)$)/.test(relative)) { res.writeHead(404); res.end(); return; }
     const file = resolve(root, relative);
     if (!file.startsWith(root + sep)) { res.writeHead(403); res.end(); return; }
     const bytes = await readFile(file);

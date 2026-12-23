@@ -23,6 +23,9 @@ test("SVG admission rejects active content, links, event attributes and unbalanc
 test("Glyph Atlas distinguishes intended icon size from enlarged detail and provides small-style guidance",()=>{
  const html=read("lab/keyline.html"),js=read("lab/keyline.js"),css=read("lab/keyline.css");
  assert.match(html,/id="actual-preview"/);
+ const local=[...(html+js).matchAll(/"\.\.\/([^"#?]*keyline-(?:license\.txt|registry\.json))"/g)].map(m=>m[1]);
+ assert.equal(local.length,2,"license link and icon list");
+ for(const path of local)assert.ok(read(path).length>0,path);
  assert.match(html,/64px detail/);
  assert.match(html,/id="size-guidance"[^>]*role="status"[^>]*hidden/);
  assert.match(js,/actual-preview"\)\.append\(icon\(name,size\(\)\)\)/);
