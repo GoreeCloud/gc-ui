@@ -6,6 +6,7 @@ import {verifySpatialWorkspace} from "./browser-spatial-workspace.mjs";
 import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 import assert from "node:assert/strict";
 import {verifyTaskWorkspace} from "./browser-task-workspace.mjs";
+import {verifyNotesWorkspace} from "./browser-notes-workspace.mjs";
 import {verifyCorrespondence} from "./browser-correspondence.mjs";
 
 /** Run the same correspondence assertions with the existing Playwright lab runtime. */
@@ -23,7 +24,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator(url.includes("/reference-catalog.html")?".rc-link":url.includes("/calendar-workspace.html")?"#ca-grid button":url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":"#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/reference-catalog.html")?".rc-link":url.includes("/calendar-workspace.html")?"#ca-grid button":url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":url.includes("/notes-workspace.html")?"#nw-list button":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -45,6 +46,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     assert.equal(await page.locator("#tw-state").textContent(),"Completed");
     await page.locator("#tw-back").focus();await page.keyboard.press("Space");
     assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
+    await verifyNotesWorkspace({browser:adapter,base});
     await verifyEditorialLibrary({browser:adapter,base});
     await verifySpatialWorkspace({browser:adapter,base});
     await verifyReferenceCatalog({browser:adapter,base});
@@ -57,7 +59,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     try {
       await staticContext.route("**/*",route=>route.request().url().startsWith(base+"/")?route.continue():route.abort("blockedbyclient"));
       const staticPage=await staticContext.newPage();await staticPage.goto(base+"/lab/reference-catalog.html");
-      assert.equal(await staticPage.locator('.rc-link:visible').count(),7);
+      assert.equal(await staticPage.locator('.rc-link:visible').count(),8);
       assert.equal(await staticPage.locator('#rc-controls').isVisible(),false);
       assert.equal(await staticPage.locator('#rc-appearance').isVisible(),false);
       await staticPage.locator('.rc-link').first().click();await staticPage.waitForURL(base+"/lab/correspondence-workspace.html");

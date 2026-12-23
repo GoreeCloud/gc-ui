@@ -100,6 +100,10 @@ App-shell layout intentionally does not prescribe window width or height: a cons
 
 **Founder requirement (November 11, 2026):** A sidebar/navigation rail is mandatory in tablet, desktop and browser-based applications when they have primary destinations; the user must be able to collapse the full labeled sidebar to icon-only destinations. The web alpha implementation uses `gc-navigation-shell`, `gc-navigation-rail` and the `initNavigationRail()` controller. Tablet initializes icon-only; desktop initializes labeled; the user can override either. Phone hides the rail in favor of the existing bottom dock where appropriate. Never show two competing primary navs. Use native links, accessible icon labels, a named expand/collapse button with `aria-expanded`, responsive layout space, reduced-motion and forced-colors fallbacks. Server/router authorization remains independent. See [NAVIGATION_RAIL.md](NAVIGATION_RAIL.md) for markup, responsive defaults, tests and outstanding native/manual acceptance.
 
+## Optional icon motion in the bottom bar
+
+Add `gc-bottom-nav--motion` before calling `initBottomNavigation` to let the newly selected icon rise 3px once. Selection is immediate and nothing else moves. It never runs on first load, with reduced motion or in forced colors. Arrow keys follow the bar's own text direction, including a left-to-right bar inside a right-to-left page.
+
 ## Multiple navigation bar types — December 10, 2026
 
 [Navigation bar patterns](NAVIGATION_VARIANTS.md) add purpose-specific options to the existing floating navigation. Existing rail and bottom-dock behavior remains intact.

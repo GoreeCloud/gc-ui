@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 const read=name=>readFileSync(new URL("../lab/"+name,import.meta.url),"utf8");
-const expected=["calendar-workspace.html","correspondence-workspace.html","editorial-library.html","gallery-workspace.html","media-library.html","spatial-workspace.html","task-workspace.html"];
-test("catalog contains exactly seven unique local references with reciprocal navigation",()=>{
+const expected=["calendar-workspace.html","correspondence-workspace.html","editorial-library.html","gallery-workspace.html","media-library.html","notes-workspace.html","spatial-workspace.html","task-workspace.html"];
+test("catalog contains exactly eight unique local references with reciprocal navigation",()=>{
  const html=read("reference-catalog.html");
  const links=Array.from(html.matchAll(/<li data-reference><a class="rc-link" href="\.\/([a-z-]+\.html)"/g),m=>m[1]);
  assert.deepEqual(links.sort(),expected);

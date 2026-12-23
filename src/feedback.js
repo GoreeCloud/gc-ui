@@ -150,6 +150,8 @@ export function createAsyncFeedback({ state = "loading", label, rows = 3 } = {},
   region.setAttribute("data-gc-async-state", state);
   region.setAttribute("role", "status");
   region.setAttribute("aria-label", requiredText(label, "async state label"));
+  // The label is visible in every state. Placeholders alone say nothing.
+  appendText(d, region, label, "gc-async-feedback__message");
   if (state === "loading") {
     for (let i = 0; i < rows; i++) {
       const skeleton = d.createElement("span");
@@ -157,8 +159,6 @@ export function createAsyncFeedback({ state = "loading", label, rows = 3 } = {},
       skeleton.setAttribute("aria-hidden", "true");
       region.append(skeleton);
     }
-  } else {
-    appendText(d, region, label, "gc-async-feedback__message");
   }
   return region;
 }

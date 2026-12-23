@@ -110,8 +110,9 @@ test("six-phase progress preserves measurements and restrains unknown-duration m
 
 test("skeleton placeholders are non-announced and terminal states are not endless skeletons", () => {
   const loading = createAsyncFeedback({ label: "Loading message list", rows: 4 }, doc);
-  assert.equal(loading.children.length, 4);
-  assert.equal(loading.children[0].getAttribute("aria-hidden"), "true");
+  assert.equal(loading.children.length, 5);
+  assert.equal(flatten(loading.children[0]), "Loading message list", "loading must be readable, not only announced");
+  assert.ok(Array.from(loading.children).slice(1).every(row => row.getAttribute("aria-hidden") === "true"));
   assert.equal(loading.getAttribute("aria-label"), "Loading message list");
   for (const state of ASYNC_STATES.filter(x => x !== "loading")) {
     const region = createAsyncFeedback({ state, label: state }, doc);
@@ -140,4 +141,12 @@ test("feedback lab uses content-first sections, not nested cards", () => {
   assert.equal((html.match(/class="gc-feedback-section"/g)||[]).length,4);
   assert.doesNotMatch(html,/\bgc-card\b|\bgc-surface\b|gc-grid--two/);
   assert.match(html,/gc-feedback-example/);
+});
+
+test("loading placeholders settle and never move for people who reduce motion", () => {
+  const css = readFileSync(new URL("../src/components.css", import.meta.url), "utf8");
+  assert.doesNotMatch(css, /gc-shimmer/);
+  assert.match(css, /@media \(prefers-reduced-motion:no-preference\) and \(forced-colors:none\) \{\s*\.gc-skeleton \{ animation:gc-loading-pulse [^;]* 3; \}/);
+  const rules = css.match(/\.gc-skeleton[^{]*\{[^}]*\}/g).join("\n");
+  assert.doesNotMatch(rules, /infinite|gradient/);
 });

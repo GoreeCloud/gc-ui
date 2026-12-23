@@ -300,9 +300,13 @@
 }
 
 .gc-meter { inline-size:100%; block-size:10px; accent-color:var(--gc-brand); }
-.gc-skeleton { border-radius:var(--gc-radius-sm); min-block-size:1.2em; background:var(--gc-surface-tonal); position:relative; overflow:hidden; }
-.gc-skeleton::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,transparent,var(--gc-lens-fill),transparent); transform:translateX(-100%); animation:gc-shimmer 1.8s ease-in-out infinite; }
-@keyframes gc-shimmer { to { transform:translateX(100%); } }
+.gc-skeleton { border-radius:var(--gc-radius-sm); min-block-size:1.2em; background:var(--gc-surface-tonal); }
+/* Three soft pulses (about 2.3 seconds), then a still placeholder. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-skeleton { animation:gc-loading-pulse calc(2 * var(--gc-motion-slow)) var(--gc-ease) 3; }
+}
+@keyframes gc-loading-pulse { 50% { opacity:.6; } }
+@media (forced-colors:active) { .gc-skeleton { border:1px solid CanvasText; } }
 .gc-empty { display:grid; justify-items:center; text-align:center; gap:var(--gc-space-3); padding:var(--gc-space-12) var(--gc-space-6); }
 .gc-toast-region { position:fixed; inset-block-end:max(var(--gc-space-6),env(safe-area-inset-bottom)); inset-inline-end:max(var(--gc-space-6),env(safe-area-inset-right)); z-index:var(--gc-z-toast); display:grid; gap:var(--gc-space-3); inline-size:min(400px,calc(100vw - 32px)); pointer-events:none; }
 /* Resolve newly inserted toast typography against the scalable body token.
@@ -1075,6 +1079,13 @@
   .gc-app .gc-bottom-nav-content { padding-block-end:max(calc(160px + env(safe-area-inset-bottom,0px)),var(--gc-bottom-nav-clearance,0px)); }
 }
 @media(prefers-reduced-motion:reduce) { .gc-bottom-nav__link { transition:none; } }
+/* Opt-in with gc-bottom-nav--motion: only the icon moves, never its target. */
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-bottom-nav--motion .gc-bottom-nav__link[data-gc-dock-motion] > :is(gc-icon,svg) {
+    animation:gc-dock-arrive var(--gc-motion-base) var(--gc-ease-expressive);
+  }
+}
+@keyframes gc-dock-arrive { from { transform:translateY(3px); } }
 @media(prefers-reduced-transparency:reduce), (prefers-contrast:more) {
   .gc-bottom-nav { background:var(--gc-lens-solid); backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:var(--gc-shadow-2); }
 }
@@ -1589,7 +1600,7 @@
 .gc-async-feedback { display:grid; gap:var(--gc-space-3); min-inline-size:0; }
 .gc-async-feedback__placeholder { display:block; inline-size:100%; min-block-size:var(--gc-space-4); }
 .gc-async-feedback__placeholder:last-child { inline-size:70%; }
-.gc-async-feedback__message { color:var(--gc-text-soft); }
+.gc-async-feedback__message { color:var(--gc-text-soft); overflow-wrap:anywhere; }
 .gc-async-feedback[data-gc-async-state="error"] .gc-async-feedback__message,
 .gc-async-feedback[data-gc-async-state="permission-denied"] .gc-async-feedback__message { color:var(--gc-negative); }
 @media (forced-colors:active) {
