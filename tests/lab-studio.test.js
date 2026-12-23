@@ -246,12 +246,13 @@ test("Studio distinguishes development source from the published scoped web foun
  assert.match(html,/GoreeCloud UI Studio · Development preview/);
  assert.ok(html.includes('href="'+version+'"'));
  const readme=read("README.md"),roadmap=read("docs/RELEASE_ROADMAP.md");
- for(const doc of [readme,roadmap]){
-   assert.ok(doc.includes(version));
-   assert.ok(doc.includes("62ba36999a7adde2636e69a6492d129012029a38"));
-   assert.match(doc,/forced-colors/);
- }
- assert.match(readme,/not current development source, the Studio/);
+ assert.ok(readme.includes(version));
+ assert.ok(roadmap.includes(version));
+ assert.ok(roadmap.includes("62ba36999a7adde2636e69a6492d129012029a38"));
+ assert.match(roadmap,/forced-colors/);
+ // The README ships inside the archive, so it must stay true before and after a release.
+ assert.match(readme,/does not cover later source, the Studio/);
+ assert.doesNotMatch(readme,/release candidate|not released|blocked from publication/i);
  assert.match(roadmap,/current source are not newly Stable/);
 });
 
