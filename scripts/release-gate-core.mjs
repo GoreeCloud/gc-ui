@@ -1,6 +1,8 @@
 /** Pure, no-network validation of the frozen 1.0 and scoped 1.1 web release gates. */
 const NEXT_STABLE_VERSION="1.1.0";
 const PUBLISHED_1_0_SHA="31513cd3fd72c760b4540cd864fd0e0d87446d95";
+/** Released versions and their exact source. They can never be published again. */
+export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0":"62ba36999a7adde2636e69a6492d129012029a38"});
 const supportedTarget=v=>v==="1.0.0"||v===NEXT_STABLE_VERSION;
 export const REQUIRED_RELEASE_GATES=Object.freeze([
   "public-api-contract",
@@ -82,12 +84,43 @@ export function validateExternalReleaseEvidence(record,pkg,sha,targetVersion=pkg
       parseReleaseEvidenceTimestamp(e.testedAt)<=decisionAt));
 }
 
+/** A development version is always blocked. Releasing needs a reviewed exact-version gate. */
+function evaluateDevelopment(plan,pkg,{sourceSha,cleanTree,targetVersion}){
+  const blockers=["Development version is not eligible for Stable publication"];
+  const track=plan?.developmentCandidate;
+  fail(blockers,track?.version===pkg?.version&&plan?.currentPackageVersion===pkg?.version,"Package/development plan version mismatch");
+  fail(blockers,targetVersion===pkg?.version||targetVersion===track?.targetVersion,"Package is not version "+targetVersion);
+  fail(blockers,track?.status==="development"&&track?.published===false&&track?.publicationAllowed===false,"Development publication lock is missing");
+  fail(blockers,track?.baselineTag==="v1.1.0"&&track?.baselineSourceSha===PUBLISHED_RELEASES["1.1.0"],"Published 1.1 rollback baseline is missing or changed");
+  fail(blockers,shaPattern.test(sourceSha||""),"Exact development source SHA unavailable");
+  fail(blockers,cleanTree===true,"Development working tree is not verified clean");
+  const gates=Array.isArray(track?.gates)?track.gates:[];
+  fail(blockers,exactSet(REQUIRED_RELEASE_GATES,gates.map(g=>g?.id)),"Mandatory release gate inventory changed");
+  for(const id of REQUIRED_RELEASE_GATES){
+    const gate=gates.find(g=>g?.id===id);
+    fail(blockers,gate?.blocking===true&&gate?.status==="open"&&Array.isArray(gate?.evidence)&&gate.evidence.length===0,"Development gate record invalid: "+id);
+    blockers.push("Open gate: "+id);
+  }
+  return {target:targetVersion,current:pkg?.version,ready:false,blockers};
+}
+/** Applied by the command: a published version stays blocked even with complete evidence. */
+export function blockRepublication(result,plan,pkg){
+  const add=message=>{result.ready=false;if(!result.blockers.includes(message))result.blockers.push(message);};
+  const records=Array.isArray(plan?.publishedBaselines)?plan.publishedBaselines:[];
+  if(records.length!==Object.keys(PUBLISHED_RELEASES).length||Object.entries(PUBLISHED_RELEASES).some(([version,sha])=>
+    records.filter(r=>r?.version===version&&r.tag==="v"+version&&r.sourceSha===sha).length!==1))add("Published release inventory missing or changed");
+  if(Object.hasOwn(PUBLISHED_RELEASES,pkg?.version??""))add("Version "+pkg.version+" is already published and cannot be published again");
+  return result;
+}
+
 /**
  * Validates STRUCTURE and referenced evidence metadata only. It cannot attest
  * that a URL exists, a CI run actually passed, or a human tested a real device.
  * Those assertions require an independent review of the referenced evidence.
  */
-export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=false,externalEvidence=null,targetVersion=pkg?.version===NEXT_STABLE_VERSION?NEXT_STABLE_VERSION:"1.0.0"}={}){
+export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=false,externalEvidence=null,targetVersion=pkg?.version??"1.0.0"}={}){
+  if(!supportedTarget(targetVersion)||!supportedTarget(pkg?.version))
+    return evaluateDevelopment(plan,pkg,{sourceSha,cleanTree,targetVersion});
   const blockers=[];
   fail(blockers,plan?.schemaVersion===1 && plan?.authority==="GoreeCloud UI",
     "Release schema/authority mismatch");

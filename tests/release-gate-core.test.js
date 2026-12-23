@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { evaluateReleaseReadiness,REQUIRED_RELEASE_GATES,validateExternalReleaseEvidence,parseReleaseEvidenceTimestamp } from "../scripts/release-gate-core.mjs";
+import { evaluateReleaseReadiness,REQUIRED_RELEASE_GATES,validateExternalReleaseEvidence,parseReleaseEvidenceTimestamp, PUBLISHED_RELEASES, blockRepublication } from "../scripts/release-gate-core.mjs";
 
 const load=path=>JSON.parse(readFileSync(new URL("../"+path,import.meta.url),"utf8"));
 const currentPlan=load("registry/release-plan.v1.json");
@@ -121,7 +121,7 @@ test("cannot silently promote preview exports or omit root API classification",(
 });
 test("current exact-version draft remains blocked without fabricated acceptance",()=>{
   const result=evaluateReleaseReadiness(currentPlan,pkg,{sourceSha:sha,cleanTree:true});
-  assert.equal(result.target,"1.1.0");
+  assert.equal(result.target,pkg.version);
   assert.equal(result.ready,false);
   assert.ok(result.blockers.includes("Open gate: public-api-contract"));
   assert.ok(result.blockers.includes("Open gate: release-record"));
@@ -200,4 +200,28 @@ test("1.1 stabilization has independent exact-version, source and evidence gates
   ]){const changed=clone(external);edit(changed);assert.equal(check(candidate,{externalEvidence:changed}).ready,false);}
   assert.equal(check(candidate,{externalEvidence:external,cleanTree:false}).ready,false);
   assert.equal(check(candidate,{externalEvidence:external,targetVersion:"1.2.0"}).ready,false);
+});
+
+test("a development version can never be released, even with complete evidence",()=>{
+ const candidate={plan:clone(currentPlan),pkg:clone(pkg)};
+ const complete=v=>({schemaVersion:1,packageName:pkg.name,targetVersion:v,sourceSha:sha,decision:"verified",maintainerApproval:true,reviewer:"Synthetic reviewer",
+  reviewedAt:"2026-11-13T17:00:00Z",reviewUrl:"https://github.com/GoreeCloud/gc-ui/issues/85",gates:REQUIRED_RELEASE_GATES.map(id=>({id,status:"verified",evidence:[clone(goodEvidence)]}))});
+ for(const targetVersion of [pkg.version,"1.0.0","1.1.0","1.2.0"]){
+  const result=check(candidate,{targetVersion,externalEvidence:complete(targetVersion)});
+  assert.equal(result.ready,false);assert.ok(result.blockers.includes("Development version is not eligible for Stable publication"));
+ }
+ assert.equal(validateExternalReleaseEvidence(complete(pkg.version),pkg,sha),false);
+ for(const [edit,expected] of [
+  [t=>t.gates.pop(),"Mandatory release gate inventory changed"],[t=>t.publicationAllowed=true,"Development publication lock is missing"],
+  [t=>t.baselineSourceSha="0".repeat(40),"Published 1.1 rollback baseline is missing or changed"],[t=>t.version="1.2.0","Package/development plan version mismatch"]
+ ]){const changed=clone(candidate);edit(changed.plan.developmentCandidate);assert.ok(check(changed).blockers.includes(expected),expected);}
+});
+test("a published version cannot be published again",()=>{
+ const ready=()=>({ready:true,blockers:[]});
+ for(const version of Object.keys(PUBLISHED_RELEASES)){
+  const result=blockRepublication(ready(),currentPlan,{version});assert.equal(result.ready,false);assert.match(result.blockers[0],/already published/);
+ }
+ assert.equal(blockRepublication(ready(),currentPlan,{version:"1.2.0"}).ready,true);
+ const changed=clone(currentPlan);changed.publishedBaselines[1].sourceSha="0".repeat(40);
+ assert.deepEqual(blockRepublication(ready(),changed,{version:"1.2.0"}).blockers,["Published release inventory missing or changed"]);
 });

@@ -12,14 +12,16 @@ import { fileURLToPath } from "node:url";
 import { auditPackageExports, auditPackedBrandBoundary, auditPackedRuntimeBoundary, auditPackageInstallSafety } from "./package-audit.mjs";
 import { auditTypeGraph } from "./audit-type-graph.mjs";
 import { digestInstalledFiles } from "./installed-file-digests.mjs";
+import { parsePackageVerificationArgs, assertIdenticalArchive } from "./package-verification-input.mjs";
 import { assertCleanGitCheckout } from "./source-checkout-provenance.mjs";
 import { auditPackageFootprint, packageFootprintBudget } from "./package-footprint.mjs";
 
-const jsonMode=process.argv.length===3 && process.argv[2]==="--json";
-if(!jsonMode && process.argv.length!==2) throw new Error("Use --json or no options");
+const {jsonMode, archivePath, expectedVersion}=parsePackageVerificationArgs(process.argv.slice(2));
 const root=fileURLToPath(new URL("../",import.meta.url));
 const checkedSourceSha=assertCleanGitCheckout(root);
 const pkg=JSON.parse(readFileSync(join(root,"package.json"),"utf8"));
+if(expectedVersion!==null && pkg.version!==expectedVersion)
+  throw new Error("Expected package version does not match the clean checkout");
 auditPackageInstallSafety(pkg);
 const temp=mkdtempSync(join(tmpdir(),"gc-ui-package-audit-"));
 const npm=process.platform==="win32"?"npm.cmd":"npm";
@@ -51,6 +53,7 @@ try {
   // Npm's integrity digest is recomputed from the actual tarball bytes, not
   // trusted solely from package metadata or the checkout.
   const archive=readFileSync(join(temp,meta.filename));
+  if(archivePath!==null) assertIdenticalArchive(archivePath,archive);
   const sha512="sha512-"+createHash("sha512").update(archive).digest("base64");
   if(sha512!==meta.integrity)throw new Error("Tarball digest mismatch");
   const consumer=join(temp,"consumer");
@@ -117,6 +120,7 @@ console.log("Verified "+entries.length+" public specifiers from installed offlin
       },
       runtime:{node:process.versions.node,npm:run(npm,["--version"],root).trim()},
       checks:{
+        ...(archivePath===null?{}:{suppliedArchiveMatchesSourcePack:true}),
         generatorOutputsChecked:true,everyPublicExportResolved:true,
         installedOffline:true,installScriptsDisabled:true,
         publicTypeGraphChecked:true,typeEntryCount:typeGraph.entryCount,

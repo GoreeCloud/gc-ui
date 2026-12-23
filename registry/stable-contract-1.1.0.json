@@ -1,0 +1,37 @@
+{
+ "release": "1.1.0",
+ "sourceSha": "62ba36999a7adde2636e69a6492d129012029a38",
+ "note": "Recorded from the published source. Do not edit: a later release may add to this, never remove from it.",
+ "exports": {
+  "./foundation": {
+   "types": "./src/foundation.d.ts",
+   "default": "./src/foundation.js"
+  },
+  "./tokens": "./tokens/gc.tokens.json",
+  "./tokens.css": "./src/tokens.css",
+  "./components.css": "./src/components.css",
+  "./glass.css": "./src/glass.css",
+  "./icons": {
+   "types": "./src/icons.d.ts",
+   "default": "./src/icons.js"
+  },
+  "./icon-sprite": "./assets/gc-icons.svg",
+  "./icon-registry": "./assets/gc-icons.json",
+  "./theme": {
+   "types": "./src/theme.d.ts",
+   "default": "./src/theme.js"
+  },
+  "./patterns": {
+   "types": "./src/patterns.d.ts",
+   "default": "./src/patterns.js"
+  }
+ },
+ "symbols": ["ACCENTS", "ICON_NAMES", "MODES", "TRANSPARENCY_MODES", "applyTheme", "bindRangeOutput", "contrastRatio", "createThemeController", "deriveAccent", "getAccentColor", "hasIcon", "iconSvg", "initAccordion", "initDrawer", "initToggleGroup"],
+ "classes": {
+  "components.css": ["gc-accordion", "gc-accordion__content", "gc-alert", "gc-app", "gc-async-feedback", "gc-async-feedback__message", "gc-async-feedback__placeholder", "gc-avatar", "gc-badge", "gc-badge--brand", "gc-badge--negative", "gc-badge--positive", "gc-badge--warning", "gc-bottom-nav", "gc-bottom-nav--window", "gc-bottom-nav-content", "gc-bottom-nav__link", "gc-breadcrumbs", "gc-button", "gc-button--danger", "gc-button--icon", "gc-button--lg", "gc-button--outline", "gc-button--quiet", "gc-button--round", "gc-button--secondary", "gc-button--sm", "gc-canvas", "gc-card", "gc-card--interactive", "gc-card--tonal", "gc-check", "gc-chip", "gc-cluster", "gc-combobox", "gc-combobox__empty", "gc-combobox__list", "gc-combobox__option", "gc-command", "gc-command__footer", "gc-command__header", "gc-command__item", "gc-command__list", "gc-command__meta", "gc-command__search", "gc-container", "gc-content-first", "gc-content-list", "gc-content-media", "gc-content-pane", "gc-content-table", "gc-content-toolbar", "gc-content-workspace", "gc-count-badge", "gc-count-badge--dot", "gc-details-list", "gc-dialog", "gc-dialog__actions", "gc-display", "gc-divider", "gc-drawer", "gc-drawer__header", "gc-empty", "gc-feature-grid", "gc-feature-tile", "gc-feature-tile__icon", "gc-feedback-badge", "gc-feedback-badge--sm", "gc-field", "gc-field__error", "gc-field__hint", "gc-grid", "gc-grid--two", "gc-heading", "gc-indicator", "gc-indicator__label", "gc-indicator__mark", "gc-input", "gc-kbd", "gc-lab-section", "gc-label", "gc-layout", "gc-lens", "gc-link-skip", "gc-list", "gc-menu", "gc-menu__divider", "gc-menu__item", "gc-menu__item--danger", "gc-menu__shortcut", "gc-meter", "gc-metric", "gc-nav", "gc-navigation-rail", "gc-navigation-rail__brand-label", "gc-navigation-rail__label", "gc-navigation-rail__links", "gc-navigation-rail__secondary", "gc-navigation-rail__toggle", "gc-navigation-rail__toggle-label", "gc-navigation-shell", "gc-overline", "gc-premium-shell", "gc-progress", "gc-radio", "gc-range", "gc-range-value", "gc-readable", "gc-section-title", "gc-segmented", "gc-select", "gc-showcase", "gc-showcase__actions", "gc-showcase__content", "gc-showcase__floating", "gc-showcase__lead", "gc-showcase__metrics", "gc-showcase__orbit", "gc-showcase__progress", "gc-showcase__title", "gc-showcase__visual", "gc-signal-board", "gc-signal-board__body", "gc-signal-board__counts", "gc-signal-board__description", "gc-signal-board__empty", "gc-signal-board__eyebrow", "gc-signal-board__filters", "gc-signal-board__intro", "gc-signal-board__layout", "gc-signal-board__lens", "gc-signal-board__list", "gc-signal-board__summary", "gc-signal-board__title", "gc-signal-card", "gc-signal-card__state", "gc-skeleton", "gc-sort-button", "gc-stack", "gc-steps", "gc-support", "gc-surface", "gc-surface--tonal", "gc-switch", "gc-table", "gc-table-wrap", "gc-tabpanel", "gc-tabs", "gc-task-feedback", "gc-task-feedback__phase", "gc-textarea", "gc-timeflow", "gc-timeflow-panel", "gc-timeflow__empty", "gc-timeflow__state", "gc-title", "gc-toast", "gc-toast-region", "gc-toolbar", "gc-toolbar__separator", "gc-tooltip", "gc-topbar", "gc-tree", "gc-tree__row", "gc-window", "gc-window--app-shell", "gc-window--compact", "gc-window--floating", "gc-window--maximized", "gc-window__body", "gc-window__command-nodes", "gc-window__controls", "gc-window__identity", "gc-window__statusbar", "gc-window__titlebar"],
+  "glass.css": ["gc-app", "gc-glass-base", "gc-glass-elevated", "gc-glass-overlay", "gc-glass-solid"]
+ },
+ "tokens": ["--gc-blur-lens", "--gc-brand", "--gc-brand-container", "--gc-breakpoint-compact", "--gc-breakpoint-expanded", "--gc-breakpoint-medium", "--gc-canvas", "--gc-content-readable", "--gc-content-wide", "--gc-control-lg", "--gc-control-min", "--gc-ease", "--gc-ease-expressive", "--gc-focus-ring", "--gc-font-mono", "--gc-font-ui", "--gc-icon-lg", "--gc-icon-md", "--gc-icon-sm", "--gc-icon-stroke", "--gc-icon-xl", "--gc-lens-fill", "--gc-lens-solid", "--gc-line-body", "--gc-motion-base", "--gc-motion-fast", "--gc-motion-slow", "--gc-negative", "--gc-on-brand", "--gc-on-brand-container", "--gc-on-negative", "--gc-on-positive", "--gc-on-warning", "--gc-opacity-disabled", "--gc-outline", "--gc-outline-soft", "--gc-positive", "--gc-radius-full", "--gc-radius-lg", "--gc-radius-md", "--gc-radius-sm", "--gc-radius-xl", "--gc-scrim", "--gc-shadow-0", "--gc-shadow-1", "--gc-shadow-2", "--gc-shadow-3", "--gc-shadow-4", "--gc-space-0", "--gc-space-1", "--gc-space-10", "--gc-space-12", "--gc-space-16", "--gc-space-2", "--gc-space-3", "--gc-space-4", "--gc-space-5", "--gc-space-6", "--gc-space-8", "--gc-surface", "--gc-surface-tonal", "--gc-text", "--gc-text-soft", "--gc-touch-min", "--gc-type-body", "--gc-type-display", "--gc-type-heading", "--gc-type-label", "--gc-type-section", "--gc-type-support", "--gc-type-title", "--gc-warning", "--gc-wcn-amber", "--gc-wcn-crimson", "--gc-wcn-teal", "--gc-z-dialog", "--gc-z-dropdown", "--gc-z-lens", "--gc-z-sticky", "--gc-z-toast"],
+ "icons": ["alert", "arrowLeft", "arrowRight", "bell", "calendar", "check", "chevronDown", "chevronRight", "clock", "close", "cloud", "download", "edit", "error", "external", "eye", "eyeOff", "file", "filter", "folder", "grid", "help", "home", "info", "list", "lock", "menu", "minus", "moon", "more", "plus", "search", "settings", "share", "shield", "sparkle", "sun", "sync", "trash", "upload", "user", "users"],
+ "tokensSha256": "ce3a5dacbce5d6bd380f83e94b56fd191f5a2db45f7adb3289645c7e6e078bbc"
+}
