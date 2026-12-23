@@ -124,7 +124,20 @@
 .gc-nav a { display:flex; align-items:center; gap:var(--gc-space-3); min-block-size:var(--gc-touch-min); padding-inline:var(--gc-space-4); border-radius:var(--gc-radius-md); color:var(--gc-text); text-decoration:none; font-weight:600; }
 .gc-nav a:hover { background:var(--gc-surface-tonal); }
 .gc-nav a[aria-current="page"] { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
-.gc-progress { inline-size:100%; block-size:10px; overflow:hidden; accent-color:var(--gc-brand); border-radius:var(--gc-radius-full); }
+/* Browsers ignore accent-color once a progress bar has rounded corners, so paint the app color directly. */
+.gc-progress { appearance:none; inline-size:100%; block-size:10px; overflow:hidden; border:0; border-radius:var(--gc-radius-full); background:var(--gc-outline-soft); color:var(--gc-brand); }
+.gc-progress::-webkit-progress-bar { background:transparent; }
+.gc-progress::-webkit-progress-value { background:var(--gc-brand); border-radius:var(--gc-radius-full); }
+.gc-progress::-moz-progress-bar { background:var(--gc-brand); border-radius:var(--gc-radius-full); }
+/* Unknown amount: a sliding part, or a still pattern when motion is reduced. Never a full or empty bar. */
+.gc-progress:indeterminate { background:repeating-linear-gradient(135deg,var(--gc-brand) 0 4px,var(--gc-outline-soft) 4px 12px); }
+.gc-progress:indeterminate::-webkit-progress-value { background:transparent; }
+.gc-progress:indeterminate::-moz-progress-bar { background:transparent; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  .gc-progress:indeterminate { background:linear-gradient(var(--gc-brand),var(--gc-brand)) -67% 0/40% 100% no-repeat var(--gc-outline-soft); animation:gc-progress-slide 1.6s var(--gc-ease) infinite; }
+  .gc-progress:indeterminate:dir(rtl) { animation-direction:reverse; }
+}
+@keyframes gc-progress-slide { to { background-position:167% 0; } }
 /* Preserve native progress semantics while giving forced-colors users a visible
  * track, measured fill, and a distinct nonnumeric indeterminate pattern. */
 @media (forced-colors:active) {
@@ -184,7 +197,20 @@
 @media (max-width:600px) { .gc-container { inline-size:calc(100% - 32px); } .gc-topbar { min-block-size:60px; padding-inline:var(--gc-space-4); } .gc-card { padding:var(--gc-space-4); border-radius:var(--gc-radius-md); } .gc-dialog { padding:var(--gc-space-5); } }
 @media (prefers-reduced-motion:reduce) { .gc-app *,.gc-app *::before,.gc-app *::after { animation-duration:.01ms!important; animation-iteration-count:1!important; scroll-behavior:auto!important; transition-duration:.01ms!important; } }
 @media (prefers-reduced-transparency:reduce), (prefers-contrast:more) { .gc-lens { backdrop-filter:none; -webkit-backdrop-filter:none; background:var(--gc-lens-solid); } .gc-dialog::backdrop { backdrop-filter:none; } }
-@media (forced-colors:active) { .gc-button,.gc-input,.gc-select,.gc-textarea,.gc-card,.gc-lens,.gc-chip,.gc-badge { border:1px solid CanvasText; forced-color-adjust:auto; } .gc-tabs [role="tab"][aria-selected="true"]::after { background:Highlight; } .gc-nav a[aria-current="page"] { outline:2px solid Highlight; } }
+@media (forced-colors:active) { .gc-button,.gc-input,.gc-select,.gc-textarea,.gc-card,.gc-lens,.gc-chip,.gc-badge { border:1px solid CanvasText; forced-color-adjust:auto; } .gc-tabs [role="tab"] { border-block-end-color:Canvas; } .gc-tabs [role="tab"][aria-selected="true"]::after { background:Highlight; } .gc-nav a[aria-current="page"] { outline:2px solid Highlight; } }
+/* Forced colors erase background fills. Controls that show state with a fill must keep it. */
+@media (forced-colors:active) {
+  :is(.gc-button,.gc-chip)[aria-pressed="true"] { forced-color-adjust:none; background:Highlight; border-color:Highlight; color:HighlightText; box-shadow:none; }
+  .gc-switch input[type="checkbox"] { forced-color-adjust:none; background:Canvas; border-color:CanvasText; }
+  .gc-switch input[type="checkbox"]::before { background:CanvasText; }
+  .gc-switch input[type="checkbox"]:checked { background:Highlight; border-color:Highlight; }
+  .gc-switch input[type="checkbox"]:checked::before { background:HighlightText; }
+  .gc-switch input[type="checkbox"]:disabled { opacity:1; border-color:GrayText; }
+  .gc-switch input[type="checkbox"]:disabled::before { background:GrayText; }
+  .gc-switch input[type="checkbox"]:checked:disabled { background:GrayText; }
+  .gc-switch input[type="checkbox"]:checked:disabled::before { background:Canvas; }
+  :is(.gc-button,.gc-chip)[aria-pressed="true"]:focus-visible,.gc-switch input[type="checkbox"]:focus-visible { outline-color:CanvasText; }
+}
 
 
 /* Additional GC UI native-first interaction patterns */
