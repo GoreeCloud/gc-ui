@@ -11,9 +11,11 @@ test("web-first release targets preserve the mandatory 1.0 scope and subsequent 
   assert.equal(plan.schemaVersion,1);
   assert.equal(plan.strategy,"web-first-incremental-stable");
   assert.equal(plan.currentPackageVersion,pkg.version);
-  assert.equal(pkg.version,"1.2.0");
-  assert.ok(!plan.publishedBaselines.some(b=>b.version===pkg.version),"A candidate is not a release");
-  assert.equal(plan.developmentCandidate,undefined);
+  assert.equal(pkg.version,"1.3.0-dev.1","Unreleased source must not carry a published version");
+  assert.deepEqual(plan.publishedBaselines.map(b=>b.version),["1.0.0","1.1.0","1.2.0"]);
+  assert.equal(plan.developmentCandidate.version,pkg.version);
+  assert.equal(plan.developmentCandidate.publicationAllowed,false);
+  assert.equal(plan.developmentCandidate.baselineTag,"v1.2.0");
   assert.equal(plan.followOnReleases[1].baselineTag,"v1.1.0");
   assert.match(plan.followOnReleases[1].scope,/No native adapter/);
   assert.equal(plan.followOnReleases[0].status,"candidate-verified","Qualified scope is not publication approval");
@@ -34,7 +36,7 @@ test("every actual package export is classified while root review remains open",
   assert.deepEqual(p.requiringClassification,[]);
   assert.ok(!p.candidateStableExports.includes("./signal-board"));
 });
-test("Historical and candidate gates remain open without misrepresenting Stable",()=>{
+test("Historical and development gates remain open without misrepresenting Stable",()=>{
   const gates=plan.gates;
   assert.ok(gates.length>=7);
   assert.equal(new Set(gates.map(g=>g.id)).size,gates.length);
@@ -43,7 +45,7 @@ test("Historical and candidate gates remain open without misrepresenting Stable"
     assert.equal(gate.status,"open",gate.id);
     assert.deepEqual(gate.evidence,[],gate.id);
   }
-  for(const track of plan.followOnReleases.slice(0,2)){
+  for(const track of [...plan.followOnReleases.slice(0,2),plan.developmentCandidate]){
     assert.deepEqual(track.gates.map(g=>g.id),gates.map(g=>g.id));
     assert.ok(track.gates.every(g=>g.blocking===true&&g.status==="open"&&Array.isArray(g.evidence)&&g.evidence.length===0));
   }
@@ -53,7 +55,7 @@ test("Historical and candidate gates remain open without misrepresenting Stable"
   assert.ok(report.blockers.includes("Open gate: release-record"));
   const strict=spawnSync(process.execPath,["scripts/release-readiness.mjs","--require-ready"],{cwd:root,encoding:"utf8"});
   assert.equal(strict.status,1);
-  assert.match(strict.stderr,/Stable 1\.2\.0 blocked/);
+  assert.match(strict.stderr,/Stable 1\.3\.0-dev\.1 blocked/);
   assert.match(strict.stderr,/Open gate: public-api-contract/);
 });
 

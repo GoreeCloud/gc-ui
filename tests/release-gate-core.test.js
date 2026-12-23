@@ -205,7 +205,7 @@ test("1.1 stabilization has independent exact-version, source and evidence gates
 test("a development version can never be released, even with complete evidence",()=>{
  const candidate={plan:clone(currentPlan),pkg:{...clone(pkg),version:"1.3.0-dev.1"}};
  candidate.plan.currentPackageVersion="1.3.0-dev.1";
- candidate.plan.developmentCandidate={version:"1.3.0-dev.1",targetVersion:"1.3.0",status:"development",baselineTag:"v1.1.0",baselineSourceSha:PUBLISHED_RELEASES["1.1.0"],published:false,publicationAllowed:false,
+ candidate.plan.developmentCandidate={version:"1.3.0-dev.1",targetVersion:"1.3.0",status:"development",baselineTag:"v1.2.0",baselineSourceSha:PUBLISHED_RELEASES["1.2.0"],published:false,publicationAllowed:false,
   gates:REQUIRED_RELEASE_GATES.map(id=>({id,blocking:true,status:"open",evidence:[]}))};
  const complete=v=>({schemaVersion:1,packageName:pkg.name,targetVersion:v,sourceSha:sha,decision:"verified",maintainerApproval:true,reviewer:"Synthetic reviewer",
   reviewedAt:"2026-11-13T17:00:00Z",reviewUrl:"https://github.com/GoreeCloud/gc-ui/issues/85",gates:REQUIRED_RELEASE_GATES.map(id=>({id,status:"verified",evidence:[clone(goodEvidence)]}))});
@@ -224,18 +224,20 @@ test("a published version cannot be published again",()=>{
  for(const version of Object.keys(PUBLISHED_RELEASES)){
   const result=blockRepublication(ready(),currentPlan,{version});assert.equal(result.ready,false);assert.match(result.blockers[0],/already published/);
  }
- assert.equal(blockRepublication(ready(),currentPlan,{version:"1.2.0"}).ready,true);
+ assert.equal(blockRepublication(ready(),currentPlan,{version:"1.3.0"}).ready,true);
  const changed=clone(currentPlan);changed.publishedBaselines[1].sourceSha="0".repeat(40);
- assert.deepEqual(blockRepublication(ready(),changed,{version:"1.2.0"}).blockers,["Published release inventory missing or changed"]);
+ assert.deepEqual(blockRepublication(ready(),changed,{version:"1.3.0"}).blockers,["Published release inventory missing or changed"]);
 });
 
 test("1.2.0 needs its own evidence, scope and 1.1.0 rollback",()=>{
- const candidate=()=>({plan:clone(currentPlan),pkg:clone(pkg)});
+ const candidate=()=>({plan:{...clone(currentPlan),currentPackageVersion:"1.2.0"},pkg:{...clone(pkg),version:"1.2.0"}});
  const evidence=v=>({schemaVersion:1,packageName:pkg.name,targetVersion:v,sourceSha:sha,decision:"verified",maintainerApproval:true,reviewer:"Synthetic founder",
   reviewedAt:"2026-11-13T17:00:00Z",reviewUrl:"https://github.com/GoreeCloud/gc-ui/issues/202",gates:REQUIRED_RELEASE_GATES.map(id=>({id,status:"verified",evidence:[clone(goodEvidence)]}))});
- assert.equal(pkg.version,"1.2.0");assert.equal(check(candidate()).ready,false);
+ assert.equal(check(candidate()).ready,false);
  assert.equal(check(candidate(),{externalEvidence:evidence("1.2.0")}).ready,true,"a complete synthetic record validates; it is not an approval");
  assert.equal(check(candidate(),{externalEvidence:evidence("1.1.0")}).ready,false,"1.1.0 evidence cannot be reused");
+ const done=blockRepublication(check(candidate(),{externalEvidence:evidence("1.2.0")}),currentPlan,{version:"1.2.0"});
+ assert.equal(done.ready,false,"1.2.0 is published, so complete evidence no longer opens the gate");
  for(const edit of [t=>t.scopeId="content-first-web-foundation",t=>t.baselineTag="v1.0.0",t=>t.baselineSourceSha=PUBLISHED_RELEASES["1.0.0"],t=>t.status="candidate-scope",t=>t.gates.pop(),t=>t.gates[0].status="verified"]){
   const c=candidate();edit(c.plan.followOnReleases.find(r=>r.version==="1.2.0"));assert.equal(check(c,{externalEvidence:evidence("1.2.0")}).ready,false,String(edit));
  }

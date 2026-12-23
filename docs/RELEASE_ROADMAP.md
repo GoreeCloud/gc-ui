@@ -6,16 +6,16 @@
 
 **Published update (December 4, 2026):** [Stable 1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), exact source `62ba36999a7adde2636e69a6492d129012029a38`, delivers the same ten scoped Stable web-foundation paths and 15 foundation symbols with backward-compatible content-first additions. The GitHub release notes record the founder's scoped approval, independent verification, the known Chromium forced-colors progress visibility limitation, and deferred work tracked in [issue #202](https://github.com/GoreeCloud/gc-ui/issues/202). The experimental Studio, native adapters, advanced controllers and current source are not newly Stable. Earlier candidate records below are historical planning evidence; they do not supersede the published release.
 
-## 1.2.0 — release candidate (December 23, 2026)
+**Current release (December 23, 2026):** [Stable 1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), exact source `a7a4028de66309b98f14b59fac939d22fc0554df`, corrects the web foundation without removing anything Stable in 1.1.0. The founder reviewed the screenshots and approved publication, [recorded on issue #202](https://github.com/GoreeCloud/gc-ui/issues/202#issuecomment-8002025734). Not tested: screen readers, physical devices, Safari itself, and a real app upgraded to 1.2.0. The version to go back to is 1.1.0.
 
-The founder chose to skip 1.1.1 and prepare 1.2.0 from `main`. The scope is now frozen: only fixes for problems found while testing the candidate should change shipped files. **It is not published.** `npm run release:verify` refuses it until evidence for the exact revision and the founder's approval are supplied. See the [changelog](../CHANGELOG.md) for what changes for apps.
+## 1.3.0 — in development
 
-- **Done:** Keyline is a separate optional package, five new classes are settled, and the 1.2.0 gate is in place.
-- **Left:** test the exact archive, rehearse the upgrade and return to 1.1.0 (`npm run verify:upgrade`), record how each core platform applies, then ask the founder to review the screenshots and decide.
+`main` is now `1.3.0-dev.1`. The scope is not decided, and a development version cannot be published whatever evidence is supplied. Before it can be released, 1.3.0 needs its own frozen scope and gate, like 1.2.0 had.
 
-Visual review for 1.2.0 is a self-review, labelled as one. It compares each page with 1.1.0, lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026 that no separate reviewer is required. The older 1.1 check asked for one.
-
-`registry/stable-contract-1.1.0.json` records what 1.1.0 promised. A test fails if any of it disappears.
+- `registry/stable-contract-1.2.0.json` records what 1.2.0 promised. A test fails if any of it disappears.
+- `npm run verify:upgrade` now starts from the published 1.2.0 archive.
+- Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026.
+- Keyline needs its own release gate before it can be published.
 
 ## Planned scope by release
 
