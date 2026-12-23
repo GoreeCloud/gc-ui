@@ -7,6 +7,7 @@ import {verifyEditorialLibrary} from "./browser-editorial-library.mjs";
 import assert from "node:assert/strict";
 import {verifyTaskWorkspace} from "./browser-task-workspace.mjs";
 import {verifyNotesWorkspace} from "./browser-notes-workspace.mjs";
+import {verifyCharts} from "./browser-charts.mjs";
 import {verifyCorrespondence} from "./browser-correspondence.mjs";
 
 /** Run the same correspondence assertions with the existing Playwright lab runtime. */
@@ -24,7 +25,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
       navigate:async url=>{
         const response=await page.goto(url,{waitUntil:"load",timeout:15000});
         assert.equal(response?.status(),200);
-        await page.locator(url.includes("/reference-catalog.html")?".rc-link":url.includes("/calendar-workspace.html")?"#ca-grid button":url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":url.includes("/notes-workspace.html")?"#nw-list button":"#cw-messages button").first().waitFor({state:"attached"});
+        await page.locator(url.includes("/reference-catalog.html")?".rc-link":url.includes("/calendar-workspace.html")?"#ca-grid button":url.includes("/gallery-workspace.html")?"#gw-grid button":url.includes("/media-library.html")?"#ml-list button":url.includes("/spatial-workspace.html")?"#sp-list button":url.includes("/editorial-library.html")?"#el-items button":url.includes("/task-workspace.html")?"#tw-items button":url.includes("/notes-workspace.html")?"#nw-list button":url.includes("/charts.html")?"#ch-day":"#cw-messages button").first().waitFor({state:"attached"});
       }
     };
     await verifyCorrespondence({browser:adapter,base});
@@ -47,6 +48,7 @@ export async function verifyCorrespondencePortable({browser,base,engine}){
     await page.locator("#tw-back").focus();await page.keyboard.press("Space");
     assert.equal(await page.locator('[data-task="garden"]').evaluate(el=>document.activeElement===el),true);
     await verifyNotesWorkspace({browser:adapter,base});
+    await verifyCharts({browser:adapter,base});
     await verifyEditorialLibrary({browser:adapter,base});
     await verifySpatialWorkspace({browser:adapter,base});
     await verifyReferenceCatalog({browser:adapter,base});
