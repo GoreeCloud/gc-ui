@@ -23,6 +23,7 @@ Dialog {
         textFormat: Text.PlainText
         font.bold: true
         padding: 16
+        bottomPadding: 0
         color: root.palette.text
         Accessible.name: text
     }
@@ -147,6 +148,8 @@ Dialog {
                 objectName: "command-" + modelData.id
                 width: list.width
                 implicitHeight: Math.max(44, contentItem.implicitHeight + topPadding + bottomPadding)
+                leftPadding: 16
+                rightPadding: 16
                 enabled: modelData.state === "enabled" && !root.pendingId
                 text: modelData.label + (modelData.state === "enabled" ? "" : " · " + ({
                     busy: qsTr("Working"), disabled: qsTr("Disabled"), planned: qsTr("Planned"),
@@ -163,6 +166,7 @@ Dialog {
                     text: command.text
                     font: command.font
                     color: root.palette.text
+                    opacity: command.modelData.state === "enabled" || command.modelData.state === "busy" ? 1 : 0.6
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
                     verticalAlignment: Text.AlignVCenter
@@ -185,6 +189,8 @@ Dialog {
             Layout.alignment: Qt.AlignRight
             text: qsTr("Close")
             implicitHeight: 44
+            leftPadding: 16
+            rightPadding: 16
             onClicked: root.close()
             background: Rectangle {
                 radius: 12

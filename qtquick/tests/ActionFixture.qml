@@ -199,6 +199,29 @@ ApplicationWindow {
     function forgeLens(id) { return actionLens.activate({key:actionLens.projection.key,items:actionLens.projection.items},id) }
     function openPalette() { commandPalette.open() }
     function discoverCommands(query) { return actionCoordinator.discover("palette",query) }
+    component SampleCheck: CheckBox {
+        id: check
+        leftPadding: 0
+        spacing: 12
+        implicitHeight: 44
+        indicator: Rectangle {
+            y: (check.height - height) / 2
+            x: check.mirrored ? check.width - width : 0
+            implicitWidth: 24
+            implicitHeight: 24
+            radius: 8
+            color: check.checked ? check.palette.highlight : check.palette.base
+            border.width: check.visualFocus ? 2 : 1
+            border.color: check.checked || check.visualFocus ? check.palette.highlight : check.palette.mid
+            Text {
+                anchors.centerIn: parent
+                visible: check.checked
+                text: "\u2713"
+                font.bold: true
+                color: check.palette.highlightedText
+            }
+        }
+    }
     ScrollView {
         id: scroll
         anchors.fill: parent
@@ -224,6 +247,8 @@ ApplicationWindow {
                 objectName: "commandsButton"
                 text: "Commands · Ctrl K"
                 implicitHeight: 44
+                leftPadding: 16
+                rightPadding: 16
                 onClicked: commandPalette.open()
                 background: Rectangle {
                     radius: 12
@@ -231,7 +256,7 @@ ApplicationWindow {
                     border.color: window.palette.mid
                 }
             }
-            CheckBox {
+            SampleCheck {
                 objectName: "selection"
                 text: "Navigation specification"
                 checked: window.selected
@@ -287,6 +312,8 @@ ApplicationWindow {
                     text: "More actions"
                     width: Math.min(implicitWidth, actions.width)
                     implicitHeight: Math.max(44, contentItem.implicitHeight + topPadding + bottomPadding)
+                    leftPadding: 16
+                    rightPadding: 16
                     background: Rectangle {
                         radius: 12
                         color: parent.down || parent.hovered ? parent.palette.midlight : parent.palette.button
@@ -346,6 +373,7 @@ ApplicationWindow {
             }
             GoreeActionButton {
                 Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
                 coordinator: actionCoordinator
                 actionId: "review.sync"
                 actionLabel: "Sync review state"
@@ -357,7 +385,7 @@ ApplicationWindow {
                 textFormat: Text.PlainText
                 wrapMode: Text.Wrap
             }
-            CheckBox {
+            SampleCheck {
                 objectName: "reduceMotion"
                 text: "Reduce optional motion"
                 checked: window.reducedMotion

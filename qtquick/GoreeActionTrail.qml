@@ -7,7 +7,7 @@ ColumnLayout {
     id: root
     required property var snapshot
     readonly property string text: summary.text
-    spacing: 4
+    spacing: 8
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 1
@@ -15,8 +15,9 @@ ColumnLayout {
     }
     Label {
         id: heading
+        topPadding: 8
         Layout.fillWidth: true
-        text: qsTr("Action Trail")
+        text: qsTr("Recent change")
         font.bold: true
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
@@ -25,8 +26,8 @@ ColumnLayout {
         id: summary
         Layout.fillWidth: true
         text: (root.snapshot.undoLabel ? qsTr("Last change: %1").arg(root.snapshot.undoLabel)
-                : qsTr("No previous change"))
-              + (root.snapshot.redoLabel ? "\n" + qsTr("Next redo: %1").arg(root.snapshot.redoLabel) : "")
+                : qsTr("Nothing to undo"))
+              + (root.snapshot.redoLabel ? "\n" + qsTr("Can be redone: %1").arg(root.snapshot.redoLabel) : "")
         textFormat: Text.PlainText
         wrapMode: Text.Wrap
         Accessible.name: text

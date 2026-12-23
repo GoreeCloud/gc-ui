@@ -21,6 +21,8 @@ Button {
     Accessible.name: text
     Accessible.description: unavailableReason
     implicitHeight: Math.max(44, contentItem.implicitHeight + topPadding + bottomPadding)
+    leftPadding: 16
+    rightPadding: 16
     focusPolicy: Qt.StrongFocus
     // Existing GC UI radius-sm (12 logical pixels); consume host palette.
     background: Rectangle {
@@ -34,6 +36,7 @@ Button {
         textFormat: Text.PlainText
         font: root.font
         color: root.palette.buttonText
+        opacity: root.enabled || root.actionState === "busy" ? 1 : 0.6
         wrapMode: Text.Wrap
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

@@ -101,6 +101,8 @@ Item {
             objectName: "splitReset"
             text: qsTr("Reset layout")
             implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+            leftPadding: 16
+            rightPadding: 16
             onClicked: root.reset()
             background: Rectangle {
                 radius: 12

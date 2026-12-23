@@ -86,6 +86,8 @@ ApplicationWindow {
                     Accessible.description: (window.layoutPreferencesOpen ? "Expanded. " : "Collapsed. ") + continuum.statusText
                     Layout.maximumWidth: Math.max(44,parent.width*0.6)
                     implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                    leftPadding: 16
+                    rightPadding: 16
                     contentItem: Text {
                         text: layoutToggle.text
                         font: layoutToggle.font
@@ -152,6 +154,8 @@ ApplicationWindow {
                         onTextChanged: window.reconcileSelection()
                         Layout.fillWidth: true
                         implicitHeight: 44
+                        leftPadding: 16
+                        rightPadding: 16
                         background: Rectangle {
                             radius: 12
                             color: window.palette.base
@@ -168,6 +172,8 @@ ApplicationWindow {
                             objectName: "file-"+index
                             Layout.fillWidth: true
                             implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                            leftPadding: 16
+                            rightPadding: 16
                             visible: modelData.toLowerCase().includes(filter.text.toLowerCase())
                             text: modelData
                             checkable: true
@@ -223,6 +229,8 @@ ApplicationWindow {
                             id: action
                             width: Math.min(parent.width,Math.max(44,implicitWidth))
                             implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                            leftPadding: 16
+                            rightPadding: 16
                             contentItem: Text {
                                 text: action.text
                                 font: action.font
@@ -268,7 +276,7 @@ ApplicationWindow {
                         textFormat: Text.PlainText
                         Layout.fillWidth: true
                     }
-                    GoreeInspector {
+                    SampleInspector {
                         objectName: "inspector"
                         Layout.fillWidth: true
                         sample: window.hasSelection ? {name:window.names[window.selection],

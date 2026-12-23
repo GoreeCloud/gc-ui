@@ -10,7 +10,7 @@ ColumnLayout {
     signal deadlineRequested(double operationToken)
     // Zero disables deadlines. Hosts choose a bounded cooperative policy.
     property int deadlineMs: 0
-    property string timedOutText: qsTr("Deadline reached. Operation cancelled. Try again.")
+    property string timedOutText: qsTr("Cancelled because it took too long. Try again.")
     property string operationLabel: qsTr("Operation")
     property string workingText: qsTr("Working.")
     property string completedText: qsTr("Completed.")
@@ -21,7 +21,7 @@ ColumnLayout {
     readonly property int total: state.total
     readonly property bool active: phase === "working" || phase === "cancelling" || phase === "timing-out"
     visible: phase !== "idle"
-    spacing: 6
+    spacing: 8
     QtObject {
         id: state
         property string phase: "idle"
@@ -104,7 +104,8 @@ ColumnLayout {
     }
     Label {
         id: heading
-        text: qsTr("Pulse · %1").arg(root.operationLabel)
+        topPadding: 8
+        text: root.operationLabel
         font.bold: true
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -117,7 +118,7 @@ ColumnLayout {
         to: Math.max(1,root.total)
         value: root.done
         visible: root.phase !== "cancelled"
-        Accessible.name: qsTr("%1 checks").arg(root.operationLabel)
+        Accessible.name: qsTr("%1 progress").arg(root.operationLabel)
         background: Rectangle {
             implicitHeight: 8
             implicitWidth: 120
@@ -139,7 +140,7 @@ ColumnLayout {
     Label {
         objectName: "pulseCount"
         Layout.fillWidth: true
-        text: qsTr("%1 of %2 checks").arg(root.done).arg(root.total)
+        text: qsTr("%1 of %2").arg(root.done).arg(root.total)
         wrapMode: Text.Wrap
     }
     Label {
@@ -147,8 +148,8 @@ ColumnLayout {
         objectName: "pulseStatus"
         Layout.fillWidth: true
         text: root.phase === "working" ? root.workingText :
-            root.phase === "cancelling" ? qsTr("Cancellation requested. Awaiting host settlement.") :
-            root.phase === "timing-out" ? qsTr("Deadline reached. Cancellation requested; awaiting host settlement.") :
+            root.phase === "cancelling" ? qsTr("Cancelling. Waiting for the current step to finish.") :
+            root.phase === "timing-out" ? qsTr("Taking too long. Cancelling and waiting for the current step to finish.") :
             root.phase === "timed-out" ? root.timedOutText :
             root.phase === "complete" ? root.completedText :
             root.phase === "failed" ? root.failedText :
@@ -163,6 +164,8 @@ ColumnLayout {
         Layout.minimumWidth: 44
         Layout.preferredWidth: implicitWidth
         implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+        leftPadding: 16
+        rightPadding: 16
         contentItem: Text {
             text: cancelButton.text
             font: cancelButton.font

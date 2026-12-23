@@ -39,7 +39,7 @@ ColumnLayout {
     }
     Component.onDestruction: if (engine) engine.dispose()
     signal rejected(string outcome)
-    spacing: 4
+    spacing: 8
     function activate(projection,id) {
         const result = engine ? engine.invoke(projection,id) : {status:"unavailable"}
         if (result.status !== "started") rejected(result.status)
@@ -62,7 +62,8 @@ ColumnLayout {
     }
     Label {
         id: heading
-        text: qsTr("Action Lens")
+        topPadding: 8
+        text: qsTr("Suggested actions")
         font.bold: true
         Layout.fillWidth: true
         wrapMode: Text.Wrap
@@ -82,7 +83,8 @@ ColumnLayout {
             readonly property var suggestion: root.projection.items.find(a=>a.id===modelData.id) ?? null
             visible: suggestion !== null
             Layout.fillWidth: true
-            spacing: 2
+            Layout.topMargin: 4
+            spacing: 6
             readonly property alias actionControl: action
             Button {
                 id: action
@@ -91,7 +93,11 @@ ColumnLayout {
                 text: row.suggestion?.label ?? ""
                 enabled: row.suggestion !== null
                 Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                Layout.alignment: Qt.AlignLeading
                 implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                leftPadding: 16
+                rightPadding: 16
                 Accessible.name: text
                 Accessible.description: row.suggestion?.reason ?? ""
                 background: Rectangle {

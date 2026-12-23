@@ -63,6 +63,17 @@ class ActionCoordinatorTests(unittest.TestCase):
         self.click(self.reopen)
         self.assertFalse(self.window.property("reviewed"))
 
+    def test_buttons_have_room_and_unavailable_ones_look_different(self):
+        self.assertGreaterEqual(self.button.property("leftPadding"),16)
+        self.assertGreaterEqual(self.button.property("rightPadding"),16)
+        self.assertLess(self.button.property("contentItem").property("opacity"),0.7)
+        self.window.setProperty("selected",True)
+        QTest.qWait(50)
+        self.assertEqual(self.button.property("contentItem").property("opacity"),1)
+        suggestion=variant(self.window.lensButton("review.mark"))
+        self.assertLess(suggestion.property("width"),self.window.property("width")/2)
+        self.assertGreaterEqual(suggestion.property("height"),44)
+
     def test_pulse_measured_completion_and_late_event_rejection(self):
         pulse=self.window.findChild(QObject,"pulse")
         self.assertEqual(pulse.property("phase"),"idle")
@@ -380,7 +391,7 @@ class ActionCoordinatorTests(unittest.TestCase):
         self.click(undo)
         self.assertFalse(self.window.property("reviewed"))
         self.assertTrue(redo.property("enabled"))
-        self.assertIn("Next redo: Mark reviewed",trail.property("text"))
+        self.assertIn("Can be redone: Mark reviewed",trail.property("text"))
         palette,search=self.open_palette()
         search.setProperty("text","redo")
         QTest.keyClick(self.window,Qt.Key.Key_Return)

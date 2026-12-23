@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import "Inspector.js" as Projection
+import ".."
+import "SampleInspector.js" as Projection
 
-// Source preview; the host owns selection and all application operations.
+// Test fixture for GoreeDisclosure: shows facts about one sample file.
 ColumnLayout {
     id: root
     required property var sample
@@ -31,6 +32,8 @@ ColumnLayout {
         Layout.minimumWidth: 44
         Layout.preferredWidth: implicitWidth
         implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+        leftPadding: 16
+        rightPadding: 16
         contentItem: Text {
             text: toggle.text
             font: toggle.font
@@ -96,6 +99,8 @@ ColumnLayout {
             Layout.minimumWidth: 44
             Layout.preferredWidth: implicitWidth
             implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+            leftPadding: 16
+            rightPadding: 16
             contentItem: Text {
                 text: closeButton.text
                 font: closeButton.font

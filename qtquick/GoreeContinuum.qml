@@ -10,7 +10,7 @@ Column {
     readonly property string statusText: status.text
     property int savedRatio: -1
     property bool ready: false
-    spacing: 4
+    spacing: 8
 
     function controlAt(index) { return buttons.itemAt(index) }
     function restore() {
@@ -66,6 +66,8 @@ Column {
                 text: modelData
                 width: Math.min(root.width,implicitWidth)
                 implicitHeight: Math.max(44,contentItem.implicitHeight+topPadding+bottomPadding)
+                leftPadding: 16
+                rightPadding: 16
                 contentItem: Text {
                     text: control.text
                     font: control.font
