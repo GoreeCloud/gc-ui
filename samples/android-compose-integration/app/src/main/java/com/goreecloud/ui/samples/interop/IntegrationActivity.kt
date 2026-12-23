@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,12 +41,17 @@ class IntegrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { IntegrationScreen { startActivity(Intent(this, ExpressiveLabActivity::class.java)) } }
+        setContent {
+            IntegrationScreen(
+                onOpenLab = { startActivity(Intent(this, ExpressiveLabActivity::class.java)) },
+                onOpenScreenshots = { startActivity(Intent(this, ScreenshotLabActivity::class.java)) }
+            )
+        }
     }
 }
 
 @Composable
-private fun IntegrationScreen(onOpenLab: () -> Unit) {
+private fun IntegrationScreen(onOpenLab: () -> Unit, onOpenScreenshots: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val sharedColors = GoreeCloudTokens.colors(SharedAccent.Iris, dark)
     var tapCount by remember { mutableIntStateOf(0) }
@@ -115,7 +121,10 @@ private fun IntegrationScreen(onOpenLab: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
-                TextButton(onClick = onOpenLab) { Text("Open Android visual lab") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onOpenLab, modifier = Modifier.weight(1f, fill = false)) { Text("Open Android visual lab") }
+                    TextButton(onClick = onOpenScreenshots, modifier = Modifier.weight(1f, fill = false)) { Text("Open screenshot settings") }
+                }
             }
         }
     }

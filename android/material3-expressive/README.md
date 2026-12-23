@@ -54,6 +54,34 @@ not use it for working features that need setup or access. Localize all the text
 together, and set `copyDirection` when the text direction differs from the screen.
 Leave room for the button and message to grow. TalkBack acceptance remains required.
 
+## Screenshot setting
+
+Every GoreeCloud app needs a screenshot setting, including sensitive ones. Install it once, and it covers every screen:
+
+    class MyApplication : Application() {
+        lateinit var screenshots: GoreeScreenshots
+        override fun onCreate() {
+            super.onCreate()
+            screenshots = GoreeScreenshots.install(this)
+        }
+    }
+
+- Show `GoreeScreenshotSettings(screenshots)` in the app's settings. It offers Block, Allow until I leave, and
+  Always allow. The choice works at once and also covers screen recording and screen sharing.
+- Wrap each password, PIN or key screen in `GoreeSecretScreen(screenshots) { … }`, and pass `hasSecretScreens = true`
+  to the setting. Do this inside a dialog too, because a dialog is a separate window. These screens start blocked
+  and are never more open than the app.
+- A sensitive app starts blocked, which is the default. Pass `startsBlocked = false` for other apps.
+- An app with an older on/off switch passes the opposite of its old "allow" value as `startsBlocked`, so nobody's
+  choice is lost.
+- Remove the app's own `FLAG_SECURE` code. This setting controls that flag on every screen.
+- Translate all of `GoreeScreenshotText` together.
+
+The setting is adapted from GoreeCloud Mobile Commander (Apache-2.0). The founder approved its reuse here under MIT.
+
+A lasting choice is saved on the device; a temporary one is not. Before Android 13, an app cannot hide only its
+picture in recent apps, and the setting says so. This is not a lock and gives no other access.
+
 ## Contracts
 
 - Canonical JSON: ../../tokens/gc.tokens.json
@@ -76,7 +104,8 @@ Leave room for the button and message to grow. TalkBack acceptance remains requi
   Consumers must still honor Android user/system animation preferences and use
   the same policy for app-owned animations outside the Material theme.
 - Keep Cloud Lens floating with a solid fallback; retain rounded shapes, safe insets,
-  TalkBack and responsive layouts. No storage, telemetry, credential access or network.
+  TalkBack and responsive layouts. No telemetry, credential access or network. Only the
+  screenshot setting stores anything: the person's choice, on the device.
 - Color candidates remain provisional until founder visual and device acceptance.
 
 Other approved Android stacks (Flutter, React Native + Expo, Kotlin Multiplatform +

@@ -106,4 +106,5 @@ cp "$apk" "$out/app-debug.apk"
 (cd "$out" && sha256sum gc-ui-android-tablet-controls-light.png > SCREENSHOT_SHA256)
 export GC_HOSTED_EXPECTED_APK_SHA="$expected" GC_HOSTED_EVIDENCE_DIR="$out"
 python3 scripts/hosted-android-visual-matrix.py
+python3 scripts/hosted-android-screenshots.py
 printf 'Development runtime smoke only; visual/AT review pending.\n' > "$out/STATUS"
