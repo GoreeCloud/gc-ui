@@ -73,9 +73,13 @@ const exactSet=(expected,actual)=>
 /** Separately recorded post-commit gate decisions avoid a self-referential SHA. */
 export function validateExternalReleaseEvidence(record,pkg,sha,targetVersion=pkg?.version){
   if(!supportedTarget(targetVersion)||pkg?.version!==targetVersion)return false;
+  return validateGateRecord(record,{name:pkg?.name,version:targetVersion,sha,ids:REQUIRED_RELEASE_GATES});
+}
+/** Checks one evidence record: exact package, version, source, gates and dates. */
+export function validateGateRecord(record,{name,version,sha,ids}){
   if(!record || typeof record!=="object" || Array.isArray(record))return false;
-  if(record.schemaVersion!==1 || record.packageName!==pkg?.name ||
-    record.targetVersion!==targetVersion || record.sourceSha!==sha ||
+  if(record.schemaVersion!==1 || record.packageName!==name ||
+    record.targetVersion!==version || record.sourceSha!==sha ||
     !shaPattern.test(record.sourceSha||"") || record.decision!=="verified" ||
     record.maintainerApproval!==true ||
     typeof record.reviewer!=="string" || record.reviewer.trim().length<5 ||
@@ -83,7 +87,7 @@ export function validateExternalReleaseEvidence(record,pkg,sha,targetVersion=pkg
     !/^https:\/\/github\.com\/GoreeCloud\/gc-ui\/(?:issues|pull)\/\d+/.test(record.reviewUrl) ||
     parseReleaseEvidenceTimestamp(record.reviewedAt)===null)return false;
   const items=record.gates;
-  if(!exactSet(REQUIRED_RELEASE_GATES,Array.isArray(items)?items.map(v=>v?.id):null))return false;
+  if(!exactSet(ids,Array.isArray(items)?items.map(v=>v?.id):null))return false;
   const decisionAt=parseReleaseEvidenceTimestamp(record.reviewedAt);
   return items.every(g=>g.status==="verified" && Array.isArray(g.evidence) &&
     g.evidence.length>0 && g.evidence.every(e=>isValidEvidence(e,sha) &&

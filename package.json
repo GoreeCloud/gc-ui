@@ -106,6 +106,7 @@
     "android:physical:smoke": "node scripts/physical-android-acceptance.mjs",
     "verify:package": "node scripts/verify-package.mjs",
     "verify:keyline-package": "node scripts/verify-keyline-package.mjs",
+    "release:verify-keyline": "node scripts/keyline-release.mjs --require-ready",
     "verify:upgrade": "node scripts/verify-upgrade.mjs",
     "release:status": "node scripts/release-readiness.mjs --status",
     "release:verify": "node scripts/release-readiness.mjs --require-ready",

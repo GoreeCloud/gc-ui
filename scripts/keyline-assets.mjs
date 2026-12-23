@@ -55,23 +55,28 @@ const licenseCheck = () => {
   assert.match(license,/MIT License/); assert.match(license,/Copyright \(c\) 2026 Keyline Icons/);
   return sha(license);
 };
-export function generateKeyline(input){
-  const data=JSON.parse(readFileSync(input,"utf8"));
+/** Builds every icon file in memory from the upstream icon data. Writes nothing. */
+export function buildKeyline(data){
   assert.equal(data.prefix,"keyline-icons");assert.equal(data.width,24);assert.equal(data.height,24);
   const icons=data.icons;
   const names=Object.keys(icons).filter(n=>Object.values(variants).every(s=>Object.hasOwn(icons,n+s)&&!icons[n+s].hidden)).sort();
   assert.equal(names.length,2429);
-  const used=new Set(), assets={};
+  const used=new Set(), files={};
   for(const [variant,suffix] of Object.entries(variants)){
     const text=header+names.map(n=>{
       assert.match(n,safeName);const key=n+suffix;
       assert.ok(!used.has(key));used.add(key);const body=icons[key].body;validateBody(body);
       return symbol(n,body);
     }).join("")+footer;
-    write(filename(variant),text);assets[variant]={file:filename(variant),sha256:sha(text)};
+    files[variant]=text;
   }
   assert.equal(used.size, Object.values(icons).filter(v=>!v.hidden).length);
-  write("keyline-registry.json",JSON.stringify({schemaVersion:1,source,viewBox:"0 0 24 24",defaultVariant:"rounded-stroke",count:names.length,variantCount:used.size,licenseSha256:licenseCheck(),assets,names},null,2)+"\n");
+  return {names,files,variantCount:used.size};
+}
+export function generateKeyline(input){
+  const {names,files,variantCount}=buildKeyline(JSON.parse(readFileSync(input,"utf8"))),assets={};
+  for(const [variant,text] of Object.entries(files)){write(filename(variant),text);assets[variant]={file:filename(variant),sha256:sha(text)};}
+  write("keyline-registry.json",JSON.stringify({schemaVersion:1,source,viewBox:"0 0 24 24",defaultVariant:"rounded-stroke",count:names.length,variantCount,licenseSha256:licenseCheck(),assets,names},null,2)+"\n");
 }
 export function checkKeyline(){
   const manifest=JSON.parse(read("keyline-registry.json"));
