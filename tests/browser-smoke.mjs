@@ -34,6 +34,7 @@ import { verifyTableFocusReveal } from "./browser-table-focus.mjs";
 import { verifyWorkflowAtlas } from "./browser-workflow-atlas.mjs";
 import { verifyTaskWorkspace } from "./browser-task-workspace.mjs";
 import { verifyNotesWorkspace } from "./browser-notes-workspace.mjs";
+import { verifyCharts } from "./browser-charts.mjs";
 import { verifyEditorialLibrary } from "./browser-editorial-library.mjs";
 import { verifySpatialWorkspace } from "./browser-spatial-workspace.mjs";
 import { verifyReferenceCatalog } from "./browser-reference-catalog.mjs";
@@ -2849,6 +2850,7 @@ try {
   await verifyWorkflowAtlas({browser,base});
   await verifyTaskWorkspace({browser,base});
   await verifyNotesWorkspace({browser,base});
+  await verifyCharts({browser,base});
   await verifyEditorialLibrary({browser,base});
   await verifySpatialWorkspace({browser,base});
   await verifyReferenceCatalog({browser,base});

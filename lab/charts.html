@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="neutral">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Charts — GoreeCloud UI</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="./charts.css">
+<script type="module" src="./charts.js"></script>
+</head>
+<body class="gc-app ch-app">
+<header class="ch-top"><a href="./index.html">Design Lab</a><div><label>App color <select id="ch-accent" class="gc-select"><option value="neutral">Neutral</option><option value="iris">Iris</option><option value="lagoon">Lagoon</option><option value="ember">Ember</option><option value="moss">Moss</option></select></label><label>Appearance <select id="ch-theme" class="gc-select"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select></label></div></header>
+<main class="ch-main">
+<header><h1 class="gc-title">Time outside</h1><p class="gc-support">Sample data · nothing is saved</p></header>
+<div class="ch-headline"><p><strong id="ch-average"></strong> <span>minutes a day, on average</span></p><p class="gc-support" id="ch-change"></p></div>
+<div class="ch-controls">
+<label>Show<select id="ch-days" class="gc-select"><option value="7">7 days</option><option value="30">30 days</option></select></label>
+<label>Shape<select id="ch-shape" class="gc-select"><option value="line">Line</option><option value="area">Filled line</option><option value="columns">Columns</option></select></label>
+<label class="gc-check"><input type="checkbox" id="ch-compare" checked>Compare with the days before</label>
+</div>
+<figure>
+<figcaption><span id="ch-caption">Minutes outside each day</span><span class="ch-legend" id="ch-legend"><span><svg viewBox="0 0 28 8" aria-hidden="true"><path class="ch-line" d="M1 4H27"/></svg><span id="ch-now"></span></span><span><svg viewBox="0 0 28 8" aria-hidden="true"><path id="ch-key" class="ch-before" d="M1 4H27"/></svg><span id="ch-then"></span></span></span></figcaption>
+<div dir="ltr"><svg id="ch-plot" aria-hidden="true" focusable="false"></svg>
+<label class="ch-sr" for="ch-day">Choose a day</label><input type="range" id="ch-day" min="0" step="1"></div>
+<p id="ch-reading" class="ch-reading"></p>
+<p id="ch-note" class="gc-support"></p>
+</figure>
+<details><summary>All values</summary><div class="ch-table" role="region" aria-label="All values" tabindex="0"><table><thead><tr><th scope="col">Day</th><th scope="col">Minutes</th><th scope="col" class="ch-old">Before</th></tr></thead><tbody id="ch-values"></tbody></table></div></details>
+</main>
+</body></html>
