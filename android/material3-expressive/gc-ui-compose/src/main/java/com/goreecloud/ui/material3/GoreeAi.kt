@@ -317,7 +317,7 @@ internal fun openRouterCheck(status: Int, answer: String?): GoreeAiCheck {
     }
 }
 
-/** See docs/SERVER.md in https://github.com/GoreeCloud/ai for what a server answers. */
+/** The GoreeCloud AI repository describes what a server answers, in docs/SERVER.md. */
 internal fun serverCheck(status: Int, answer: String?): GoreeAiCheck {
     if (status == 401 || status == 403) return GoreeAiCheck.Refused
     if (status == 429 || status >= 500) return GoreeAiCheck.TryLater
