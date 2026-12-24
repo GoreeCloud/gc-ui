@@ -14,6 +14,7 @@ on:
       - "tests/android-hosted-runtime.test.js"
       - "samples/android-compose-integration/app/src/main/**"
       - "android/material3-expressive/gc-ui-compose/src/main/**"
+      - "android/material3-expressive/gc-ui-compose/src/androidTest/**"
 permissions:
   contents: read
 jobs:
@@ -47,6 +48,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1" "system-images;android-36;default;x86_64" "emulator"
       - name: Build source-linked synthetic APK
         run: gradle -p samples/android-compose-integration :app:assembleDebug --no-daemon --stacktrace
+      # Built before the emulator starts, because the two together run out of memory.
+      - name: Build the library's device tests
+        run: gradle -p android/material3-expressive :gc-ui-compose:assembleDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g
       - name: Exercise actual Android fixture on disposable AVD
         env:
           GC_HOSTED_ANDROID_QA_ACK: ephemeral-github-runner-only
