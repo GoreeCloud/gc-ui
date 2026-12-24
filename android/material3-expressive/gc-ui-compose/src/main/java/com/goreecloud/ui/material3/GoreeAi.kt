@@ -16,6 +16,7 @@ import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URL
 import java.security.GeneralSecurityException
@@ -26,7 +27,8 @@ import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
-import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLPeerUnverifiedException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -50,20 +52,28 @@ class GoreeAiState internal constructor(
     val mustEnterAgain: Boolean = false
 )
 
-/** Everything needed for one request to the AI in use. Never show, log or store [secret]. */
+/**
+ * Everything needed for one request to the AI in use. Never show, log or store [secret].
+ *
+ * Requests work the same for both: send them to [address] plus "/chat/completions", with the secret as a bearer token.
+ */
 class GoreeAiAccess internal constructor(val provider: GoreeAiProvider, val address: String, val secret: String) {
     override fun toString() = "GoreeAiAccess($provider)"
 }
 
-/** The result of testing an OpenRouter key. */
+/** The result of testing an OpenRouter key or a GoreeCloud AI server. */
 sealed interface GoreeAiCheck {
-    /** [dollarsLeft] is what the key's own spending limit still allows. Null means that the key has no limit. */
+    /** [dollarsLeft] is what an OpenRouter key's own spending limit still allows. Null means no limit, or a server. */
     class Works internal constructor(val dollarsLeft: Double?) : GoreeAiCheck
     data object Refused : GoreeAiCheck
     /** This key manages the person's OpenRouter account. An app must not hold it. */
     data object ManagesAccount : GoreeAiCheck
     data object NoConnection : GoreeAiCheck
-    /** OpenRouter answered, but not about the key. Trying again later may help. */
+    /** This device does not trust the server's certificate, so nothing was sent. */
+    data object NotTrusted : GoreeAiCheck
+    /** Something answered at this address, but it is not a GoreeCloud AI server that this app understands. */
+    data object NotGoreeCloudAi : GoreeAiCheck
+    /** The service answered, but not about the key. Trying again later may help. */
     data object TryLater : GoreeAiCheck
 }
 
@@ -110,7 +120,21 @@ class GoreeAi internal constructor(
     suspend fun checkOpenRouter(key: String? = null): GoreeAiCheck {
         val secret = if (key != null) aiSecret(key)
             else lock.withLock { withContext(io) { attempt { read()?.openRouterKey } } }
-        return if (secret == null) GoreeAiCheck.Refused else withContext(io) { askOpenRouter(secret) }
+        return if (secret == null) GoreeAiCheck.Refused
+            else withContext(io) { askAboutKey(OPENROUTER_ADDRESS, secret, ::openRouterCheck) }
+    }
+
+    /** Tests a server by asking it about the token. Null means that the address is not one [saveServer] accepts. */
+    suspend fun checkServer(address: String, token: String): GoreeAiCheck? {
+        val place = aiServerAddress(address) ?: return null
+        val secret = aiSecret(token) ?: return GoreeAiCheck.Refused
+        return withContext(io) { askAboutKey(place + SERVER_PATH, secret, ::serverCheck) }
+    }
+
+    /** Tests the saved server. Null means that none is saved. */
+    suspend fun checkServer(): GoreeAiCheck? {
+        val saved = lock.withLock { withContext(io) { attempt { read() } } }
+        return checkServer(saved?.serverAddress ?: return null, saved.serverToken ?: return null)
     }
 
     internal suspend fun load() = lock.withLock {
@@ -171,7 +195,7 @@ internal class AiConnections(
     fun state() = GoreeAiState(chosen, saved, serverAddress)
 
     fun access() = when (chosen) {
-        GoreeAiProvider.GoreeCloudAi -> GoreeAiAccess(chosen, serverAddress!!, serverToken!!)
+        GoreeAiProvider.GoreeCloudAi -> GoreeAiAccess(chosen, serverAddress!! + SERVER_PATH, serverToken!!)
         GoreeAiProvider.OpenRouter -> GoreeAiAccess(chosen, GoreeAi.OPENROUTER_ADDRESS, openRouterKey!!)
         null -> null
     }
@@ -229,6 +253,8 @@ internal class AiConnections(
 internal fun aiSecret(typed: String): String? =
     typed.trim().takeIf { it.length in 8..1024 && it.all { c -> c in '!'..'~' } }
 
+private const val SERVER_PATH = "/v1"
+
 /** The address in one standard form, or null when it is not a safe server address. */
 internal fun aiServerAddress(typed: String): String? {
     val uri = try { URI(typed.trim()) } catch (_: java.net.URISyntaxException) { return null }
@@ -239,13 +265,13 @@ internal fun aiServerAddress(typed: String): String? {
     if (uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null) return null
     if (uri.port == 0 || uri.port > 65535 || typed.length > 2048) return null
     val port = if (uri.port == -1) "" else ":${uri.port}"
-    return "$scheme://$host$port${uri.normalize().rawPath.orEmpty().trimEnd('/')}"
+    return "$scheme://$host$port${uri.normalize().rawPath.orEmpty().trimEnd('/').removeSuffix(SERVER_PATH)}"
 }
 
 private const val LONGEST_ANSWER = 64 * 1024
 
-private fun askOpenRouter(key: String): GoreeAiCheck = try {
-    val connection = URL("${GoreeAi.OPENROUTER_ADDRESS}/key").openConnection() as HttpsURLConnection
+private fun askAboutKey(address: String, key: String, read: (Int, String?) -> GoreeAiCheck): GoreeAiCheck = try {
+    val connection = URL("$address/key").openConnection() as HttpURLConnection
     try {
         connection.instanceFollowRedirects = false // The key must never follow a redirect to another place.
         connection.useCaches = false
@@ -254,10 +280,14 @@ private fun askOpenRouter(key: String): GoreeAiCheck = try {
         connection.setRequestProperty("Authorization", "Bearer $key")
         connection.setRequestProperty("Accept", "application/json")
         val status = connection.responseCode
-        openRouterCheck(status, if (status == 200) connection.inputStream.use { it.readAtMost(LONGEST_ANSWER) } else null)
+        read(status, if (status == 200) connection.inputStream.use { it.readAtMost(LONGEST_ANSWER) } else null)
     } finally {
         connection.disconnect()
     }
+} catch (_: SSLHandshakeException) {
+    GoreeAiCheck.NotTrusted
+} catch (_: SSLPeerUnverifiedException) {
+    GoreeAiCheck.NotTrusted
 } catch (_: IOException) {
     GoreeAiCheck.NoConnection
 }
@@ -284,6 +314,20 @@ internal fun openRouterCheck(status: Int, answer: String?): GoreeAiCheck {
         else GoreeAiCheck.Works(key.getDouble("limit_remaining").coerceAtLeast(0.0))
     } catch (_: JSONException) {
         GoreeAiCheck.TryLater
+    }
+}
+
+/** The GoreeCloud AI repository describes what a server answers, in docs/SERVER.md. */
+internal fun serverCheck(status: Int, answer: String?): GoreeAiCheck {
+    if (status == 401 || status == 403) return GoreeAiCheck.Refused
+    if (status == 429 || status >= 500) return GoreeAiCheck.TryLater
+    if (status != 200 || answer == null) return GoreeAiCheck.NotGoreeCloudAi
+    return try {
+        val data = JSONObject(answer).getJSONObject("data")
+        if (data.optString("service") == "goreecloud-ai" && data.optInt("api") == 1) GoreeAiCheck.Works(null)
+        else GoreeAiCheck.NotGoreeCloudAi
+    } catch (_: JSONException) {
+        GoreeAiCheck.NotGoreeCloudAi
     }
 }
 

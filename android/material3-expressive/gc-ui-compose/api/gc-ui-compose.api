@@ -24,6 +24,8 @@ public final class com/goreecloud/ui/material3/GoreeAi {
 	public final fun access (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun checkOpenRouter (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun checkOpenRouter$default (Lcom/goreecloud/ui/material3/GoreeAi;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun checkServer (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun checkServer (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun choose (Lcom/goreecloud/ui/material3/GoreeAiProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getState ()Lcom/goreecloud/ui/material3/GoreeAiState;
 	public final fun remove (Lcom/goreecloud/ui/material3/GoreeAiProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -57,6 +59,22 @@ public final class com/goreecloud/ui/material3/GoreeAiCheck$ManagesAccount : com
 public final class com/goreecloud/ui/material3/GoreeAiCheck$NoConnection : com/goreecloud/ui/material3/GoreeAiCheck {
 	public static final field $stable I
 	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$NoConnection;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$NotGoreeCloudAi : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$NotGoreeCloudAi;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$NotTrusted : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$NotTrusted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
