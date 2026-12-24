@@ -35,10 +35,10 @@ project(":gc-ui-compose") {
             }
         }
     }
-    afterEvaluate {
-        extensions.getByType<PublishingExtension>().publications.named<MavenPublication>("release") {
-            from(components["release"])
-        }
+    // The Android plugin adds this component late, so wait for it.
+    components.matching { it.name == "release" }.all {
+        val component = this
+        extensions.getByType<PublishingExtension>().publications.named<MavenPublication>("release") { from(component) }
     }
 }
 
