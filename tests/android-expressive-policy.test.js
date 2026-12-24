@@ -40,5 +40,5 @@ test("Android mandate preserves independent brand identity, accessibility and co
 
 test("native dependency declaration matches the governed upstream library", () => {
   const gradle = read(policy.nativeComposeSource + "/build.gradle.kts");
-  assert.ok(gradle.includes('implementation("' + policy.upstreamLibrary + '")'));
+  assert.ok(gradle.includes('api("' + policy.upstreamLibrary + '")'));
 });
