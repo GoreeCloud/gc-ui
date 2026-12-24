@@ -107,4 +107,7 @@ cp "$apk" "$out/app-debug.apk"
 export GC_HOSTED_EXPECTED_APK_SHA="$expected" GC_HOSTED_EVIDENCE_DIR="$out"
 python3 scripts/hosted-android-visual-matrix.py
 python3 scripts/hosted-android-screenshots.py
+# The library's own tests, against Android's real key storage. They use made-up keys and no network.
+ANDROID_SERIAL="$serial" gradle -p android/material3-expressive :gc-ui-compose:connectedDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g
+cp -r android/material3-expressive/gc-ui-compose/build/outputs/androidTest-results/connected "$out/device-tests"
 printf 'Development runtime smoke only; visual/AT review pending.\n' > "$out/STATUS"
