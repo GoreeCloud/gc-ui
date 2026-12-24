@@ -87,7 +87,8 @@ sealed interface GoreeAiCheck {
 @Stable
 class GoreeAi internal constructor(
     private val vault: AiVault,
-    private val io: CoroutineDispatcher = Dispatchers.IO
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val ask: (address: String, key: String, read: (Int, String?) -> GoreeAiCheck) -> GoreeAiCheck = ::askAboutKey
 ) {
     var state by mutableStateOf(GoreeAiState())
         private set
@@ -121,14 +122,14 @@ class GoreeAi internal constructor(
         val secret = if (key != null) aiSecret(key)
             else lock.withLock { withContext(io) { attempt { read()?.openRouterKey } } }
         return if (secret == null) GoreeAiCheck.Refused
-            else withContext(io) { askAboutKey(OPENROUTER_ADDRESS, secret, ::openRouterCheck) }
+            else withContext(io) { ask(OPENROUTER_ADDRESS, secret, ::openRouterCheck) }
     }
 
     /** Tests a server by asking it about the token. Null means that the address is not one [saveServer] accepts. */
     suspend fun checkServer(address: String, token: String): GoreeAiCheck? {
         val place = aiServerAddress(address) ?: return null
         val secret = aiSecret(token) ?: return GoreeAiCheck.Refused
-        return withContext(io) { askAboutKey(place + SERVER_PATH, secret, ::serverCheck) }
+        return withContext(io) { ask(place + SERVER_PATH, secret, ::serverCheck) }
     }
 
     /** Tests the saved server. Null means that none is saved. */
@@ -290,6 +291,8 @@ private fun askAboutKey(address: String, key: String, read: (Int, String?) -> Go
     GoreeAiCheck.NotTrusted
 } catch (_: IOException) {
     GoreeAiCheck.NoConnection
+} catch (_: SecurityException) {
+    GoreeAiCheck.NoConnection // The app has no permission to use the internet.
 }
 
 internal fun InputStream.readAtMost(limit: Int): String? {
