@@ -1,7 +1,7 @@
 # GoreeCloud Material 3 Expressive — Android source adapter
 
-This is an alpha Kotlin / Jetpack Compose library source module, **not** a released
-binary, SDK, signed APK or proof that consuming applications have adopted it.
+This is the source of the shared Android library. It has **not been released yet**: version 1.3.0 is planned as
+the first release. It is not a signed app or proof that any app has adopted it.
 
 ## Build
 
@@ -13,8 +13,42 @@ Android Studio can open this folder as its own Gradle project. The module uses
 Material 3 1.5.0 stable, Compose 1.13.0, AGP 9.2.0 and Kotlin Compose plugin 2.2.10.
 The Android CI also executes on-JVM palette contract tests for all ten
 legacy reference accent/appearance pairs; it does not substitute for real-device
-visual, TalkBack or motion acceptance. No Maven publication is configured. Include the module source in a consuming
-app's Gradle project; do not pretend an AAR is published.
+visual, TalkBack or motion acceptance.
+
+## Release files
+
+The library and the web package share one version, the one in the root `package.json`. From the repository root:
+
+    gradle -p android/material3-expressive checkApi
+    node scripts/android-library-release.mjs android/material3-expressive/build/release/files/v<version>
+
+This builds the library, its Gradle and Maven descriptions and its source, then writes `SHA256SUMS`. It publishes
+nothing. Hosted checks build the files twice in separate folders and require identical results, then build a
+[small app](../../samples/android-library-consumer/README.md) that uses only those files.
+
+[The public API list](gc-ui-compose/api/gc-ui-compose.api) names everything an app may use. `checkApi` fails when the
+finished library differs from it. After an intended change, run `writeApi`, review every changed line, and commit it.
+From the first Stable release on, removing or changing a listed line needs a new major version.
+
+Apps need Android SDK 37.1 to build and Android 8 (API 26) or later to run. The library brings Compose 1.13.0 and
+Material 3 1.5.0 with it, and needs no extra shrinking rules.
+
+Once a release exists, an app can download it straight from GitHub. Add this to `dependencyResolutionManagement`
+in `settings.gradle.kts`, then use `com.goreecloud.ui:gc-ui-compose:<version>`:
+
+    exclusiveContent {
+        forRepository {
+            ivy {
+                url = uri("https://github.com/GoreeCloud/gc-ui/releases/download")
+                patternLayout { artifact("v[revision]/[artifact]-[revision](-[classifier]).[ext]") }
+                metadataSources { gradleMetadata() }
+            }
+        }
+        filter { includeModule("com.goreecloud.ui", "gc-ui-compose") }
+    }
+
+Pin the checksum with Gradle's dependency verification. Remove the app's own copy of the library source at the same
+time, so the two cannot mix.
 
 ## Compose usage
 

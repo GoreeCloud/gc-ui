@@ -6,6 +6,9 @@ on:
       - "tokens/gc.tokens.json"
       - "scripts/generate-compose-tokens.mjs"
       - "tests/material3-expressive-contract.test.js"
+      - "package.json"
+      - "samples/android-library-consumer/**"
+      - "scripts/android-library-release.mjs"
       - ".github/workflows/android-compose.yml"
   push:
     branches: [main]
@@ -14,6 +17,9 @@ on:
       - "tokens/gc.tokens.json"
       - "scripts/generate-compose-tokens.mjs"
       - "tests/material3-expressive-contract.test.js"
+      - "package.json"
+      - "samples/android-library-consumer/**"
+      - "scripts/android-library-release.mjs"
       - ".github/workflows/android-compose.yml"
   workflow_dispatch:
 permissions:
@@ -40,3 +46,46 @@ jobs:
         run: node scripts/generate-compose-tokens.mjs --check
       - name: Compile Compose module and run token palette unit tests
         run: gradle -p android/material3-expressive :gc-ui-compose:assembleDebug :gc-ui-compose:testDebugUnitTest --no-daemon --stacktrace
+
+  # Builds the files a release would carry. It has read-only access and publishes nothing.
+  library-files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          gradle-version: "9.4.1"
+      - name: Install compatible Android SDK 37.1
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
+      - name: Build the library and check its public API
+        run: gradle -p android/material3-expressive checkApi --no-daemon --stacktrace
+      - name: Build it again from another folder and compare
+        run: |
+          mkdir -p "$RUNNER_TEMP/second/copy"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/second/copy"
+          gradle -p "$RUNNER_TEMP/second/copy/android/material3-expressive" releaseFiles --no-daemon --no-build-cache --stacktrace
+          version=$(node -p 'require("./package.json").version')
+          node scripts/android-library-release.mjs \
+            "android/material3-expressive/build/release/files/v$version" \
+            "$RUNNER_TEMP/second/copy/android/material3-expressive/build/release/files/v$version"
+      - name: Build an app that uses only the finished library
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          gradle -p samples/android-library-consumer :app:assembleRelease --no-daemon --stacktrace \
+            -PgcUiReleases="$PWD/android/material3-expressive/build/release/files" -PgcUiVersion="$version"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: android-library-files
+          path: |
+            android/material3-expressive/build/release/files
+            android/material3-expressive/gc-ui-compose/api
+          if-no-files-found: error
+          retention-days: 14

@@ -14,8 +14,10 @@ enum class GoreeAccent(val id: String) {
     Iris("iris"), Lagoon("lagoon"), Ember("ember"), Moss("moss"), Neutral("neutral")
 }
 
+/** The theme's colors, for reading only. The theme creates them, so a later version can add a color safely. */
 @Immutable
-data class GoreeSemanticColors(
+@ConsistentCopyVisibility
+data class GoreeSemanticColors internal constructor(
     val canvas: Color, val surface: Color, val tonalSurface: Color,
     val lensSolid: Color, val positive: Color, val onPositive: Color,
     val warning: Color, val onWarning: Color, val negative: Color,

@@ -45,6 +45,11 @@ import androidx.compose.ui.window.DialogWindowProvider
 /** How the person using the app wants screenshots, screen recording and screen sharing to work. Ordered from closed to open. */
 enum class GoreeScreenshotMode { Block, UntilLeaving, Always }
 
+// Names of the saved choices. Changing one would lose people's choices.
+internal const val SAVED_APP = "app"
+internal const val SAVED_SECRETS = "secrets"
+internal const val SAVED_HIDE_FROM_RECENTS = "hide_from_recents"
+
 /** The choices in force now. The choice for secrets is never more open than the choice for the app. */
 @Immutable
 class GoreeScreenshotChoices internal constructor(
@@ -73,16 +78,12 @@ class GoreeScreenshotChoices internal constructor(
     ) = GoreeScreenshotChoices(app, secrets, hideFromRecents)
 
     internal companion object {
-        const val APP = "app"
-        const val SECRETS = "secrets"
-        const val HIDE_FROM_RECENTS = "hide_from_recents"
-
         /** A missing value uses the app's starting point. A value that cannot be read counts as blocked and hidden. */
         fun restore(stored: Map<String, *>, startsBlocked: Boolean) = GoreeScreenshotChoices(
-            app = if (APP in stored) read(stored[APP])
+            app = if (SAVED_APP in stored) read(stored[SAVED_APP])
                 else if (startsBlocked) GoreeScreenshotMode.Block else GoreeScreenshotMode.Always,
-            secrets = read(stored[SECRETS]),
-            hideFromRecents = if (HIDE_FROM_RECENTS in stored) stored[HIDE_FROM_RECENTS] != false else startsBlocked
+            secrets = read(stored[SAVED_SECRETS]),
+            hideFromRecents = if (SAVED_HIDE_FROM_RECENTS in stored) stored[SAVED_HIDE_FROM_RECENTS] != false else startsBlocked
         )
 
         private fun read(value: Any?) =
@@ -133,9 +134,9 @@ class GoreeScreenshots private constructor(private val preferences: SharedPrefer
         choices = next
         refresh()
         preferences.edit()
-            .putString(GoreeScreenshotChoices.APP, next.app.lasting().name)
-            .putString(GoreeScreenshotChoices.SECRETS, next.secrets.lasting().name)
-            .putBoolean(GoreeScreenshotChoices.HIDE_FROM_RECENTS, next.hideFromRecents)
+            .putString(SAVED_APP, next.app.lasting().name)
+            .putString(SAVED_SECRETS, next.secrets.lasting().name)
+            .putBoolean(SAVED_HIDE_FROM_RECENTS, next.hideFromRecents)
             .apply()
     }
 

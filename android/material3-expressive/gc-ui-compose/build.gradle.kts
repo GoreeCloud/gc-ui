@@ -9,14 +9,16 @@ android {
     }
     defaultConfig { minSdk = 26 }
     buildFeatures { compose = true }
+    publishing { singleVariant("release") { withSourcesJar() } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
 dependencies {
-    implementation("androidx.compose.ui:ui:1.13.0")
-    implementation("androidx.compose.foundation:foundation:1.13.0")
-    implementation("androidx.compose.material3:material3:1.5.0")
+    // These types are part of the public API, so apps need them too.
+    api("androidx.compose.ui:ui:1.13.0")
+    api("androidx.compose.foundation:foundation:1.13.0")
+    api("androidx.compose.material3:material3:1.5.0")
     testImplementation("junit:junit:4.13.2")
 }
