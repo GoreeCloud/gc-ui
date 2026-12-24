@@ -1,6 +1,6 @@
 {
   "name": "@goreecloud/ui",
-  "version": "1.3.0-dev.1",
+  "version": "1.3.0",
   "description": "GoreeCloud UI foundations, semantic tokens and accessible progressive web components",
   "type": "module",
   "private": false,
@@ -107,6 +107,7 @@
     "verify:package": "node scripts/verify-package.mjs",
     "verify:keyline-package": "node scripts/verify-keyline-package.mjs",
     "release:verify-keyline": "node scripts/keyline-release.mjs --require-ready",
+    "verify:android-library": "node scripts/android-library-release.mjs",
     "verify:upgrade": "node scripts/verify-upgrade.mjs",
     "release:status": "node scripts/release-readiness.mjs --status",
     "release:verify": "node scripts/release-readiness.mjs --require-ready",

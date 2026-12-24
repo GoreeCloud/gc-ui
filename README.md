@@ -9,18 +9,20 @@
 
 GoreeCloud UI (GC UI) is the mandatory design language for GoreeCloud-controlled applications, websites, dashboards and future operating-system interfaces. It synthesizes ergonomic layout, adaptive semantic color and purposeful translucent depth into an original visual system.
 
-> **Stable releases** are on the [GitHub releases page](https://github.com/GoreeCloud/gc-ui/releases). Stable covers only the released web-foundation archive. It does not cover later source, the Studio, preview controllers, native adapters or apps that use it. Nothing is published to the npm registry.
+> **Stable releases** are on the [GitHub releases page](https://github.com/GoreeCloud/gc-ui/releases). Stable covers only what a release lists: the web foundation and, from 1.3.0, the shared Android library. It does not cover later source, the Studio, preview controllers, other native kits or apps that use it. Nothing is published to the npm registry.
 
 ## Releases
 
-The latest release is [1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0). Source in this repository can be newer. Download the archive and `SHA256SUMS`, then check the archive before installing it:
+Each [release](https://github.com/GoreeCloud/gc-ui/releases) lists its files and what changed. Source in this repository can be newer. Download the web archive and `SHA256SUMS`, then check the archive before installing it:
 
 ```sh
-sha256sum -c SHA256SUMS
-npm install ./goreecloud-ui-1.2.0.tgz
+sha256sum -c --ignore-missing SHA256SUMS
+npm install ./goreecloud-ui-<version>.tgz
 ```
 
-1.2.0 keeps everything Stable in [1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
+1.3.0 keeps everything Stable in [1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
+
+Android apps add the shared library with Gradle instead. See [how to add it](https://github.com/GoreeCloud/gc-ui/blob/main/android/material3-expressive/README.md#release-files).
 
 ## Official links in settings (experimental source contract)
 
@@ -28,7 +30,7 @@ The [official-links registry and adoption contract](docs/OFFICIAL_LINKS.md) cent
 
 ## Android: Material 3 Expressive foundation
 
-The founder requires Material 3 Expressive as the design foundation for all GoreeCloud Android interfaces. This mandate was reaffirmed on December 15, 2026; GC UI owns the app identity, premium non-card-first layout and per-consumer acceptance. The **source-level alpha Compose adapter** lives in [android/material3-expressive](android/material3-expressive/README.md); it supports arbitrary accent colors and legacy compatibility examples from semantic tokens, provides a Compose Material 3 1.5.0 theme and floating navigation. The library and its integration with shared Kotlin UI have **compiled successfully in CI**. See the [Android adoption contract](docs/ANDROID_MATERIAL3_EXPRESSIVE.md) and [source-linked Android integration fixture](samples/android-compose-integration/README.md). This is **not** a published Android SDK, an Android device-runtime acceptance, or proof of downstream adoption. Other approved Android stacks still require independently verified equivalents.
+The founder requires Material 3 Expressive as the design foundation for all GoreeCloud Android interfaces. This mandate was reaffirmed on December 15, 2026; GC UI owns the app identity, premium non-card-first layout and per-consumer acceptance. The shared Compose library lives in [android/material3-expressive](android/material3-expressive/README.md); it supports arbitrary accent colors and legacy compatibility examples from semantic tokens, provides a Compose Material 3 1.5.0 theme and floating navigation. The library and its integration with shared Kotlin UI have **compiled successfully in CI**. See the [Android adoption contract](docs/ANDROID_MATERIAL3_EXPRESSIVE.md) and [source-linked Android integration fixture](samples/android-compose-integration/README.md). It is released as finished files from 1.3.0 on. A release is not proof that any app has adopted it, and it is not an acceptance of any app's device runtime. Other approved Android stacks still require independently verified equivalents.
 
 ## Compose Multiplatform: shared Kotlin UI foundation (alpha source)
 

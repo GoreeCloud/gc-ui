@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { evaluateReleaseReadiness,REQUIRED_RELEASE_GATES,validateExternalReleaseEvidence,parseReleaseEvidenceTimestamp, PUBLISHED_RELEASES, blockRepublication } from "../scripts/release-gate-core.mjs";
+import { evaluateReleaseReadiness,REQUIRED_RELEASE_GATES,validateExternalReleaseEvidence,parseReleaseEvidenceTimestamp, PUBLISHED_RELEASES, blockRepublication, releaseGatesFor } from "../scripts/release-gate-core.mjs";
 
 const load=path=>JSON.parse(readFileSync(new URL("../"+path,import.meta.url),"utf8"));
 const currentPlan=load("registry/release-plan.v1.json");
@@ -240,5 +240,20 @@ test("1.2.0 needs its own evidence, scope and 1.1.0 rollback",()=>{
  assert.equal(done.ready,false,"1.2.0 is published, so complete evidence no longer opens the gate");
  for(const edit of [t=>t.scopeId="content-first-web-foundation",t=>t.baselineTag="v1.0.0",t=>t.baselineSourceSha=PUBLISHED_RELEASES["1.0.0"],t=>t.status="candidate-scope",t=>t.gates.pop(),t=>t.gates[0].status="verified"]){
   const c=candidate();edit(c.plan.followOnReleases.find(r=>r.version==="1.2.0"));assert.equal(check(c,{externalEvidence:evidence("1.2.0")}).ready,false,String(edit));
+ }
+});
+
+test("1.3.0 also needs proof for the Android library",()=>{
+ const candidate=()=>({plan:clone(currentPlan),pkg:clone(pkg)});
+ const evidence=(ids=releaseGatesFor("1.3.0"),v="1.3.0")=>({schemaVersion:1,packageName:pkg.name,targetVersion:v,sourceSha:sha,decision:"verified",maintainerApproval:true,reviewer:"Synthetic founder",
+  reviewedAt:"2026-11-13T17:00:00Z",reviewUrl:"https://github.com/GoreeCloud/gc-ui/issues/202",gates:ids.map(id=>({id,status:"verified",evidence:[clone(goodEvidence)]}))});
+ assert.deepEqual(releaseGatesFor("1.2.0"),[...REQUIRED_RELEASE_GATES]);
+ assert.deepEqual(releaseGatesFor("1.3.0"),[...REQUIRED_RELEASE_GATES,"android-library"]);
+ assert.equal(pkg.version,"1.3.0");assert.equal(check(candidate()).ready,false);
+ assert.equal(check(candidate(),{externalEvidence:evidence()}).ready,true,"a complete synthetic record validates; it is not an approval");
+ assert.equal(check(candidate(),{externalEvidence:evidence(REQUIRED_RELEASE_GATES)}).ready,false,"web evidence alone is not enough");
+ assert.equal(check(candidate(),{externalEvidence:evidence(undefined,"1.2.0")}).ready,false,"1.2.0 evidence cannot be reused");
+ for(const edit of [t=>t.scopeId="compatible-web-corrections",t=>t.baselineTag="v1.1.0",t=>t.baselineSourceSha=PUBLISHED_RELEASES["1.1.0"],t=>t.status="candidate-scope",t=>t.gates.pop(),t=>t.gates.at(-1).blocking=false,t=>t.gates.at(-1).status="verified"]){
+  const c=candidate();edit(c.plan.followOnReleases.find(r=>r.version==="1.3.0"));assert.equal(check(c,{externalEvidence:evidence()}).ready,false,String(edit));
  }
 });

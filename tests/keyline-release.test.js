@@ -21,7 +21,7 @@ test("the Keyline gate opens only with every live check and complete evidence",(
 test("the current source is blocked, and another archive is not accepted as the original",()=>{
  const script=fileURLToPath(new URL("../scripts/keyline-release.mjs",import.meta.url));
  const run=spawnSync(process.execPath,[script,"--require-ready"],{encoding:"utf8",env:{...process.env,GC_UI_KEYLINE_EVIDENCE_FILE:""}});
- assert.equal(run.status,1);assert.match(run.stderr,/development version cannot be released/);assert.match(run.stderr,/Open gate: icon-acceptance/);
+ assert.equal(run.status,1);assert.match(run.stderr,/icons were not compared with the original package/);assert.match(run.stderr,/Open gate: icon-acceptance/);
  assert.equal(spawnSync(process.execPath,[script,"--publish"]).status,2);
  assert.throws(()=>matchesUpstream(script,{integrity:"sha512-x",assets:{},names:[]}),/not the recorded original/);
 });

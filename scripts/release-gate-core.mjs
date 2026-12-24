@@ -6,7 +6,8 @@ export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0"
 /** Each later release has its own scope and rollback version. */
 const TRACKS=Object.freeze({
   "1.1.0":Object.freeze({from:"1.0.0",scopeId:"content-first-web-foundation"}),
-  "1.2.0":Object.freeze({from:"1.1.0",scopeId:"compatible-web-corrections"})
+  "1.2.0":Object.freeze({from:"1.1.0",scopeId:"compatible-web-corrections"}),
+  "1.3.0":Object.freeze({from:"1.2.0",scopeId:"first-android-library",gates:Object.freeze(["android-library"])})
 });
 const supportedTarget=v=>v==="1.0.0"||Object.hasOwn(TRACKS,v??"");
 const baselineOf=(track,version)=>track?.baselineTag==="v"+version&&track?.baselineSourceSha===PUBLISHED_RELEASES[version];
@@ -20,6 +21,8 @@ export const REQUIRED_RELEASE_GATES=Object.freeze([
   "repository-release-controls",
   "release-record"
 ]);
+/** A release that ships more than the web package also needs a gate for that part. */
+export const releaseGatesFor=version=>[...REQUIRED_RELEASE_GATES,...(TRACKS[version]?.gates??[])];
 export const STABLE_1_0_PATHS=Object.freeze([
   "./foundation","./tokens","./tokens.css","./components.css","./glass.css",
   "./icons","./icon-sprite","./icon-registry","./theme","./patterns"
@@ -73,7 +76,7 @@ const exactSet=(expected,actual)=>
 /** Separately recorded post-commit gate decisions avoid a self-referential SHA. */
 export function validateExternalReleaseEvidence(record,pkg,sha,targetVersion=pkg?.version){
   if(!supportedTarget(targetVersion)||pkg?.version!==targetVersion)return false;
-  return validateGateRecord(record,{name:pkg?.name,version:targetVersion,sha,ids:REQUIRED_RELEASE_GATES});
+  return validateGateRecord(record,{name:pkg?.name,version:targetVersion,sha,ids:releaseGatesFor(targetVersion)});
 }
 /** Checks one evidence record: exact package, version, source, gates and dates. */
 export function validateGateRecord(record,{name,version,sha,ids}){
@@ -175,14 +178,15 @@ export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=fals
   fail(blockers,cleanTree===true,"Release candidate working tree is not verified clean");
   const gates=minor?track?.gates:plan?.gates;
   const ids=Array.isArray(gates)?gates.map(g=>g?.id):[];
-  fail(blockers,exactSet(REQUIRED_RELEASE_GATES,ids),
+  const required=releaseGatesFor(targetVersion);
+  fail(blockers,exactSet(required,ids),
     "Mandatory release gate inventory changed");
   const usingExternal=externalEvidence!==null;
   if(usingExternal){
     fail(blockers,validateExternalReleaseEvidence(externalEvidence,pkg,sourceSha,targetVersion),
       "External post-commit evidence record is invalid or stale");
   }
-  for(const id of REQUIRED_RELEASE_GATES){
+  for(const id of required){
     const gate=Array.isArray(gates)?gates.find(g=>g?.id===id):null;
     if(!gate) {blockers.push("Missing mandatory gate: "+id);continue;}
     if(gate.blocking!==true){blockers.push("Mandatory gate disabled: "+id);continue;}

@@ -8,14 +8,18 @@
 
 **Current release (December 23, 2026):** [Stable 1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), exact source `a7a4028de66309b98f14b59fac939d22fc0554df`, corrects the web foundation without removing anything Stable in 1.1.0. The founder reviewed the screenshots and approved publication, [recorded on issue #202](https://github.com/GoreeCloud/gc-ui/issues/202#issuecomment-8002025734). Not tested: screen readers, physical devices, Safari itself, and a real app upgraded to 1.2.0. The version to go back to is 1.1.0.
 
-## 1.3.0 — in development
+## 1.3.0 — release candidate (December 23, 2026)
 
-`main` is now `1.3.0-dev.1`. The scope is not decided, and a development version cannot be published whatever evidence is supplied. Before it can be released, 1.3.0 needs its own frozen scope and gate, like 1.2.0 had.
+The founder approved making 1.3.0 the first release of the shared Android library. The scope is now frozen: only fixes for problems found while testing the candidate should change shipped files. **It is not published.** `npm run release:verify` refuses it until evidence for the exact revision is recorded and the founder approves.
 
-- `registry/stable-contract-1.2.0.json` records what 1.2.0 promised. A test fails if any of it disappears.
-- `npm run verify:upgrade` now starts from the published 1.2.0 archive.
-- Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026.
-- Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version. It needs a comparison with the original icon package, a reproducible archive, passing checks and the founder's approval of the icons. It is not scheduled.
+- **Web package:** the notification fix. Nothing Stable in 1.2.0 was removed, and no class or token was added.
+- **Android library:** theme and colors, navigation, controls, menus, text fields, the unfinished-feature button and the screenshot setting. Its [public API list](../android/material3-expressive/gc-ui-compose/api/gc-ui-compose.api) is frozen, and it has its own release gate, `android-library`.
+- **Not included:** Linux, Windows and Apple kits, Compose Multiplatform, Flutter and Keyline icons.
+- **Left:** test the exact files, rehearse the upgrade and return to 1.2.0 (`npm run verify:upgrade`), record how each core platform applies, then ask the founder to review the screenshots and decide.
+
+Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026. `registry/stable-contract-1.2.0.json` records what 1.2.0 promised, and a test fails if any of it disappears.
+
+Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version, and needs the founder's approval of the icons. It is not scheduled.
 
 ## Planned scope by release
 
@@ -24,7 +28,7 @@
 | **1.0.0** | Web foundations: semantic tokens, CSS Canvas/Surface/Lens materials, independent theme/appearance configuration, core patterns and icons, package integrity, frozen API subset and verified browser support | No native SDKs, consumer-wide adoption, backend security services, or blanket accessibility certification |
 | **1.1.0** | Stabilize backward-compatible content-first web layouts and the mandatory VQ-11 policy; qualify all included changes on the exact new source | No unqualified preview-controller promotion, native certification or automatic consumer migration |
 | **1.2.0** | Compatible web corrections and optional layout classes from protected `main` | No native adapter, no newly Stable preview controllers |
-| **1.3.0** | *Candidate:* first working, compiled and runtime-verified native adapter, e.g. Android Compose, while maintaining the Stable web contract | Generated Kotlin/XML tokens alone are not an Android SDK |
+| **1.3.0** | First shared Android library (Jetpack Compose), next to the web package, plus a notification fix. The Stable web contract is unchanged | No Linux, Windows or Apple kit, no Compose Multiplatform or Flutter release, and no app adoption |
 | **1.4.0** | *Candidate:* verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint native adapter capabilities | A Windows or Linux UI token file is not an installable OS component |
 | **1.5.0** | *Candidate:* verified SwiftUI iOS/macOS adapter capabilities and additional consumer integrations | Apple support requires its own toolchain, device and release evidence |
 | **1.6.0+** | Additional prioritized consumer migrations, platform parity and design system capabilities, gated separately | No date, automatic platform certification or universal Stable claim |

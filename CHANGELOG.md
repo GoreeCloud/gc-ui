@@ -2,21 +2,23 @@
 
 Changes are grouped by released versions only when their corresponding artifact is actually published or otherwise explicitly designated Stable. This is not an npm publication record.
 
-## Unreleased — 1.3.0 development
+## Unreleased — 1.3.0 release candidate
 
-**Fixed**
+**New: the shared Android library**
+
+- Android apps can use GoreeCloud UI as a finished library, `com.goreecloud.ui:gc-ui-compose`, instead of copying its source. It has the same version as the web package and comes with checksums and [a list of everything an app may use](android/material3-expressive/gc-ui-compose/api/gc-ui-compose.api).
+- It includes the theme with any app color, the floating bottom bar and side rail, buttons, switches, sliders, menus, sheets, a command palette, text fields, and a button for features that are not finished.
+- It includes a shared screenshot setting: block, allow until leaving, or always allow, with a separate choice for password, PIN and key screens.
+- Apps moving from copied source: headings are bolder and the bottom bar is slimmer than in older copies. `GoreeAccent` has a fifth value, `Neutral`, which shows up in any screen that lists them all. `GoreeSemanticColors` can be read but not created.
+
+**Fixed on the web**
 
 - On phones, tablets and smaller windows, notifications sit just above the bottom bar instead of covering it. This follows the bar's real height, so larger text works too. The notification area must come after the bar in the page. Browsers without CSS anchor positioning keep the old position.
 - Notifications no longer show gray corners, or a gray box behind several at once.
 
-**Linux desktop source (not part of the web package, not released)**
+**In the source, but not released**
 
-- The first step of the GoreeCloud Window Framework: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
-
-**Android source (not part of the web package, not released)**
-
-- A shared screenshot setting: block, allow until leaving, or always allow, with a separate choice for password, PIN and key screens.
-- The Android library can now be built as finished files with checksums, a reviewed public API list and the same version as the web package. `GoreeSemanticColors` can be read but no longer created by apps.
+- The first step of the GoreeCloud Window Framework for Linux: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
 
 ## 1.2.0 — Stable web foundation (December 23, 2026)
 
