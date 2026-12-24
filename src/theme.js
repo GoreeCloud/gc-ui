@@ -6,6 +6,8 @@
 export const ACCENTS = Object.freeze(["neutral", "iris", "lagoon", "ember", "moss"]);
 export const MODES = Object.freeze(["light", "dark", "auto"]);
 export const TRANSPARENCY_MODES = Object.freeze(["auto", "reduce"]);
+/** Frosted glass for the whole app: "on", "off" (everything solid), or "auto" (each part keeps its own look). */
+export const GLASS_MODES = Object.freeze(["auto", "on", "off"]);
 
 const LIGHT = Object.freeze({
   neutral: "#303030", iris: "#5146C8", lagoon: "#00697A", ember: "#A43F1D", moss: "#326B42"
@@ -79,7 +81,7 @@ export function getAccentColor(name, mode = "light") {
  * Sets theme attributes on a supplied root. Opt-in persistence belongs to consumers.
  * In auto mode CSS resolves prefers-color-scheme without JS event listeners.
  */
-export function applyTheme(root, { mode = "light", accent = "neutral", contrast = "normal", transparency = "auto", customAccent } = {}) {
+export function applyTheme(root, { mode = "light", accent = "neutral", contrast = "normal", transparency = "auto", glass = "auto", customAccent } = {}) {
   if (!root || typeof root.setAttribute !== "function" || !root.style) {
     throw new TypeError("Supply a DOM root element");
   }
@@ -87,13 +89,16 @@ export function applyTheme(root, { mode = "light", accent = "neutral", contrast 
   if (!ACCENTS.includes(accent)) throw new RangeError("Unknown accent family");
   if (!["normal", "more"].includes(contrast)) throw new RangeError("Unknown contrast mode");
   if (!TRANSPARENCY_MODES.includes(transparency)) throw new RangeError("Unknown transparency preference");
+  if (!GLASS_MODES.includes(glass)) throw new RangeError("Unknown frosted glass choice");
   // Validate all user-supplied values before mutating the root.
   const dark = mode === "dark" || (mode === "auto" && typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches);
   const colors = customAccent === undefined || customAccent === null ? null : deriveAccent(customAccent, dark ? "dark" : "light");
   root.setAttribute("data-gc-theme", mode);
   root.setAttribute("data-gc-accent", accent);
   root.setAttribute("data-gc-contrast", contrast);
-  root.setAttribute("data-gc-transparency", transparency);
+  // Off means solid everywhere, so it uses the same rules as reduced transparency.
+  root.setAttribute("data-gc-transparency", glass === "off" ? "reduce" : transparency);
+  root.setAttribute("data-gc-glass", glass);
   const names = ["--gc-brand", "--gc-on-brand", "--gc-brand-container", "--gc-on-brand-container"];
   for (const key of names) root.style.removeProperty(key);
   if (colors) {
@@ -112,7 +117,7 @@ export function applyTheme(root, { mode = "light", accent = "neutral", contrast 
  * No storage, telemetry, or background polling; dispose on unmount.
  */
 export function createThemeController(root, options = {}) {
-  let state = { mode: "light", accent: "neutral", contrast: "normal", transparency: "auto", ...options };
+  let state = { mode: "light", accent: "neutral", contrast: "normal", transparency: "auto", glass: "auto", ...options };
   let disposed = false;
   const media = typeof globalThis.matchMedia === "function"
     ? globalThis.matchMedia("(prefers-color-scheme: dark)") : null;

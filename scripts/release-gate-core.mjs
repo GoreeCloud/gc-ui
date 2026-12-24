@@ -34,6 +34,8 @@ export const STABLE_1_0_SYMBOLS=Object.freeze([
   "bindRangeOutput","contrastRatio","createThemeController","deriveAccent",
   "getAccentColor","hasIcon","iconSvg","initAccordion","initDrawer","initToggleGroup"
 ]);
+/** Everything the foundation offers now. An unlisted addition or a missing entry blocks a release. */
+export const FOUNDATION_SYMBOLS=Object.freeze([...STABLE_1_0_SYMBOLS,"GLASS_MODES"]);
 const shaPattern=/^[a-f0-9]{40}$/;
 /**
  * RFC3339 date with explicit timezone. Date.parse alone normalizes impossible
@@ -166,7 +168,7 @@ export function evaluateReleaseReadiness(plan,pkg,{sourceSha=null,cleanTree=fals
     Array.isArray(review)&&review.length===0,"Stable/preview entry-point boundary unresolved");
   fail(blockers,exactSet(STABLE_1_0_PATHS,stable),
     "Stable 1.0 public export contract changed without explicit core review");
-  fail(blockers,exactSet(STABLE_1_0_SYMBOLS,foundation?.rootSymbolClassification?.candidateStable),
+  fail(blockers,exactSet(FOUNDATION_SYMBOLS,foundation?.rootSymbolClassification?.candidateStable),
     "Stable 1.0 JS symbol contract changed without explicit core review");
   fail(blockers,pkg?.exports && typeof pkg.exports==="object" && !Array.isArray(pkg.exports) &&
     exactSet(Object.keys(pkg.exports),all),"Public package exports not completely classified");

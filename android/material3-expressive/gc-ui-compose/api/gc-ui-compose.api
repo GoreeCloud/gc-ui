@@ -12,6 +12,7 @@ public final class com/goreecloud/ui/material3/GoreeAccent : java/lang/Enum {
 
 public final class com/goreecloud/ui/material3/GoreeAdaptiveNavigationKt {
 	public static final fun GoreeAdaptiveNavigation (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeEdgeToEdgeNavigation (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
 	public static final fun goreeNavigationLayout-i1RSzL4 (FFFZ)Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
 	public static synthetic fun goreeNavigationLayout-i1RSzL4$default (FFFZILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
 }
@@ -81,6 +82,54 @@ public final class com/goreecloud/ui/material3/GoreeExpressiveTypographyKt {
 
 public final class com/goreecloud/ui/material3/GoreeFloatingNavigationBarKt {
 	public static final fun GoreeFloatingNavigationBar (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeFrostedGlassChoice {
+	public static final field $stable I
+	public static final field Companion Lcom/goreecloud/ui/material3/GoreeFrostedGlassChoice$Companion;
+	public synthetic fun <init> (Landroid/content/SharedPreferences;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun choose (Z)V
+	public final fun isOn ()Z
+}
+
+public final class com/goreecloud/ui/material3/GoreeFrostedGlassChoice$Companion {
+	public final fun load (Landroid/content/Context;ZLandroid/content/SharedPreferences;)Lcom/goreecloud/ui/material3/GoreeFrostedGlassChoice;
+	public static synthetic fun load$default (Lcom/goreecloud/ui/material3/GoreeFrostedGlassChoice$Companion;Landroid/content/Context;ZLandroid/content/SharedPreferences;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeFrostedGlassChoice;
+}
+
+public final class com/goreecloud/ui/material3/GoreeFrostedGlassKt {
+	public static final fun GoreeBehindGlass (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeFrostedGlass (ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+	public static final fun GoreeFrostedGlassSetting (Lcom/goreecloud/ui/material3/GoreeFrostedGlassChoice;Landroidx/compose/ui/Modifier;Lcom/goreecloud/ui/material3/GoreeFrostedGlassText;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeGlassSurface-hGBTI10 (Landroidx/compose/ui/Modifier;Landroidx/compose/ui/graphics/Shape;Lcom/goreecloud/ui/material3/GoreeGlassDensity;FLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeFrostedGlassText {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeFrostedGlassText;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeFrostedGlassText;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeFrostedGlassText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getNotOnThisVersion ()Ljava/lang/String;
+	public final fun getSolidNow ()Ljava/lang/String;
+	public final fun getTitle ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeGlassDensity : java/lang/Enum {
+	public static final field Bar Lcom/goreecloud/ui/material3/GoreeGlassDensity;
+	public static final field Panel Lcom/goreecloud/ui/material3/GoreeGlassDensity;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeGlassDensity;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeGlassDensity;
 }
 
 public final class com/goreecloud/ui/material3/GoreeMenuAction {

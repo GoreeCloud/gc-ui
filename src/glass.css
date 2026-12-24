@@ -133,3 +133,55 @@
     box-shadow: none;
   }
 }
+
+/* Frosted glass for the whole app: applyTheme(root, { glass: "on" }).
+ * Only floating parts change. Pages, cards, forms and tables stay solid.
+ * Bars show more of what is behind them and use full-strength text. Panels can also hold
+ * colored text, so they are denser. Both keep 4.5:1 over any background, even plain black or white. */
+:is(:root, .gc-app[data-gc-theme])[data-gc-glass] {
+  --gc-glass-bar: var(--gc-lens-fill);
+  --gc-glass-bar-text: var(--gc-text-soft);
+  --gc-glass-bar-filter: blur(var(--gc-blur-lens)) saturate(1.14);
+  --gc-glass-panel: var(--gc-surface);
+  --gc-glass-panel-filter: none;
+  --gc-glass-rim: transparent;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, white, transparent)) {
+  :is(:root, .gc-app[data-gc-theme])[data-gc-glass="on"] {
+    --gc-glass-bar: color-mix(in srgb, var(--gc-lens-solid) 72%, transparent);
+    --gc-glass-bar-text: var(--gc-text);
+    --gc-glass-bar-filter: blur(24px) saturate(1.5);
+    --gc-glass-panel: color-mix(in srgb, var(--gc-lens-solid) 88%, transparent);
+    --gc-glass-panel-filter: blur(24px) saturate(1.5);
+    --gc-glass-rim: color-mix(in srgb, var(--gc-surface) 70%, transparent);
+  }
+}
+/* These always win over the app's choice. */
+@media (prefers-reduced-transparency: reduce) {
+  :is(:root, .gc-app[data-gc-theme])[data-gc-glass] {
+    --gc-glass-bar: var(--gc-lens-solid); --gc-glass-panel: var(--gc-lens-solid);
+    --gc-glass-bar-filter: none; --gc-glass-panel-filter: none; --gc-glass-rim: transparent;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  :is(:root, .gc-app[data-gc-theme])[data-gc-glass] {
+    --gc-glass-bar: var(--gc-lens-solid); --gc-glass-panel: var(--gc-lens-solid);
+    --gc-glass-bar-filter: none; --gc-glass-panel-filter: none; --gc-glass-rim: transparent;
+  }
+}
+:is(:root, .gc-app[data-gc-theme])[data-gc-glass]:is([data-gc-transparency="reduce"], [data-gc-contrast="more"]) {
+  --gc-glass-bar: var(--gc-lens-solid); --gc-glass-panel: var(--gc-lens-solid);
+  --gc-glass-bar-filter: none; --gc-glass-panel-filter: none; --gc-glass-rim: transparent;
+}
+:is(:root, .gc-app[data-gc-theme])[data-gc-glass="on"] .gc-bottom-nav {
+  --gc-text-soft: var(--gc-glass-bar-text);
+  background: var(--gc-glass-bar);
+  -webkit-backdrop-filter: var(--gc-glass-bar-filter);
+  backdrop-filter: var(--gc-glass-bar-filter);
+  box-shadow: var(--gc-shadow-3), inset 0 1px 0 var(--gc-glass-rim);
+}
+:is(:root, .gc-app[data-gc-theme])[data-gc-glass="on"] :is(.gc-lens, .gc-menu, .gc-combobox__list, .gc-dialog, .gc-drawer, .gc-command, .gc-toast, .gc-glass-base, .gc-glass-elevated, .gc-glass-overlay) {
+  background: var(--gc-glass-panel);
+  -webkit-backdrop-filter: var(--gc-glass-panel-filter);
+  backdrop-filter: var(--gc-glass-panel-filter);
+}

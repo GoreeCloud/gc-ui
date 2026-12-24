@@ -45,6 +45,47 @@ fun GoreeAdaptiveNavigation(
     modifier: Modifier = Modifier,
     preferBottom: Boolean = false,
     content: @Composable () -> Unit
+) = AdaptiveNavigation(destinations, selectedId, onDestinationSelected, modifier, preferBottom) { layout, insets ->
+    Row(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
+        if (layout == GoreeNavigationLayout.Rail) {
+            GoreeFloatingNavigationRail(destinations, selectedId, onDestinationSelected)
+        }
+        Box(Modifier.weight(1f).fillMaxHeight()) { content() }
+    }
+}
+
+/**
+ * Like [GoreeAdaptiveNavigation], but the page also fills the space behind the floating bar, so it shows through
+ * frosted glass. Give the padding that [content] receives to the page's own list or scrolling column as its
+ * content padding. Then nothing stays hidden behind the bar.
+ */
+@Composable
+fun GoreeEdgeToEdgeNavigation(
+    destinations: List<GoreeDestination>,
+    selectedId: String,
+    onDestinationSelected: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    preferBottom: Boolean = false,
+    content: @Composable (PaddingValues) -> Unit
+) = AdaptiveNavigation(destinations, selectedId, onDestinationSelected, modifier, preferBottom) { layout, insets ->
+    if (layout == GoreeNavigationLayout.Bottom) {
+        GoreeBehindGlass(Modifier.fillMaxSize().consumeWindowInsets(insets)) { content(insets) }
+    } else {
+        Row(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
+            GoreeFloatingNavigationRail(destinations, selectedId, onDestinationSelected)
+            GoreeBehindGlass(Modifier.weight(1f).fillMaxHeight()) { content(PaddingValues(0.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun AdaptiveNavigation(
+    destinations: List<GoreeDestination>,
+    selectedId: String,
+    onDestinationSelected: (String) -> Unit,
+    modifier: Modifier,
+    preferBottom: Boolean,
+    page: @Composable (GoreeNavigationLayout, PaddingValues) -> Unit
 ) {
     require(destinations.size in 3..5)
     require(destinations.all { it.id.isNotBlank() && it.label.isNotBlank() })
@@ -66,14 +107,7 @@ fun GoreeAdaptiveNavigation(
                     )
                 }
             }
-        ) { insets ->
-            Row(Modifier.fillMaxSize().padding(insets).consumeWindowInsets(insets)) {
-                if (layout == GoreeNavigationLayout.Rail) {
-                    GoreeFloatingNavigationRail(destinations, selectedId, onDestinationSelected)
-                }
-                Box(Modifier.weight(1f).fillMaxHeight()) { content() }
-            }
-        }
+        ) { insets -> page(layout, insets) }
     }
 }
 
