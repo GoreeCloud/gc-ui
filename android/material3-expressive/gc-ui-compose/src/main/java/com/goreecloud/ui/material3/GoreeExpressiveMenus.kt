@@ -1,5 +1,6 @@
 package com.goreecloud.ui.material3
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -47,9 +49,12 @@ fun GoreeExpressiveMenu(
     modifier: Modifier = Modifier
 ) {
     validateMenuActions(actions)
+    val glass = windowGlass()
     DropdownMenu(
-        expanded = expanded, onDismissRequest = onDismiss, modifier = modifier,
-        shape = RoundedCornerShape(18.dp)
+        expanded = expanded, onDismissRequest = onDismiss, modifier = (glass?.menu ?: Modifier).then(modifier),
+        shape = RoundedCornerShape(18.dp),
+        containerColor = if (glass == null) MenuDefaults.containerColor else Color.Transparent,
+        border = glass?.rim
     ) {
         actions.forEach { action ->
             DropdownMenuItem(
@@ -117,6 +122,46 @@ fun GoreeCommandPalette(
     }
 }
 
+/**
+ * A short question or notice. The host controls whether it is present, and closes it in [onDismiss] and [onConfirm].
+ * Set [destructive] when confirming deletes or loses something. Forms and long text belong on a page.
+ */
+@Composable
+fun GoreeExpressiveDialog(
+    title: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    dismissLabel: String,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    destructive: Boolean = false,
+    icon: (@Composable () -> Unit)? = null,
+    text: @Composable () -> Unit
+) {
+    require(title.isNotBlank() && confirmLabel.isNotBlank() && dismissLabel.isNotBlank())
+    val glass = windowGlass()
+    val shape = MaterialTheme.shapes.extraLarge
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = if (glass == null) modifier else modifier.clip(shape).then(glass.panel).border(glass.rim, shape),
+        shape = shape,
+        containerColor = if (glass == null) AlertDialogDefaults.containerColor else Color.Transparent,
+        icon = icon,
+        title = { Text(title) },
+        text = text,
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm, modifier = Modifier.heightIn(min = 48.dp),
+                colors = if (destructive) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    else ButtonDefaults.textButtonColors()
+            ) { Text(confirmLabel) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(dismissLabel) }
+        }
+    )
+}
+
 /** One native modal surface; host controls whether it is present. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,8 +172,13 @@ fun GoreeExpressiveBottomSheet(
     content: @Composable ColumnScope.() -> Unit
 ) {
     require(title.isNotBlank() && dismissLabel.isNotBlank())
+    val glass = windowGlass()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        containerColor = if (glass == null) BottomSheetDefaults.ContainerColor else Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        // The handle is the first thing drawn in the sheet, and the sheet cuts it to shape.
+        dragHandle = { Box(glass?.everythingBehind ?: Modifier) { BottomSheetDefaults.DragHandle() } },
         sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
