@@ -9,6 +9,34 @@ Import `@goreecloud/ui/tokens.css` and `@goreecloud/ui/components.css` before th
 | `.gc-glass-overlay` | Transient popovers and dialog panels | Cloud Lens; consumer supplies modal scrim and focus handling |
 | `.gc-glass-solid` | Dense reading, sensitive content and fallback | Cloud Surface |
 
+## One switch for the whole app (since 1.4.0, in development)
+
+An app can show frosted glass as part of its design, or offer a switch in its settings:
+
+```html
+<label class="gc-switch"><input id="glass" type="checkbox" role="switch"> <span>Frosted glass</span></label>
+```
+```js
+import { createThemeController } from "@goreecloud/ui/theme";
+const theme = createThemeController(document.documentElement, { glass: "off" });
+glass.addEventListener("change", () => theme.update({ glass: glass.checked ? "on" : "off" }));
+```
+
+| Choice | Result |
+| --- | --- |
+| `"on"` | Floating parts become glass: bottom bar, menus, dialogs, drawers, command palette, notifications, `.gc-lens` and the `.gc-glass-*` roles |
+| `"off"` | Everything is solid |
+| `"auto"`, the default | Nothing changes for an app that has not chosen |
+
+Load `glass.css` after `components.css`. The app remembers the choice itself, because GoreeCloud UI stores nothing.
+
+Pages, cards, forms and tables stay solid. The bottom bar is 72% solid and uses full-strength text. The other parts are
+88% solid, because they can also hold softer or colored text. A test proves at least 4.5:1 contrast for both over any
+background, for every built-in color. An app with its own accent color uses `deriveAccent`; check its colored text on glass.
+More contrast, reduced transparency and system colors always win, and a browser that cannot blur shows solid parts.
+
+For Android, see [the library guide](../android/material3-expressive/README.md#frosted-glass).
+
 **Frosted glass is an important signature material of GoreeCloud UI.** The
 distinctive Cloud Lens expression uses selective real backdrop blur, softly
 translucent fill, restrained elevation and a subtle luminous optical rim,

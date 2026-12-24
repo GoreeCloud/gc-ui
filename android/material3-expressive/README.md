@@ -72,6 +72,27 @@ The compact bar uses canonical corner radii and a centered, content-sized surfac
 scrollable overflow, tab selection semantics and navigation-bar insets. Larger
 text may increase the height. Runtime and TalkBack acceptance remain required.
 
+## Frosted glass
+
+In development for 1.4.0. Android 12 or later can show it; older versions stay solid.
+
+    val glass = remember { GoreeFrostedGlassChoice.load(context) }   // startsOn = true to begin with glass
+    GoreeCloudExpressiveTheme {
+        GoreeFrostedGlass(glass.isOn) {
+            GoreeEdgeToEdgeNavigation(destinations, selectedId, onSelect) { padding ->
+                LazyColumn(contentPadding = padding) { /* the page */ }
+            }
+        }
+    }
+
+- `GoreeFrostedGlassSetting(glass)` is the switch for the settings screen. The choice is remembered. An app that always
+  wants glass passes `true` and leaves the switch out.
+- `GoreeEdgeToEdgeNavigation` runs the page behind the floating bar. In your own `Scaffold`, wrap the page in
+  `GoreeBehindGlass` and give the padding to the list as `contentPadding`, not to the page as `Modifier.padding`.
+- `GoreeGlassSurface` is a floating surface for your own bars and panels. Glass inside the page itself stays solid.
+- It turns solid by itself in battery saver, with more contrast or high contrast text, and says so in the setting.
+- Menus and dialogs open in their own window and stay solid for now.
+
 ## Unfinished features
 
 Use `GoreeCloudUnavailableAction` when a planned feature should be visible but does not work yet:

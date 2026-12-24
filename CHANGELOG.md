@@ -4,7 +4,12 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 ## Unreleased — 1.4.0 development
 
-No change to shipped styles, scripts, icons or the Android library since 1.3.0.
+**New: frosted glass for a whole app**
+
+- One choice turns it on or off: `glass: "on"` on the web, `GoreeFrostedGlass` on Android. Apps can build it in or offer the ready-made switch. An app that does nothing keeps its look.
+- Only floating parts become glass, such as the bottom bar, menus, dialogs and notifications. Pages, cards, forms and tables stay solid.
+- Text on glass keeps at least 4.5:1 contrast over any background. Glass turns solid with more contrast, reduced transparency or battery saver, and where the device cannot blur.
+- On Android, `GoreeEdgeToEdgeNavigation` lets a page run behind the floating bar, and `GoreeGlassSurface` is a floating surface for an app's own bars and panels. Menus and dialogs from Material stay solid there for now.
 
 **In the source, but not released**
 

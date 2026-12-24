@@ -57,6 +57,7 @@
         "ICON_NAMES",
         "MODES",
         "TRANSPARENCY_MODES",
+        "GLASS_MODES",
         "applyTheme",
         "bindRangeOutput",
         "contrastRatio",

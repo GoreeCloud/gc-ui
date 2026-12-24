@@ -11,7 +11,7 @@ const fixture=()=>{
 test("each public JS entry matches installed declaration values, including transitive Signal Board",()=>{
  const {files,read}=fixture(),record=auditTypeGraph(pkg,files,read);
  assert.equal(record.entryCount,Object.values(pkg.exports).filter(v=>v&&typeof v==="object").length);
- assert.equal(record.entries.find(x=>x.path==="./foundation").values,15);
+ assert.equal(record.entries.find(x=>x.path==="./foundation").values,16);
  assert.equal(record.entries.find(x=>x.path==="./signal-board").values,4);
  assert.ok(record.entries.find(x=>x.path===".").values>=34);
 });

@@ -181,6 +181,11 @@ jobs:
           for engine in chromium firefox webkit; do
             GC_NOTICE_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" node tests/browser-notification-clearance.mjs || exit 1
           done
+      - name: Check the frosted glass switch and its solid fallbacks in all three engines
+        run: |
+          for engine in chromium firefox webkit; do
+            GC_GLASS_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" node tests/browser-frosted-glass.mjs || exit 1
+          done
       - name: Run review queue and theme studio in all three engines
         run: |
           for engine in chromium firefox webkit; do
