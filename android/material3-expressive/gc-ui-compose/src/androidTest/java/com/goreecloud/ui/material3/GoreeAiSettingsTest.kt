@@ -236,7 +236,7 @@ class GoreeAiSettingsTest {
         assertEquals(KEY, asked.single().second)
         picture("10-change-key")
         tap("Remove from this phone")
-        tap("Cancel")
+        rule.onNodeWithText("Cancel").performClick()
         assertTrue(OpenRouter in ai.state.saved)
         tap("Remove from this phone")
         rule.onNode(hasText("Remove") and hasClickAction()).performClick()
@@ -248,6 +248,8 @@ class GoreeAiSettingsTest {
     @Test fun backLeavesTheEntryFirstAndThenThePage() {
         show(ai())
         tap("OpenRouter")
+        rule.onNodeWithText("Paste a key", substring = true).assertExists()
+        rule.waitForIdle()
         rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
         rule.onNodeWithText("AI is off").assertExists()
         assertEquals(0, left)
@@ -256,7 +258,10 @@ class GoreeAiSettingsTest {
     }
 
     @Test fun enteringAKeyIsProtectedFromScreenshots() {
-        show(ai(), screenshots = screenshots(open = false))
+        // An app installs the protection before its first screen, so start the screen again after it.
+        val screenshots = screenshots(open = false)
+        rule.activityRule.scenario.recreate()
+        show(ai(), screenshots = screenshots)
         fun secure() = rule.runOnUiThread<Int> { rule.activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE }
         assertEquals(0, secure())
         tap("OpenRouter")
@@ -309,7 +314,10 @@ class GoreeAiSettingsTest {
             val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
             assertFalse(nodes.isEmpty())
             for (node in nodes) {
-                assertTrue("${node.config} is too small", node.touchBoundsInRoot.height >= 48.dpToPx() && node.touchBoundsInRoot.width >= 48.dpToPx())
+                // What is scrolled out of view has no touch area yet, so its own size counts there.
+                val height = maxOf(node.touchBoundsInRoot.height, node.size.height.toFloat())
+                val width = maxOf(node.touchBoundsInRoot.width, node.size.width.toFloat())
+                assertTrue("$width x $height: ${node.config}", height >= 48.dpToPx() && width >= 48.dpToPx())
             }
         }
         check()

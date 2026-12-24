@@ -111,9 +111,12 @@ python3 scripts/hosted-android-screenshots.py
 # The screen is exactly as large as the approved drawing of the AI settings, 390 by 844.
 "$adb" -s "$serial" shell wm size 1170x2532
 "$adb" -s "$serial" shell wm density 480
-ANDROID_SERIAL="$serial" gradle -p android/material3-expressive :gc-ui-compose:connectedDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g
+device_tests=0
+ANDROID_SERIAL="$serial" gradle -p android/material3-expressive :gc-ui-compose:connectedDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g || device_tests=$?
+# Keep the results and pictures of a failed run too. They show what went wrong.
 cp -r android/material3-expressive/gc-ui-compose/build/outputs/androidTest-results/connected "$out/device-tests"
 mkdir "$out/ai-settings"
 find android/material3-expressive/gc-ui-compose/build/outputs/connected_android_test_additional_output -name 'ai-settings-*.png' -exec cp {} "$out/ai-settings/" \;
+[[ "$device_tests" == 0 ]]
 test "$(find "$out/ai-settings" -name '*.png' | wc -l)" -ge 13
 printf 'Development runtime smoke only; visual/AT review pending.\n' > "$out/STATUS"

@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -459,7 +459,7 @@ private fun Entry(ai: GoreeAi, provider: GoreeAiProvider, onDone: () -> Unit, te
         Field(if (server) text.token else text.key) { modifier, shape, colors ->
             OutlinedSecureTextField(
                 secretField, modifier, enabled = !busy, isError = wrong, shape = shape, colors = colors,
-                inputTransformation = InputTransformation.maxLength(2048)
+                inputTransformation = InputTransformation.maxLengthTrim(2048)
             )
         }
         if (saved && secret.isEmpty() && verdict == null) Soft(if (server) text.savedToken else text.savedKey, Modifier.padding(top = 14.dp))
