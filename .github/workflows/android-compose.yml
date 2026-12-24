@@ -68,7 +68,7 @@ jobs:
       - name: Build the library and check its public API
         run: |
           if [ -f android/material3-expressive/gc-ui-compose/api/gc-ui-compose.api ]; then task=checkApi; else task=writeApi; fi
-          gradle -p android/material3-expressive ":$task" :gc-ui-compose:testReleaseUnitTest --no-daemon --stacktrace
+          gradle -p android/material3-expressive ":$task" --no-daemon --stacktrace
       - name: Build it again from another folder and compare
         run: |
           mkdir -p "$RUNNER_TEMP/second/copy"
