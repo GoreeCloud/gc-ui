@@ -1,0 +1,168 @@
+package com.goreecloud.ui.material3
+
+import com.goreecloud.ui.material3.GoreeAiProvider.GoreeCloudAi
+import com.goreecloud.ui.material3.GoreeAiProvider.OpenRouter
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val KEY = "sk-or-v1-made-up-key"
+private const val TOKEN = "made-up-server-token"
+private const val SERVER = "https://ai.example"
+
+class GoreeAiTest {
+    private class FakeVault(var saved: ByteArray? = null, var lost: Boolean = false, var broken: Boolean = false) : AiVault {
+        override fun read(): ByteArray? = if (broken) throw IOException() else if (lost) throw AiVaultLost() else saved?.copyOf()
+        override fun write(plain: ByteArray) { if (broken) throw IOException(); saved = plain.copyOf(); lost = false }
+        override fun clear() { if (broken) throw IOException(); saved = null; lost = false }
+    }
+
+    private fun with(vault: FakeVault = FakeVault(), test: suspend (GoreeAi, FakeVault) -> Unit) = runBlocking {
+        test(reopen(vault), vault)
+    }
+
+    private suspend fun reopen(vault: FakeVault) = GoreeAi(vault, Dispatchers.Unconfined).also { it.load() }
+
+    @Test fun aiStartsOffWithNothingPreset() = with { ai, _ ->
+        assertNull(ai.state.chosen)
+        assertNull(ai.state.serverAddress)
+        assertTrue(ai.state.saved.isEmpty())
+        assertFalse(ai.state.mustEnterAgain)
+        assertNull(ai.access())
+    }
+
+    @Test fun theFirstConnectionIsUsedAndASecondOneWaits() = with { ai, vault ->
+        assertTrue(ai.saveOpenRouter(" $KEY\n"))
+        assertTrue(ai.saveServer(SERVER, TOKEN))
+        assertEquals(OpenRouter, ai.state.chosen)
+        assertEquals(setOf(GoreeCloudAi, OpenRouter), ai.state.saved)
+        val access = reopen(vault).access()!!
+        assertEquals(listOf(OpenRouter, GoreeAi.OPENROUTER_ADDRESS, KEY), listOf(access.provider, access.address, access.secret))
+    }
+
+    @Test fun onlyThePersonSwitches() = with { ai, vault ->
+        ai.saveOpenRouter(KEY)
+        ai.saveServer(SERVER, TOKEN)
+        assertTrue(ai.choose(GoreeCloudAi))
+        val access = ai.access()!!
+        assertEquals(listOf(GoreeCloudAi, SERVER, TOKEN), listOf(access.provider, access.address, access.secret))
+        assertTrue(ai.remove(GoreeCloudAi))
+        assertNull("Removing the one in use must not start using the other", ai.state.chosen)
+        assertNull(ai.access())
+        assertEquals(setOf(OpenRouter), reopen(vault).state.saved)
+    }
+
+    @Test fun removingTheOtherOneKeepsTheChoice() = with { ai, _ ->
+        ai.saveOpenRouter(KEY)
+        ai.saveServer(SERVER, TOKEN)
+        assertTrue(ai.remove(GoreeCloudAi))
+        assertEquals(OpenRouter, ai.state.chosen)
+        assertNull(ai.state.serverAddress)
+    }
+
+    @Test fun turningAiOffKeepsTheDetailsAndReplacingAKeyDoesNotTurnItOn() = with { ai, vault ->
+        ai.saveOpenRouter(KEY)
+        assertTrue(ai.choose(null))
+        assertTrue(ai.saveOpenRouter("$KEY-2"))
+        assertNull(reopen(vault).access())
+        assertTrue(ai.choose(OpenRouter))
+        assertEquals("$KEY-2", ai.access()!!.secret)
+    }
+
+    @Test fun somethingThatIsNotSavedCannotBeChosen() = with { ai, _ ->
+        ai.saveOpenRouter(KEY)
+        assertFalse(ai.choose(GoreeCloudAi))
+        assertEquals(OpenRouter, ai.state.chosen)
+    }
+
+    @Test fun removingTheLastOneClearsTheVault() = with { ai, vault ->
+        ai.saveOpenRouter(KEY)
+        assertTrue(ai.remove(OpenRouter))
+        assertNull(vault.saved)
+    }
+
+    @Test fun lostDetailsAreAskedForAgain() = with(FakeVault(lost = true)) { ai, _ ->
+        assertTrue(ai.state.mustEnterAgain)
+        assertNull(ai.access())
+        assertEquals(GoreeAiCheck.Refused, ai.checkOpenRouter())
+        assertTrue(ai.saveOpenRouter(KEY))
+        assertFalse(ai.state.mustEnterAgain)
+        assertEquals(KEY, ai.access()!!.secret)
+    }
+
+    @Test fun aDeviceProblemChangesNothing() = with { ai, vault ->
+        ai.saveOpenRouter(KEY)
+        val before = vault.saved!!.copyOf()
+        vault.broken = true
+        assertFalse(ai.saveServer(SERVER, TOKEN))
+        assertFalse(ai.remove(OpenRouter))
+        assertNull(ai.access())
+        assertEquals(OpenRouter, ai.state.chosen)
+        vault.broken = false
+        assertArrayEquals(before, vault.saved)
+        assertEquals(KEY, ai.access()!!.secret)
+    }
+
+    @Test fun damagedDetailsNeverPickAServerOrKey() {
+        fun lost(bytes: ByteArray) = try { AiConnections.from(bytes); false } catch (_: AiVaultLost) { true }
+        val good = AiConnections(GoreeCloudAi, KEY, SERVER, TOKEN).toBytes()
+        assertFalse(lost(good))
+        assertTrue(lost(ByteArray(0)))
+        assertTrue(lost(good.copyOf(good.size - 1)))
+        assertTrue(lost(good + 0))
+        assertTrue(lost(good.copyOf().also { it[0] = 2 }))
+        assertTrue(lost(AiConnections(OpenRouter, null, SERVER, TOKEN).toBytes()))
+        assertTrue(lost(AiConnections(null, KEY, SERVER, null).toBytes()))
+        assertTrue(lost(AiConnections(GoreeCloudAi, null, "http://ai.example", TOKEN).toBytes()))
+    }
+
+    @Test fun keysAreNeverInText() = with { ai, _ ->
+        ai.saveOpenRouter(KEY)
+        assertFalse(KEY in ai.access().toString())
+        assertFalse(KEY in ai.state.toString())
+    }
+
+    @Test fun onlyPlainKeysAreAccepted() = with { ai, vault ->
+        for (bad in listOf("", "   ", "short", "two words here", "line\nbreak-in-key", "accent-é-in-key", "x".repeat(1025)))
+            assertFalse(bad, ai.saveOpenRouter(bad))
+        assertNull(vault.saved)
+        assertEquals(GoreeAiCheck.Refused, ai.checkOpenRouter("two words here"))
+    }
+
+    @Test fun serverAddressesAreEncryptedUnlessOnThisDevice() {
+        assertEquals("https://ai.example", aiServerAddress(" HTTPS://AI.Example/ "))
+        assertEquals("https://ai.example:8443/v1", aiServerAddress("https://ai.example:8443/v1/"))
+        assertEquals("http://localhost:8080", aiServerAddress("http://localhost:8080"))
+        assertEquals("http://127.0.0.1:8080", aiServerAddress("http://127.0.0.1:8080"))
+        for (bad in listOf(
+            "", "ai.example", "http://ai.example", "http://192.168.1.5", "http://localhost.example", "ftp://ai.example",
+            "https://", "https://name:secret@ai.example", "https://ai.example?key=1", "https://ai.example#part",
+            "https://ai.example:0", "https://ai.example:70000", "https://ai example", "javascript:alert(1)"
+        )) assertNull(bad, aiServerAddress(bad))
+    }
+
+    @Test fun openRouterAnswersAreReadHonestly() {
+        fun data(fields: String) = openRouterCheck(200, "{\"data\":{$fields}}")
+        assertEquals(74.5, (data("\"limit_remaining\":74.5") as GoreeAiCheck.Works).dollarsLeft!!, 0.0)
+        assertEquals(0.0, (data("\"limit_remaining\":-0.2") as GoreeAiCheck.Works).dollarsLeft!!, 0.0)
+        assertNull((data("\"limit_remaining\":null") as GoreeAiCheck.Works).dollarsLeft)
+        assertEquals(GoreeAiCheck.ManagesAccount, data("\"limit_remaining\":1,\"is_management_key\":true"))
+        assertEquals(GoreeAiCheck.ManagesAccount, data("\"limit_remaining\":1,\"is_provisioning_key\":true"))
+        assertEquals(GoreeAiCheck.Refused, openRouterCheck(401, null))
+        assertEquals(GoreeAiCheck.Refused, openRouterCheck(403, null))
+        for (unclear in listOf(openRouterCheck(302, null), openRouterCheck(429, null), openRouterCheck(500, null),
+            openRouterCheck(200, null), openRouterCheck(200, "<html>"), openRouterCheck(200, "{}"), data("\"usage\":1")))
+            assertEquals(GoreeAiCheck.TryLater, unclear)
+    }
+
+    @Test fun aVeryLongAnswerIsNotRead() {
+        assertNull(ByteArray(5000).inputStream().readAtMost(4999))
+        assertEquals(5000, ByteArray(5000).inputStream().readAtMost(5000)!!.length)
+    }
+}

@@ -119,6 +119,27 @@ The setting is adapted from GoreeCloud Mobile Commander (Apache-2.0). The founde
 A lasting choice is saved on the device; a temporary one is not. Before Android 13, an app cannot hide only its
 picture in recent apps, and the setting says so. This is not a lock and gives no other access.
 
+## AI connection
+
+Every GoreeCloud app has an AI section in its settings, where the person connects a GoreeCloud AI server or an OpenRouter
+key. `GoreeAi` is the working part of that section. The shared settings screen is not built yet.
+
+    val ai = GoreeAi.open(context)      // once, shared across the app
+    val access = ai.access()            // just before each request; null means AI is off, so send nothing
+
+- AI is off until the person connects one, and nothing is preset. The first connection is used at once. After that,
+  only `choose` changes which one is used. When a request fails, tell the person. Never try the other one.
+- Use `access.address` and `access.secret` for that one request. Do not keep, log or show the secret.
+- `ai.state` is safe to show. When `mustEnterAgain` is true, the saved details can no longer be opened, so ask for them again.
+- `ai.checkOpenRouter(key)` asks OpenRouter about a key. The app needs Android's internet permission for it. A key that
+  manages the OpenRouter account is reported, so the app can refuse it.
+- A server address needs HTTPS, except on the device itself. There is no test for a server yet, because GoreeCloud AI has
+  no server to host yet.
+- Put the key entry in `GoreeSecretScreen`.
+
+Everything is in one file, encrypted with AES-256-GCM. Android's key storage holds the encryption key and never hands it
+out. Backups and moves to a new phone leave the file out.
+
 ## Contracts
 
 - Canonical JSON: ../../tokens/gc.tokens.json
