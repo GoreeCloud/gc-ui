@@ -4,7 +4,9 @@ import android.app.Application
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -14,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.GoreeAdaptiveNavigation
 import com.goreecloud.ui.material3.GoreeCloudExpressiveTheme
 import com.goreecloud.ui.material3.GoreeCloudUnavailableAction
@@ -37,6 +40,7 @@ class ConsumerApplication : Application() {
 class ConsumerActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val screenshots = (application as ConsumerApplication).screenshots
         setContent {
             GoreeCloudExpressiveTheme(customAccent = Color(0xFFB13571)) {
@@ -47,7 +51,7 @@ class ConsumerActivity : ComponentActivity() {
                     selectedId = page,
                     onDestinationSelected = { page = it }
                 ) {
-                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                         if (page == "settings") GoreeScreenshotSettings(screenshots)
                         else GoreeExpressiveButton("Open settings", { page = "settings" })
                         GoreeCloudUnavailableAction(

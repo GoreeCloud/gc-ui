@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:name=".ConsumerApplication" android:label="GoreeCloud UI library check" android:supportsRtl="true">
+    <application android:name=".ConsumerApplication" android:label="GoreeCloud UI library check" android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".ConsumerActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -47,6 +47,9 @@ in `settings.gradle.kts`, then use `com.goreecloud.ui:gc-ui-compose:<version>`:
         filter { includeModule("com.goreecloud.ui", "gc-ui-compose") }
     }
 
+Use an app theme without a title bar, such as `Theme.Material.Light.NoActionBar`, and call `enableEdgeToEdge()`. A
+platform title bar covers the top of the screen and blocks taps there.
+
 Pin the checksum with Gradle's dependency verification. Remove the app's own copy of the library source at the same
 time, so the two cannot mix.
 
