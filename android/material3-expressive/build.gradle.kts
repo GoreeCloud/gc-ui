@@ -71,7 +71,7 @@ fun publicApi(aar: File): String {
         }
         return buildString {
             JarFile(classes).use { it.loadApiFromJvmClasses() }.filterOutNonPublic().dump(this)
-        }
+        }.trimEnd() + "\n"
     } finally {
         classes.delete()
     }

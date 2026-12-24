@@ -66,9 +66,7 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.1"
       - name: Build the library and check its public API
-        run: |
-          if [ -f android/material3-expressive/gc-ui-compose/api/gc-ui-compose.api ]; then task=checkApi; else task=writeApi; fi
-          gradle -p android/material3-expressive ":$task" --no-daemon --stacktrace
+        run: gradle -p android/material3-expressive checkApi --no-daemon --stacktrace
       - name: Build it again from another folder and compare
         run: |
           mkdir -p "$RUNNER_TEMP/second/copy"

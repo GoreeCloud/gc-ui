@@ -16,6 +16,7 @@ Changes are grouped by released versions only when their corresponding artifact 
 **Android source (not part of the web package, not released)**
 
 - A shared screenshot setting: block, allow until leaving, or always allow, with a separate choice for password, PIN and key screens.
+- The Android library can now be built as finished files with checksums, a reviewed public API list and the same version as the web package. `GoreeSemanticColors` can be read but no longer created by apps.
 
 ## 1.2.0 — Stable web foundation (December 23, 2026)
 
