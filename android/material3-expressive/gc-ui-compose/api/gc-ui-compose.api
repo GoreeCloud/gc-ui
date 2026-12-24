@@ -16,6 +16,89 @@ public final class com/goreecloud/ui/material3/GoreeAdaptiveNavigationKt {
 	public static synthetic fun goreeNavigationLayout-i1RSzL4$default (FFFZILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
 }
 
+public final class com/goreecloud/ui/material3/GoreeAi {
+	public static final field $stable I
+	public static final field Companion Lcom/goreecloud/ui/material3/GoreeAi$Companion;
+	public static final field OPENROUTER_ADDRESS Ljava/lang/String;
+	public final fun access (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun checkOpenRouter (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun checkOpenRouter$default (Lcom/goreecloud/ui/material3/GoreeAi;Ljava/lang/String;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun choose (Lcom/goreecloud/ui/material3/GoreeAiProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getState ()Lcom/goreecloud/ui/material3/GoreeAiState;
+	public final fun remove (Lcom/goreecloud/ui/material3/GoreeAiProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun saveOpenRouter (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun saveServer (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAi$Companion {
+	public final fun open (Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiAccess {
+	public static final field $stable I
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getProvider ()Lcom/goreecloud/ui/material3/GoreeAiProvider;
+	public final fun getSecret ()Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class com/goreecloud/ui/material3/GoreeAiCheck {
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$ManagesAccount : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$ManagesAccount;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$NoConnection : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$NoConnection;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$Refused : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$Refused;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$TryLater : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeAiCheck$TryLater;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiCheck$Works : com/goreecloud/ui/material3/GoreeAiCheck {
+	public static final field $stable I
+	public final fun getDollarsLeft ()Ljava/lang/Double;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiProvider : java/lang/Enum {
+	public static final field GoreeCloudAi Lcom/goreecloud/ui/material3/GoreeAiProvider;
+	public static final field OpenRouter Lcom/goreecloud/ui/material3/GoreeAiProvider;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeAiProvider;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeAiProvider;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiState {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun getChosen ()Lcom/goreecloud/ui/material3/GoreeAiProvider;
+	public final fun getMustEnterAgain ()Z
+	public final fun getSaved ()Ljava/util/Set;
+	public final fun getServerAddress ()Ljava/lang/String;
+}
+
 public final class com/goreecloud/ui/material3/GoreeButtonVariant : java/lang/Enum {
 	public static final field Destructive Lcom/goreecloud/ui/material3/GoreeButtonVariant;
 	public static final field Outline Lcom/goreecloud/ui/material3/GoreeButtonVariant;
