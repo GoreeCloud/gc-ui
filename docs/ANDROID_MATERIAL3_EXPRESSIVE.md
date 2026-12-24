@@ -83,7 +83,7 @@ by looking similar. Avoid rewriting a working client without a controlled plan.
 
 ## Current implementation evidence
 
-- Source-level alpha Kotlin library: android/material3-expressive.
+- Shared Kotlin library: android/material3-expressive, released as finished files from 1.3.0 on.
 - Deterministic color bridge from canonical tokens; run npm test or generator --check.
 - Native theme with MaterialTheme and MotionScheme.expressive, optional wallpaper
   colors, a consumer-exposed reduced-motion mode and floating phone navigation.

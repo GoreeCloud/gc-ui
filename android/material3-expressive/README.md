@@ -1,7 +1,7 @@
-# GoreeCloud Material 3 Expressive — Android source adapter
+# GoreeCloud UI for Android — Material 3 Expressive
 
-This is the source of the shared Android library. It has **not been released yet**: version 1.3.0 is planned as
-the first release. It is not a signed app or proof that any app has adopted it.
+This is the source of the shared Android library. [Releases](https://github.com/GoreeCloud/gc-ui/releases) carry it as
+finished files from 1.3.0 on, and source here can be newer. It is not an app or proof that any app has adopted it.
 
 ## Build
 
@@ -28,12 +28,12 @@ nothing. Hosted checks build the files twice in separate folders and require ide
 
 [The public API list](gc-ui-compose/api/gc-ui-compose.api) names everything an app may use. `checkApi` fails when the
 finished library differs from it. After an intended change, run `writeApi`, review every changed line, and commit it.
-From the first Stable release on, removing or changing a listed line needs a new major version.
+From 1.3.0 on, removing or changing a listed line needs a new major version.
 
 Apps need Android SDK 37.1 to build and Android 8 (API 26) or later to run. The library brings Compose 1.13.0 and
 Material 3 1.5.0 with it, and needs no extra shrinking rules.
 
-Once a release exists, an app can download it straight from GitHub. Add this to `dependencyResolutionManagement`
+An app can download a release straight from GitHub. Add this to `dependencyResolutionManagement`
 in `settings.gradle.kts`, then use `com.goreecloud.ui:gc-ui-compose:<version>`:
 
     exclusiveContent {

@@ -17,7 +17,8 @@ test("published README distinguishes native source compilation from app adoption
   }
   assert.match(readme,/Android Compose\/Expressive sources compiled together/);
   assert.match(readme,/iOS Simulator ARM64 Kotlin source compiled/);
-  assert.match(readme,/not.*published Android SDK/i);
+  // The library is released with 1.3.0. Adoption by an app is a separate claim.
+  assert.match(readme,/release is not proof that any app has adopted it/);
   assert.match(readme,/not.*published SDK/i);
   assert.match(readme,/not.*device runtime/i);
   assert.match(readme,/not.*migration of any consumer/i);
