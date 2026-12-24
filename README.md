@@ -172,6 +172,8 @@ Use `applyTheme(document.documentElement, { mode: "auto", customAccent: "#B13571
 
 ## Optional frosted Cloud Lens materials
 
+One choice turns frosted glass on or off for a whole app: `applyTheme(root, { glass: "on" })`. Only floating parts such as bars, menus and dialogs change. See [how it works](docs/GLASS_SURFACES.md#one-switch-for-the-whole-app-since-140-in-development). This is in development for 1.4.0 and not in 1.3.0.
+
 The independently importable `@goreecloud/ui/glass.css` adds opt-in atmospheric materials. It does **not** require a particular color, system theme or glass treatment on every surface. Import `tokens.css` and `components.css` first; use a native element with `class="gc-glass-base"` and `data-gc-translucent="true"` to opt in. Essential reading content remains on opaque Cloud Surface.
 
 Apps embedded in one document can choose light/dark/auto appearance, accents and `transparency: "reduce"` independently using `applyTheme(appRoot, options)` on an explicitly configured `.gc-app` root. Real Chromium regression checks exercise sibling isolation, the Signal Constellation Lens, and forced-colors fallback. See [glass material guidance](docs/GLASS_SURFACES.md). Consumer and native device acceptance remain separate.

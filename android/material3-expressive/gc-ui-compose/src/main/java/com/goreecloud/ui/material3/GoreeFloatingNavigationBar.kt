@@ -29,6 +29,7 @@ data class GoreeDestination(
 /**
  * Scaffold bottomBar companion. Apply Scaffold contentPadding to scroll content.
  * Avoid duplicate nav bars; this control reserves gesture insets.
+ * It becomes frosted glass inside [GoreeFrostedGlass] when the page is wrapped in [GoreeBehindGlass].
  */
 @Composable
 fun GoreeFloatingNavigationBar(
@@ -55,13 +56,10 @@ fun GoreeFloatingNavigationBar(
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Surface(
+        GoreeGlassSurface(
             modifier = Modifier.widthIn(max = 480.dp),
             shape = barShape,
-            color = GoreeCloudTheme.colors.lensSolid,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 3.dp,
-            shadowElevation = 3.dp
+            density = GoreeGlassDensity.Bar
         ) {
             Row(
                 modifier = Modifier.horizontalScroll(rememberScrollState())
