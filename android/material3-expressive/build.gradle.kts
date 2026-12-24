@@ -7,6 +7,12 @@ import kotlinx.validation.api.dump
 import kotlinx.validation.api.filterOutNonPublic
 import kotlinx.validation.api.loadApiFromJvmClasses
 
+buildscript {
+    repositories { mavenCentral() }
+    // The API reader needs this to tell public Kotlin code from internal code, but does not bring it along.
+    dependencies { classpath("org.jetbrains.kotlin:kotlin-metadata-jvm:2.2.10") }
+}
+
 plugins {
     id("com.android.library") version "9.2.0" apply false
     id("org.jetbrains.kotlin.plugin.compose") version "2.2.10" apply false
