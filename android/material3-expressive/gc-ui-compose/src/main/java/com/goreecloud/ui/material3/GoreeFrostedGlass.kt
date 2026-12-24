@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.PowerManager
+import android.view.View
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
@@ -29,6 +30,7 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
@@ -36,24 +38,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -68,7 +77,7 @@ enum class GoreeGlassDensity(internal val solidPart: Float, internal val tone: D
     Panel(0.88f, 0.dp)
 }
 
-/** The page behind the glass, and where it sits in the window. */
+/** The page behind the glass, and where it sits on the screen. Menus and dialogs are windows of their own. */
 @Stable
 internal class GlassPage(val picture: GraphicsLayer) {
     var position by mutableStateOf<Offset?>(null)
@@ -81,9 +90,13 @@ internal class GlassScene {
 
 private val LocalGlassScene = compositionLocalOf<GlassScene?> { null }
 
+/** Also set inside the page: a menu or dialog opened there is a separate window, so it can show the page behind it. */
+private val LocalWindowGlassScene = compositionLocalOf<GlassScene?> { null }
+
 /**
  * Turns frosted glass on for everything inside. Put it directly inside [GoreeCloudExpressiveTheme], and wrap the
- * page that scrolls behind the bars in [GoreeBehindGlass]. Bars and [GoreeGlassSurface] then blur that page.
+ * page that scrolls behind the bars in [GoreeBehindGlass]. Bars, [GoreeGlassSurface], [GoreeExpressiveMenu],
+ * [GoreeExpressiveDialog] and [GoreeExpressiveBottomSheet] then blur that page.
  *
  * They stay solid when [enabled] is false, before Android 12, in battery saver, and when the person asks Android
  * for more contrast.
@@ -92,7 +105,8 @@ private val LocalGlassScene = compositionLocalOf<GlassScene?> { null }
 fun GoreeFrostedGlass(enabled: Boolean, content: @Composable () -> Unit) {
     val allowed = rememberGlassAllowed()
     val scene = remember { GlassScene() }
-    CompositionLocalProvider(LocalGlassScene provides scene.takeIf { enabled && allowed }, content = content)
+    val shown = scene.takeIf { enabled && allowed }
+    CompositionLocalProvider(LocalGlassScene provides shown, LocalWindowGlassScene provides shown, content = content)
 }
 
 /** The page that glass shows through. Glass inside the page itself stays solid. */
@@ -106,7 +120,7 @@ fun GoreeBehindGlass(modifier: Modifier = Modifier, content: @Composable () -> U
             scene.page = page
             onDispose { if (scene.page === page) scene.page = null }
         }
-        Modifier.onGloballyPositioned { page.position = it.positionInWindow() }.drawWithContent {
+        Modifier.onGloballyPositioned { page.position = it.positionOnScreen() }.drawWithContent {
             picture.record { this@drawWithContent.drawContent() }
             drawLayer(picture)
         }
@@ -157,23 +171,83 @@ internal fun glassColor(colors: ColorScheme, lens: Color, density: GoreeGlassDen
 private fun Modifier.frosted(page: GlassPage, canvas: Color, solid: Color, density: GoreeGlassDensity): Modifier {
     val blurred = rememberGraphicsLayer()
     var here by remember { mutableStateOf(Offset.Zero) }
-    return onGloballyPositioned { here = it.positionInWindow() }.drawBehind {
-        // The sharp page is already on screen underneath, so cover it first.
-        drawRect(canvas)
-        page.position?.let { from ->
-            val radius = BLUR_RADIUS.toPx()
-            // Blur a little beyond the edges, so the rim does not fade.
-            val spread = ceil(radius).toInt()
-            blurred.renderEffect = BlurEffect(radius, radius, TileMode.Decal)
-            blurred.colorFilter = RICHER_COLORS
-            blurred.record(size = IntSize(ceil(size.width).toInt() + 2 * spread, ceil(size.height).toInt() + 2 * spread)) {
-                translate(from.x - here.x + spread, from.y - here.y + spread) { drawLayer(page.picture) }
-            }
-            translate(-spread.toFloat(), -spread.toFloat()) { drawLayer(blurred) }
+    return onGloballyPositioned { here = it.positionOnScreen() }
+        .drawBehind { drawGlass(page, blurred, here, Offset.Zero, size, canvas, solid, density) }
+}
+
+/** Draws the glass over the area from [corner] with this [area]. [here] is where this drawing starts on the screen. */
+private fun DrawScope.drawGlass(
+    page: GlassPage, blurred: GraphicsLayer, here: Offset, corner: Offset, area: Size,
+    canvas: Color, solid: Color, density: GoreeGlassDensity
+) {
+    // The sharp page can already be on screen underneath, so cover it first.
+    drawRect(canvas, corner, area)
+    page.position?.let { from ->
+        val radius = BLUR_RADIUS.toPx()
+        // Blur a little beyond the edges, so the rim does not fade.
+        val spread = ceil(radius).toInt()
+        val shift = from - here - corner
+        blurred.renderEffect = BlurEffect(radius, radius, TileMode.Decal)
+        blurred.colorFilter = RICHER_COLORS
+        blurred.record(size = IntSize(ceil(area.width).toInt() + 2 * spread, ceil(area.height).toInt() + 2 * spread)) {
+            translate(shift.x + spread, shift.y + spread) { drawLayer(page.picture) }
         }
-        drawRect(solid.copy(alpha = density.solidPart))
+        translate(corner.x - spread, corner.y - spread) { drawLayer(blurred) }
+    }
+    drawRect(solid.copy(alpha = density.solidPart), corner, area)
+}
+
+/** Which part of its own window the glass covers. */
+private enum class GlassFrame { Window, Panel, EverythingBehind }
+
+/** Glass for a menu, dialog or sheet. Null when it has to stay solid. */
+internal class WindowGlass(
+    /** For a menu, which fills its own small window. Unlike the menu, it does not move while the menu opens. */
+    val menu: Modifier,
+    /** For the outer box of a dialog, after it is cut to shape. */
+    val panel: Modifier,
+    /** For one small part inside a surface that is cut to shape itself. It reaches over the whole window. */
+    val everythingBehind: Modifier,
+    val rim: BorderStroke
+)
+
+@Composable
+internal fun windowGlass(): WindowGlass? {
+    val page = LocalWindowGlassScene.current?.page ?: return null
+    val colors = MaterialTheme.colorScheme
+    val canvas = GoreeCloudTheme.colors.canvas
+    val solid = glassColor(colors, GoreeCloudTheme.colors.lensSolid, GoreeGlassDensity.Panel)
+    fun glass(frame: GlassFrame) = Modifier.frostedWindow(page, canvas, solid, frame)
+    return WindowGlass(
+        glass(GlassFrame.Window), glass(GlassFrame.Panel), glass(GlassFrame.EverythingBehind),
+        BorderStroke(1.dp, colors.outlineVariant.copy(alpha = 0.6f))
+    )
+}
+
+/** Composed where it is used, so [LocalView] is the menu's or dialog's own window. */
+private fun Modifier.frostedWindow(page: GlassPage, canvas: Color, solid: Color, frame: GlassFrame): Modifier = composed {
+    val view = LocalView.current
+    val blurred = rememberGraphicsLayer()
+    val placed = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    var here by remember { mutableStateOf(Offset.Zero) }
+    var corner by remember { mutableStateOf(Offset.Zero) }
+    val measure = {
+        placed[0]?.takeIf { it.isAttached }?.let {
+            here = if (frame == GlassFrame.Window) view.onScreen() else it.positionOnScreen()
+            if (frame == GlassFrame.EverythingBehind) corner = -it.positionInWindow()
+        }
+    }
+    // Android can still move a new window into place during its first frames.
+    LaunchedEffect(view) { repeat(SETTLING_FRAMES) { withFrameNanos { }; measure() } }
+    onGloballyPositioned { placed[0] = it; measure() }.drawBehind {
+        val area = if (frame == GlassFrame.EverythingBehind) view.rootView.run { Size(width.toFloat(), height.toFloat()) } else size
+        drawGlass(page, blurred, here, corner, area, canvas, solid, GoreeGlassDensity.Panel)
     }
 }
+
+private fun View.onScreen() = IntArray(2).also(::getLocationOnScreen).let { Offset(it[0].toFloat(), it[1].toFloat()) }
+
+private const val SETTLING_FRAMES = 30
 
 private val BLUR_RADIUS = 24.dp
 private val RICHER_COLORS = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(1.5f) })
@@ -260,7 +334,7 @@ internal fun readGlassChoice(stored: Map<String, *>, startsOn: Boolean) = stored
 @Immutable
 data class GoreeFrostedGlassText(
     val title: String = "Frosted glass",
-    val detail: String = "Floating bars let a soft blur of the page through.",
+    val detail: String = "Floating bars, menus and dialogs let a soft blur of the page through.",
     val solidNow: String = "Solid for now, because battery saver or higher contrast is on.",
     val notOnThisVersion: String = "Needs Android 12 or later."
 )

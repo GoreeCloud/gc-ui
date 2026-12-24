@@ -91,7 +91,9 @@ In development for 1.4.0. Android 12 or later can show it; older versions stay s
   `GoreeBehindGlass` and give the padding to the list as `contentPadding`, not to the page as `Modifier.padding`.
 - `GoreeGlassSurface` is a floating surface for your own bars and panels. Glass inside the page itself stays solid.
 - It turns solid by itself in battery saver, with more contrast or high contrast text, and says so in the setting.
-- Menus and dialogs open in their own window and stay solid for now.
+- `GoreeExpressiveMenu`, `GoreeExpressiveBottomSheet` and `GoreeExpressiveDialog` become glass too, wherever they are
+  opened from. Material's own menus and dialogs stay solid, so use these.
+- `GoreeExpressiveDialog` is for a short question or notice. Set `destructive` when confirming loses something.
 
 ## Unfinished features
 
