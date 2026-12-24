@@ -150,12 +150,14 @@ key. `GoreeAi` is the working part of that section. The shared settings screen i
 
 - AI is off until the person connects one, and nothing is preset. The first connection is used at once. After that,
   only `choose` changes which one is used. When a request fails, tell the person. Never try the other one.
-- Use `access.address` and `access.secret` for that one request. Do not keep, log or show the secret.
+- Send the request to `access.address` plus `/chat/completions`, with `access.secret` as a bearer token. This is the same
+  for both. Do not keep, log or show the secret.
 - `ai.state` is safe to show. When `mustEnterAgain` is true, the saved details can no longer be opened, so ask for them again.
 - `ai.checkOpenRouter(key)` asks OpenRouter about a key. The app needs Android's internet permission for it. A key that
   manages the OpenRouter account is reported, so the app can refuse it.
-- A server address needs HTTPS, except on the device itself. There is no test for a server yet, because GoreeCloud AI has
-  no server to host yet.
+- `ai.checkServer(address, token)` asks a [GoreeCloud AI server](https://github.com/GoreeCloud/ai/blob/main/docs/SERVER.md)
+  about the token. It tells a refused token, a certificate that the device does not trust and another kind of service
+  apart. A server address needs HTTPS, except on the device itself.
 - Put the key entry in `GoreeSecretScreen`.
 
 Everything is in one file, encrypted with AES-256-GCM. Android's key storage holds the encryption key and never hands it

@@ -13,7 +13,7 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 **In the source, but not released**
 
-- The working part of the shared AI settings for Android: it saves an OpenRouter key or a GoreeCloud AI server encrypted on the device, lets only the person choose which one is used, and can test an OpenRouter key. The settings screen comes next.
+- The working part of the shared AI settings for Android: it saves an OpenRouter key or a GoreeCloud AI server encrypted on the device, lets only the person choose which one is used, and can test an OpenRouter key or a server. The settings screen comes next.
 - The first step of the GoreeCloud Window Framework for Linux: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
 
 ## 1.3.0 — First shared Android library (December 24, 2026)

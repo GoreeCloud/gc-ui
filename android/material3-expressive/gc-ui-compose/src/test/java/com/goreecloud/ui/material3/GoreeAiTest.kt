@@ -51,7 +51,7 @@ class GoreeAiTest {
         ai.saveServer(SERVER, TOKEN)
         assertTrue(ai.choose(GoreeCloudAi))
         val access = ai.access()!!
-        assertEquals(listOf(GoreeCloudAi, SERVER, TOKEN), listOf(access.provider, access.address, access.secret))
+        assertEquals(listOf(GoreeCloudAi, "$SERVER/v1", TOKEN), listOf(access.provider, access.address, access.secret))
         assertTrue(ai.remove(GoreeCloudAi))
         assertNull("Removing the one in use must not start using the other", ai.state.chosen)
         assertNull(ai.access())
@@ -137,7 +137,8 @@ class GoreeAiTest {
 
     @Test fun serverAddressesAreEncryptedUnlessOnThisDevice() {
         assertEquals("https://ai.example", aiServerAddress(" HTTPS://AI.Example/ "))
-        assertEquals("https://ai.example:8443/v1", aiServerAddress("https://ai.example:8443/v1/"))
+        assertEquals("https://ai.example:8443/home", aiServerAddress("https://ai.example:8443/home/"))
+        assertEquals("https://ai.example:8443", aiServerAddress("https://ai.example:8443/v1/"))
         assertEquals("http://localhost:8080", aiServerAddress("http://localhost:8080"))
         assertEquals("http://127.0.0.1:8080", aiServerAddress("http://127.0.0.1:8080"))
         for (bad in listOf(
@@ -159,6 +160,57 @@ class GoreeAiTest {
         for (unclear in listOf(openRouterCheck(302, null), openRouterCheck(429, null), openRouterCheck(500, null),
             openRouterCheck(200, null), openRouterCheck(200, "<html>"), openRouterCheck(200, "{}"), data("\"usage\":1")))
             assertEquals(GoreeAiCheck.TryLater, unclear)
+    }
+
+    @Test fun onlyAGoreeCloudAiServerCountsAsOne() {
+        val good = """{"data":{"service":"goreecloud-ai","api":1,"label":"Phone","expires_at":null}}"""
+        assertNull((serverCheck(200, good) as GoreeAiCheck.Works).dollarsLeft)
+        for (other in listOf("<html>", "{}", "[]", """{"data":{"limit_remaining":1}}""", good.replace("1", "2"), good.replace("goreecloud-ai", "other")))
+            assertEquals(other, GoreeAiCheck.NotGoreeCloudAi, serverCheck(200, other))
+        assertEquals(GoreeAiCheck.NotGoreeCloudAi, serverCheck(200, null))
+        for (status in listOf(301, 302, 404)) assertEquals(GoreeAiCheck.NotGoreeCloudAi, serverCheck(status, null))
+        for (status in listOf(401, 403)) assertEquals(GoreeAiCheck.Refused, serverCheck(status, null))
+        for (status in listOf(429, 500, 502, 503)) assertEquals(GoreeAiCheck.TryLater, serverCheck(status, null))
+    }
+
+    /** One real request to a stand-in server on this computer. */
+    private fun answering(answer: String, test: suspend (GoreeAi, String) -> Unit): String {
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { server ->
+            var request = ""
+            val thread = kotlin.concurrent.thread {
+                server.accept().use { app ->
+                    val lines = app.getInputStream().bufferedReader()
+                    request = generateSequence { lines.readLine()?.ifEmpty { null } }.joinToString("\n")
+                    app.getOutputStream().write(answer.replace("\n", "\r\n").toByteArray())
+                }
+            }
+            with { ai, _ -> test(ai, "http://127.0.0.1:${server.localPort}") }
+            thread.join(5000)
+            return request
+        }
+    }
+
+    @Test fun aServerIsTestedWithItsToken() {
+        val body = """{"data":{"service":"goreecloud-ai","api":1}}"""
+        val request = answering("HTTP/1.1 200 OK\nContent-Length: ${body.length}\nConnection: close\n\n$body") { ai, address ->
+            assertTrue(ai.saveServer("$address/v1/", TOKEN))
+            assertTrue(ai.checkServer() is GoreeAiCheck.Works)
+        }
+        assertTrue(request, request.startsWith("GET /v1/key HTTP/1.1\n"))
+        assertTrue("Authorization: Bearer $TOKEN" in request.lines())
+    }
+
+    @Test fun aServerThatPointsElsewhereNeverGetsTheTokenThere() {
+        answering("HTTP/1.1 302 Found\nLocation: http://127.0.0.1:1/v1/key\nContent-Length: 0\nConnection: close\n\n") { ai, address ->
+            assertEquals(GoreeAiCheck.NotGoreeCloudAi, ai.checkServer(address, TOKEN))
+        }
+    }
+
+    @Test fun aServerThatCannotBeTestedSaysWhy() = with { ai, _ ->
+        assertNull("Nothing is saved", ai.checkServer())
+        assertNull("Not encrypted", ai.checkServer("http://ai.example", TOKEN))
+        assertEquals(GoreeAiCheck.Refused, ai.checkServer(SERVER, "two words here"))
+        assertEquals(GoreeAiCheck.NoConnection, ai.checkServer("http://127.0.0.1:1", TOKEN))
     }
 
     @Test fun aVeryLongAnswerIsNotRead() {
