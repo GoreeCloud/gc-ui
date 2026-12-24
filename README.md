@@ -20,7 +20,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 npm install ./goreecloud-ui-<version>.tgz
 ```
 
-1.3.0 keeps everything Stable in [1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
+The latest release is [1.3.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.3.0). A new minor version keeps everything Stable in the one before, which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
 
 Android apps add the shared library with Gradle instead. See [how to add it](https://github.com/GoreeCloud/gc-ui/blob/main/android/material3-expressive/README.md#release-files).
 

@@ -2,7 +2,7 @@
 const PUBLISHED_1_0_SHA="31513cd3fd72c760b4540cd864fd0e0d87446d95";
 /** Released versions and their exact source. They can never be published again. */
 export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0":"62ba36999a7adde2636e69a6492d129012029a38",
-  "1.2.0":"a7a4028de66309b98f14b59fac939d22fc0554df"});
+  "1.2.0":"a7a4028de66309b98f14b59fac939d22fc0554df","1.3.0":"d5453dba7bf9dd2be63e0c528c3aae874fef9f37"});
 /** Each later release has its own scope and rollback version. */
 const TRACKS=Object.freeze({
   "1.1.0":Object.freeze({from:"1.0.0",scopeId:"content-first-web-foundation"}),
@@ -21,6 +21,8 @@ export const REQUIRED_RELEASE_GATES=Object.freeze([
   "repository-release-controls",
   "release-record"
 ]);
+/** Every version after 1.2.0 also ships the Android library. */
+export const DEVELOPMENT_GATES=Object.freeze([...REQUIRED_RELEASE_GATES,"android-library"]);
 /** A release that ships more than the web package also needs a gate for that part. */
 export const releaseGatesFor=version=>[...REQUIRED_RELEASE_GATES,...(TRACKS[version]?.gates??[])];
 export const STABLE_1_0_PATHS=Object.freeze([
@@ -108,8 +110,8 @@ function evaluateDevelopment(plan,pkg,{sourceSha,cleanTree,targetVersion}){
   fail(blockers,shaPattern.test(sourceSha||""),"Exact development source SHA unavailable");
   fail(blockers,cleanTree===true,"Development working tree is not verified clean");
   const gates=Array.isArray(track?.gates)?track.gates:[];
-  fail(blockers,exactSet(REQUIRED_RELEASE_GATES,gates.map(g=>g?.id)),"Mandatory release gate inventory changed");
-  for(const id of REQUIRED_RELEASE_GATES){
+  fail(blockers,exactSet(DEVELOPMENT_GATES,gates.map(g=>g?.id)),"Mandatory release gate inventory changed");
+  for(const id of DEVELOPMENT_GATES){
     const gate=gates.find(g=>g?.id===id);
     fail(blockers,gate?.blocking===true&&gate?.status==="open"&&Array.isArray(gate?.evidence)&&gate.evidence.length===0,"Development gate record invalid: "+id);
     blockers.push("Open gate: "+id);

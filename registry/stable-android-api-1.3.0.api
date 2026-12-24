@@ -1,0 +1,277 @@
+public final class com/goreecloud/ui/material3/GoreeAccent : java/lang/Enum {
+	public static final field Ember Lcom/goreecloud/ui/material3/GoreeAccent;
+	public static final field Iris Lcom/goreecloud/ui/material3/GoreeAccent;
+	public static final field Lagoon Lcom/goreecloud/ui/material3/GoreeAccent;
+	public static final field Moss Lcom/goreecloud/ui/material3/GoreeAccent;
+	public static final field Neutral Lcom/goreecloud/ui/material3/GoreeAccent;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getId ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeAccent;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeAccent;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAdaptiveNavigationKt {
+	public static final fun GoreeAdaptiveNavigation (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun goreeNavigationLayout-i1RSzL4 (FFFZ)Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
+	public static synthetic fun goreeNavigationLayout-i1RSzL4$default (FFFZILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
+}
+
+public final class com/goreecloud/ui/material3/GoreeButtonVariant : java/lang/Enum {
+	public static final field Destructive Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+	public static final field Outline Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+	public static final field Primary Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+	public static final field Quiet Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+	public static final field Tonal Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeButtonVariant;
+}
+
+public final class com/goreecloud/ui/material3/GoreeCloudExpressiveThemeKt {
+	public static final fun GoreeCloudExpressiveTheme (ZLcom/goreecloud/ui/material3/GoreeAccent;ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeCloudExpressiveTheme-euL9pac (JZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeCloudTheme {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeCloudTheme;
+	public final fun getColors (Landroidx/compose/runtime/Composer;I)Lcom/goreecloud/ui/material3/GoreeSemanticColors;
+}
+
+public final class com/goreecloud/ui/material3/GoreeDestination {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlin/jvm/functions/Function2;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lcom/goreecloud/ui/material3/GoreeDestination;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeDestination;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeDestination;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()Lkotlin/jvm/functions/Function2;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeExpressiveControlsKt {
+	public static final fun GoreeExpressiveButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Lcom/goreecloud/ui/material3/GoreeButtonVariant;ZLjava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeExpressiveIconButton (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeExpressiveSegments (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeExpressiveSlider (Ljava/lang/String;FLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lkotlin/ranges/ClosedFloatingPointRange;IZLkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeExpressiveSwitch (Ljava/lang/String;ZLkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLandroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeExpressiveMenusKt {
+	public static final fun GoreeCommandPalette (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeExpressiveBottomSheet (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;I)V
+	public static final fun GoreeExpressiveMenu (ZLjava/util/List;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSettingsAction (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;Ljava/lang/String;ZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeExpressiveTextControlsKt {
+	public static final fun GoreeExpressiveComposer (Landroidx/compose/ui/text/input/TextFieldValue;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;ILkotlin/jvm/functions/Function2;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
+	public static final fun GoreeExpressiveSearch (Landroidx/compose/ui/text/input/TextFieldValue;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;ZZLkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeExpressiveTextInput (Landroidx/compose/ui/text/input/TextFieldValue;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/lang/String;ZZZLandroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeExpressiveTypographyKt {
+	public static final fun getGoreeExpressiveTypography ()Landroidx/compose/material3/Typography;
+}
+
+public final class com/goreecloud/ui/material3/GoreeFloatingNavigationBarKt {
+	public static final fun GoreeFloatingNavigationBar (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeMenuAction {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun component5 ()Z
+	public final fun component6 ()Lkotlin/jvm/functions/Function2;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function2;)Lcom/goreecloud/ui/material3/GoreeMenuAction;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeMenuAction;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ZZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeMenuAction;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getDestructive ()Z
+	public final fun getEnabled ()Z
+	public final fun getIcon ()Lkotlin/jvm/functions/Function2;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeMotion {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeMotion;
+	public final fun scheme (Z)Landroidx/compose/material3/MotionScheme;
+}
+
+public final class com/goreecloud/ui/material3/GoreeMotionKt {
+	public static final fun goreeAnimatedShape-WMci_g0 (ZFFLandroidx/compose/runtime/Composer;II)Landroidx/compose/foundation/shape/RoundedCornerShape;
+}
+
+public final class com/goreecloud/ui/material3/GoreeNavigationLayout : java/lang/Enum {
+	public static final field Bottom Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
+	public static final field Rail Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeNavigationLayout;
+}
+
+public final class com/goreecloud/ui/material3/GoreeScreenshotChoices {
+	public static final field $stable I
+	public final fun getApp ()Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+	public final fun getHideFromRecents ()Z
+	public final fun getSecrets ()Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+}
+
+public final class com/goreecloud/ui/material3/GoreeScreenshotMode : java/lang/Enum {
+	public static final field Always Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+	public static final field Block Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+	public static final field UntilLeaving Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeScreenshotMode;
+}
+
+public final class com/goreecloud/ui/material3/GoreeScreenshotText {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeScreenshotText;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeScreenshotText;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeScreenshotText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlways ()Ljava/lang/String;
+	public final fun getAlwaysDetail ()Ljava/lang/String;
+	public final fun getBlock ()Ljava/lang/String;
+	public final fun getBlockDetail ()Ljava/lang/String;
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getHeading ()Ljava/lang/String;
+	public final fun getHideFromRecents ()Ljava/lang/String;
+	public final fun getRecentsNotice ()Ljava/lang/String;
+	public final fun getSecretsDetail ()Ljava/lang/String;
+	public final fun getSecretsHeading ()Ljava/lang/String;
+	public final fun getUntilLeaving ()Ljava/lang/String;
+	public final fun getUntilLeavingDetail ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeScreenshots {
+	public static final field $stable I
+	public static final field Companion Lcom/goreecloud/ui/material3/GoreeScreenshots$Companion;
+	public synthetic fun <init> (Landroid/content/SharedPreferences;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun choose (Lcom/goreecloud/ui/material3/GoreeScreenshotMode;)V
+	public final fun chooseForSecrets (Lcom/goreecloud/ui/material3/GoreeScreenshotMode;)V
+	public final fun getCanHideFromRecents ()Z
+	public final fun getChoices ()Lcom/goreecloud/ui/material3/GoreeScreenshotChoices;
+	public final fun hideFromRecents (Z)V
+	public final fun protectSecret (Landroid/view/Window;)Ljava/lang/AutoCloseable;
+	public static synthetic fun protectSecret$default (Lcom/goreecloud/ui/material3/GoreeScreenshots;Landroid/view/Window;ILjava/lang/Object;)Ljava/lang/AutoCloseable;
+}
+
+public final class com/goreecloud/ui/material3/GoreeScreenshots$Companion {
+	public final fun install (Landroid/app/Application;ZLandroid/content/SharedPreferences;)Lcom/goreecloud/ui/material3/GoreeScreenshots;
+	public static synthetic fun install$default (Lcom/goreecloud/ui/material3/GoreeScreenshots$Companion;Landroid/app/Application;ZLandroid/content/SharedPreferences;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeScreenshots;
+}
+
+public final class com/goreecloud/ui/material3/GoreeScreenshotsKt {
+	public static final fun GoreeScreenshotSettings (Lcom/goreecloud/ui/material3/GoreeScreenshots;Landroidx/compose/ui/Modifier;ZLcom/goreecloud/ui/material3/GoreeScreenshotText;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSecretScreen (Lcom/goreecloud/ui/material3/GoreeScreenshots;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;I)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeSegment {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeSegment;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeSegment;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeSegment;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSemanticColors {
+	public static final field $stable I
+	public final fun component1-0d7_KjU ()J
+	public final fun component10-0d7_KjU ()J
+	public final fun component11-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun component5-0d7_KjU ()J
+	public final fun component6-0d7_KjU ()J
+	public final fun component7-0d7_KjU ()J
+	public final fun component8-0d7_KjU ()J
+	public final fun component9-0d7_KjU ()J
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCanvas-0d7_KjU ()J
+	public final fun getFocusRing-0d7_KjU ()J
+	public final fun getLensSolid-0d7_KjU ()J
+	public final fun getNegative-0d7_KjU ()J
+	public final fun getOnNegative-0d7_KjU ()J
+	public final fun getOnPositive-0d7_KjU ()J
+	public final fun getOnWarning-0d7_KjU ()J
+	public final fun getPositive-0d7_KjU ()J
+	public final fun getSurface-0d7_KjU ()J
+	public final fun getTonalSurface-0d7_KjU ()J
+	public final fun getWarning-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeUnavailableActionKt {
+	public static final fun GoreeCloudUnavailableAction (Lcom/goreecloud/ui/material3/GoreeUnavailableFeature;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class com/goreecloud/ui/material3/GoreeUnavailableFeature {
+	public static final field $stable I
+	public synthetic fun <init> (Lcom/goreecloud/ui/material3/GoreeUnavailableState;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/style/TextDirection;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lcom/goreecloud/ui/material3/GoreeUnavailableState;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/style/TextDirection;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5-mmuk1to ()Landroidx/compose/ui/text/style/TextDirection;
+	public final fun copy-j6CHjkk (Lcom/goreecloud/ui/material3/GoreeUnavailableState;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/style/TextDirection;)Lcom/goreecloud/ui/material3/GoreeUnavailableFeature;
+	public static synthetic fun copy-j6CHjkk$default (Lcom/goreecloud/ui/material3/GoreeUnavailableFeature;Lcom/goreecloud/ui/material3/GoreeUnavailableState;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/text/style/TextDirection;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeUnavailableFeature;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCopyDirection-mmuk1to ()Landroidx/compose/ui/text/style/TextDirection;
+	public final fun getLabel ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getState ()Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+	public final fun getStatus ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeUnavailableState : java/lang/Enum {
+	public static final field InDevelopment Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+	public static final field Planned Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+	public static final field Unavailable Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeUnavailableState;
+}
