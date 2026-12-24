@@ -1,6 +1,6 @@
 # GoreeCloud UI — post-commit Stable evidence schema
 
-This is a **procedure** for independently approved releases. It was used for 1.0.0, 1.1.0 and 1.2.0, which are published and cannot be published again. Development versions are refused whatever evidence is supplied. Each release has its own gate and cannot reuse earlier evidence.
+This is a **procedure** for independently approved releases. It was used for 1.0.0, 1.1.0, 1.2.0 and 1.3.0, which are published and cannot be published again. Development versions are refused whatever evidence is supplied. Each release has its own gate and cannot reuse earlier evidence.
 
 The release source commit must be finalized and checked in first. Commit SHA and actual archive hashes are established **after** committing and testing. Evidence therefore cannot be placed in the same tracked release-plan file without invalidating the hash. Place a separate JSON file at an absolute path outside the repository working tree, ideally in private, access-controlled release storage. Supply the path in the `GC_UI_RELEASE_EVIDENCE_FILE` environment variable only after reviewing each underlying URL, exact SHA, generated package hash, release controls and security/licensing decisions.
 

@@ -2,7 +2,17 @@
 
 Changes are grouped by released versions only when their corresponding artifact is actually published or otherwise explicitly designated Stable. This is not an npm publication record.
 
-## Unreleased — 1.3.0 release candidate
+## Unreleased — 1.4.0 development
+
+No change to shipped styles, scripts, icons or the Android library since 1.3.0.
+
+**In the source, but not released**
+
+- The first step of the GoreeCloud Window Framework for Linux: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
+
+## 1.3.0 — First shared Android library (December 24, 2026)
+
+[Published GitHub release](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.3.0), source `d5453dba7bf9dd2be63e0c528c3aae874fef9f37`. Web archive SHA-256 `18e929d21dd79b0f3881f70724043b0b334c631b33867d5d9663f58ab873e296`. Android library SHA-256 `7ce12ac34e4839c54be93565116fa5e772bcae55da8446f0fff781764ec52a04`. Everything Stable in 1.2.0 still works.
 
 **New: the shared Android library**
 
@@ -15,10 +25,6 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 - On phones, tablets and smaller windows, notifications sit just above the bottom bar instead of covering it. This follows the bar's real height, so larger text works too. The notification area must come after the bar in the page. Browsers without CSS anchor positioning keep the old position.
 - Notifications no longer show gray corners, or a gray box behind several at once.
-
-**In the source, but not released**
-
-- The first step of the GoreeCloud Window Framework for Linux: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
 
 ## 1.2.0 — Stable web foundation (December 23, 2026)
 

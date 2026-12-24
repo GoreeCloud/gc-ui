@@ -6,20 +6,19 @@
 
 **Published update (December 4, 2026):** [Stable 1.1.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.1.0), exact source `62ba36999a7adde2636e69a6492d129012029a38`, delivers the same ten scoped Stable web-foundation paths and 15 foundation symbols with backward-compatible content-first additions. The GitHub release notes record the founder's scoped approval, independent verification, the known Chromium forced-colors progress visibility limitation, and deferred work tracked in [issue #202](https://github.com/GoreeCloud/gc-ui/issues/202). The experimental Studio, native adapters, advanced controllers and current source are not newly Stable. Earlier candidate records below are historical planning evidence; they do not supersede the published release.
 
-**Current release (December 23, 2026):** [Stable 1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), exact source `a7a4028de66309b98f14b59fac939d22fc0554df`, corrects the web foundation without removing anything Stable in 1.1.0. The founder reviewed the screenshots and approved publication, [recorded on issue #202](https://github.com/GoreeCloud/gc-ui/issues/202#issuecomment-8002025734). Not tested: screen readers, physical devices, Safari itself, and a real app upgraded to 1.2.0. The version to go back to is 1.1.0.
+**Published update (December 23, 2026):** [Stable 1.2.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.2.0), exact source `a7a4028de66309b98f14b59fac939d22fc0554df`, corrects the web foundation without removing anything Stable in 1.1.0. The founder reviewed the screenshots and approved publication, [recorded on issue #202](https://github.com/GoreeCloud/gc-ui/issues/202#issuecomment-8002025734). Not tested: screen readers, physical devices, Safari itself, and a real app upgraded to 1.2.0. The version to go back to is 1.1.0.
 
-## 1.3.0 — release candidate (December 23, 2026)
+**Current release (December 24, 2026):** [Stable 1.3.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.3.0), exact source `d5453dba7bf9dd2be63e0c528c3aae874fef9f37`, is the first release of the shared Android library, next to a compatible web update. The founder reviewed the pictures and approved publication, [recorded on issue #202](https://github.com/GoreeCloud/gc-ui/issues/202#issuecomment-8032307739). Not tested: the words TalkBack speaks, screen recording, the recent-apps picture, Android tablets, other phones and Safari itself. The web version to go back to is 1.2.0. The Android library has no earlier release.
 
-The founder approved making 1.3.0 the first release of the shared Android library. The scope is now frozen: only fixes for problems found while testing the candidate should change shipped files. **It is not published.** `npm run release:verify` refuses it until evidence for the exact revision is recorded and the founder approves.
+## 1.4.0 — in development
 
-- **Web package:** the notification fix. Nothing Stable in 1.2.0 was removed, and no class or token was added.
-- **Android library:** theme and colors, navigation, controls, menus, text fields, the unfinished-feature button and the screenshot setting. Its [public API list](../android/material3-expressive/gc-ui-compose/api/gc-ui-compose.api) is frozen, and it has its own release gate, `android-library`.
-- **Not included:** Linux, Windows and Apple kits, Compose Multiplatform, Flutter and Keyline icons.
-- **Left:** test the exact files, rehearse the upgrade and return to 1.2.0 (`npm run verify:upgrade`), record how each core platform applies, then ask the founder to review the screenshots and decide.
+`main` is now `1.4.0-dev.1`. The scope is not decided, and a development version cannot be published whatever evidence is supplied. Before it can be released, 1.4.0 needs its own frozen scope and gate.
 
-Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026. `registry/stable-contract-1.2.0.json` records what 1.2.0 promised, and a test fails if any of it disappears.
-
-Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version, and needs the founder's approval of the icons. It is not scheduled.
+- `registry/stable-contract-1.3.0.json` and `registry/stable-android-api-1.3.0.api` record what 1.3.0 promised. A test fails if any of it disappears.
+- `npm run verify:upgrade` now starts from the published 1.3.0 archive.
+- Every later version also needs proof for the Android library.
+- Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026.
+- Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version, and needs the founder's approval of the icons. It is not scheduled.
 
 ## Planned scope by release
 
