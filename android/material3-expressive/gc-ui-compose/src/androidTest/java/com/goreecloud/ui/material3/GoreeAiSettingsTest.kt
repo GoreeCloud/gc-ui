@@ -36,7 +36,6 @@ import com.goreecloud.ui.material3.GoreeAiProvider.OpenRouter
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -311,13 +310,12 @@ class GoreeAiSettingsTest {
         val ai = ai(key = KEY, server = true)
         show(ai)
         fun check() {
-            val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            assertFalse(nodes.isEmpty())
-            for (node in nodes) {
-                // What is scrolled out of view has no touch area yet, so its own size counts there.
-                val height = maxOf(node.touchBoundsInRoot.height, node.size.height.toFloat())
-                val width = maxOf(node.touchBoundsInRoot.width, node.size.width.toFloat())
-                assertTrue("$width x $height: ${node.config}", height >= 48.dpToPx() && width >= 48.dpToPx())
+            val count = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().size
+            assertTrue(count > 0)
+            for (index in 0 until count) {
+                val node = rule.onAllNodes(hasClickAction())[index].performScrollTo().fetchSemanticsNode()
+                val area = node.touchBoundsInRoot
+                assertTrue("${area.size}: ${node.config}", area.height >= 48.dpToPx() && area.width >= 48.dpToPx())
             }
         }
         check()

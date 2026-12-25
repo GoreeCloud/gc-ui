@@ -30,6 +30,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,13 +55,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
@@ -73,6 +78,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -219,7 +225,7 @@ private fun PageTitle(title: String, detail: String) {
 
 @Composable
 private fun Soft(value: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge) =
-    Text(value, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = style)
+    Text(value, modifier, color = MaterialTheme.colorScheme.onSurfaceVariant, style = style.copy(letterSpacing = 0.sp))
 
 @Composable
 private fun Overview(
@@ -315,10 +321,16 @@ private fun Route(state: GoreeAiState, text: GoreeAiText) {
 @Composable
 private fun Stop(icon: ImageVector?, filled: Boolean) {
     val colors = MaterialTheme.colorScheme
-    Box(
+    if (icon == null) Canvas(Modifier.size(64.dp)) {
+        val width = 3.dp.toPx()
+        drawRoundRect(
+            colors.outlineVariant, Offset(width / 2, width / 2), Size(size.width - width, size.height - width), CornerRadius(20.dp.toPx()),
+            Stroke(width, cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(0.01f, 6.dp.toPx())))
+        )
+    } else Box(
         Modifier.size(64.dp).background(if (filled) colors.primary else colors.surfaceVariant, RoundedCornerShape(22.dp)),
         contentAlignment = Alignment.Center
-    ) { if (icon != null) Icon(icon, null, Modifier.size(28.dp), if (filled) colors.onPrimary else colors.onSurfaceVariant) }
+    ) { Icon(icon, null, Modifier.size(28.dp), if (filled) colors.onPrimary else colors.onSurfaceVariant) }
 }
 
 @Composable
@@ -367,7 +379,7 @@ private fun Notice(message: String, good: Boolean) {
         Arrangement.spacedBy(10.dp)
     ) {
         Icon(if (good) AiIcons.good else AiIcons.problem, null, Modifier.size(22.dp), color)
-        Text(message, Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyLarge)
+        Text(message, Modifier.weight(1f), color = color, style = MaterialTheme.typography.bodyLarge.copy(letterSpacing = 0.sp))
     }
 }
 
@@ -489,8 +501,14 @@ private fun Entry(ai: GoreeAi, provider: GoreeAiProvider, onDone: () -> Unit, te
 }
 
 @Composable
-private fun MainButton(label: String, enabled: Boolean, onClick: () -> Unit) =
-    GoreeExpressiveButton(label, onClick, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled = enabled)
+private fun MainButton(label: String, enabled: Boolean, onClick: () -> Unit) = Button(
+    onClick, Modifier.fillMaxWidth().heightIn(min = 56.dp), enabled, shape = RoundedCornerShape(50),
+    colors = ButtonDefaults.buttonColors(
+        // The label stays readable, because it says what comes next.
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+        disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+) { Text(label, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp)) }
 
 @Composable
 private fun QuietButton(label: String, enabled: Boolean, color: Color, onClick: () -> Unit) =
