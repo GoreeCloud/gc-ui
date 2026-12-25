@@ -11,6 +11,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 - Text on glass keeps at least 4.5:1 contrast over any background. Glass turns solid with more contrast, reduced transparency or battery saver, and where the device cannot blur.
 - On Android, `GoreeEdgeToEdgeNavigation` lets a page run behind the floating bar, and `GoreeGlassSurface` is a floating surface for an app's own bars and panels. The library's menus and sheets become glass too, and so does `GoreeExpressiveDialog`, a new shared dialog. Material's own menus and dialogs stay solid.
 
+**New: a bottom bar that stays still**
+
+- `gc-scroll-frame` keeps a bar at the bottom of the screen in place while the app scrolls on a phone or tablet. Before, the browser could push it up and down. An app opts in with one class; without it nothing changes. See [how to use it](docs/COMPONENTS.md#keep-the-bar-still-while-scrolling).
+
 **In the source, but not released**
 
 - The working part of the shared AI settings for Android: it saves an OpenRouter key or a GoreeCloud AI server encrypted on the device, lets only the person choose which one is used, and can test an OpenRouter key or a server. `GoreeAiSettings` is the finished screen for it. It shows where questions go, and entering a key is protected from screenshots.
