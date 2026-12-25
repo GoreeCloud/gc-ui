@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +24,11 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -42,9 +48,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -158,6 +166,35 @@ class GoreeSidebarOnDeviceTest {
     @Test fun twoColumnsChangeTheListAndStayOpen() {
         rule.setContent { Sample(GoreeSidebarLayout.Columns) }
         open(); rule.onNodeWithText("Files").performClick(); rule.onNodeWithText("Only files").assertIsDisplayed(); assertTrue(state.isOpen)
+    }
+
+    @Test fun aPlaceBetweenTheKindsClosesAndIsNoTab() {
+        rule.setContent { WithPlaces { went = it } }
+        open(); rule.onNodeWithTag("home").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)).performClick()
+        closed(); assertEquals("home", went)
+        open(); rule.onNodeWithTag("chats").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)).assertIsSelected()
+    }
+
+    @Test fun longNamesBesideTheListStayWholeInLargeText() {
+        rule.setContent {
+            val now = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(now.density, 2f)) { WithPlaces {} }
+        }
+        open()
+        for (name in listOf("Chats", "Scheduled", "Artifacts")) {
+            val seen = mutableListOf<TextLayoutResult>()
+            rule.onNodeWithText(name, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(seen) }
+            assertEquals(name, 1, seen.single().lineCount); assertFalse(name, seen.single().hasVisualOverflow)
+        }
+    }
+
+    @Composable
+    private fun WithPlaces(go: (String) -> Unit) = GoreeCloudExpressiveTheme(false) {
+        state = rememberGoreeSidebarState()
+        GoreeSidebar(state, "Menu", layout = GoreeSidebarLayout.Columns, sidebar = {
+            fun kind(name: String, page: Boolean) = GoreeSidebarKind(name.lowercase(), name, page, Modifier.testTag(name.lowercase())) {}
+            GoreeSidebarColumns(listOf(kind("Home", true), kind("Chats", false), kind("Artifacts", false), kind("Scheduled", true)), "chats", go) { Text("Place 0") }
+        }) { GoreeSidebarButton(state) }
     }
 
     @Test fun largeTextAndALongListKeepTheEndInPlace() {

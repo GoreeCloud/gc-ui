@@ -81,7 +81,7 @@ GoreeSidebar(sidebar, name = "Memos", sidebar = {
 }
 ```
 
-`layout`, `look`, `pageAside` and `colors` change it. With `Low`, use `GoreeSidebarBar` as the bottom bar: it holds the button and tells the sidebar how high it is. For two columns, put a `GoreeSidebarColumns` in the sidebar.
+`layout`, `look`, `pageAside` and `colors` change it. With `Low`, use `GoreeSidebarBar` as the bottom bar: it holds the button and tells the sidebar how high it is. For two columns, put a `GoreeSidebarColumns` in the sidebar. An entry with `opensPage = true`, such as Home, is a place of its own: choosing it closes the sidebar.
 
 ## Rules both follow
 
@@ -97,4 +97,6 @@ GoreeSidebar(sidebar, name = "Memos", sidebar = {
 
 **Android:** `GoreeSidebarOnDeviceTest` runs on an Android 16 emulator: every layout with every look, back, a tap beside it, swipes in both directions, the page behind it, the bar under a low sidebar, large text and rotation. One test reads the real pixels, so missing glass fails.
 
-**Not checked:** a real phone, TalkBack, VoiceOver and other screen readers, a hardware keyboard on Android, Safari on an iPhone, and the back action pressed by a person in a phone browser.
+**A real phone, December 25, 2026:** a OnePlus N200 with Android 17. Pictures of every layout and look in light and dark, the page moving aside, and text at 200%. The button, back, a tap beside it, a swipe, a small drag, the X and choosing a place all did what they should, and every target was at least 48 dp. Opening and closing it: 4.5% late frames with glass and 3.5% with the plain look. Text at 200% showed that long names in the narrow column of two columns had too little room. They now stay whole; that fix was tested on the emulator, not on the phone.
+
+**Not checked:** TalkBack, VoiceOver and other screen readers, a hardware keyboard on Android, Safari on an iPhone, and the back action pressed by a person in a phone browser.
