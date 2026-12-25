@@ -29,7 +29,7 @@ Every native GoreeCloud window must have rounded corners, including maximized fr
 
 ## Founder floating-navigation direction
 
-GoreeCloud apps with multiple primary destinations require a rounded floating bottom navigation capsule. Native adapters must respect system gesture insets, screen-reader semantics and keyboard/remote focus. The web alpha implementation is not a native SDK; builds and real device testing remain open.
+On phones, a GoreeCloud app with several places uses a rounded floating bottom bar, a sidebar, or both, whichever fits the app: see [Bottom bar, sidebar or both](NAVIGATION_VARIANTS.md#phones-bottom-bar-sidebar-or-both). Native adapters must respect system gesture insets, screen-reader semantics and keyboard/remote focus. The web alpha implementation is not a native SDK; builds and real device testing remain open.
 
 ## Distinguish viewport navigation from individual-window navigation
 

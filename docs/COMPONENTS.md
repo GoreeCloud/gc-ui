@@ -195,7 +195,7 @@ This alpha combobox is not a virtualized remote autocomplete, does not create or
 
 ## Floating bottom destination navigation
 
-GoreeCloud UI applications with multiple primary destinations use a rounded floating Cloud Lens capsule anchored above system gesture insets. The web implementation uses a labeled nav.gc-bottom-nav and two to six native anchors with gc-bottom-nav__link, href, original icons and visible labels. Set gc-bottom-nav-content on the main scrolling region so controls are not obscured by the dock.
+The bottom bar is one of the choices for an app with several places: see [Bottom bar, sidebar or both](NAVIGATION_VARIANTS.md#phones-bottom-bar-sidebar-or-both). It is a rounded floating Cloud Lens capsule anchored above system gesture insets. The web implementation uses a labeled nav.gc-bottom-nav and two to six native anchors with gc-bottom-nav__link, href, original icons and visible labels. Set gc-bottom-nav-content on the main scrolling region so controls are not obscured by the dock.
 
 Initialize initBottomNavigation(nav, {onNavigate}) from @goreecloud/ui/bottom-nav or the root package. Synchronous onNavigate(link) may return false to veto navigation; otherwise a real same-origin native anchor retains ordinary behavior. The selection exposes aria-current=page and follows hashchange/popstate. Arrow Left/Right (RTL-aware) plus Home/End move focus without navigating or changing selection. Native Enter still activates the link. The controller returns select, sync and dispose.
 
