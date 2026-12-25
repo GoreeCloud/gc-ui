@@ -90,7 +90,7 @@ Every GoreeCloud application window, including compact, modal and maximized fram
 
 ## Floating application bottom navigation
 
-Use a rounded floating Cloud Lens bottom destination bar whenever a GoreeCloud app has multiple primary destinations. Preserve gesture safe areas, semantic links, RTL keyboard navigation and opaque high-contrast fallbacks. Refer to WINDOWS_AND_NAVIGATION.md and COMPONENTS.md; native adapters are not implemented yet.
+A phone app with several places uses a bottom bar, a sidebar, or both, whichever fits it: see [Bottom bar, sidebar or both](NAVIGATION_VARIANTS.md#phones-bottom-bar-sidebar-or-both). A bottom bar is a rounded floating Cloud Lens capsule. Preserve gesture safe areas, semantic links, RTL keyboard navigation and opaque high-contrast fallbacks. Refer to WINDOWS_AND_NAVIGATION.md and COMPONENTS.md; native adapters are not implemented yet.
 
 
 ## Founder color freedom — no mandatory GoreeCloud hue

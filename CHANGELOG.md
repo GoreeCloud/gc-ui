@@ -15,6 +15,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 - `gc-scroll-frame` keeps a bar at the bottom of the screen in place while the app scrolls on a phone or tablet. Before, the browser could push it up and down. An app opts in with one class; without it nothing changes. See [how to use it](docs/COMPONENTS.md#keep-the-bar-still-while-scrolling).
 
+**Changed: bottom bar, sidebar or both on phones**
+
+- The design rules no longer require a bottom bar in every phone app with several places. Each app chooses a bottom bar, a sidebar or both. This changes the rules only; a shared phone sidebar does not exist yet. See [how to choose](docs/NAVIGATION_VARIANTS.md#phones-bottom-bar-sidebar-or-both).
+
 **In the source, but not released**
 
 - The working part of the shared AI settings for Android: it saves an OpenRouter key or a GoreeCloud AI server encrypted on the device, lets only the person choose which one is used, and can test an OpenRouter key or a server. `GoreeAiSettings` is the finished screen for it. It shows where questions go, and entering a key is protected from screenshots.

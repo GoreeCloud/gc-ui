@@ -177,7 +177,7 @@
     "collapsedDefault": "tablet-601-to-1023-css-px",
     "compactWidth": "76px-web-alpha-default",
     "expandedWidth": "248px-web-alpha-default",
-    "phone": "hide-rail-use-context-appropriate-bottom-navigation",
+    "phone": "hide-rail-app-chooses-bottom-bar-sidebar-or-both",
     "webController": "implemented-alpha",
     "nativeStatus": "requires-native-adapters",
     "acceptance": "per-consumer-evidence-required",
