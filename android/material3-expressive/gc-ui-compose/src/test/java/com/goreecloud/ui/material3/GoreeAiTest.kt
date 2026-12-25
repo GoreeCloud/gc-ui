@@ -213,6 +213,25 @@ class GoreeAiTest {
         assertEquals(GoreeAiCheck.NoConnection, ai.checkServer("http://127.0.0.1:1", TOKEN))
     }
 
+    @Test fun onlyDetailsThatCouldWorkMayBeSaved() {
+        val text = GoreeAiText()
+        fun verdict(check: GoreeAiCheck?) = aiVerdict(check, OpenRouter, text)
+        assertTrue(verdict(GoreeAiCheck.Works(null)).let { it.good && it.maySave && it.message == text.keyWorks })
+        assertEquals(text.keyWorksEmpty, verdict(GoreeAiCheck.Works(0.0)).message)
+        assertTrue("8.40" in verdict(GoreeAiCheck.Works(8.4)).message.replace(',', '.'))
+        assertEquals(text.serverWorks, aiVerdict(GoreeAiCheck.Works(null), GoreeCloudAi, text).message)
+        for (check in listOf(GoreeAiCheck.NoConnection, GoreeAiCheck.TryLater))
+            assertTrue(verdict(check).let { !it.good && it.maySave })
+        for (check in listOf(null, GoreeAiCheck.Refused, GoreeAiCheck.ManagesAccount, GoreeAiCheck.NotTrusted, GoreeAiCheck.NotGoreeCloudAi))
+            assertTrue(verdict(check).let { !it.good && !it.maySave })
+    }
+
+    @Test fun theTextNamesTheKindOfDevice() {
+        val text = GoreeAiText(device = "tablet")
+        assertFalse(Regex("phone|\\$").containsMatchIn(text.toString()))
+        assertEquals("This tablet", text.thisDevice)
+    }
+
     @Test fun aVeryLongAnswerIsNotRead() {
         assertNull(ByteArray(5000).inputStream().readAtMost(4999))
         assertEquals(5000, ByteArray(5000).inputStream().readAtMost(5000)!!.length)

@@ -145,11 +145,14 @@ picture in recent apps, and the setting says so. This is not a lock and gives no
 ## AI connection
 
 Every GoreeCloud app has an AI section in its settings, where the person connects a GoreeCloud AI server or an OpenRouter
-key. `GoreeAi` is the working part of that section. The shared settings screen is not built yet.
+key. `GoreeAiSettings` is the whole page for it, and `GoreeAi` is the working part behind it.
 
     val ai = GoreeAi.open(context)      // once, shared across the app
     val access = ai.access()            // just before each request; null means AI is off, so send nothing
 
+- Add a row named AI to the app's settings that opens `GoreeAiSettings(ai, screenshots, onBack)` full screen. It takes the
+  app's own colors. An app without an AI feature passes `hasAiFeature = false`, and the page says so. On a tablet, pass
+  `GoreeAiText(device = "tablet")`. Translate all of `GoreeAiText` together.
 - AI is off until the person connects one, and nothing is preset. The first connection is used at once. After that,
   only `choose` changes which one is used. When a request fails, tell the person. Never try the other one.
 - Send the request to `access.address` plus `/chat/completions`, with `access.secret` as a bearer token. This is the same
@@ -160,7 +163,7 @@ key. `GoreeAi` is the working part of that section. The shared settings screen i
 - `ai.checkServer(address, token)` asks a [GoreeCloud AI server](https://github.com/GoreeCloud/ai/blob/main/docs/SERVER.md)
   about the token. It tells a refused token, a certificate that the device does not trust and another kind of service
   apart. A server address needs HTTPS, except on the device itself.
-- Put the key entry in `GoreeSecretScreen`.
+- An app that builds its own key entry puts it in `GoreeSecretScreen`.
 
 Everything is in one file, encrypted with AES-256-GCM. Android's key storage holds the encryption key and never hands it
 out. Backups and moves to a new phone leave the file out.

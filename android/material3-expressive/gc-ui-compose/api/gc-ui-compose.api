@@ -109,6 +109,10 @@ public final class com/goreecloud/ui/material3/GoreeAiProvider : java/lang/Enum 
 	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeAiProvider;
 }
 
+public final class com/goreecloud/ui/material3/GoreeAiSettingsKt {
+	public static final fun GoreeAiSettings (Lcom/goreecloud/ui/material3/GoreeAi;Lcom/goreecloud/ui/material3/GoreeScreenshots;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZLcom/goreecloud/ui/material3/GoreeAiText;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class com/goreecloud/ui/material3/GoreeAiState {
 	public static final field $stable I
 	public fun <init> ()V
@@ -116,6 +120,152 @@ public final class com/goreecloud/ui/material3/GoreeAiState {
 	public final fun getMustEnterAgain ()Z
 	public final fun getSaved ()Ljava/util/Set;
 	public final fun getServerAddress ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeAiText {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/lang/String;
+	public final fun component11 ()Ljava/lang/String;
+	public final fun component12 ()Ljava/lang/String;
+	public final fun component13 ()Ljava/lang/String;
+	public final fun component14 ()Ljava/lang/String;
+	public final fun component15 ()Ljava/lang/String;
+	public final fun component16 ()Ljava/lang/String;
+	public final fun component17 ()Ljava/lang/String;
+	public final fun component18 ()Ljava/lang/String;
+	public final fun component19 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component20 ()Ljava/lang/String;
+	public final fun component21 ()Ljava/lang/String;
+	public final fun component22 ()Ljava/lang/String;
+	public final fun component23 ()Ljava/lang/String;
+	public final fun component24 ()Ljava/lang/String;
+	public final fun component25 ()Ljava/lang/String;
+	public final fun component26 ()Ljava/lang/String;
+	public final fun component27 ()Ljava/lang/String;
+	public final fun component28 ()Ljava/lang/String;
+	public final fun component29 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component30 ()Ljava/lang/String;
+	public final fun component31 ()Ljava/lang/String;
+	public final fun component32 ()Ljava/lang/String;
+	public final fun component33 ()Ljava/lang/String;
+	public final fun component34 ()Ljava/lang/String;
+	public final fun component35 ()Ljava/lang/String;
+	public final fun component36 ()Ljava/lang/String;
+	public final fun component37 ()Ljava/lang/String;
+	public final fun component38 ()Ljava/lang/String;
+	public final fun component39 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component40 ()Ljava/lang/String;
+	public final fun component41 ()Ljava/lang/String;
+	public final fun component42 ()Ljava/lang/String;
+	public final fun component43 ()Ljava/lang/String;
+	public final fun component44 ()Ljava/lang/String;
+	public final fun component45 ()Ljava/lang/String;
+	public final fun component46 ()Ljava/lang/String;
+	public final fun component47 ()Ljava/lang/String;
+	public final fun component48 ()Ljava/lang/String;
+	public final fun component49 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component50 ()Ljava/lang/String;
+	public final fun component51 ()Ljava/lang/String;
+	public final fun component52 ()Ljava/lang/String;
+	public final fun component53 ()Ljava/lang/String;
+	public final fun component54 ()Ljava/lang/String;
+	public final fun component55 ()Ljava/lang/String;
+	public final fun component56 ()Ljava/lang/String;
+	public final fun component57 ()Ljava/lang/String;
+	public final fun component58 ()Ljava/lang/String;
+	public final fun component59 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun component60 ()Ljava/lang/String;
+	public final fun component61 ()Ljava/lang/String;
+	public final fun component62 ()Ljava/lang/String;
+	public final fun component63 ()Ljava/lang/String;
+	public final fun component64 ()Ljava/lang/String;
+	public final fun component65 ()Ljava/lang/String;
+	public final fun component66 ()Ljava/lang/String;
+	public final fun component67 ()Ljava/lang/String;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeAiText;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeAiText;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IIILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeAiText;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAddress ()Ljava/lang/String;
+	public final fun getAddressHint ()Ljava/lang/String;
+	public final fun getAddressInvalid ()Ljava/lang/String;
+	public final fun getAgain ()Ljava/lang/String;
+	public final fun getAgainDetail ()Ljava/lang/String;
+	public final fun getBack ()Ljava/lang/String;
+	public final fun getCancel ()Ljava/lang/String;
+	public final fun getChangeOpenRouter ()Ljava/lang/String;
+	public final fun getChangeServer ()Ljava/lang/String;
+	public final fun getConnect ()Ljava/lang/String;
+	public final fun getDevice ()Ljava/lang/String;
+	public final fun getEncrypted ()Ljava/lang/String;
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getKeyManagesAccount ()Ljava/lang/String;
+	public final fun getKeyRefused ()Ljava/lang/String;
+	public final fun getKeySaved ()Ljava/lang/String;
+	public final fun getKeyWorks ()Ljava/lang/String;
+	public final fun getKeyWorksEmpty ()Ljava/lang/String;
+	public final fun getKeyWorksWithLimit ()Ljava/lang/String;
+	public final fun getNoConnection ()Ljava/lang/String;
+	public final fun getNoFeatureYet ()Ljava/lang/String;
+	public final fun getNotConnected ()Ljava/lang/String;
+	public final fun getNotGoreeCloudAi ()Ljava/lang/String;
+	public final fun getNotSaved ()Ljava/lang/String;
+	public final fun getNotTrusted ()Ljava/lang/String;
+	public final fun getNowhere ()Ljava/lang/String;
+	public final fun getNowhereYet ()Ljava/lang/String;
+	public final fun getOff ()Ljava/lang/String;
+	public final fun getOffDetail ()Ljava/lang/String;
+	public final fun getOffSavedDetail ()Ljava/lang/String;
+	public final fun getOn ()Ljava/lang/String;
+	public final fun getOnOpenRouter ()Ljava/lang/String;
+	public final fun getOnServer ()Ljava/lang/String;
+	public final fun getOpenRouter ()Ljava/lang/String;
+	public final fun getOpenRouterEntry ()Ljava/lang/String;
+	public final fun getOpenRouterOffer ()Ljava/lang/String;
+	public final fun getQuestionsGoNowhere ()Ljava/lang/String;
+	public final fun getQuestionsGoToOpenRouter ()Ljava/lang/String;
+	public final fun getQuestionsGoToServer ()Ljava/lang/String;
+	public final fun getRemove ()Ljava/lang/String;
+	public final fun getRemoveConfirm ()Ljava/lang/String;
+	public final fun getRemoveDetail ()Ljava/lang/String;
+	public final fun getRemoveOpenRouterTitle ()Ljava/lang/String;
+	public final fun getRemoveServerTitle ()Ljava/lang/String;
+	public final fun getSaveOpenRouter ()Ljava/lang/String;
+	public final fun getSaveServer ()Ljava/lang/String;
+	public final fun getSavedKey ()Ljava/lang/String;
+	public final fun getSavedToken ()Ljava/lang/String;
+	public final fun getServer ()Ljava/lang/String;
+	public final fun getServerEntry ()Ljava/lang/String;
+	public final fun getServerOffer ()Ljava/lang/String;
+	public final fun getServerWorks ()Ljava/lang/String;
+	public final fun getTest ()Ljava/lang/String;
+	public final fun getTestAgain ()Ljava/lang/String;
+	public final fun getTestSaved ()Ljava/lang/String;
+	public final fun getTesting ()Ljava/lang/String;
+	public final fun getThisDevice ()Ljava/lang/String;
+	public final fun getToken ()Ljava/lang/String;
+	public final fun getTokenRefused ()Ljava/lang/String;
+	public final fun getTryLater ()Ljava/lang/String;
+	public final fun getUse ()Ljava/lang/String;
+	public final fun getUseNone ()Ljava/lang/String;
+	public final fun getUseNoneDetail ()Ljava/lang/String;
+	public final fun getWhere ()Ljava/lang/String;
+	public final fun getWhereOpenRouter ()Ljava/lang/String;
+	public final fun getWhereServer ()Ljava/lang/String;
+	public final fun getYourServer ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/goreecloud/ui/material3/GoreeButtonVariant : java/lang/Enum {

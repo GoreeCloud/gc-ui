@@ -108,6 +108,16 @@ export GC_HOSTED_EXPECTED_APK_SHA="$expected" GC_HOSTED_EVIDENCE_DIR="$out"
 python3 scripts/hosted-android-visual-matrix.py
 python3 scripts/hosted-android-screenshots.py
 # The library's own tests, against Android's real key storage. They use made-up keys and no network.
-ANDROID_SERIAL="$serial" gradle -p android/material3-expressive :gc-ui-compose:connectedDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g
+# The screen has the size of the approved drawing of the AI settings, 390 by 844. Android allows at most
+# 1920 pixels in height on this emulator, so the density makes up for it.
+"$adb" -s "$serial" shell wm size 887x1920
+"$adb" -s "$serial" shell wm density 364
+device_tests=0
+ANDROID_SERIAL="$serial" gradle -p android/material3-expressive :gc-ui-compose:connectedDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g || device_tests=$?
+# Keep the results and pictures of a failed run too. They show what went wrong.
 cp -r android/material3-expressive/gc-ui-compose/build/outputs/androidTest-results/connected "$out/device-tests"
+mkdir "$out/ai-settings"
+find android/material3-expressive/gc-ui-compose/build/outputs/connected_android_test_additional_output -name 'ai-settings-*.png' -exec cp {} "$out/ai-settings/" \;
+[[ "$device_tests" == 0 ]]
+test "$(find "$out/ai-settings" -name '*.png' | wc -l)" -ge 13
 printf 'Development runtime smoke only; visual/AT review pending.\n' > "$out/STATUS"
