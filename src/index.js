@@ -11,6 +11,7 @@ export { initCombobox } from "./combobox.js";
 export { initBottomNavigation } from "./bottom-nav.js";
 
 export { initNavigationRail } from "./navigation-rail.js";
+export { initSidebar } from "./sidebar.js";
 export { initWindowCommandNodes } from "./window-command-nodes.js";
 
 export { initAvailabilityFeedback } from "./availability.js";

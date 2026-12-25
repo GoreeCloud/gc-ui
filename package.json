@@ -62,6 +62,11 @@
       "types": "./src/navigation-rail.d.ts",
       "default": "./src/navigation-rail.js"
     },
+    "./sidebar": {
+      "types": "./src/sidebar.d.ts",
+      "default": "./src/sidebar.js"
+    },
+    "./sidebar.css": "./src/sidebar.css",
     "./signal-board": {
       "types": "./src/signal-board.d.ts",
       "default": "./src/signal-board.js"

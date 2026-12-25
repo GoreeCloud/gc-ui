@@ -75,6 +75,15 @@ export declare function initNavigationRail(rail: HTMLElement, options?: {
   dispose: () => void;
 };
 
+/** A sidebar for phones on a native modal dialog. It opens over the page, or moves the page aside. */
+export declare function initSidebar(sidebar: HTMLDialogElement, opener: HTMLButtonElement, options?: {
+  /** The gc-sidebar-page element that moves. Needed with aside. */
+  page?: HTMLElement;
+  aside?: boolean;
+  /** Let the back action close it in browsers that do not do that themselves. Uses one history entry while it is open. */
+  back?: boolean;
+}): { readonly isOpen: boolean; open: () => boolean; close: () => boolean; dispose: () => void };
+
 /** Intercepts intentionally planned native controls and announces honest availability. */
 export declare function initAvailabilityFeedback(root: HTMLElement | Document, options?: {
   region?: HTMLElement;

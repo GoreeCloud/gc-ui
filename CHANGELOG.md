@@ -17,7 +17,14 @@ Changes are grouped by released versions only when their corresponding artifact 
 
 **Changed: bottom bar, sidebar or both on phones**
 
-- The design rules no longer require a bottom bar in every phone app with several places. Each app chooses a bottom bar, a sidebar or both. This changes the rules only; a shared phone sidebar does not exist yet. See [how to choose](docs/NAVIGATION_VARIANTS.md#phones-bottom-bar-sidebar-or-both).
+- The design rules no longer require a bottom bar in every phone app with several places. Each app chooses a bottom bar, a sidebar or both. See [how to choose](docs/NAVIGATION_VARIANTS.md#phones-bottom-bar-sidebar-or-both).
+
+**New: a sidebar for phones**
+
+- Six layouts for the web and Android: a list, two columns, a folder tree, search on top, slim, and low above a bottom bar. See [how to use it](docs/SIDEBAR.md).
+- It is frosted glass unless the app picks plain, its own color or artwork. It opens over the page, or the page moves aside.
+- Its close button, a tap beside it, a swipe, the back action and Escape close it. The page behind it cannot be used meanwhile.
+- On the web it is a preview with its own `sidebar.css`, so its names can still change before they become Stable.
 
 **In the source, but not released**
 

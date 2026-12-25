@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -90,6 +91,9 @@ internal class GlassScene {
 
 private val LocalGlassScene = compositionLocalOf<GlassScene?> { null }
 
+/** What the app said about glass. Null when it said nothing. */
+private val LocalGlassChoice = compositionLocalOf<Boolean?> { null }
+
 /** Also set inside the page: a menu or dialog opened there is a separate window, so it can show the page behind it. */
 private val LocalWindowGlassScene = compositionLocalOf<GlassScene?> { null }
 
@@ -106,27 +110,55 @@ fun GoreeFrostedGlass(enabled: Boolean, content: @Composable () -> Unit) {
     val allowed = rememberGlassAllowed()
     val scene = remember { GlassScene() }
     val shown = scene.takeIf { enabled && allowed }
-    CompositionLocalProvider(LocalGlassScene provides shown, LocalWindowGlassScene provides shown, content = content)
+    CompositionLocalProvider(
+        LocalGlassScene provides shown, LocalWindowGlassScene provides shown, LocalGlassChoice provides enabled, content = content
+    )
 }
 
 /** The page that glass shows through. Glass inside the page itself stays solid. */
 @Composable
 fun GoreeBehindGlass(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val scene = LocalGlassScene.current
-    val watched = if (scene == null) Modifier else {
-        val picture = rememberGraphicsLayer()
-        val page = remember(picture) { GlassPage(picture) }
-        DisposableEffect(scene, page) {
-            scene.page = page
-            onDispose { if (scene.page === page) scene.page = null }
-        }
-        Modifier.onGloballyPositioned { page.position = it.positionOnScreen() }.drawWithContent {
-            picture.record { this@drawWithContent.drawContent() }
-            drawLayer(picture)
-        }
-    }
-    Box(modifier.then(watched), propagateMinConstraints = true) {
+    Box(modifier.then(watched(LocalGlassScene.current)), propagateMinConstraints = true) {
         CompositionLocalProvider(LocalGlassScene provides null, content = content)
+    }
+}
+
+/** Keeps a picture of what is drawn here, for the glass of [scene]. */
+@Composable
+private fun watched(scene: GlassScene?): Modifier {
+    if (scene == null) return Modifier
+    val picture = rememberGraphicsLayer()
+    val page = remember(picture) { GlassPage(picture) }
+    DisposableEffect(scene, page) {
+        scene.page = page
+        onDispose { if (scene.page === page) scene.page = null }
+    }
+    return Modifier.onGloballyPositioned { page.position = it.positionOnScreen() }.drawWithContent {
+        picture.record { this@drawWithContent.drawContent() }
+        drawLayer(picture)
+    }
+}
+
+/** A sidebar is glass by default, so it has a scene of its own. Null when it has to stay solid. */
+@Composable
+internal fun rememberSidebarGlass(wanted: Boolean): GlassScene? {
+    val allowed = rememberGlassAllowed()
+    val scene = remember { GlassScene() }
+    return scene.takeIf { wanted && allowed && LocalGlassChoice.current != false }
+}
+
+/** The page behind a sidebar. Bars and menus inside it keep the app's own glass. */
+@Composable
+internal fun SidebarPage(scene: GlassScene?, content: @Composable () -> Unit) =
+    Box(Modifier.fillMaxSize().then(watched(scene)), propagateMinConstraints = true) { content() }
+
+@Composable
+internal fun SidebarGlass(scene: GlassScene?, shape: Shape, content: @Composable () -> Unit) {
+    val outside = LocalGlassScene.current
+    CompositionLocalProvider(LocalGlassScene provides scene) {
+        GoreeGlassSurface(shape = shape, shadowElevation = 12.dp) {
+            CompositionLocalProvider(LocalGlassScene provides outside, content = content)
+        }
     }
 }
 
