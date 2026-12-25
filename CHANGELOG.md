@@ -24,6 +24,7 @@ Changes are grouped by released versions only when their corresponding artifact 
 - Six layouts for the web and Android: a list, two columns, a folder tree, search on top, slim, and low above a bottom bar. See [how to use it](docs/SIDEBAR.md).
 - It is frosted glass unless the app picks plain, its own color or artwork. It opens over the page, or the page moves aside.
 - Its close button, a tap beside it, a swipe, the back action and Escape close it. The page behind it cannot be used meanwhile.
+- On Android, two columns can also hold places that open a page, such as Home, between the kinds. Long names stay whole in very large text.
 - On the web it is a preview with its own `sidebar.css`, so its names can still change before they become Stable.
 
 **In the source, but not released**

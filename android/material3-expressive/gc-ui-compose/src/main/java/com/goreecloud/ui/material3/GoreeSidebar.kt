@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -429,8 +430,13 @@ fun GoreeSidebarEnd(modifier: Modifier = Modifier, content: @Composable ColumnSc
     }
 }
 
-/** One kind of thing in the first of two columns. [icon] is decorative. */
-data class GoreeSidebarKind(val id: String, val label: String, val icon: @Composable () -> Unit)
+/**
+ * One entry in the first of two columns. [icon] is decorative. With [opensPage] it is a place of its own instead of a list
+ * beside it, such as Home: choosing it closes the sidebar, and it is never the chosen kind. [modifier] is for the entry, such as a test tag.
+ */
+data class GoreeSidebarKind(
+    val id: String, val label: String, val opensPage: Boolean = false, val modifier: Modifier = Modifier, val icon: @Composable () -> Unit
+)
 
 /** Kinds of things in the app's color, and beside them the list of the chosen one. [end] is a place of its own, such as Settings. */
 @Composable
@@ -439,17 +445,20 @@ fun GoreeSidebarColumns(
     end: GoreeSidebarKind? = null, onEnd: () -> Unit = {}, content: @Composable ColumnScope.() -> Unit
 ) {
     require(kinds.isNotEmpty() && kinds.all { it.id.isNotBlank() && it.label.isNotBlank() } && kinds.distinctBy { it.id }.size == kinds.size) { "Kinds need different ids and names" }
-    require(kinds.any { it.id == selectedId }) { "The chosen kind must be in the list" }
+    require(kinds.any { it.id == selectedId && !it.opensPage }) { "The chosen kind must be in the list and have a list of its own" }
     val state = LocalSidebar.current.state
     val colors = LocalSidebar.current.colors
     Row(modifier.fillMaxHeight()) {
-        Column(Modifier.width(80.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)).fillMaxHeight().background(colors.container).padding(top = 14.dp, bottom = 12.dp)) {
+        Column(Modifier.width(80.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.4f)).fillMaxHeight().background(colors.container).padding(top = 14.dp, bottom = 12.dp)) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 kinds.forEach { kind ->
-                    Stacked(kind.label, kind.id == selectedId, true, Role.Tab, colors.content, colors.selected, colors.onSelected, Modifier, { onKindSelected(kind.id) }, kind.icon)
+                    Stacked(
+                        kind.label, kind.id == selectedId, true, if (kind.opensPage) Role.Button else Role.Tab, colors.content, colors.selected, colors.onSelected,
+                        kind.modifier, { if (kind.opensPage) state.close(); onKindSelected(kind.id) }, kind.icon
+                    )
                 }
             }
-            if (end != null) Stacked(end.label, false, true, Role.Button, colors.content, colors.selected, colors.onSelected, Modifier, { state.close(); onEnd() }, end.icon)
+            if (end != null) Stacked(end.label, false, true, Role.Button, colors.content, colors.selected, colors.onSelected, end.modifier, { state.close(); onEnd() }, end.icon)
         }
         Column(Modifier.weight(1f).fillMaxHeight(), content = content)
     }
@@ -469,7 +478,11 @@ private fun Stacked(
     Box(Modifier.size(56.dp, 40.dp).clip(CircleShape).background(if (selected) pick else Color.Transparent), Alignment.Center) {
         CompositionLocalProvider(LocalContentColor provides if (selected) onPick else text) { Box(Modifier.size(24.dp), Alignment.Center) { icon() } }
     }
-    Text(label, color = text, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
+    // One line for each word: a long word gets a little smaller instead of breaking in the middle.
+    Text(
+        label, color = text, autoSize = TextAutoSize.StepBased(10.sp, 13.sp, 0.5.sp), lineHeight = 17.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+        textAlign = TextAlign.Center, maxLines = label.trim().split(' ').size
+    )
 }
 
 private val EDGE = 8.dp

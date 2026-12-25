@@ -24,10 +24,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.*
 
-/** Every approved phone sidebar with invented content. Extras: layout, look, mode, aside, open. */
+/** Every approved phone sidebar with invented content. Extras: layout, look, mode, aside, tree, open, and font for the size of text, such as 2. */
 class SidebarLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +40,10 @@ class SidebarLabActivity : ComponentActivity() {
         setContent {
             val accent = when (layout) { GoreeSidebarLayout.Columns -> GoreeAccent.Moss; GoreeSidebarLayout.Slim -> GoreeAccent.Ember; GoreeSidebarLayout.Low -> GoreeAccent.Iris; else -> GoreeAccent.Lagoon }
             GoreeCloudExpressiveTheme(pick("mode")?.equals("dark") ?: isSystemInDarkTheme(), accent) {
-                Lab(layout, look, pick("aside") == "yes", pick("open") == "yes", pick("tree") == "yes")
+                val now = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(now.density, pick("font")?.toFloatOrNull() ?: now.fontScale)) {
+                    Lab(layout, look, pick("aside") == "yes", pick("open") == "yes", pick("tree") == "yes")
+                }
             }
         }
     }
@@ -113,7 +118,8 @@ private fun ColumnScope.Tree(here: String, go: (String) -> Unit) {
 @Composable
 private fun Columns(here: String, go: (String) -> Unit) {
     var kind by rememberSaveable { mutableStateOf("Chats") }
-    GoreeSidebarColumns(listOf("Chats", "Projects", "Files").map { GoreeSidebarKind(it, it) { Dot() } }, kind, { kind = it }, end = GoreeSidebarKind("Settings", "Settings") { Dot() }, onEnd = { go("Settings") }) {
+    GoreeSidebarColumns(listOf("Chats", "Projects", "Files", "Scheduled").map { GoreeSidebarKind(it, it, opensPage = it == "Scheduled") { Dot() } }, kind,
+        { if (it == "Scheduled") go(it) else kind = it }, end = GoreeSidebarKind("Settings", "Settings") { Dot() }, onEnd = { go("Settings") }) {
         GoreeSidebarHeader(kind)
         val names = mapOf("Chats" to listOf("Trip to the coast", "What to plant in February", "Fix a squeaky door", "Compare two bikes"), "Projects" to listOf("Garden", "House")).getOrDefault(kind, listOf("Seed list"))
         GoreeSidebarList {
