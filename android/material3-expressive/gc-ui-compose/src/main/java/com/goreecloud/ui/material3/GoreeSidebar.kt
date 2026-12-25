@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.Orientation
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
@@ -278,14 +280,18 @@ fun GoreeSidebarHeader(
         return
     }
     Box(
-        modifier.fillMaxWidth().then(if (art) Modifier.padding(bottom = 12.dp).background(colors.container).heightIn(min = 148.dp) else Modifier)
+        modifier.fillMaxWidth().then(if (art) Modifier.padding(bottom = 12.dp).clipToBounds().background(colors.container).heightIn(min = 148.dp) else Modifier)
     ) {
         if (art && artwork != null) Box(Modifier.matchParentSize(), Alignment.BottomEnd, content = artwork)
         Row(
             Modifier.fillMaxWidth().then(if (art) Modifier.heightIn(min = 148.dp).padding(22.dp, 10.dp, 10.dp, 20.dp) else Modifier.padding(if (layout == GoreeSidebarLayout.Columns) 16.dp else 22.dp, 14.dp, 14.dp, 10.dp)),
             Arrangement.spacedBy(12.dp), if (art) Alignment.Bottom else Alignment.CenterVertically
         ) {
-            if (!art && icon != null) Box(Modifier.size(44.dp), Alignment.Center) { icon() }
+            if (!art && icon != null) Box(
+                // On the app's own color, a thin line keeps the edge of its icon in view.
+                Modifier.size(44.dp).then(if (look == GoreeSidebarLook.Color) Modifier.border(1.5.dp, ink.line, RoundedCornerShape(GeneratedGoreePalettes.radiusSM.dp)) else Modifier),
+                Alignment.Center
+            ) { icon() }
             Column(Modifier.weight(1f)) {
                 Text(
                     title, Modifier.semantics { heading() }, if (art) colors.content else ink.text,

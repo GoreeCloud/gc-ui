@@ -1,6 +1,8 @@
 package com.goreecloud.ui.material3
 
+import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -16,12 +18,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
@@ -48,6 +53,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -168,6 +174,30 @@ class GoreeSidebarOnDeviceTest {
         val again = StateRestorationTester(rule)
         again.setContent { Sample() }
         open(); again.emulateSavedInstanceStateRestore(); rule.waitForIdle(); assertTrue(state.isOpen); rule.onNodeWithText("Place 0").assertIsDisplayed()
+    }
+
+    /** Looks at the real pixels over a red page: glass lets some red through, and the other looks and a switched-off app do not. */
+    @Test fun glassIsTheDefaultAndShowsThePage() {
+        assumeTrue(Build.VERSION.SDK_INT >= 31)
+        var look by mutableStateOf<GoreeSidebarLook?>(null); var allowed by mutableStateOf(true); var aside by mutableStateOf(false)
+        rule.setContent {
+            GoreeCloudExpressiveTheme(darkTheme = false, reduceMotion = true) {
+                val s = rememberGoreeSidebarState(); state = s
+                val inside: @androidx.compose.runtime.Composable () -> Unit = {
+                    val parts: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { GoreeSidebarHeader("Red"); GoreeSidebarList(Modifier.testTag("list")) { } }
+                    val page: @androidx.compose.runtime.Composable () -> Unit = { Box(Modifier.fillMaxSize().background(Color.Red).statusBarsPadding()) { GoreeSidebarButton(s) } }
+                    val chosen = look
+                    if (chosen == null) GoreeSidebar(s, "Red", parts, pageAside = aside, page = page) else GoreeSidebar(s, "Red", parts, look = chosen, page = page)
+                }
+                if (allowed) inside() else GoreeFrostedGlass(false, inside)
+            }
+        }
+        fun middle(): Color { open(); val picture = rule.onNodeWithTag("list").captureToImage().toPixelMap(); val seen = picture[picture.width / 2, picture.height / 2]; rule.runOnIdle { state.close() }; rule.waitForIdle(); return seen }
+        val glass = middle()
+        assertTrue("$glass", glass.red > 0.98f && glass.green in 0.80f..0.94f && glass.blue in 0.80f..0.94f)
+        rule.runOnIdle { look = GoreeSidebarLook.Plain }; assertEquals(Color.White, middle())
+        rule.runOnIdle { look = null; aside = true }; assertEquals("solid when the page moves aside", Color.White, middle())
+        rule.runOnIdle { aside = false; allowed = false }; assertEquals("solid when the app turned glass off", Color.White, middle())
     }
 
     @Test fun foldersAndSearch() {

@@ -95,6 +95,6 @@ GoreeSidebar(sidebar, name = "Memos", sidebar = {
 
 **Web, December 25, 2026,** with `tests/browser-sidebar.mjs` in Chromium, Firefox and WebKit: all six layouts in light and dark at 390 and 320 px, every way to close, history steps, search, folders, two columns, right to left, text at 200%, the four looks, the page moving aside, and every solid stand-in for glass. The colors of every look are tested for at least 4.5:1 contrast.
 
-**Android:** `GoreeSidebarOnDeviceTest` runs on an Android 16 emulator: every layout with every look, back, a tap beside it, swipes in both directions, the page behind it, the bar under a low sidebar, large text and rotation.
+**Android:** `GoreeSidebarOnDeviceTest` runs on an Android 16 emulator: every layout with every look, back, a tap beside it, swipes in both directions, the page behind it, the bar under a low sidebar, large text and rotation. One test reads the real pixels, so missing glass fails.
 
 **Not checked:** a real phone, TalkBack, VoiceOver and other screen readers, a hardware keyboard on Android, Safari on an iPhone, and the back action pressed by a person in a phone browser.
