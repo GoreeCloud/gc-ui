@@ -213,6 +213,29 @@ For premium mobile layouts, use concise visible destination names (for example, 
 
 Pass `{ content: scrollRegionElement }` to `initBottomNavigation` when the dock overlays a scrolling application. The controller measures the actual capsule and its bottom inset, sets the local `--gc-bottom-nav-clearance` on the supplied element, tracks changes with ResizeObserver and window resize fallback, and restores the previous value at disposal. The existing `.gc-bottom-nav-content` class retains conservative CSS padding if JavaScript is unavailable. This avoids obscuring last-row content when larger text or translations increase dock height. The content must belong to the same document.
 
+### Keep the bar still while scrolling
+
+*Since 1.4.0, in development.*
+
+When the whole page scrolls, a phone's browser can move a bar that is fixed to the bottom of the screen. Firefox and Chrome hide their address bar while the page scrolls, and Android stretches the page at its ends. Add `gc-scroll-frame` to the element that holds the app, or to the content beside the bar:
+
+```html
+<div class="gc-app gc-scroll-frame" id="app">
+  <main class="gc-bottom-nav-content">…</main>
+  <nav class="gc-bottom-nav" aria-label="Main">…</nav>
+</div>
+```
+
+On screens up to 600 px wide, and on every touch screen, the page then stays still and only the frame scrolls. Wide screens with a mouse, and print, are unchanged. An app that does not use the class behaves as before.
+
+What the app has to do itself:
+
+- Scroll the frame as well as the page: `scrollTo(0, 0); app.scrollTop = 0;`. Read `app.scrollTop` where it read `scrollY`.
+- Remember the position when it should return after Back. Browsers restore it only for the page.
+- Offer its own Refresh. Pulling down at the top no longer reloads the page.
+
+Links to a part of the page, keyboard focus and `scrollIntoView` work inside the frame. A bar inside a [window](#floating-dock-inside-a-rounded-application-window) does not need this.
+
 ### Notifications and the bottom bar
 
 Put `.gc-toast-region` after `.gc-bottom-nav` in the page. Up to 1343 px wide, notifications then sit 12 px above the bar at any text size. A hidden bar, or a bar inside a window, does not move them. On wider pages they stay beside the bar. At extreme text sizes the area keeps more than half of the screen, so it can cover part of a very tall bar until it is dismissed. Browsers without CSS anchor positioning keep the usual 24 px position.

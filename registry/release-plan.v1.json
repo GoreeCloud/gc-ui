@@ -432,7 +432,9 @@
     "baselineSourceSha": "d5453dba7bf9dd2be63e0c528c3aae874fef9f37",
     "published": false,
     "publicationAllowed": false,
-    "addedStableClasses": [],
+    "addedStableClasses": [
+      "gc-scroll-frame"
+    ],
     "gates": [
       {
         "id": "public-api-contract",

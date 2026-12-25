@@ -367,3 +367,12 @@ test("icon motion is opt-in, reads live preferences and never delays selection",
  reduce=false;forced=true;api.select(f.links[0]);assert.deepEqual(moving(f),[]);
  forced=false;api.select(f.links[1]);api.dispose();assert.deepEqual(moving(f),[]);
 });
+
+test("the scroll frame is a choice, limited to small and touch screens, and never applies to print",()=>{
+  const css=readFileSync(new URL("../src/components.css",import.meta.url),"utf8");
+  const uses=css.split(".gc-scroll-frame").length-1,start=css.indexOf("@media screen and (max-width:600px), screen and (pointer:coarse) {\n  .gc-scroll-frame {");
+  assert.ok(start>0);
+  const block=css.slice(start,css.indexOf("\n}",start));
+  assert.equal(block.split(".gc-scroll-frame").length-1,uses,"no rule outside the media query");
+  for(const x of ["position:fixed","overflow-y:auto","overscroll-behavior:none"])assert.ok(block.includes(x),x);
+});

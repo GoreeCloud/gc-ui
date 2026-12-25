@@ -956,6 +956,14 @@
   .gc-app .gc-bottom-nav-content { padding-block-end:max(calc(160px + env(safe-area-inset-bottom,0px)),var(--gc-bottom-nav-clearance,0px)); }
 }
 @media(prefers-reduced-motion:reduce) { .gc-bottom-nav__link { transition:none; } }
+/* Keeps a bar at the bottom still on phones and tablets. The page stays in place and only this frame scrolls.
+ * Browsers stretch a scrolling page at its ends and hide their address bar, and both push fixed bars up and down.
+ * Use it on the app's root element or on the content beside the bar. Wide screens and print are unchanged. */
+@media screen and (max-width:600px), screen and (pointer:coarse) {
+  .gc-scroll-frame { position:fixed; inset:0; min-block-size:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:none; }
+  /* Without this, a frame on the body element would hand its scrolling back to the page. */
+  :root:has(> .gc-scroll-frame) { overflow:hidden; }
+}
 /* Opt-in with gc-bottom-nav--motion: only the icon moves, never its target. */
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   .gc-bottom-nav--motion .gc-bottom-nav__link[data-gc-dock-motion] > :is(gc-icon,svg) {
