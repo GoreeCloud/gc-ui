@@ -11,6 +11,7 @@
         <activity android:name=".ExpressiveLabActivity" android:exported="false" />
         <activity android:name=".ScreenshotLabActivity" android:exported="false" />
         <activity android:name=".FrostedGlassLabActivity" android:exported="false" />
+        <activity android:name=".SidebarLabActivity" android:exported="false" />
         <activity
             android:name=".IntegrationActivity"
             android:exported="true">

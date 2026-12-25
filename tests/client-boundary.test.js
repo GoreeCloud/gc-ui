@@ -13,7 +13,7 @@ test("all published source modules avoid implicit network, storage or unsafe HTM
   }
 });
 test("published CSS roles contain no off-origin import or image URL",()=>{
-  for(const name of ["tokens.css","components.css","glass.css"]){
+  for(const name of ["tokens.css","components.css","glass.css","sidebar.css"]){
     assert.deepEqual(scanStylesheet("src/"+name,read("src/"+name)),[]);
   }
 });

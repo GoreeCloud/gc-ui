@@ -1,3 +1,10 @@
+public final class com/goreecloud/ui/material3/ComposableSingletons$GoreeSidebarKt {
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/ComposableSingletons$GoreeSidebarKt;
+	public fun <init> ()V
+	public final fun getLambda$-2051730730$gc_ui_compose ()Lkotlin/jvm/functions/Function2;
+	public final fun getLambda$1794509424$gc_ui_compose ()Lkotlin/jvm/functions/Function2;
+}
+
 public final class com/goreecloud/ui/material3/GoreeAccent : java/lang/Enum {
 	public static final field Ember Lcom/goreecloud/ui/material3/GoreeAccent;
 	public static final field Iris Lcom/goreecloud/ui/material3/GoreeAccent;
@@ -541,6 +548,88 @@ public final class com/goreecloud/ui/material3/GoreeSemanticColors {
 	public final fun getWarning-0d7_KjU ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarColors {
+	public static final field $stable I
+	public synthetic fun <init> (JJJJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-0d7_KjU ()J
+	public final fun component2-0d7_KjU ()J
+	public final fun component3-0d7_KjU ()J
+	public final fun component4-0d7_KjU ()J
+	public final fun copy-jRlVdoo (JJJJ)Lcom/goreecloud/ui/material3/GoreeSidebarColors;
+	public static synthetic fun copy-jRlVdoo$default (Lcom/goreecloud/ui/material3/GoreeSidebarColors;JJJJILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeSidebarColors;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getContainer-0d7_KjU ()J
+	public final fun getContent-0d7_KjU ()J
+	public final fun getOnSelected-0d7_KjU ()J
+	public final fun getSelected-0d7_KjU ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Lcom/goreecloud/ui/material3/GoreeSidebarDefaults;
+	public final fun colors (Landroidx/compose/runtime/Composer;I)Lcom/goreecloud/ui/material3/GoreeSidebarColors;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarKind {
+	public static final field $stable I
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlin/jvm/functions/Function2;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;)Lcom/goreecloud/ui/material3/GoreeSidebarKind;
+	public static synthetic fun copy$default (Lcom/goreecloud/ui/material3/GoreeSidebarKind;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lcom/goreecloud/ui/material3/GoreeSidebarKind;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIcon ()Lkotlin/jvm/functions/Function2;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getLabel ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarKt {
+	public static final fun GoreeSidebar (Lcom/goreecloud/ui/material3/GoreeSidebarState;Ljava/lang/String;Lkotlin/jvm/functions/Function3;Landroidx/compose/ui/Modifier;Lcom/goreecloud/ui/material3/GoreeSidebarLayout;Lcom/goreecloud/ui/material3/GoreeSidebarLook;ZLcom/goreecloud/ui/material3/GoreeSidebarColors;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarBar (Lcom/goreecloud/ui/material3/GoreeSidebarState;Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarButton (Lcom/goreecloud/ui/material3/GoreeSidebarState;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarColumns (Ljava/util/List;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Lcom/goreecloud/ui/material3/GoreeSidebarKind;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarEnd (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarFolder (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ILjava/lang/Boolean;Lkotlin/jvm/functions/Function1;ZLjava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarHeader (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function3;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarItem (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarList (Landroidx/compose/foundation/layout/ColumnScope;Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarSearch (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public static final fun GoreeSidebarSection (Ljava/lang/String;Landroidx/compose/ui/Modifier;Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;II)V
+	public static final fun rememberGoreeSidebarState (ZLandroidx/compose/runtime/Composer;II)Lcom/goreecloud/ui/material3/GoreeSidebarState;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarLayout : java/lang/Enum {
+	public static final field Columns Lcom/goreecloud/ui/material3/GoreeSidebarLayout;
+	public static final field Low Lcom/goreecloud/ui/material3/GoreeSidebarLayout;
+	public static final field Slim Lcom/goreecloud/ui/material3/GoreeSidebarLayout;
+	public static final field Tall Lcom/goreecloud/ui/material3/GoreeSidebarLayout;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeSidebarLayout;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeSidebarLayout;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarLook : java/lang/Enum {
+	public static final field Artwork Lcom/goreecloud/ui/material3/GoreeSidebarLook;
+	public static final field Color Lcom/goreecloud/ui/material3/GoreeSidebarLook;
+	public static final field Glass Lcom/goreecloud/ui/material3/GoreeSidebarLook;
+	public static final field Plain Lcom/goreecloud/ui/material3/GoreeSidebarLook;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/goreecloud/ui/material3/GoreeSidebarLook;
+	public static fun values ()[Lcom/goreecloud/ui/material3/GoreeSidebarLook;
+}
+
+public final class com/goreecloud/ui/material3/GoreeSidebarState {
+	public static final field $stable I
+	public final fun close ()V
+	public final fun isOpen ()Z
+	public final fun open ()V
 }
 
 public final class com/goreecloud/ui/material3/GoreeUnavailableActionKt {

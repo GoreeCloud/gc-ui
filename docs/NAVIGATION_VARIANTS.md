@@ -11,7 +11,7 @@ Design direction, December 10, 2026: navigation bars look floating, inset, round
 | Contextual path | File and location hierarchy; native links plus current text |
 | Floating collapsible rail | Desktop/tablet primary navigation; retain existing rail controller |
 | Viewport floating bottom dock | A few main places on phones; use existing bottom controller and safe-area clearance |
-| Phone sidebar | Many places, or lists that grow, on phones; not in the shared libraries yet |
+| [Phone sidebar](SIDEBAR.md) | Many places, or lists that grow, on phones; six layouts and four looks |
 | Window-owned floating dock | Multi-panel application windows; existing window-mode implementation |
 
 ## Phones: bottom bar, sidebar or both
@@ -25,7 +25,7 @@ Founder direction, December 25, 2026: a mobile app can use a bottom bar, a sideb
 
 A phone sidebar opens from a visible button, not only from a swipe. It closes with the back action, Escape or a tap beside it. While it is open, the page behind it cannot be used, and focus returns to the button when it closes. It looks floating and rounded, like the bottom bar.
 
-The shared web and Android libraries have the bottom bar. They do not have a phone sidebar yet: the web rail is hidden at 600 px and below. Until they do, an app that needs one brings its own.
+The shared web and Android libraries have both. [The phone sidebar](SIDEBAR.md) is frosted glass unless an app picks another look, and opens over the page unless the app lets the page move aside.
 
 ## Rules
 
@@ -33,4 +33,4 @@ Use one primary navigation pattern per screen. A bottom bar together with a side
 
 ## Status
 
-`lab/navigation.html` shows every pattern except the phone sidebar, with `lab/navigation-variants.css`. The styles are not a package export. The bottom bar, window bar and collapsible rail use the existing shipped controllers. Native adapters are separate work.
+`lab/navigation.html` shows every pattern except the phone sidebar, which has `lab/sidebar.html`, with `lab/navigation-variants.css`. The styles are not a package export. The bottom bar, window bar and collapsible rail use the existing shipped controllers. Native adapters are separate work.

@@ -186,6 +186,11 @@ jobs:
           for engine in chromium firefox webkit; do
             GC_FRAME_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" node tests/browser-scroll-frame.mjs || exit 1
           done
+      - name: Check every phone sidebar in all three engines
+        run: |
+          for engine in chromium firefox webkit; do
+            GC_SIDEBAR_ENGINE="$engine" GC_PLAYWRIGHT_MODULE="$GC_PLAYWRIGHT_CORE_MODULE" node tests/browser-sidebar.mjs || exit 1
+          done
       - name: Check the frosted glass switch and its solid fallbacks in all three engines
         run: |
           for engine in chromium firefox webkit; do

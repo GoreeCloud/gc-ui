@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phone sidebars · GoreeCloud UI lab</title>
+<link rel="stylesheet" href="../src/tokens.css"><link rel="stylesheet" href="../src/components.css"><link rel="stylesheet" href="../src/sidebar.css"><link rel="stylesheet" href="../src/glass.css">
+<style>
+.lab-top { display:flex; align-items:center; gap:12px; padding:16px; }
+.lab-top h1 { flex:1; margin:0; font-size:1.625rem; line-height:1.2; }
+.lab-list { margin:0; padding:0 20px 24px; list-style:none; }
+.lab-list li { display:flex; gap:14px; align-items:center; min-height:66px; }
+.lab-list i { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--gc-surface-tonal); color:var(--gc-brand); }
+.lab-list small { display:block; color:var(--gc-text-soft); font-size:.875rem; }
+.lab-photos { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 12px; }
+.lab-photos svg { display:block; width:100%; border-radius:22px; }
+.lab-meter { height:8px; margin:0 16px 8px; overflow:hidden; border-radius:4px; background:var(--gc-surface-tonal); }
+.lab-meter i { display:block; width:38%; height:100%; border-radius:4px; background:var(--gc-brand); }
+.lab-end { margin:0 16px 8px; color:var(--gc-text-soft); font-size:.875rem; }
+.lab-dot { width:22px; display:grid; place-items:center; }
+.lab-dot::before { content:""; width:13px; height:13px; border-radius:50%; background:var(--dot); }
+.lab-wide { inline-size:calc(100% - 28px); margin:0 14px 8px; min-block-size:50px; border-radius:25px; }
+</style></head>
+<body class="gc-app"><div id="stage"></div><script type="module" src="./sidebar.js"></script></body></html>
