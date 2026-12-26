@@ -177,6 +177,14 @@ class GoreeAi internal constructor(
 
         suspend fun open(context: Context): GoreeAi =
             GoreeAi(KeystoreAiVault(context.applicationContext)).also { it.load() }
+
+        /**
+         * For an app where one person switches between several accounts. Each [account] has its own file and its own
+         * encryption key, so removing the details of one never locks those of another. The app picks the name and keeps
+         * it: 1 to 64 lowercase letters and digits. Without one, use the other [open].
+         */
+        suspend fun open(context: Context, account: String): GoreeAi =
+            GoreeAi(KeystoreAiVault(context.applicationContext, aiVaultName(account))).also { it.load() }
     }
 }
 
@@ -342,6 +350,12 @@ internal interface AiVault {
     fun read(): ByteArray?
     fun write(plain: ByteArray)
     fun clear()
+}
+
+/** The name becomes part of a file name, so nothing else is accepted. */
+internal fun aiVaultName(account: String): String {
+    require(account.length in 1..64 && account.all { it in 'a'..'z' || it in '0'..'9' }) { "Not a name for an account" }
+    return "goree_ai.$account"
 }
 
 /** One encrypted file that Android leaves out of backups and moves to a new phone. */

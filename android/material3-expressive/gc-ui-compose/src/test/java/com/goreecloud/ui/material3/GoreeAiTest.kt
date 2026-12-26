@@ -236,4 +236,10 @@ class GoreeAiTest {
         assertNull(ByteArray(5000).inputStream().readAtMost(4999))
         assertEquals(5000, ByteArray(5000).inputStream().readAtMost(5000)!!.length)
     }
+
+    @Test fun aNameOfAnAccountNeverLeavesItsFolderOrMeetsAnother() {
+        assertEquals("goree_ai.0123456789abcdef", aiVaultName("0123456789abcdef"))
+        for (bad in listOf("", "../x", "a/b", "a.b", "A", "a b", "é", "a".repeat(65)))
+            assertTrue(bad, runCatching { aiVaultName(bad) }.exceptionOrNull() is IllegalArgumentException)
+    }
 }

@@ -41,6 +41,7 @@ public final class com/goreecloud/ui/material3/GoreeAi {
 }
 
 public final class com/goreecloud/ui/material3/GoreeAi$Companion {
+	public final fun open (Landroid/content/Context;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun open (Landroid/content/Context;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

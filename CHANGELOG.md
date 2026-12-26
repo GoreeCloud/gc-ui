@@ -27,6 +27,10 @@ Changes are grouped by released versions only when their corresponding artifact 
 - On Android, two columns can also hold places that open a page, such as Home, between the kinds. Long names stay whole in very large text.
 - On the web it is a preview with its own `sidebar.css`, so its names can still change before they become Stable.
 
+**New: an AI connection for each account**
+
+- On Android, an app where one person switches between accounts can give each its own AI connection. Apps with one account change nothing.
+
 **In the source, but not released**
 
 - The working part of the shared AI settings for Android: it saves an OpenRouter key or a GoreeCloud AI server encrypted on the device, lets only the person choose which one is used, and can test an OpenRouter key or a server. `GoreeAiSettings` is the finished screen for it. It shows where questions go, and entering a key is protected from screenshots.
