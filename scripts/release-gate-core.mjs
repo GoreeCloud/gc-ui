@@ -7,7 +7,8 @@ export const PUBLISHED_RELEASES=Object.freeze({"1.0.0":PUBLISHED_1_0_SHA,"1.1.0"
 const TRACKS=Object.freeze({
   "1.1.0":Object.freeze({from:"1.0.0",scopeId:"content-first-web-foundation"}),
   "1.2.0":Object.freeze({from:"1.1.0",scopeId:"compatible-web-corrections"}),
-  "1.3.0":Object.freeze({from:"1.2.0",scopeId:"first-android-library",gates:Object.freeze(["android-library"])})
+  "1.3.0":Object.freeze({from:"1.2.0",scopeId:"first-android-library",gates:Object.freeze(["android-library"])}),
+  "1.4.0":Object.freeze({from:"1.3.0",scopeId:"glass-sidebar-ai-settings",gates:Object.freeze(["android-library"])})
 });
 const supportedTarget=v=>v==="1.0.0"||Object.hasOwn(TRACKS,v??"");
 const baselineOf=(track,version)=>track?.baselineTag==="v"+version&&track?.baselineSourceSha===PUBLISHED_RELEASES[version];

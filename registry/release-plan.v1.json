@@ -3,7 +3,7 @@
   "authority": "GoreeCloud UI",
   "strategy": "web-first-incremental-stable",
   "status": "candidate-verified",
-  "currentPackageVersion": "1.4.0-dev.1",
+  "currentPackageVersion": "1.4.0",
   "targetStableVersion": "1.0.0",
   "versioning": {
     "scheme": "Semantic Versioning",
@@ -390,18 +390,90 @@
     },
     {
       "version": "1.4.0",
-      "status": "candidate-scope",
-      "scope": "Expand native desktop integration using verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint; native token exports alone do not certify platform support"
+      "status": "candidate-verified",
+      "scope": "Compatible update of the web package and the Android library: optional frosted glass for a whole app on both, a bottom bar that stays still on the web, and on Android a phone sidebar and the shared AI settings. The web sidebar ships as a preview. Linux, Windows and Apple kits, Compose Multiplatform, Flutter and Keyline icons are not included.",
+      "scopeId": "glass-sidebar-ai-settings",
+      "baselineTag": "v1.3.0",
+      "baselineSourceSha": "d5453dba7bf9dd2be63e0c528c3aae874fef9f37",
+      "addedStableClasses": [
+        "gc-scroll-frame"
+      ],
+      "gates": [
+        {
+          "id": "public-api-contract",
+          "requirement": "Every Stable path, symbol, class, design token and icon in 1.3.0 still works, and so does every line of the 1.3.0 Android API list; the recorded 1.3.0 contract tests pass.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "reproducible-package",
+          "requirement": "Verify the exact 1.4.0 archive offline on Node 20, 22 and 24, and compare its bytes with a clean source pack. Do the same for the separate Keyline archive.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "candidate-ci",
+          "requirement": "All required checks pass on the exact release revision.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "real-web-acceptance",
+          "requirement": "Founder accepts screenshots of representative light, dark, phone and desktop pages, and of the Android library, from the exact revision.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "source-security-privacy",
+          "requirement": "Review changed source, assets and licenses. The web package adds no network, storage or secret handling. The Android AI settings do: confirm that nothing is sent before the person connects something, and that keys stay encrypted on the device and out of logs and backups.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "quality-and-recovery",
+          "requirement": "No generic card layouts; verify interaction and accessibility fallbacks, upgrade from 1.3.0 and return to it.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "repository-release-controls",
+          "requirement": "Verify protected main and its required checks on the release revision.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "release-record",
+          "requirement": "Record the exact version, source, archive hashes, release notes and explicit founder approval.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "android-library",
+          "requirement": "The finished Android library matches its reviewed API list, two separate builds are identical, an app that uses only the finished files builds, and the library runs on a real phone and with TalkBack.",
+          "blocking": true,
+          "status": "open",
+          "evidence": []
+        }
+      ],
+      "qualificationNote": "The scope is frozen for acceptance. This status does not approve publication: evidence is recorded outside the source, on its exact revision, and the founder decides."
     },
     {
       "version": "1.5.0",
       "status": "candidate-scope",
-      "scope": "Independently validate SwiftUI iOS/macOS integration when native toolchains and device evidence exist; expand product adoption"
+      "scope": "Expand native desktop integration using verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint; native token exports alone do not certify platform support"
     },
     {
       "version": "1.6.0",
       "status": "candidate-scope",
-      "scope": "Additional authorized consumer integrations, cross-platform consistency and targeted mature features; reprioritize based on verified dependencies"
+      "scope": "Independently validate SwiftUI iOS/macOS integration when native toolchains and device evidence exist; expand product adoption. Additional authorized consumer integrations, cross-platform consistency and targeted mature features; reprioritize based on verified dependencies"
     }
   ],
   "publishedBaselines": [
@@ -426,84 +498,6 @@
       "sourceSha": "d5453dba7bf9dd2be63e0c528c3aae874fef9f37"
     }
   ],
-  "developmentCandidate": {
-    "version": "1.4.0-dev.1",
-    "targetVersion": "1.4.0",
-    "status": "development",
-    "scopeId": "not-frozen",
-    "baselineTag": "v1.3.0",
-    "baselineSourceSha": "d5453dba7bf9dd2be63e0c528c3aae874fef9f37",
-    "published": false,
-    "publicationAllowed": false,
-    "addedStableClasses": [
-      "gc-scroll-frame"
-    ],
-    "gates": [
-      {
-        "id": "public-api-contract",
-        "requirement": "Every Stable path, symbol, class, design token and icon in 1.3.0 still works, and so does every line of the 1.3.0 Android API list; the recorded 1.3.0 contract tests pass.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "reproducible-package",
-        "requirement": "Verify the exact 1.4.0 archive offline on Node 20, 22 and 24, and compare its bytes with a clean source pack. Do the same for the separate Keyline archive.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "candidate-ci",
-        "requirement": "All required checks pass on the exact release revision.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "real-web-acceptance",
-        "requirement": "Founder accepts screenshots of representative light, dark, phone and desktop pages, and of the Android library, from the exact revision.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "source-security-privacy",
-        "requirement": "Review changed source, assets and licenses; confirm no new network, storage or secret handling.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "quality-and-recovery",
-        "requirement": "No generic card layouts; verify interaction and accessibility fallbacks, upgrade from 1.3.0 and return to it.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "repository-release-controls",
-        "requirement": "Verify protected main and its required checks on the release revision.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "release-record",
-        "requirement": "Record the exact version, source, archive hashes, release notes and explicit founder approval.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      },
-      {
-        "id": "android-library",
-        "requirement": "The finished Android library matches its reviewed API list, two separate builds are identical, an app that uses only the finished files builds, and the library runs on a real phone and with TalkBack.",
-        "blocking": true,
-        "status": "open",
-        "evidence": []
-      }
-    ]
-  },
   "releaseRules": [
     "A release may advance only when its declared features meet their own acceptance gates; if a platform is unverified, move it to a later target rather than claim support",
     "Stable 1.0.0 is scoped to web foundations only; native support and consumer adoption are separate deliverables",

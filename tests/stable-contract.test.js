@@ -32,7 +32,7 @@ test("design token values are unchanged since 1.3.0",()=>{
 });
 test("new Stable classes are chosen on purpose",()=>{
  // Once released, a class must keep working. Try new layouts in lab/ until an app needs them.
- const planned=JSON.parse(read("registry/release-plan.v1.json")).developmentCandidate.addedStableClasses;
+ const planned=JSON.parse(read("registry/release-plan.v1.json")).followOnReleases.find(r=>r.version===pkg.version).addedStableClasses;
  const have=new Set(Array.from(bare(read("src/components.css")).matchAll(/\.(gc-[A-Za-z0-9_-]+)/g),m=>m[1]));
  const added=[...have].filter(name=>!contract.classes["components.css"].includes(name)).sort();
  assert.deepEqual(added,planned);

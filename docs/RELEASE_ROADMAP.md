@@ -10,15 +10,18 @@
 
 **Current release (December 24, 2026):** [Stable 1.3.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.3.0), exact source `d5453dba7bf9dd2be63e0c528c3aae874fef9f37`, is the first release of the shared Android library, next to a compatible web update. The founder reviewed the pictures and approved publication, [recorded on issue #202](https://github.com/GoreeCloud/gc-ui/issues/202#issuecomment-8032307739). Not tested: the words TalkBack speaks, screen recording, the recent-apps picture, Android tablets, other phones and Safari itself. The web version to go back to is 1.2.0. The Android library has no earlier release.
 
-## 1.4.0 — in development
+## 1.4.0 — release candidate (December 26, 2026)
 
-`main` is now `1.4.0-dev.1`. The scope is not decided, and a development version cannot be published whatever evidence is supplied. Before it can be released, 1.4.0 needs its own frozen scope and gate.
+The founder asked for this release to be prepared. The scope is now frozen: only fixes for problems found while testing the candidate should change shipped files. **It is not published.** `npm run release:verify` refuses it until evidence for the exact revision is recorded and the founder approves.
 
-- `registry/stable-contract-1.3.0.json` and `registry/stable-android-api-1.3.0.api` record what 1.3.0 promised. A test fails if any of it disappears.
-- `npm run verify:upgrade` now starts from the published 1.3.0 archive.
-- Every later version also needs proof for the Android library.
-- Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026.
-- Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version, and needs the founder's approval of the icons. It is not scheduled.
+- **Web package:** optional frosted glass for a whole app and `gc-scroll-frame`, a bottom bar that stays still. The sidebar is included as a preview. Nothing Stable in 1.3.0 was removed.
+- **Android library:** frosted glass, the phone sidebar and the AI settings. Its [public API list](../android/material3-expressive/gc-ui-compose/api/gc-ui-compose.api) is frozen, and every line of the 1.3.0 list still works.
+- **Not included:** Linux, Windows and Apple kits, Compose Multiplatform, Flutter and Keyline icons.
+- **Left:** test the exact files, rehearse the upgrade and the return to 1.3.0 (`npm run verify:upgrade`), run the library on a real phone and with TalkBack, record how each core platform applies, then ask the founder to review the pictures and decide.
+
+Visual review stays a self-review, labelled as one, that lists what was not tested and needs the founder's approval. This follows the founder directive of December 14, 2026. `registry/stable-contract-1.3.0.json` and `registry/stable-android-api-1.3.0.api` record what 1.3.0 promised, and a test fails if any of it disappears.
+
+Keyline has its own release gate: `npm run release:verify-keyline -- --upstream /path/original.tgz`. It ships only as an extra file of a GoreeCloud UI release with the same version, and needs the founder's approval of the icons. It is not scheduled.
 
 ## Planned scope by release
 
@@ -28,9 +31,9 @@
 | **1.1.0** | Stabilize backward-compatible content-first web layouts and the mandatory VQ-11 policy; qualify all included changes on the exact new source | No unqualified preview-controller promotion, native certification or automatic consumer migration |
 | **1.2.0** | Compatible web corrections and optional layout classes from protected `main` | No native adapter, no newly Stable preview controllers |
 | **1.3.0** | First shared Android library (Jetpack Compose), next to the web package, plus a notification fix. The Stable web contract is unchanged | No Linux, Windows or Apple kit, no Compose Multiplatform or Flutter release, and no app adoption |
-| **1.4.0** | *Candidate:* verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint native adapter capabilities | A Windows or Linux UI token file is not an installable OS component |
-| **1.5.0** | *Candidate:* verified SwiftUI iOS/macOS adapter capabilities and additional consumer integrations | Apple support requires its own toolchain, device and release evidence |
-| **1.6.0+** | Additional prioritized consumer migrations, platform parity and design system capabilities, gated separately | No date, automatic platform certification or universal Stable claim |
+| **1.4.0** | Optional frosted glass on the web and Android, a still bottom bar, and on Android a phone sidebar and AI settings. Everything Stable in 1.3.0 still works | The web sidebar stays a preview. No Linux, Windows or Apple kit, and no app adoption |
+| **1.5.0** | *Candidate:* verified Windows WinUI and/or Linux Qt Quick (Qt 6.12.0), Flutter Linux Desktop or Slint native adapter capabilities | A Windows or Linux UI token file is not an installable OS component |
+| **1.6.0+** | *Candidate:* verified SwiftUI iOS/macOS adapter capabilities and additional prioritized consumer integrations and platform parity, gated separately | Apple support requires its own toolchain, device and release evidence |
 
 Targets after 1.0 are **sequencing candidates**, not commitments to unverified features or a compulsory OS order. If a native track fails its gate, defer *that* track rather than hold back independently tested improvements or overstate the release. Any new supported native OS must satisfy the governing OS deliverable and acceptance rules. Consumer apps independently remain alpha/preview until their own releases.
 

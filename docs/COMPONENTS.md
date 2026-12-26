@@ -215,7 +215,7 @@ Pass `{ content: scrollRegionElement }` to `initBottomNavigation` when the dock 
 
 ### Keep the bar still while scrolling
 
-*Since 1.4.0, in development.*
+*Since 1.4.0.*
 
 When the whole page scrolls, a phone's browser can move a bar that is fixed to the bottom of the screen. Firefox and Chrome hide their address bar while the page scrolls, and Android stretches the page at its ends. Add `gc-scroll-frame` to the element that holds the app, or to the content beside the bar:
 

@@ -20,7 +20,7 @@ sha256sum -c --ignore-missing SHA256SUMS
 npm install ./goreecloud-ui-<version>.tgz
 ```
 
-The latest release is [1.3.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.3.0). A new minor version keeps everything Stable in the one before, which is also the version to go back to. Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
+The releases page shows the latest version. A new minor version keeps everything Stable in the one before, which is also the version to go back to. For 1.4.0 that is [1.3.0](https://github.com/GoreeCloud/gc-ui/releases/tag/v1.3.0). Before upgrading, read what changes in the [changelog](https://github.com/GoreeCloud/gc-ui/blob/main/CHANGELOG.md).
 
 Android apps add the shared library with Gradle instead. See [how to add it](https://github.com/GoreeCloud/gc-ui/blob/main/android/material3-expressive/README.md#release-files).
 
@@ -174,7 +174,7 @@ Use `applyTheme(document.documentElement, { mode: "auto", customAccent: "#B13571
 
 ## Optional frosted Cloud Lens materials
 
-One choice turns frosted glass on or off for a whole app: `applyTheme(root, { glass: "on" })`. Only floating parts such as bars, menus and dialogs change. See [how it works](docs/GLASS_SURFACES.md#one-switch-for-the-whole-app-since-140-in-development). This is in development for 1.4.0 and not in 1.3.0.
+One choice turns frosted glass on or off for a whole app: `applyTheme(root, { glass: "on" })`. Only floating parts such as bars, menus and dialogs change. See [how it works](docs/GLASS_SURFACES.md#one-switch-for-the-whole-app-since-140). It is new in 1.4.0.
 
 The independently importable `@goreecloud/ui/glass.css` adds opt-in atmospheric materials. It does **not** require a particular color, system theme or glass treatment on every surface. Import `tokens.css` and `components.css` first; use a native element with `class="gc-glass-base"` and `data-gc-translucent="true"` to opt in. Essential reading content remains on opaque Cloud Surface.
 

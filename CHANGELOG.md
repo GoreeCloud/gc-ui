@@ -2,7 +2,7 @@
 
 Changes are grouped by released versions only when their corresponding artifact is actually published or otherwise explicitly designated Stable. This is not an npm publication record.
 
-## Unreleased — 1.4.0 development
+## Unreleased — 1.4.0 release candidate
 
 **New: frosted glass for a whole app**
 
@@ -27,9 +27,15 @@ Changes are grouped by released versions only when their corresponding artifact 
 - On Android, two columns can also hold places that open a page, such as Home, between the kinds. Long names stay whole in very large text.
 - On the web it is a preview with its own `sidebar.css`, so its names can still change before they become Stable.
 
+**New: AI settings for Android apps**
+
+- `GoreeAiSettings` is a finished page where someone connects their own GoreeCloud AI server or an OpenRouter key. `GoreeAi` is the working part behind it. See [how to add it](android/material3-expressive/README.md#ai-connection).
+- AI is off until something is connected, and nothing is filled in beforehand. Only the person chooses which one is used.
+- Keys are encrypted on the device and stay out of backups. Entering one is protected from screenshots. The page says where questions go, and can test a server or a key.
+- It is the first part of the library that uses the internet, and only when someone tests a connection. The app itself sends its questions.
+
 **In the source, but not released**
 
-- The working part of the shared AI settings for Android: it saves an OpenRouter key or a GoreeCloud AI server encrypted on the device, lets only the person choose which one is used, and can test an OpenRouter key or a server. `GoreeAiSettings` is the finished screen for it. It shows where questions go, and entering a key is protected from screenshots.
 - The first step of the GoreeCloud Window Framework for Linux: checked window preferences, a Qt Quick window with the three round buttons, responsive panes and safe local storage.
 
 ## 1.3.0 — First shared Android library (December 24, 2026)

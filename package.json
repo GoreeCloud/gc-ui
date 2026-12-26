@@ -1,6 +1,6 @@
 {
   "name": "@goreecloud/ui",
-  "version": "1.4.0-dev.1",
+  "version": "1.4.0",
   "description": "GoreeCloud UI foundations, semantic tokens and accessible progressive web components",
   "type": "module",
   "private": false,
