@@ -9,7 +9,7 @@ Import `@goreecloud/ui/tokens.css` and `@goreecloud/ui/components.css` before th
 | `.gc-glass-overlay` | Transient popovers and dialog panels | Cloud Lens; consumer supplies modal scrim and focus handling |
 | `.gc-glass-solid` | Dense reading, sensitive content and fallback | Cloud Surface |
 
-## One switch for the whole app (since 1.4.0, in development)
+## One switch for the whole app (since 1.4.0)
 
 An app can show frosted glass as part of its design, or offer a switch in its settings:
 
