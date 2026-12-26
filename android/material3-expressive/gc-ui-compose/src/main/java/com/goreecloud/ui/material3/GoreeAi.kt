@@ -114,6 +114,15 @@ class GoreeAi internal constructor(
     /** Removing the one in use turns AI off. */
     suspend fun remove(provider: GoreeAiProvider): Boolean = change { it.without(provider) }
 
+    /**
+     * Gives [other], such as a new account, the same connections and the same choice, in place of what it had. The app
+     * never sees the secrets. Only do this when the person asked for it. False means nothing changed.
+     */
+    suspend fun copyTo(other: GoreeAi): Boolean {
+        val saved = lock.withLock { withContext(io) { attempt { read() } } } ?: return false
+        return other === this || other.change { saved }
+    }
+
     /** Ask for this just before each request and do not keep it. Null means that AI is off, so send nothing. */
     suspend fun access(): GoreeAiAccess? = lock.withLock { withContext(io) { attempt { read()?.access() } } }
 

@@ -237,6 +237,27 @@ class GoreeAiTest {
         assertEquals(5000, ByteArray(5000).inputStream().readAtMost(5000)!!.length)
     }
 
+    @Test fun aNewAccountGetsTheSameConnectionsOnlyWhenAsked() = with { ai, vault ->
+        ai.saveOpenRouter(KEY)
+        ai.saveServer(SERVER, TOKEN)
+        ai.choose(GoreeCloudAi)
+        val place = FakeVault()
+        val other = reopen(place)
+        assertTrue(ai.copyTo(other))
+        assertEquals(setOf(GoreeCloudAi, OpenRouter), other.state.saved)
+        assertEquals(listOf("$SERVER/v1", TOKEN), other.access()!!.let { listOf(it.address, it.secret) })
+        assertTrue(other.remove(GoreeCloudAi))
+        assertEquals("The first keeps its own", TOKEN, ai.access()!!.secret)
+        assertTrue(ai.copyTo(ai))
+        assertEquals(TOKEN, reopen(vault).access()!!.secret)
+        place.broken = true
+        assertFalse(ai.copyTo(other))
+        place.broken = false
+        vault.lost = true
+        assertFalse("Lost details are never copied", ai.copyTo(other))
+        assertEquals(setOf(OpenRouter), reopen(place).state.saved)
+    }
+
     @Test fun aNameOfAnAccountNeverLeavesItsFolderOrMeetsAnother() {
         assertEquals("goree_ai.0123456789abcdef", aiVaultName("0123456789abcdef"))
         for (bad in listOf("", "../x", "a/b", "a.b", "A", "a b", "é", "a".repeat(65)))

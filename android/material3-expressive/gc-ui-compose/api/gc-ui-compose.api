@@ -34,6 +34,7 @@ public final class com/goreecloud/ui/material3/GoreeAi {
 	public final fun checkServer (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun checkServer (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun choose (Lcom/goreecloud/ui/material3/GoreeAiProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun copyTo (Lcom/goreecloud/ui/material3/GoreeAi;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getState ()Lcom/goreecloud/ui/material3/GoreeAiState;
 	public final fun remove (Lcom/goreecloud/ui/material3/GoreeAiProvider;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun saveOpenRouter (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;

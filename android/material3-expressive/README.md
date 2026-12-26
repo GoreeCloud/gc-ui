@@ -154,7 +154,8 @@ key. `GoreeAiSettings` is the whole page for it, and `GoreeAi` is the working pa
   app's own colors. An app without an AI feature passes `hasAiFeature = false`, and the page says so. On a tablet, pass
   `GoreeAiText(device = "tablet")`. Translate all of `GoreeAiText` together.
 - An app where one person switches between accounts opens each with `GoreeAi.open(context, account)`. Every account has a
-  file and an encryption key of its own.
+  file and an encryption key of its own. When the person asks for it, `ai.copyTo(other)` gives a new account the same
+  connections, without handing the secrets to the app.
 - AI is off until the person connects one, and nothing is preset. The first connection is used at once. After that,
   only `choose` changes which one is used. When a request fails, tell the person. Never try the other one.
 - Send the request to `access.address` plus `/chat/completions`, with `access.secret` as a bearer token. This is the same
