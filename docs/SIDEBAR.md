@@ -38,6 +38,7 @@ The sidebar opens over the page. An app can instead:
 
 - let the page move aside;
 - open it **from the right**, for the right thumb: `gc-sidebar--right`, `fromEnd = true`. In a language that reads from the right it then opens from the left;
+- on Android, also let a swipe across the page open it: `openBySwipe = true`. The button stays;
 - keep it **open beside the page on a tablet**, where a button makes it slim: `stay: true`, `stayOpen = true`.
 
 ## Web

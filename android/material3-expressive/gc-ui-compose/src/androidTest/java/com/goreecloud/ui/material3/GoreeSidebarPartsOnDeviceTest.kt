@@ -156,6 +156,20 @@ class GoreeSidebarPartsOnDeviceTest {
         }
     }
 
+    @Test fun aSwipeAcrossThePageOpensItOnlyWhereTheAppWantsThat() {
+        var allowed by mutableStateOf(true); var end by mutableStateOf(false)
+        rule.setContent { GoreeCloudExpressiveTheme(reduceMotion = true) {
+            state = rememberGoreeSidebarState()
+            GoreeSidebar(state, "Places", fromEnd = end, openBySwipe = allowed, sidebar = { GoreeSidebarHeader("Files") }) { Box(Modifier.fillMaxSize().testTag("page").statusBarsPadding()) { GoreeSidebarButton(state) } }
+        } }
+        fun move(part: Float) { rule.onNodeWithTag("page").performTouchInput { swipe(center, center + Offset(width * part, 0f), 900) }; rule.waitForIdle() }
+        for ((side, way) in listOf(false to 1f, true to -1f)) {
+            rule.runOnIdle { end = side }; rule.waitForIdle()
+            move(way * 0.1f); assertFalse("a short swipe", state.isOpen); move(way * -0.45f); assertFalse("the other way", state.isOpen); move(way * 0.45f); assertTrue(state.isOpen); back(); assertFalse(state.isOpen)
+        }
+        rule.runOnIdle { allowed = false }; rule.waitForIdle(); move(-0.45f); assertFalse(state.isOpen)
+    }
+
     @Test fun onATabletItStaysAndBecomesSlimAndOnAPhoneItDoesNot() {
         var wide by mutableStateOf(true); var tapped = 0
         rule.setContent { val now = LocalDensity.current

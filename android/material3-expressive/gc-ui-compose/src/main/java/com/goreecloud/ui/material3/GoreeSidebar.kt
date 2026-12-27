@@ -86,11 +86,11 @@ enum class GoreeSidebarLook { Glass, Plain, Color, Artwork, Pieces, Soft }
 /** [Tall] holds a list, folders or a search. [Columns] takes a [GoreeSidebarColumns]. [Low] sits near the thumb, above a [GoreeSidebarBar]. */
 enum class GoreeSidebarLayout(internal val width: Dp) { Tall(312.dp), Columns(326.dp), Slim(100.dp), Low(312.dp) }
 
-/** The app's own colors, for the color and artwork looks and for the first of two columns. [soft] and [onSoft] are for the soft look. */
+/** The app's own colors, for the color and artwork looks and for the first of two columns. [soft] and [onSoft] are for the soft look, and [surface] is the ground of the plain and glass ones. */
 @Immutable
 data class GoreeSidebarColors(
     val container: Color, val content: Color, val selected: Color, val onSelected: Color,
-    val soft: Color = Color.Unspecified, val onSoft: Color = Color.Unspecified
+    val soft: Color = Color.Unspecified, val onSoft: Color = Color.Unspecified, val surface: Color = Color.Unspecified
 )
 
 object GoreeSidebarDefaults {
@@ -159,6 +159,7 @@ internal val LocalSidebar = compositionLocalOf<Sidebar> { error("Use the parts o
  *
  * @param name what a screen reader calls it, such as the app's name.
  * @param fromEnd opens it from the other side, for the thumb of the right hand. Use a [GoreeSidebarButton] with `thumb` then.
+ * @param openBySwipe also opens it with a swipe across the page, beside the button. Leave it off on a page that is itself swiped sideways.
  * @param stayOpen keeps it open beside the page from 840 dp on, such as on a tablet. There a button makes it slim, unless
  * [slimLabel] is null.
  */
@@ -174,6 +175,7 @@ fun GoreeSidebar(
     colors: GoreeSidebarColors = GoreeSidebarDefaults.colors(),
     closeLabel: String = "Close sidebar",
     fromEnd: Boolean = false,
+    openBySwipe: Boolean = false,
     stayOpen: Boolean = false,
     slimLabel: String? = "Make the sidebar slim",
     wideLabel: String = "Make the sidebar wide",
@@ -245,8 +247,16 @@ fun GoreeSidebar(
             val radius = 14.dp.toPx() * part()
             renderEffect = if (radius > 0.5f) BlurEffect(radius, radius, TileMode.Clamp) else null
         }
+        val swipe = if (!openBySwipe) Modifier else Modifier.draggable(
+            rememberDraggableState { moved -> scope.launch { shown.snapTo((shown.value + (if (onRight) -moved else moved) / size).coerceIn(0f, 1f)) } },
+            Orientation.Horizontal, enabled = !state.isOpen,
+            onDragStopped = { speed ->
+                val toward = if (onRight) -speed else speed
+                if (toward > -FAST && (shown.value > 0.33f || toward > FAST)) state.open() else shown.animateTo(0f, motion)
+            }
+        )
         Box(
-            aside.then(calm).fillMaxSize().then(if (state.isOpen) Modifier.clearAndSetSemantics { } else Modifier)
+            aside.then(calm).fillMaxSize().then(swipe).then(if (state.isOpen) Modifier.clearAndSetSemantics { } else Modifier)
         ) { SidebarPage(glass.takeIf { there || state.isOpen }) { kept() } }
         if (!there && !state.isOpen) return@BoxWithConstraints
         val scrim = MaterialTheme.colorScheme.scrim
@@ -290,7 +300,7 @@ private fun Sheet(sidebar: Sidebar, content: @Composable ColumnScope.() -> Unit)
     val (state, _, look, colors, _, ink) = sidebar
     val shape = RoundedCornerShape(GeneratedGoreePalettes.radiusXL.dp)
     val depth = state.depth
-    val lens = GoreeCloudTheme.colors.lensSolid
+    val lens = groundColor(colors)
     val edge = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f).compositeOver(lens)
     val rim = MaterialTheme.colorScheme.outlineVariant
     val outside = if (depth == 0) Modifier else Modifier.drawBehind {
@@ -310,7 +320,7 @@ private fun Sheet(sidebar: Sidebar, content: @Composable ColumnScope.() -> Unit)
     Box(outside, propagateMinConstraints = true) {
         when {
             look == GoreeSidebarLook.Pieces && state.split -> Column(content = content)
-            look == GoreeSidebarLook.Glass || look == GoreeSidebarLook.Pieces -> SidebarGlass(sidebar.glass, shape, content = parts)
+            look == GoreeSidebarLook.Glass || look == GoreeSidebarLook.Pieces -> SidebarGlass(sidebar.glass, shape, solid = colors.surface, content = parts)
             else -> Surface(
                 shape = shape, color = when (look) { GoreeSidebarLook.Color -> colors.container; GoreeSidebarLook.Soft -> softColor(colors); else -> lens },
                 contentColor = ink.text, shadowElevation = 12.dp, border = BorderStroke(1.dp, ink.line), content = parts
@@ -322,7 +332,10 @@ private fun Sheet(sidebar: Sidebar, content: @Composable ColumnScope.() -> Unit)
 /** One of the separate pieces. */
 @Composable
 internal fun Piece(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) =
-    SidebarGlass(LocalSidebar.current.glass, RoundedCornerShape(30.dp), modifier) { Column(content = content) }
+    SidebarGlass(LocalSidebar.current.glass, RoundedCornerShape(30.dp), modifier, LocalSidebar.current.colors.surface) { Column(content = content) }
+
+@Composable
+internal fun groundColor(colors: GoreeSidebarColors) = colors.surface.takeIf { it != Color.Unspecified } ?: GoreeCloudTheme.colors.lensSolid
 
 @Composable
 internal fun softColor(colors: GoreeSidebarColors) = colors.soft.takeIf { it != Color.Unspecified } ?: MaterialTheme.colorScheme.primaryContainer
@@ -421,14 +434,22 @@ fun GoreeSidebarHeader(
                 )
                 if (detail != null) Text(detail, color = if (art) colors.content else ink.soft, fontSize = 14.sp, lineHeight = 19.sp)
             }
-            if (sidebar.stays) SlimButton() else Box(
-                (if (art) Modifier.align(Alignment.Top) else Modifier).minimumInteractiveComponentSize().size(44.dp).clip(CircleShape)
-                    .background(if (art) colors.content.copy(alpha = 0.18f) else ink.quiet)
-                    .clickable(role = Role.Button) { state.close() }.semantics { contentDescription = closeLabel },
-                Alignment.Center
-            ) { Icon(CLOSE, null, Modifier.size(20.dp), if (art) colors.content else ink.text) }
+            GoreeSidebarCloseButton(if (art) Modifier.align(Alignment.Top) else Modifier)
         }
     }
+}
+
+/** The close button, for an app that writes a header of its own. A [GoreeSidebarHeader] already has it. Beside the page it makes the sidebar slim. */
+@Composable
+fun GoreeSidebarCloseButton(modifier: Modifier = Modifier) {
+    val (state, _, look, colors, closeLabel, ink) = LocalSidebar.current
+    if (LocalSidebar.current.stays) return SlimButton(modifier)
+    val art = look == GoreeSidebarLook.Artwork
+    Box(
+        modifier.minimumInteractiveComponentSize().size(44.dp).clip(CircleShape).background(if (art) colors.content.copy(alpha = 0.18f) else ink.quiet)
+            .clickable(role = Role.Button) { state.close() }.semantics { contentDescription = closeLabel },
+        Alignment.Center
+    ) { Icon(CLOSE, null, Modifier.size(20.dp), if (art) colors.content else ink.text) }
 }
 
 /** Beside the page, this takes the place of the close button. */

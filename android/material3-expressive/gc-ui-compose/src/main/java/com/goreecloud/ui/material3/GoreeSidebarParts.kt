@@ -87,7 +87,7 @@ fun GoreeSidebarGroup(
     val card = when {
         sidebar.look == GoreeSidebarLook.Color -> ink.quiet
         sidebar.look == GoreeSidebarLook.Soft -> ink.pick
-        scheme.background.luminance() < 0.5f -> scheme.onSurface.copy(alpha = 0.11f).compositeOver(GoreeCloudTheme.colors.lensSolid)
+        scheme.background.luminance() < 0.5f -> scheme.onSurface.copy(alpha = 0.11f).compositeOver(groundColor(sidebar.colors))
         else -> scheme.surface
     }
     // On a card, the chosen place of the soft look needs a color of its own.
@@ -178,7 +178,7 @@ fun GoreeSidebarAccounts(accounts: List<GoreeSidebarAccount>, selectedId: String
                         if (account.count != null) Text(
                             account.count, Modifier.align(Alignment.TopEnd).background(ink.text, CircleShape).widthIn(min = 22.dp).padding(horizontal = 6.dp)
                                 .semantics { contentDescription = account.countLabel ?: account.count },
-                            GoreeCloudTheme.colors.lensSolid, fontSize = 13.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
+                            groundColor(LocalSidebar.current.colors), fontSize = 13.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center
                         )
                     }
                     Text(account.name, color = ink.text, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = if (here) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center)
