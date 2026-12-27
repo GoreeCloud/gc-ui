@@ -125,8 +125,8 @@
 .gc-app .gc-sidebar--slim .gc-sidebar__row[aria-current]:not([aria-current="false"]) { background:transparent; color:var(--gc-text); }
 .gc-sidebar--slim .gc-sidebar__row[aria-current]:not([aria-current="false"]) > :first-child { background:var(--gc-brand-container); color:var(--gc-on-brand-container); }
 /* There is no room for a visible close button. The keyboard and screen readers still reach it. */
-.gc-sidebar--slim .gc-sidebar__close:not(:focus-visible) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
-.gc-sidebar--slim .gc-sidebar__close:focus-visible { position:absolute; inset-block-start:16px; inset-inline-start:calc(50% - 22px); z-index:1; }
+.gc-sidebar--slim .gc-sidebar__close:not(:focus-visible,[data-gc-sidebar-slim]) { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+.gc-sidebar--slim .gc-sidebar__close:not([data-gc-sidebar-slim]):focus-visible { position:absolute; inset-block-start:16px; inset-inline-start:calc(50% - 22px); z-index:1; }
 
 /* Low: near the thumb, above a floating bottom bar when there is one. */
 .gc-sidebar--low {
@@ -159,23 +159,27 @@
 .gc-sidebar .gc-sidebar__tile:hover { box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 34%,transparent); }
 
 /* Groups that fold: each group is a card. Its heading is a data-gc-sidebar-branch button. */
-.gc-sidebar--groups { --gc-sidebar-sheet:var(--gc-surface-tonal); --gc-text-soft:var(--gc-text); }
-.gc-sidebar--groups .gc-sidebar__close { background:var(--gc-surface); }
-.gc-sidebar__group { padding:var(--gc-space-1); border-radius:26px; background:var(--gc-surface); }
+.gc-sidebar--groups { --gc-sidebar-sheet:var(--gc-surface-tonal); --gc-sidebar-card:var(--gc-surface); --gc-text-soft:var(--gc-text); }
+/* In dark the cards are the lighter part. */
+@supports (color:light-dark(red,red)) { .gc-sidebar--groups:not(.gc-sidebar--soft,.gc-sidebar--color) { --gc-sidebar-sheet:light-dark(var(--gc-surface-tonal),var(--gc-lens-solid)); --gc-sidebar-card:light-dark(var(--gc-surface),color-mix(in srgb,var(--gc-text) 11%,var(--gc-lens-solid))); } }
+.gc-sidebar--groups .gc-sidebar__close { background:var(--gc-sidebar-card); }
+.gc-sidebar__group { padding:var(--gc-space-1); border-radius:26px; background:var(--gc-sidebar-card,var(--gc-surface)); }
 .gc-sidebar__group + .gc-sidebar__group { margin-block-start:var(--gc-space-2); }
-.gc-sidebar__fold { display:flex; align-items:center; gap:var(--gc-space-2); inline-size:100%; min-block-size:48px; padding:0 12px; border:0; border-radius:22px; background:transparent; color:var(--gc-text); font:inherit; font-weight:700; text-align:start; cursor:pointer; }
+.gc-sidebar__fold { display:flex; align-items:center; gap:var(--gc-space-2); inline-size:100%; min-block-size:48px; padding:0 12px; border:0; border-radius:22px; background:transparent; color:var(--gc-text); font:inherit; text-align:start; cursor:pointer; }
+.gc-app .gc-sidebar__fold { font-weight:700; }
+.gc-app button.gc-sidebar__row { font-weight:550; }
 .gc-sidebar__fold > :first-child { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
 .gc-sidebar__fold > :last-child { display:grid; transition:transform var(--gc-motion-fast) var(--gc-ease); }
 .gc-sidebar__fold[aria-expanded="true"] > :last-child { transform:rotate(90deg); }
 .gc-sidebar__fold[aria-expanded="false"]:dir(rtl) > :last-child { transform:scaleX(-1); }
 .gc-sidebar__group .gc-sidebar__row { border-radius:20px; }
-.gc-sidebar__square { box-sizing:border-box; place-items:center; inline-size:34px; block-size:34px; border-radius:12px; background:var(--gc-sidebar-square,var(--gc-brand)); color:var(--gc-sidebar-on-square,var(--gc-on-brand)); }
+.gc-sidebar__square { display:grid; box-sizing:border-box; place-items:center; inline-size:34px; block-size:34px; border-radius:12px; background:var(--gc-sidebar-square,var(--gc-brand)); color:var(--gc-sidebar-on-square,var(--gc-on-brand)); }
 .gc-sidebar__actions { display:flex; flex:none; flex-wrap:wrap; gap:var(--gc-space-2); padding:var(--gc-space-2) var(--gc-space-3) var(--gc-space-3); }
 .gc-sidebar__actions > * { flex:1 1 auto; min-block-size:52px; border-radius:26px; }
 
 /* One level at a time. The levels above show their edges behind the one in front. */
 .gc-sidebar--levels { border:0; border-radius:0; background:transparent; box-shadow:none; overflow:visible; }
-.gc-sidebar__level { position:relative; display:flex; flex:1; flex-direction:column; min-block-size:0; overflow:hidden; border:1px solid var(--gc-outline-soft); border-radius:var(--gc-radius-xl); background:var(--gc-sidebar-sheet); box-shadow:var(--gc-shadow-4); }
+.gc-sidebar__level { position:relative; z-index:1; display:flex; flex:1; flex-direction:column; min-block-size:0; overflow:hidden; border:1px solid var(--gc-outline-soft); border-radius:var(--gc-radius-xl); background:var(--gc-sidebar-sheet); box-shadow:var(--gc-shadow-4); }
 .gc-sidebar--levels[data-gc-sidebar-depth] { padding-block-start:11px; }
 .gc-sidebar--levels[data-gc-sidebar-depth="2"] { padding-block-start:22px; }
 .gc-sidebar--levels[data-gc-sidebar-depth]::before,.gc-sidebar--levels[data-gc-sidebar-depth="2"]::after {
@@ -187,7 +191,7 @@
 .gc-sidebar__back:dir(rtl) > *,.gc-sidebar__row[data-gc-sidebar-enter]:dir(rtl) > :last-child { transform:scaleX(-1); }
 
 /* Accounts on top. A tablist, and each account has its own panel of places. */
-.gc-sidebar__accounts { display:flex; flex:none; gap:var(--gc-space-1); overflow-x:auto; padding:10px var(--gc-space-3) 14px; border-block-end:1px solid var(--gc-outline-soft); scrollbar-width:thin; }
+.gc-sidebar__accounts { display:flex; flex:none; flex-wrap:wrap; gap:var(--gc-space-1); padding:10px var(--gc-space-3) 14px; border-block-end:1px solid var(--gc-outline-soft); }
 .gc-sidebar__account { display:flex; flex:1 0 max(60px,4rem); flex-direction:column; align-items:center; gap:9px; padding:6px 2px; border:0; border-radius:var(--gc-radius-md); background:transparent; color:var(--gc-text); font:inherit; font-size:var(--gc-type-label); font-weight:550; line-height:1.25; cursor:pointer; }
 .gc-sidebar__account > :first-child { position:relative; display:grid; place-items:center; inline-size:50px; block-size:50px; border-radius:var(--gc-radius-full); background:var(--gc-sidebar-account,var(--gc-brand)); color:var(--gc-sidebar-on-account,var(--gc-on-brand)); font-size:20px; font-weight:700; }
 .gc-sidebar__account[aria-selected="true"] { font-weight:700; }
@@ -236,7 +240,8 @@
 .gc-sidebar[data-gc-sidebar-stay].gc-sidebar--slim :is(.gc-sidebar__name,.gc-sidebar__count,.gc-sidebar__section,small) { display:none; }
 [data-gc-sidebar-beside="start"] { padding-inline-start:var(--gc-sidebar-room); }
 [data-gc-sidebar-beside="end"] { padding-inline-end:var(--gc-sidebar-room); }
-.gc-sidebar-page[data-gc-sidebar-beside] { padding:0; }
+/* Bars and frames that are fixed to the screen now keep to the page. */
+.gc-sidebar-page[data-gc-sidebar-beside] { padding:0; contain:layout; }
 .gc-sidebar-page[data-gc-sidebar-beside="start"] { inset-inline-start:var(--gc-sidebar-room); }
 .gc-sidebar-page[data-gc-sidebar-beside="end"] { inset-inline-end:var(--gc-sidebar-room); }
 
@@ -264,6 +269,10 @@
 .gc-sidebar.gc-sidebar--soft .gc-sidebar__node:has(> a[aria-current]:not([aria-current="false"])),
 .gc-app .gc-sidebar--soft.gc-sidebar--slim .gc-sidebar__row[aria-current]:not([aria-current="false"]) > :first-child { background:var(--gc-sidebar-here); color:var(--gc-sidebar-soft-ink); }
 .gc-app .gc-sidebar--soft.gc-sidebar--slim .gc-sidebar__row[aria-current]:not([aria-current="false"]) { background:transparent; }
+.gc-sidebar--soft { --gc-sidebar-live:var(--gc-sidebar-here); --gc-sidebar-on-live:var(--gc-sidebar-soft-ink); }
+.gc-sidebar--soft.gc-sidebar--groups { --gc-sidebar-sheet:var(--gc-sidebar-soft); --gc-sidebar-card:var(--gc-sidebar-here); }
+.gc-sidebar.gc-sidebar--soft.gc-sidebar--groups .gc-sidebar__row[aria-current]:not([aria-current="false"]) { background:var(--gc-sidebar-pick); color:var(--gc-sidebar-pick-ink); }
+.gc-app .gc-sidebar--soft .gc-button--secondary { background:var(--gc-sidebar-here); color:var(--gc-sidebar-soft-ink); }
 .gc-sidebar--color {
   --gc-text:var(--gc-sidebar-ink); --gc-text-soft:var(--gc-sidebar-ink); --gc-focus-ring:var(--gc-sidebar-ink);
   --gc-surface-tonal:color-mix(in srgb,var(--gc-sidebar-ink) 14%,var(--gc-sidebar-fill)); --gc-outline-soft:color-mix(in srgb,var(--gc-sidebar-ink) 28%,var(--gc-sidebar-fill));

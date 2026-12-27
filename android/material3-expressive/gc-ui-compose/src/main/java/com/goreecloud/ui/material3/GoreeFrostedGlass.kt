@@ -153,10 +153,10 @@ internal fun SidebarPage(scene: GlassScene?, content: @Composable () -> Unit) =
     Box(Modifier.fillMaxSize().then(watched(scene)), propagateMinConstraints = true) { content() }
 
 @Composable
-internal fun SidebarGlass(scene: GlassScene?, shape: Shape, content: @Composable () -> Unit) {
+internal fun SidebarGlass(scene: GlassScene?, shape: Shape, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val outside = LocalGlassScene.current
     CompositionLocalProvider(LocalGlassScene provides scene) {
-        GoreeGlassSurface(shape = shape, shadowElevation = 12.dp) {
+        GoreeGlassSurface(modifier, shape, shadowElevation = 12.dp) {
             CompositionLocalProvider(LocalGlassScene provides outside, content = content)
         }
     }

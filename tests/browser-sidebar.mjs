@@ -141,9 +141,11 @@ try{
   if(shots)await page.screenshot({path:join(shots,engine+"-stay.png")});
   await page.locator("#sidebar a",{hasText:"Sent"}).click();await open(true);await page.locator("#frame a").first().click();assert.equal((await look()).hash,"#item0","the page beside it works");
   await page.keyboard.press("Escape");await open(true);
-  const slim=page.locator("[data-gc-sidebar-slim]");await slim.click();at=await beside();assert.deepEqual([at.width,at.gap,await slim.getAttribute("aria-pressed")],[100,8,"true"]);
+  const slim=page.locator("[data-gc-sidebar-slim]");await slim.click();await settle(async()=>{at=await beside();assert.deepEqual([at.width,at.gap,await slim.getAttribute("aria-pressed")],[100,8,"true"]);});
   if(shots)await page.screenshot({path:join(shots,engine+"-stay-slim.png")});
+  const button=await slim.boundingBox();assert.ok(button.width>=43.5&&button.height>=43.5&&await slim.evaluate(e=>getComputedStyle(e).clipPath)==="none","the way back to the wide sidebar stays in view");
   const small=await look();assert.deepEqual([small.small,small.cut],[[],[]],JSON.stringify(small));
+  await slim.click();await settle(async()=>assert.equal((await beside()).width,312));await slim.click();
   await page.setViewportSize({width:390,height:844});await open(false);at=await beside();assert.deepEqual([at.opener,at.stays,at.wide],[false,false,false]);
   await page.locator("#menu").click();await open(true);assert.equal((await beside()).modal,true);await page.setViewportSize({width:1180,height:820});await settle(async()=>assert.equal((await beside()).modal,false));await open(true);
   await page.evaluate(()=>labSidebar.dispose());await open(false);assert.equal(await page.evaluate(()=>document.getElementById("page").hasAttribute("data-gc-sidebar-beside")||document.getElementById("menu").hidden),false,"nothing is left behind");

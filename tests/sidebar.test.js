@@ -90,6 +90,8 @@ test("the tinted glass of groups and the soft color stay readable", () => {
     for (const [accent, all] of Object.entries(tokens.accents)) {
       const c = all[mode], get = key => c[key] ?? c[key.replace(/-(\w)/g, (_, x) => x.toUpperCase())], ink = get("on-brand-container"), tint = get("brand-container");
       for (const [name, ground] of [["tint", tint], ["rail", mix(ink, tint, 0.09)], ["here", mode === "light" ? colors.surface : mix(ink, tint, 0.13)]]) assert.ok(contrastRatio(ink, ground) >= 4.5, `${mode} ${accent} ${name} ${contrastRatio(ink, ground)}`);
+      // Large names, which are at least 32px and bold.
+      for (const ground of [tint, colors["lens-solid"]]) assert.ok(contrastRatio(get("brand"), ground) >= 3, `${mode} ${accent} large name`);
     }
   }
 });

@@ -28,7 +28,7 @@ export function initSidebar(sidebar, opener, { page, aside = false, back = true,
   if (aside && (!page?.classList?.contains("gc-sidebar-page") || page.contains(sidebar))) {
     throw new Error("Moving the page aside needs a gc-sidebar-page element beside the sidebar");
   }
-  if (looks("pieces") && !sidebar.querySelector(".gc-sidebar__piece")) throw new Error("Separate pieces need a gc-sidebar__piece around each part");
+  if (looks("pieces") && !sidebar.querySelector(".gc-sidebar__piece,.gc-sidebar__level")) throw new Error("Separate pieces need a gc-sidebar__piece around each part");
   const doc = sidebar.ownerDocument, win = doc.defaultView;
   const branches = [...sidebar.querySelectorAll("button[data-gc-sidebar-branch]")].map(button => {
     const list = doc.getElementById(button.getAttribute("aria-controls") ?? "");
@@ -125,8 +125,9 @@ export function initSidebar(sidebar, opener, { page, aside = false, back = true,
   const slim = on => {
     sidebar.classList.toggle("gc-sidebar--slim", on || wasSlim);
     slimmer?.setAttribute("aria-pressed", String(on));
-    if (staying) room();
   };
+  // Its width changes with the slim button and with the size of text. The page always makes that much room.
+  const watcher = stay ? new win.ResizeObserver(() => { if (staying) room(); }) : null;
   const wide = stay ? win.matchMedia(stay === true ? "(min-width: 840px)" : stay) : null;
   const settle = () => {
     if (wide.matches === staying) return;
@@ -222,11 +223,12 @@ export function initSidebar(sidebar, opener, { page, aside = false, back = true,
   const listeners = [
     [opener, "click", open], [sidebar, "close", onClose], [sidebar, "cancel", onCancel], [sidebar, "click", onClick],
     [sidebar, "pointerdown", onDown], [sidebar, "pointermove", onMove], [sidebar, "pointerup", onUp], [sidebar, "pointercancel", onUp],
-    ...(steps ? [[win, "popstate", onHistory]] : []), ...(search ? [[search, "input", filter]] : []), ...(wide ? [[wide, "change", settle], [win, "resize", () => { if (staying) room(); }]] : [])
+    ...(steps ? [[win, "popstate", onHistory]] : []), ...(search ? [[search, "input", filter]] : []), ...(wide ? [[wide, "change", settle]] : [])
   ];
   for (const [target, name, run] of listeners) target.addEventListener(name, run);
   // Someone came back to, or reloaded, the entry of a sidebar that was open. Step over it.
   if (steps && win.history.state?.[MARK] === mark) win.history.back();
+  watcher?.observe(sidebar);
   if (wide) settle();
   return Object.freeze({
     get isOpen() { return sidebar.open; },
@@ -238,6 +240,7 @@ export function initSidebar(sidebar, opener, { page, aside = false, back = true,
       close();
       tidy();
       disposed = true;
+      watcher?.disconnect();
       for (const [target, name, run] of listeners) target.removeEventListener(name, run);
       if (stepped) { stepped = false; win.history.back(); }
       if (before === null) opener.removeAttribute("aria-haspopup");
