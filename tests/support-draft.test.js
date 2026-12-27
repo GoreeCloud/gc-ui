@@ -1,7 +1,8 @@
 import test from "node:test";
 import { readdirSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { createSupportDraft, validateSupportReportEnvelope } from "../lab/support-draft.js";
+import { createSupportDraft } from "../lab/support-draft.js";
+import { checkReport, encodeReport } from "../lab/support/report.mjs";
 
 const ready = () => {
   const model = createSupportDraft();
@@ -13,14 +14,16 @@ test("empty draft has no metadata or destination and cannot be reviewed", () => 
   const model = createSupportDraft();
   assert.deepEqual(model.read(), { summary:"", description:"", reproduction:"", expected:"", observed:"" });
   assert.throws(() => model.preview(), /required/);
-  model.update({ summary:"  ", description:"Example" });
+  model.update({ summary:"Example", description:" \n " });
   assert.throws(() => model.preview(), /required/);
+  model.update({ summary:"  ", description:"Example" });
+  assert.deepEqual(model.preview().fields, { description:"Example" });
 });
 test("review is an immutable exact snapshot, without destination", () => {
   const model = ready();
   model.update({ reproduction:"line 1\nline 2", expected:"<literal>", observed:"Other" });
   const preview = model.preview();
-  assert.equal(preview.destination, null);
+  assert.ok(!("destination" in preview));
   assert.deepEqual(preview.fields, model.read());
   assert.ok(Object.isFrozen(preview) && Object.isFrozen(preview.fields));
   assert.throws(() => { preview.fields.summary = "changed"; }, TypeError);
@@ -38,7 +41,7 @@ test("review handoff is exact, one-use and does not clear draft", () => {
   const preview = model.preview();
   assert.strictEqual(model.takeReviewedReport(preview), preview);
   assert.throws(() => model.takeReviewedReport(preview), /current review/);
-  assert.deepEqual(model.read(), preview.fields);
+  assert.equal(model.read().summary, preview.fields.summary);
 });
 test("forged and cross-instance previews are rejected", () => {
   const model = ready(), other = ready();
@@ -76,7 +79,7 @@ test("oversize, control characters and nonstrings fail atomically", () => {
     assert.throws(() => model.update({ summary:"new", description:value }), TypeError);
   }
   assert.ok(model.isCurrentPreview(preview));
-  assert.deepEqual(model.read(), preview.fields);
+  assert.deepEqual(model.read(), { summary:"Sample issue", description:"Synthetic reproduction", reproduction:"", expected:"", observed:"" });
 });
 test("bounds accept inclusive limits, unicode and multiline plain text", () => {
   const model = ready();
@@ -98,25 +101,24 @@ test("no implicit fetch, storage, clipboard or diagnostic access", () => {
   }
 });
 
-test("version 1 envelope binds all report fields and explicitly chosen context", () => {
+test("the report binds what was filled in and explicitly chosen context", () => {
   const model = ready();
-  model.updateContext({ recurrence:"Once", connection:"Offline", outcome:"" });
+  model.updateContext({ recurrence:"once", connection:"offline", outcome:"" });
   const envelope = model.preview();
-  assert.deepEqual(Object.keys(envelope), ["schemaVersion","kind","destination","fields","context"]);
-  assert.equal(envelope.schemaVersion,1);
+  assert.deepEqual(Object.keys(envelope), ["schemaVersion","kind","product","fields","context","device","steps","evidence"]);
+  assert.equal(envelope.schemaVersion,3);
   assert.equal(envelope.kind,"bug-report");
-  assert.equal(envelope.destination,null);
-  assert.deepEqual(envelope.fields,model.read());
-  assert.deepEqual(envelope.context,{connection:"Offline",recurrence:"Once"});
+  assert.deepEqual(envelope.fields,{summary:"Sample issue",description:"Synthetic reproduction"});
+  assert.deepEqual(envelope.context,{connection:"offline",recurrence:"once"});
   assert.ok(Object.isFrozen(envelope.context));
-  assert.throws(()=>{envelope.context.connection="Online";},TypeError);
+  assert.throws(()=>{envelope.context.connection="online";},TypeError);
   assert.strictEqual(model.takeReviewedReport(envelope),envelope);
 });
 test("editing or replacing optional context invalidates the whole reviewed envelope", () => {
   const model=ready();
-  model.updateContext({outcome:"Failed"});
+  model.updateContext({outcome:"failed"});
   const a=model.preview();
-  model.updateContext({outcome:"Failed"});
+  model.updateContext({outcome:"failed"});
   assert.throws(()=>model.takeReviewedReport(a),/current review/);
   const b=model.preview();
   assert.throws(()=>model.updateContext({outcome:"arbitrary"}),TypeError);
@@ -124,37 +126,37 @@ test("editing or replacing optional context invalidates the whole reviewed envel
   model.updateContext({});
   assert.equal(model.isCurrentPreview(b),false);
   assert.deepEqual(model.preview().context,{});
-  model.updateContext({connection:"Offline"}); model.clear();
+  model.updateContext({connection:"offline"}); model.clear();
   assert.deepEqual(model.readContext(),{});
 });
 test("serialized envelope validation copies canonical data but grants no review identity", () => {
   const model=ready();
-  model.updateContext({recurrence:"Every time",connection:"Online"});
+  model.updateContext({recurrence:"always",connection:"online"});
   const original=model.preview();
   const parsed=JSON.parse(JSON.stringify(original));
-  const validated=validateSupportReportEnvelope(parsed);
+  const validated=checkReport(parsed);
   assert.deepEqual(validated,original);
-  assert.equal(JSON.stringify(validated),JSON.stringify(original));
+  assert.equal(encodeReport(parsed),JSON.stringify(original));
   assert.notStrictEqual(validated,original);
   assert.ok(Object.isFrozen(validated.fields)&&Object.isFrozen(validated.context));
   assert.throws(()=>model.takeReviewedReport(validated),/current review/);
   parsed.fields.description="Changed";
   assert.equal(validated.fields.description,"Synthetic reproduction");
 });
-test("envelope rejects unknown versions, routing, extra properties and incomplete fields", () => {
+test("the format rejects unknown versions, routing, extra properties and incomplete fields", () => {
   const envelope=ready().preview();
   for(const invalid of [
-    {...envelope,schemaVersion:2}, {...envelope,kind:"security-report"},
+    {...envelope,schemaVersion:2}, {...envelope,kind:"unknown"},
     {...envelope,destination:"public"}, {...envelope,receipt:"forged"},
     {...envelope,context:{connection:""}}, {...envelope,context:{logs:"x"}},
-    {...envelope,fields:{summary:"Bug",description:"Example"}},
+    {...envelope,fields:{summary:"Bug"}},
     {...envelope,fields:{...envelope.fields,summary:" "}},
     {...envelope,fields:{...envelope.fields,attachment:"x"}},
     {...envelope,[Symbol()]:"x"}, null, []
-  ]) assert.throws(()=>validateSupportReportEnvelope(invalid),TypeError);
+  ]) assert.throws(()=>checkReport(invalid),TypeError);
   let called=false;
   const accessor={...envelope,get fields(){called=true;return envelope.fields;}};
-  assert.throws(()=>validateSupportReportEnvelope(accessor),TypeError);
+  assert.throws(()=>checkReport(accessor),TypeError);
   assert.equal(called,false);
 });
 

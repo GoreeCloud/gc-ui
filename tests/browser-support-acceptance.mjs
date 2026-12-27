@@ -40,7 +40,7 @@ export async function verifySupportDraftBrowser({ browser, base }) {
       const literal = preview.textContent.includes("<img src=x onerror=alert(1)>") && !preview.querySelector("img") && preview.textContent.includes("Step one\\nStep two");
       const selections = [...root.querySelectorAll("select")];
       const contextDefault = selections.length===3 && selections.every(el=>el.value==="" && el.labels.length===1) && preview.children.length===10;
-      selections[0].value="Offline";
+      selections[0].value="offline";
       selections[0].dispatchEvent(new Event("change",{bubbles:true}));
       const contextRevoked = hidden(preview.parentElement) && preview.children.length===0;
       button("Review report").click();

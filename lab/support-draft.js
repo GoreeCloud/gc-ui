@@ -1,115 +1,47 @@
 /** Experimental local-only support draft model. No network, storage or automatic diagnostic collection. */
-const LIMITS = Object.freeze({
-  summary: 160,
-  description: 8000,
-  reproduction: 4000,
-  expected: 2000,
-  observed: 2000,
-});
-const KEYS = Object.keys(LIMITS);
-const SHORT_KEYS = Object.freeze(["summary", "description"]);
-const KINDS = Object.freeze(["bug-report", "feature-request", "feedback"]);
-const keysForKind = kind => kind === "bug-report" ? KEYS : SHORT_KEYS;
-const blank = (keys = KEYS) => Object.fromEntries(keys.map(key => [key, ""]));
+import {checkContext, checkReport, FIELD_LIMITS as LIMITS, fieldsOf, REPORT_KINDS, REPORT_VERSION} from "./support/report.mjs";
 
 // Deliberately restricted to user-described, non-identifying observations.
 // No paths, device identifiers, credentials, logs, or host probes.
 const CONTEXT = Object.freeze({
-  connection: Object.freeze({ label: "Connection state", choices: Object.freeze(["Online", "Offline", "Intermittent", "Unknown"]) }),
-  outcome: Object.freeze({ label: "Operation outcome", choices: Object.freeze(["Failed", "Incomplete", "Unexpected result", "Unknown"]) }),
-  recurrence: Object.freeze({ label: "Frequency", choices: Object.freeze(["Once", "Occasionally", "Every time", "Unknown"]) }),
+  connection: Object.freeze({ label: "Connection state", choices: Object.freeze({ online: "Online", offline: "Offline", unstable: "Intermittent", unknown: "Unknown" }) }),
+  outcome: Object.freeze({ label: "Operation outcome", choices: Object.freeze({ failed: "Failed", incomplete: "Incomplete", unexpected: "Unexpected result", unknown: "Unknown" }) }),
+  recurrence: Object.freeze({ label: "Frequency", choices: Object.freeze({ once: "Once", sometimes: "Occasionally", always: "Every time", unknown: "Unknown" }) }),
 });
+const VIEW_KINDS = Object.freeze(["bug-report", "feature-request", "feedback"]);
+const DETAILS = Object.freeze(["product", "device", "steps", "evidence"]);
+const noDetails = Object.freeze({ product: null, device: null, steps: Object.freeze([]), evidence: Object.freeze([]) });
 
-/** Validate explicitly chosen context. Omitted and empty choices are excluded. */
-export function reviewSupportContext(record) {
+/** The own data entries of a plain record. Accessors are refused without running them. */
+function entries(record, allowed, message) {
   if (!record || typeof record !== "object" ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(record))) {
-    throw new TypeError("A plain context record is required");
-  }
-  const result = {};
-  for (const key of Reflect.ownKeys(record)) {
-    if (typeof key !== "string" || !Object.hasOwn(CONTEXT, key)) {
-      throw new TypeError("Unknown support context field");
-    }
-    const descriptor = Object.getOwnPropertyDescriptor(record, key);
-    if (!descriptor || !Object.hasOwn(descriptor, "value")) {
-      throw new TypeError("Context fields must be data properties");
-    }
-    const value = descriptor.value;
-    if (value === "") continue;
-    if (!CONTEXT[key].choices.includes(value)) {
-      throw new TypeError("Invalid support context choice");
-    }
-    result[key] = value;
-  }
-  return Object.freeze(result);
-}
-
-function checkedPatch(patch, allowed = KEYS) {
-  if (!patch || typeof patch !== "object" ||
-      ![Object.prototype, null].includes(Object.getPrototypeOf(patch))) {
-    throw new TypeError("A plain draft field record is required");
+    throw new TypeError("A plain record is required");
   }
   const values = {};
-  for (const key of Reflect.ownKeys(patch)) {
-    if (typeof key !== "string" || !allowed.includes(key) || !Object.hasOwn(LIMITS, key)) {
-      throw new TypeError("Unknown support draft field");
-    }
-    const descriptor = Object.getOwnPropertyDescriptor(patch, key);
-    if (!descriptor || !Object.hasOwn(descriptor, "value")) {
-      throw new TypeError("Draft fields must be data properties");
-    }
-    const value = descriptor.value;
-    if (typeof value !== "string" || value.length > LIMITS[key] ||
-        /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(value)) {
-      throw new TypeError("Invalid support draft field: " + key);
-    }
-    values[key] = value;
+  for (const key of Reflect.ownKeys(record)) {
+    const descriptor = Object.getOwnPropertyDescriptor(record, key);
+    if (typeof key !== "string" || !allowed.includes(key)) throw new TypeError(message);
+    if (!descriptor || !Object.hasOwn(descriptor, "value")) throw new TypeError("Entries must be data properties");
+    values[key] = descriptor.value;
   }
   return values;
 }
-
-/**
- * Validate and copy a version-1 local review envelope into a canonical,
- * deeply frozen value. Structural validity is NOT evidence of user review,
- * sanitization, identity, destination authorization, or delivery.
- */
-export function validateSupportReportEnvelope(input) {
-  const keys = ["schemaVersion", "kind", "destination", "fields", "context"];
-  if (!input || typeof input !== "object" ||
-      ![Object.prototype, null].includes(Object.getPrototypeOf(input)) ||
-      Reflect.ownKeys(input).length !== keys.length) {
-    throw new TypeError("Invalid support report envelope");
-  }
-  const record = {};
-  for (const key of keys) {
-    const descriptor = Object.getOwnPropertyDescriptor(input, key);
-    if (!descriptor || !Object.hasOwn(descriptor, "value")) {
-      throw new TypeError("Invalid support report envelope property");
+/** Validate explicitly chosen context. Omitted and empty choices are excluded. */
+export function reviewSupportContext(record) {
+  const chosen = entries(record, Object.keys(CONTEXT), "Unknown support context field");
+  return checkContext(Object.fromEntries(Object.entries(chosen).filter(([, value]) => value !== "")));
+}
+function checkedPatch(patch, allowed) {
+  const values = entries(patch, allowed, "Unknown support draft field");
+  for (const [key, value] of Object.entries(values)) {
+    // A draft may be empty or unfinished. The report format decides at the review.
+    if (typeof value !== "string" || value.length > LIMITS[key] || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(value)) {
+      throw new TypeError("Invalid support draft field: " + key);
     }
-    record[key] = descriptor.value;
+    values[key] = value.replace(/\r\n?/g, "\n");
   }
-  if (!KINDS.includes(record.kind) || record.schemaVersion !== (record.kind === "bug-report" ? 1 : 2) || record.destination !== null) {
-    throw new TypeError("Unsupported local support report envelope");
-  }
-  const allowed = keysForKind(record.kind);
-  const fields = checkedPatch(record.fields, allowed);
-  if (Object.keys(fields).length !== allowed.length || !fields.summary.trim() || !fields.description.trim()) {
-    throw new TypeError("Required complete report fields are missing");
-  }
-  const context = reviewSupportContext(record.context);
-  if (Reflect.ownKeys(record.context).length !== Object.keys(context).length ||
-      (record.kind !== "bug-report" && Object.keys(context).length !== 0)) {
-    throw new TypeError("Unselected context must be omitted");
-  }
-  return Object.freeze({
-    schemaVersion: record.schemaVersion,
-    kind: record.kind,
-    destination: null,
-    fields: Object.freeze(Object.fromEntries(allowed.map(key => [key, fields[key]]))),
-    context: Object.freeze(Object.fromEntries(Object.keys(CONTEXT)
-      .filter(key => Object.hasOwn(context, key)).map(key => [key, context[key]]))),
-  });
+  return values;
 }
 
 /**
@@ -118,21 +50,33 @@ export function validateSupportReportEnvelope(input) {
  * rendering and must never use report text as HTML. No destination is selected.
  */
 export function createSupportDraft(kind = "bug-report") {
-  if (!KINDS.includes(kind)) throw new TypeError("Unsupported draft kind");
-  const allowed = keysForKind(kind);
-  let draft = blank(allowed);
+  if (!REPORT_KINDS.includes(kind)) throw new TypeError("Unsupported draft kind");
+  const allowed = fieldsOf(kind);
+  const blank = () => Object.fromEntries(allowed.map(key => [key, ""]));
+  let draft = blank();
   let context = Object.freeze({});
+  let details = noDetails;
   let reviewed = null;
   const read = () => Object.freeze({ ...draft });
   return Object.freeze({
     read,
     readContext: () => context,
+    readDetails: () => details,
     updateContext(record) {
       const next = reviewSupportContext(record);
       if (kind !== "bug-report" && Reflect.ownKeys(record).length !== 0) throw new TypeError("Troubleshooting context is bug-report only");
       context = next;
       reviewed = null;
       return context;
+    },
+    // Everything here starts empty. The host adds an item only after the person
+    // turned it on, and describes a file only after its hidden parts are painted over.
+    updateDetails(record) {
+      const next = { ...details, ...entries(record, DETAILS, "Unknown support detail") };
+      const checked = checkReport({ schemaVersion: REPORT_VERSION, kind, fields: { description: "-" }, context: {}, ...next });
+      details = Object.freeze(Object.fromEntries(DETAILS.map(key => [key, checked[key]])));
+      reviewed = null;
+      return details;
     },
     update(patch) {
       const values = checkedPatch(patch, allowed);
@@ -141,10 +85,9 @@ export function createSupportDraft(kind = "bug-report") {
       return read();
     },
     preview() {
-      if (!draft.summary.trim() || !draft.description.trim()) {
-        throw new Error("Summary and description are required");
-      }
-      reviewed = validateSupportReportEnvelope({ schemaVersion: kind === "bug-report" ? 1 : 2, kind, destination: null, fields: read(), context });
+      if (!draft.description.trim()) throw new Error("A description is required");
+      const fields = Object.fromEntries(allowed.filter(key => draft[key].trim()).map(key => [key, draft[key]]));
+      reviewed = checkReport({ schemaVersion: REPORT_VERSION, kind, ...details, fields, context });
       return reviewed;
     },
     isCurrentPreview(preview) {
@@ -163,8 +106,9 @@ export function createSupportDraft(kind = "bug-report") {
       return envelope;
     },
     clear() {
-      draft = blank(allowed);
+      draft = blank();
       context = Object.freeze({});
+      details = noDetails;
       reviewed = null;
     },
   });
@@ -179,13 +123,15 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
   if (!Number.isInteger(headingLevel) || headingLevel < 2 || headingLevel > 5 || typeof showTitle !== "boolean") {
     throw new TypeError("Invalid support view presentation");
   }
+  // Help requests and private reports get the screens that were drawn for them.
+  if (!VIEW_KINDS.includes(kind)) throw new TypeError("This view has no form for this kind");
   const subheading = "h" + (headingLevel + 1);
   if (!doc || typeof doc.createElement !== "function") {
     throw new TypeError("A document is required");
   }
   const model = createSupportDraft(kind);
   const bug = kind === "bug-report";
-  const allowed = keysForKind(kind);
+  const allowed = fieldsOf(kind).filter(key => key !== "benefit");
   const title = bug ? "Support" : kind === "feature-request" ? "Feature request" : "Application feedback";
   const make = (tag, text, className) => {
     const el = doc.createElement(tag);
@@ -313,8 +259,8 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
   for (const [key, config] of Object.entries(CONTEXT)) {
     const label = make("label", undefined, "gc-field");
     const select = make("select", undefined, "gc-select");
-    for (const choice of ["", ...config.choices]) {
-      const option = make("option", choice || "Not included");
+    for (const [choice, caption] of [["", "Not included"], ...Object.entries(config.choices)]) {
+      const option = make("option", caption);
       option.value = choice;
       select.append(option);
     }
@@ -371,7 +317,7 @@ export function createSupportDraftView(doc = globalThis.document, kind = "bug-re
       reviewFields.append(term, value);
     }
     for (const [key, value] of Object.entries(snapshot.context)) {
-      reviewFields.append(make("dt", CONTEXT[key].label + " (user-described)"), make("dd", value));
+      reviewFields.append(make("dt", CONTEXT[key].label + " (user-described)"), make("dd", CONTEXT[key].choices[value]));
     }
     setHidden(review, false);
     announce("Local preview ready. Nothing has been sent.");
