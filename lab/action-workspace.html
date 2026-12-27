@@ -39,7 +39,6 @@
  <div class="aw-theme-actions">
  <button class="gc-button gc-button--outline" id="custom-apply" type="button" disabled>Apply preview</button>
  <button class="gc-button gc-button--quiet" id="custom-return" type="button" disabled>Stop preview</button>
- <button class="gc-button gc-button--quiet" id="custom-refresh" type="button">Refresh list</button>
  </div>
  <p id="custom-status" role="status" aria-live="polite" aria-atomic="true" class="gc-support"></p>
  </details>
@@ -53,7 +52,6 @@
 <div class="aw-tools">
 <button class="gc-button" type="button" data-aw-action="review.mark" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"><gc-icon name="check" aria-hidden="true"></gc-icon><span data-aw-label></span></button>
 <button class="gc-button gc-button--quiet" type="button" data-aw-action="review.reopen" aria-label="Return to review"><span data-aw-label class="aw-wide-label"></span><span class="aw-short-label" aria-hidden="true">Reopen</span></button>
-<button class="gc-button gc-button--quiet" type="button" data-aw-action="review.refresh" aria-label="Refresh queue"><gc-icon name="sync" aria-hidden="true"></gc-icon><span data-aw-label class="aw-wide-label"></span><span class="aw-short-label" aria-hidden="true">Refresh</span></button>
 <button class="gc-button gc-button--quiet" type="button" data-aw-action="review.undo" aria-label="Undo last change" aria-keyshortcuts="Control+Z Meta+Z"><span data-aw-label class="aw-wide-label"></span><span class="aw-short-label" aria-hidden="true">Undo</span></button>
 <button class="gc-button gc-button--quiet" type="button" data-aw-action="review.redo" aria-label="Redo last change" aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"><span data-aw-label class="aw-wide-label"></span><span class="aw-short-label" aria-hidden="true">Redo</span></button>
 <button id="more-actions" class="gc-button gc-button--outline" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="action-menu">More</button>
@@ -62,7 +60,6 @@
 <div id="action-menu" class="gc-menu" popover="auto" role="menu" aria-label="More review actions">
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.mark" tabindex="-1"><span data-aw-label></span></button>
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.reopen" tabindex="-1"><span data-aw-label></span></button>
-<button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.refresh" tabindex="-1"><span data-aw-label></span></button>
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.undo" tabindex="-1"><span data-aw-label></span></button>
 <button type="button" class="gc-menu__item" role="menuitem" data-aw-action="review.redo" tabindex="-1"><span data-aw-label></span></button>
 <p data-gc-menu-status role="status"></p>

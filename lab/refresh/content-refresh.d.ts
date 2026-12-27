@@ -20,8 +20,9 @@ export declare function createRefreshController<T>(options: RefreshOptions<T> & 
 }): RefreshController & { readonly state: RefreshState };
 export declare function initContentRefresh<T>(options: RefreshOptions<T> & {
   region: HTMLElement;
-  button: HTMLButtonElement;
   status: HTMLElement;
+  /** Milliseconds between quiet updates, at least 15000. 0 or left out: none. */
+  every?: number;
   touch?: boolean;
   threshold?: number;
   labels?: Partial<Record<RefreshState | "pulling" | "ready", string>>;
