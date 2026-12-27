@@ -14,7 +14,7 @@ function parts({ name = "Places", closer = {}, branch, search } = {}) {
     removeAttribute(k) { delete attributes[k]; }, addEventListener: (k, f) => heard.push([tagName, k, f]), removeEventListener(k, f) { const i = heard.findIndex(x => x[1] === k && x[2] === f); if (i >= 0) heard.splice(i, 1); } });
   const win = { CloseWatcher: function () {}, history: { state: null } }, ids = {};
   const dialog = Object.assign(node("DIALOG", name ? { "aria-label": name } : {}), { open: false, showModal() {}, close() {}, style: { removeProperty() {} },
-    ownerDocument: { defaultView: win, getElementById: id => ids[id] ?? null }, querySelector: q => q.startsWith("button") ? closer && node("BUTTON") : q.startsWith("input") ? search ?? null : null, querySelectorAll: q => q.includes("branch") && branch ? [branch] : [] });
+    ownerDocument: { defaultView: win, getElementById: id => ids[id] ?? null }, querySelector: q => q.startsWith("button") ? closer && node("BUTTON") : q.startsWith("input") ? search ?? null : null, classList: { contains: name => (dialog.classes ?? []).includes(name) }, querySelectorAll: q => q.includes("branch") && branch ? [branch] : [] });
   return { dialog, opener: node("BUTTON", { "aria-label": "Open sidebar" }), heard, node };
 }
 
@@ -30,6 +30,14 @@ test("a sidebar is refused when a person could not open, name or close it", () =
   assert.throws(() => initSidebar(parts({ closer: null }).dialog, opener), /data-gc-sidebar-close/);
   assert.throws(() => initSidebar(parts({ branch: node("BUTTON", { "aria-expanded": "true", "aria-controls": "gone" }) }).dialog, opener), /folder button/);
   assert.throws(() => initSidebar(parts({ search: node("INPUT") }).dialog, opener), /search/);
+  assert.throws(() => initSidebar(dialog, opener, { stay: 840 }), TypeError);
+  assert.throws(() => initSidebar(dialog, opener, { stay: " " }), TypeError);
+  assert.throws(() => initSidebar(dialog, opener, { aside: true, stay: true }), /stay open/);
+  const split = parts().dialog; split.classes = ["gc-sidebar--pieces"];
+  assert.throws(() => initSidebar(split, opener), /gc-sidebar__piece/);
+  const lost = parts().dialog, deep = { id: "deep", hidden: true, hasAttribute: k => k === "data-gc-sidebar-parent", getAttribute: () => "gone", querySelector: () => ({}) };
+  lost.querySelectorAll = q => q.includes("level") ? [deep] : [];
+  assert.throws(() => initSidebar(lost, opener), /deeper level/);
 });
 
 test("removing a sidebar leaves nothing behind", () => {
@@ -44,12 +52,15 @@ test("removing a sidebar leaves nothing behind", () => {
 });
 
 test("frosted glass is the look of a sidebar that does not choose, and always has a solid stand-in", () => {
-  const unsure = ".gc-sidebar:not(.gc-sidebar--plain,.gc-sidebar--color,.gc-sidebar--art)";
+  const unsure = ":is(.gc-sidebar:not(.gc-sidebar--plain,.gc-sidebar--color,.gc-sidebar--art,.gc-sidebar--soft,.gc-sidebar--pieces,.gc-sidebar--levels),.gc-sidebar--pieces .gc-sidebar__piece,.gc-sidebar--levels:not(.gc-sidebar--plain,.gc-sidebar--color,.gc-sidebar--soft) .gc-sidebar__level)";
   const base = css.slice(css.indexOf("\n.gc-sidebar {"), css.indexOf("}", css.indexOf("\n.gc-sidebar {")));
-  assert.match(base, /background:var\(--gc-lens-solid\)/, "solid where a browser cannot blur");
-  assert.ok(css.includes(unsure + " { background:color-mix(in srgb,var(--gc-lens-solid) 88%,transparent)"));
+  assert.match(base, /--gc-sidebar-sheet:var\(--gc-lens-solid\)/);
+  assert.match(base, /background:var\(--gc-sidebar-sheet\)/, "solid where a browser cannot blur");
+  assert.match(css, /\.gc-sidebar__level \{[^}]*background:var\(--gc-sidebar-sheet\)/);
+  assert.match(css, /\.gc-sidebar__piece \{[^}]*overflow:hidden[^}]*background:var\(--gc-sidebar-sheet\)/);
+  assert.ok(css.includes(unsure + " { background:color-mix(in srgb,var(--gc-sidebar-sheet) 88%,transparent)"));
   const last = css.slice(css.indexOf("/* More contrast, less transparency"));
-  assert.equal(last.split(unsure + " { background:var(--gc-lens-solid); -webkit-backdrop-filter:none; backdrop-filter:none; }").length - 1, 2);
+  assert.equal(last.split(unsure + " { background:var(--gc-sidebar-sheet); -webkit-backdrop-filter:none; backdrop-filter:none; }").length - 1, 2);
   for (const wish of ["data-gc-transparency=\"reduce\"", "data-gc-contrast=\"more\"", "prefers-reduced-transparency:reduce", "prefers-contrast:more", "forced-colors:active"]) assert.ok(last.includes(wish), wish);
 });
 
@@ -67,6 +78,18 @@ test("text stays readable on every look, in light and dark", () => {
       const get = key => c[key] ?? c[key.replace(/-(\w)/g, (_, x) => x.toUpperCase())];
       assert.ok(contrastRatio(get("brand"), get("on-brand")) >= 4.5, `${mode} ${accent} brand`);
       assert.ok(contrastRatio(get("brand-container"), get("on-brand-container")) >= 4.5, `${mode} ${accent} container`);
+    }
+  }
+});
+
+test("the tinted glass of groups and the soft color stay readable", () => {
+  const mix = (a, b, part) => "#" + rgb(a).map((x, i) => Math.round(x * part + rgb(b)[i] * (1 - part)).toString(16).padStart(2, "0")).join("");
+  for (const mode of ["light", "dark"]) {
+    const colors = tokens.semantic[mode];
+    assert.ok(worstCaseTextContrast(`rgb(${rgb(colors.text)})`, `rgba(${rgb(colors["surface-tonal"])},0.88)`).ratio >= 4.5, mode + " groups");
+    for (const [accent, all] of Object.entries(tokens.accents)) {
+      const c = all[mode], get = key => c[key] ?? c[key.replace(/-(\w)/g, (_, x) => x.toUpperCase())], ink = get("on-brand-container"), tint = get("brand-container");
+      for (const [name, ground] of [["tint", tint], ["rail", mix(ink, tint, 0.09)], ["here", mode === "light" ? colors.surface : mix(ink, tint, 0.13)]]) assert.ok(contrastRatio(ink, ground) >= 4.5, `${mode} ${accent} ${name} ${contrastRatio(ink, ground)}`);
     }
   }
 });
