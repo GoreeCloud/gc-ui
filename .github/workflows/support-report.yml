@@ -1,0 +1,46 @@
+name: GC UI support report format
+on:
+  pull_request:
+    paths:
+      - "lab/support/**"
+      - "qtquick/requirements-linux-x86_64.txt"
+      - ".github/workflows/support-report.yml"
+  push:
+    branches: [main]
+    paths:
+      - "lab/support/**"
+      - ".github/workflows/support-report.yml"
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run the shared examples with the Android version
+        run: |
+          kotlinc -version
+          kotlinc -Werror lab/support/android/*.kt -include-runtime -d "$RUNNER_TEMP/check.jar"
+          java -cp "$RUNNER_TEMP/check.jar" com.goreecloud.ui.support.SupportReportCheckKt lab/support/examples.json
+  qt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Run the shared examples in Qt Quick
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libgl1 libopengl0 libxkbcommon0 libdbus-1-3
+          python -m pip install --require-hashes --only-binary=:all: -r qtquick/requirements-linux-x86_64.txt
+          python -m unittest discover -s lab/support/qt -p 'test_*.py' -v
