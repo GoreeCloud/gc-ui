@@ -208,15 +208,18 @@ fun GoreeSidebar(
     }
     BackHandler(state.isOpen) { state.goUp?.invoke() ?: state.close() }
     val there by remember { derivedStateOf { shown.value > 0.001f } }
+    // Read here, so that a new density or size of text alone is noticed too.
+    val density = LocalDensity.current
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val stays = stayOpen && maxWidth >= STAYS
+        val room = with(density) { constraints.maxWidth.toDp() }
+        val stays = stayOpen && room >= STAYS
         SideEffect { state.stays = stays }
-        val font = LocalDensity.current.fontScale
-        val width = sidebarWidth(layout, maxWidth, font)
+        val font = density.fontScale
+        val width = sidebarWidth(layout, room, font)
         val sidebarNow = Sidebar(state, if (stays && state.slim && layout != GoreeSidebarLayout.Columns) GoreeSidebarLayout.Slim else layout, look, colors, closeLabel, ink(look, colors), glass, stays, if (state.slim) wideLabel else slimLabel)
         if (stays) {
             LaunchedEffect(Unit) { state.close() }
-            val slimWidth = if (layout == GoreeSidebarLayout.Columns) railWidth(font) else sidebarWidth(GoreeSidebarLayout.Slim, maxWidth, font)
+            val slimWidth = if (layout == GoreeSidebarLayout.Columns) railWidth(font) else sidebarWidth(GoreeSidebarLayout.Slim, room, font)
             val beside: @Composable () -> Unit = {
                 Box(
                     Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + if (fromEnd) WindowInsetsSides.End else WindowInsetsSides.Start))
@@ -230,7 +233,7 @@ fun GoreeSidebar(
             }
             return@BoxWithConstraints
         }
-        val size = with(LocalDensity.current) { width.toPx() }.coerceAtLeast(1f)
+        val size = with(density) { width.toPx() }.coerceAtLeast(1f)
         val part = { shown.value.coerceIn(0f, 1f) }
         // The page. Behind an open sidebar nobody hears of it, and focus cannot go there.
         val aside = if (!pageAside) Modifier else Modifier.background(MaterialTheme.colorScheme.primaryContainer).graphicsLayer {
