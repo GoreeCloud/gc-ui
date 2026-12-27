@@ -29,7 +29,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.goreecloud.ui.material3.*
 
-/** Every approved phone sidebar with invented content. Extras: layout, look, mode, aside, tree, open, and font for the size of text, such as 2. */
+/** Every approved phone sidebar with invented content. Extras: layout, look, mode, aside, tree, open, end, stay, font for the size of text, such as 2,
+ * and part: tiles, groups, levels, accounts, filters or large. */
 class SidebarLabActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,7 +43,7 @@ class SidebarLabActivity : ComponentActivity() {
             GoreeCloudExpressiveTheme(pick("mode")?.equals("dark") ?: isSystemInDarkTheme(), accent) {
                 val now = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(now.density, pick("font")?.toFloatOrNull() ?: now.fontScale)) {
-                    Lab(layout, look, pick("aside") == "yes", pick("open") == "yes", pick("tree") == "yes")
+                    Lab(layout, look, pick("aside") == "yes", pick("open") == "yes", pick("tree") == "yes", pick("part"), pick("end") == "yes", pick("stay") == "yes")
                 }
             }
         }
@@ -50,12 +51,12 @@ class SidebarLabActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Lab(layout: GoreeSidebarLayout, look: GoreeSidebarLook, aside: Boolean, open: Boolean, tree: Boolean) {
+private fun Lab(layout: GoreeSidebarLayout, look: GoreeSidebarLook, aside: Boolean, open: Boolean, tree: Boolean, part: String?, end: Boolean, stay: Boolean) {
     val state = rememberGoreeSidebarState(open)
     var here by rememberSaveable { mutableStateOf("Inbox") }
     var bar by rememberSaveable { mutableStateOf("Home") }
-    GoreeSidebar(state, "Sample", layout = layout, look = look, pageAside = aside, sidebar = {
-        when (layout) {
+    GoreeSidebar(state, "Sample", layout = layout, look = look, pageAside = aside, fromEnd = end, stayOpen = stay, sidebar = {
+        if (part != null) Parts(part, here) { here = it } else when (layout) {
             GoreeSidebarLayout.Columns -> Columns(here) { here = it }
             GoreeSidebarLayout.Slim -> {
                 GoreeSidebarHeader("Files", icon = { Mark(48) })
@@ -81,12 +82,13 @@ private fun Lab(layout: GoreeSidebarLayout, look: GoreeSidebarLook, aside: Boole
                 verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                        if (layout != GoreeSidebarLayout.Low) GoreeSidebarButton(state)
+                        if (layout != GoreeSidebarLayout.Low && !end) GoreeSidebarButton(state)
                         Text(here, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 items(24) { Photo(it) }
             }
+            if (end) Box(Modifier.fillMaxSize().padding(20.dp, padding.calculateBottomPadding() + 20.dp), Alignment.BottomEnd) { GoreeSidebarButton(state, thumb = true) }
         }
     }
 }
@@ -119,12 +121,69 @@ private fun ColumnScope.Tree(here: String, go: (String) -> Unit) {
 private fun Columns(here: String, go: (String) -> Unit) {
     var kind by rememberSaveable { mutableStateOf("Chats") }
     GoreeSidebarColumns(listOf("Chats", "Projects", "Files", "Scheduled").map { GoreeSidebarKind(it, it, opensPage = it == "Scheduled") { Dot() } }, kind,
-        { if (it == "Scheduled") go(it) else kind = it }, end = GoreeSidebarKind("Settings", "Settings") { Dot() }, onEnd = { go("Settings") }) {
+        { if (it == "Scheduled") go(it) else kind = it }, end = GoreeSidebarKind("Settings", "Settings") { Dot() }, onEnd = { go("Settings") },
+        foot = { GoreeSidebarDeeper("Up to date", {}, detail = "Checked just now") { Dot() } }) {
         GoreeSidebarHeader(kind)
         val names = mapOf("Chats" to listOf("Trip to the coast", "What to plant in February", "Fix a squeaky door", "Compare two bikes"), "Projects" to listOf("Garden", "House")).getOrDefault(kind, listOf("Seed list"))
         GoreeSidebarList {
             item { GoreeSidebarSection("Recent") }
             items(names.size) { GoreeSidebarItem(names[it], { go(names[it]) }, selected = names[it] == here || here == "Inbox" && it == 1, detail = "Yesterday") }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.Parts(part: String, here: String, go: (String) -> Unit) {
+    when (part) {
+        "tiles" -> {
+            GoreeSidebarHeader("Files", detail = "61 GB on this phone", icon = { Mark(44) })
+            val tones = listOf(null, 0xFFCFE0FF to 0xFF0E2A5C, 0xFFFFD3D0 to 0xFF5A0F12, 0xFFE6DAFF to 0xFF351A6B, 0xFFC8F0DF to 0xFF073B2A, 0xFFFFE08A to 0xFF3A2A00, 0xFFFFD9EC to 0xFF5C0F38, null)
+            GoreeSidebarList { item { GoreeSidebarTiles(listOf("Recent", "Images", "Videos", "Music", "Documents", "Downloads", "Favorites", "Trash").mapIndexed { i, name ->
+                GoreeSidebarTile(name, { go(name) }, if (i == 0) "Today" else "${i * 37}", here == name || here == "Inbox" && i == 0, tones[i]?.let { Color(it.first) } ?: Color.Unspecified, tones[i]?.let { Color(it.second) } ?: Color.Unspecified) { Dot() }
+            }) } }
+            GoreeSidebarEnd { Place("Settings", here, go = go) }
+        }
+        "groups" -> {
+            var shut by rememberSaveable { mutableStateOf("Folders") }
+            GoreeSidebarPieces(end = { GoreeExpressiveButton("Lock", { go("Locked") }, Modifier.fillMaxWidth()) }) {
+                GoreeSidebarHeader("Vault", detail = "98 items", icon = { Mark(44) })
+                GoreeSidebarList { for ((name, all) in listOf("Items" to listOf("Logins", "Cards", "Notes"), "Tools" to listOf("One-time codes", "Generator"), "Folders" to listOf("Home", "Work"))) item {
+                    GoreeSidebarGroup(name, name !in shut, { on -> shut = if (on) shut.replace(name, "") else shut + name }, count = "${all.size}") {
+                        all.forEachIndexed { i, it -> GoreeSidebarItem(it, { go(it) }, selected = here == it || here == "Inbox" && it == "Logins", iconColor = Color(listOf(0xFF2F6FDB, 0xFF8A5BD0, 0xFFB0551F)[i])) { Dot() } }
+                    }
+                } }
+            }
+        }
+        "levels" -> {
+            var path by rememberSaveable { mutableStateOf("") }
+            val at = path.split("/").filter { it.isNotEmpty() }
+            GoreeSidebarLevel(at.lastOrNull() ?: "Drive", at.size, if (at.isEmpty()) null else ({ path = at.dropLast(1).joinToString("/") }), detail = if (at.isEmpty()) "On your server" else "In " + (at.dropLast(1).lastOrNull() ?: "Drive"), icon = { Mark(44) })
+            GoreeSidebarList {
+                item { Place("All files here", here, go = go) }
+                if (at.size < 3) items(3) { val name = listOf("Documents", "House plans", "Kitchen")[at.size] + if (it > 0) " ${it + 1}" else ""; GoreeSidebarDeeper(name, { path = (at + name).joinToString("/") }, detail = "${it + 3} folders") { Dot() } }
+            }
+        }
+        "accounts" -> {
+            var who by rememberSaveable { mutableStateOf("Home") }
+            GoreeSidebarHeader("Mail", icon = { Mark(44) })
+            GoreeSidebarAccounts(listOf(GoreeSidebarAccount("Home", "Home", Color(0xFF1F55B5), count = "12", countLabel = "12 new"), GoreeSidebarAccount("Garden", "Garden", Color(0xFF14694D)), GoreeSidebarAccount("Shop", "Shop", Color(0xFFA04A12))), who, { who = it })
+            GoreeSidebarList { item { GoreeSidebarSection("$who@example.com") }; items(4) { Place(listOf("Inbox", "Sent", "Drafts", "Trash")[it], here, it == 0, go = go) } }
+            GoreeSidebarEnd { Place("Settings", here, go = go) }
+        }
+        "filters" -> {
+            var on by rememberSaveable { mutableStateOf("Garden,House") }
+            GoreeSidebarHeader("Filter", detail = "64 memos", icon = { Mark(44) })
+            GoreeSidebarList { item { GoreeSidebarSection("Labels") }; item { GoreeSidebarChoices { for ((name, tone) in listOf("Garden" to null, "Groceries" to (0xFFFFE08A to 0xFF3A2A00), "House" to null, "Bike" to (0xFFCFE0FF to 0xFF0E2A5C), "Gift ideas" to null)) GoreeSidebarChoice(
+                name, name in on, { yes -> on = if (yes) "$on,$name" else on.replace(name, "") }, color = tone?.let { Color(it.first) } ?: Color.Unspecified, onColor = tone?.let { Color(it.second) } ?: Color.Unspecified
+            ) } } }
+            GoreeSidebarActions { GoreeExpressiveButton("Show 23 memos", { go("Garden") }, Modifier.weight(1f)) }
+        }
+        else -> {
+            GoreeSidebarHeader("Assistant", icon = { Mark(44) })
+            GoreeSidebarLiveCard("Copying photos", "12 of 40", detail = "About two minutes left", progress = 0.3f) { Dot() }
+            GoreeSidebarList { items(4) { val name = listOf("Home", "Chats", "Projects", "Files")[it]; GoreeSidebarLargeItem(name, { go(name) }, detail = listOf("What shall we work on?", "What to plant in February", "Garden, House and 5 more", "Floor plan")[it], selected = here == name || here == "Inbox" && it == 1) } }
+            GoreeSidebarSmallPlaces { for (name in listOf("Scheduled", "Agents", "Plugins", "Settings")) GoreeSidebarSmallItem(name, { go(name) }) { Dot() } }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }

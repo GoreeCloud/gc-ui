@@ -11,7 +11,7 @@ Design direction, December 10, 2026: navigation bars look floating, inset, round
 | Contextual path | File and location hierarchy; native links plus current text |
 | Floating collapsible rail | Desktop/tablet primary navigation; retain existing rail controller |
 | Viewport floating bottom dock | A few main places on phones; use existing bottom controller and safe-area clearance |
-| [Phone sidebar](SIDEBAR.md) | Many places, or lists that grow, on phones; six layouts and four looks |
+| [Phone sidebar](SIDEBAR.md) | Many places, or lists that grow, on phones; twelve layouts and six looks |
 | Window-owned floating dock | Multi-panel application windows; existing window-mode implementation |
 
 ## Phones: bottom bar, sidebar or both
