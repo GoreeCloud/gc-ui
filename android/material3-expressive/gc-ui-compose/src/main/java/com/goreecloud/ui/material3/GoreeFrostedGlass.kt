@@ -153,10 +153,10 @@ internal fun SidebarPage(scene: GlassScene?, content: @Composable () -> Unit) =
     Box(Modifier.fillMaxSize().then(watched(scene)), propagateMinConstraints = true) { content() }
 
 @Composable
-internal fun SidebarGlass(scene: GlassScene?, shape: Shape, content: @Composable () -> Unit) {
+internal fun SidebarGlass(scene: GlassScene?, shape: Shape, modifier: Modifier = Modifier, solid: Color = Color.Unspecified, content: @Composable () -> Unit) {
     val outside = LocalGlassScene.current
     CompositionLocalProvider(LocalGlassScene provides scene) {
-        GoreeGlassSurface(shape = shape, shadowElevation = 12.dp) {
+        GlassSurface(modifier, shape, GoreeGlassDensity.Panel, 12.dp, solid) {
             CompositionLocalProvider(LocalGlassScene provides outside, content = content)
         }
     }
@@ -173,10 +173,14 @@ fun GoreeGlassSurface(
     density: GoreeGlassDensity = GoreeGlassDensity.Panel,
     shadowElevation: Dp = 3.dp,
     content: @Composable () -> Unit
-) {
+) = GlassSurface(modifier, shape, density, shadowElevation, Color.Unspecified, content)
+
+/** [solid] is an app's own ground in place of the shared one. */
+@Composable
+private fun GlassSurface(modifier: Modifier, shape: Shape, density: GoreeGlassDensity, shadowElevation: Dp, solid: Color, content: @Composable () -> Unit) {
     val page = LocalGlassScene.current?.page
     val colors = MaterialTheme.colorScheme
-    val lens = GoreeCloudTheme.colors.lensSolid
+    val lens = if (solid == Color.Unspecified) GoreeCloudTheme.colors.lensSolid else solid
     Surface(
         modifier = modifier,
         shape = shape,
