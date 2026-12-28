@@ -1,5 +1,7 @@
-/** Size limits for each archive. Raising one needs a deliberate review. */
-export const packageFootprintBudget=Object.freeze({archiveBytes:90_000,unpackedBytes:340_000});
+/** Size limits for each archive. Raising one needs a deliberate review.
+ * December 27, 2026: unpackedBytes went from 340,000 to 360,000 for the second set of phone sidebars, which the founder approved.
+ * It is 21 KB in sidebar.css and sidebar.js, and only an app that uses a sidebar loads them. The archive limit did not change. */
+export const packageFootprintBudget=Object.freeze({archiveBytes:90_000,unpackedBytes:360_000});
 export const keylineFootprintBudget=Object.freeze({archiveBytes:3_000_000,unpackedBytes:13_250_000});
 
 export function auditPackageFootprint(files,archiveBytes,budget=packageFootprintBudget){
