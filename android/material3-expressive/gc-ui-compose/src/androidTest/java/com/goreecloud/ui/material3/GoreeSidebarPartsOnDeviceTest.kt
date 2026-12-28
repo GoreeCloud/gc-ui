@@ -4,9 +4,9 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -177,7 +177,7 @@ class GoreeSidebarPartsOnDeviceTest {
             Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalDensity provides if (wide) Density(rule.activity.resources.displayMetrics.widthPixels / 1000f, 1f) else now) { GoreeCloudExpressiveTheme(reduceMotion = true) {
                 state = rememberGoreeSidebarState()
                 GoreeSidebar(state, "Mail", stayOpen = true, sidebar = { GoreeSidebarHeader("Mail"); GoreeSidebarList(Modifier.testTag("list")) { item { GoreeSidebarItem("Sent", { went = "sent" }) } } }) {
-                    Box(Modifier.fillMaxSize().statusBarsPadding()) { GoreeSidebarButton(state); TextButton({ tapped++ }, Modifier.testTag("page")) { Text("On the page") } }
+                    Column(Modifier.fillMaxSize().statusBarsPadding()) { GoreeSidebarButton(state); TextButton({ tapped++ }, Modifier.testTag("page")) { Text("On the page") } }
                 }
             } } }
         }
