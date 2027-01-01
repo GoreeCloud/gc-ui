@@ -1,5 +1,7 @@
 # GoreeCloud UI
 
+Internal document revision: rev.1. External document version: not assigned. Last edited: 2027-01-01T02:39:33+00:00.
+
 **Official identity:** The founder-approved Aperture Weave [logo, favicon and interface artwork](docs/OFFICIAL_IDENTITY.md) are centrally maintained in GoreeCloud/brand-assets and integrated into the experimental lab. Consumer visual acceptance remains separate from Stable release status.
 
 **Rejected identity experiment:** The founder reviewed **Frame Relay v1** on November 15, 2026 and rejected its visual design. See the [archived design decision](docs/OFFICIAL_IDENTITY.md#november-15-founder-rejection-of-the-frame-relay-experiment). It is **not an active candidate** and must not be adopted. The founder-approved interim Aperture Weave asset pins remain unchanged. A genuinely new identity is still needed.
@@ -115,6 +117,10 @@ Keyline Icons adds 2,429 named glyphs in eight variants (19,432 drawings), pinne
 ## Command palette
 
 The new `initCommandPalette()` adds a searchable, keyboard-operated action launcher to a native `<dialog>`. It requires an explicit `onSelect` callback so every command has an actual consumer action. Open with a labeled button or the optional Ctrl/⌘K shortcut. Filtering compares normalized text, without injected HTML, regex evaluation or network access. An asynchronous action keeps the palette open until its callback resolves; a rejected action remains open and presents an error message. See the component documentation and live lab.
+
+## Clipboard and selection context menus (advanced preview)
+
+The shared [clipboard and content context menu contract](docs/CLIPBOARD_CONTEXT_MENUS.md) provides an isolated, expiring in-memory clipboard, explicit system text bridge, permission-checked text editing, keyboard routing and adaptive native popover actions. The dedicated @goreecloud/ui/clipboard import is preview-only; no native-device, consumer-app or release qualification is implied.
 
 ## Native popover action menu
 

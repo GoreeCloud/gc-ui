@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-gc-theme="light" data-gc-accent="iris">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>GoreeCloud UI — Clipboard browser fixture</title>
+<link rel="stylesheet" href="../src/tokens.css">
+<link rel="stylesheet" href="../src/components.css">
+</head>
+<body class="gc-app">
+<main>
+<h1>Clipboard actions</h1>
+<p>Local synthetic editing fixture. No system clipboard access.</p>
+<div class="gc-field">
+<label for="editor">Sample text</label>
+<textarea id="editor" rows="5">alpha beta</textarea>
+</div>
+<button class="gc-button" id="actions" type="button">Text actions</button>
+<div class="gc-menu" id="text-menu" popover="auto" role="menu" aria-label="Text actions">
+<button class="gc-menu__item" type="button" role="menuitem" data-gc-clipboard-action="copy">Copy</button>
+<button class="gc-menu__item" type="button" role="menuitem" data-gc-clipboard-action="cut">Cut</button>
+<button class="gc-menu__item" type="button" role="menuitem" data-gc-clipboard-action="paste">Paste as plain text</button>
+<button class="gc-menu__item" type="button" role="menuitem" data-gc-clipboard-action="copy-all">Copy all</button>
+<button class="gc-menu__item" type="button" role="menuitem" data-gc-clipboard-action="select-all">Select all</button>
+<button class="gc-menu__item" type="button" role="menuitem" data-gc-clipboard-action="clear-selection">Clear selection</button>
+<p role="status" data-gc-menu-status></p>
+</div>
+</main>
+</body>
+</html>

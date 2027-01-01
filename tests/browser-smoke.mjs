@@ -23,6 +23,7 @@ import { verifyIdentityStudio } from "./browser-identity-studio-acceptance.mjs";
 import { verifyIdentityAtlas } from "./browser-identity-atlas-acceptance.mjs";
 import { verifyRefreshAndAbout } from "./browser-refresh-about-acceptance.mjs";
 import { verifySupportDraftBrowser } from "./browser-support-acceptance.mjs";
+import { verifyClipboardBrowser } from "./browser-clipboard.mjs";
 import { verifyApplicationReferenceBrowser } from "./browser-application-reference.mjs";
 import { verifyFirstRunLab } from "./browser-first-run-acceptance.mjs";
 import { verifyIndependentServerLab } from "./browser-independent-server-acceptance.mjs";
@@ -2837,6 +2838,7 @@ try {
   await verifyIdentityAtlas({browser,base,directory,join});
   await verifyRefreshAndAbout({browser,base,directory,join});
   await verifySupportDraftBrowser({browser,base});
+  await verifyClipboardBrowser({browser,base});
   await verifyApplicationReferenceBrowser({browser,base,directory,join});
   await verifyFirstRunLab({browser,base,directory,join});
   await verifyIndependentServerLab({browser,base,directory,join});

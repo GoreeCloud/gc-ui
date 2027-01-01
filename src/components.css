@@ -315,6 +315,7 @@
   background:var(--gc-brand-container);
   color:var(--gc-on-brand-container);
 }
+.gc-menu__item[hidden] { display:none; }
 .gc-menu__item:disabled,.gc-menu__item[aria-disabled="true"] {
   opacity:var(--gc-opacity-disabled);
   cursor:not-allowed;
