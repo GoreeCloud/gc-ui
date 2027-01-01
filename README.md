@@ -1,6 +1,6 @@
 # GoreeCloud UI
 
-Internal document revision: rev.1. External document version: not assigned. Last edited: 2027-01-01T04:00:00+00:00.
+Internal document revision: rev.2. External document version: not assigned. Last edited: 2027-01-01T16:31:31+00:00.
 
 **Official identity:** The founder-approved Aperture Weave [logo, favicon and interface artwork](docs/OFFICIAL_IDENTITY.md) are centrally maintained in GoreeCloud/brand-assets and integrated into the experimental lab. Consumer visual acceptance remains separate from Stable release status.
 
@@ -100,85 +100,9 @@ Design influences are broad usability principles and material aesthetics, not co
 
 The [development and component guide](DEVELOPMENT_GUIDE.md) preserves the full source and QA instructions; the package includes this shorter consumer README.
 
-## Browser token integrity
-
-Generate and verify browser tokens from the canonical JSON. [Guide](DEVELOPMENT_GUIDE.md#browser-token-integrity).
-
-## Semantic color contrast screening
-
-Screen intended color pairs; actual consumer accessibility still needs review. [Guide](DEVELOPMENT_GUIDE.md#semantic-color-contrast-screening).
-
-## Functional glyph libraries
-
-Original glyphs plus separately distributed attributed MIT Keyline icons. [Guide](DEVELOPMENT_GUIDE.md#functional-glyph-libraries).
-
-## Browser interaction and screenshot QA
-
-Local-only browser smoke and screenshot checks are not visual acceptance. [Guide](DEVELOPMENT_GUIDE.md#browser-interaction-and-screenshot-qa).
-
-## Command palette
-
-Native accessible dialog with explicit consumer actions. [Guide](DEVELOPMENT_GUIDE.md#command-palette).
-
-## Native popover action menu
-
-Keyboard-operated native popover, with explicit asynchronous actions. [Guide](DEVELOPMENT_GUIDE.md#native-popover-action-menu).
-
-## Sortable native tables
-
-Stable local sorting of native table rows; no server-page claims. [Guide](DEVELOPMENT_GUIDE.md#sortable-native-tables).
-
-## Offline npm consumer verification
-
-Verify installed offline tarball imports, integrity, types and assets. [Guide](DEVELOPMENT_GUIDE.md#offline-npm-consumer-verification).
-
-## Hierarchical navigation tree
-
-Keyboard navigation, consumer callbacks and no filesystem operations. [Guide](DEVELOPMENT_GUIDE.md#hierarchical-navigation-tree).
-
-## Searchable combobox
-
-Accessible local suggestion picker; no remote fetch or persistence. [Guide](DEVELOPMENT_GUIDE.md#searchable-combobox).
-
-## Mandatory premium design standard
-
-Use the [20-point playbook](docs/VIBE_CODED_APP_REFINEMENT.md); human visual acceptance remains required. [Guide](DEVELOPMENT_GUIDE.md#mandatory-premium-design-standard).
-
-## Rounded application windows
-
-Rounded windows are mandatory; native OS chrome requires a verified adapter. [Guide](DEVELOPMENT_GUIDE.md#rounded-application-windows).
-
-### Signature Window Command Nodes (WCN)
-
-Crimson Dismiss, Amber Dock and Teal Expand; real host callbacks required. [Guide](DEVELOPMENT_GUIDE.md#signature-window-command-nodes-wcn).
-
-## Floating bottom navigation
-
-Choose bottom bar, sidebar or both; navigation authorization remains consumer-owned. [Guide](DEVELOPMENT_GUIDE.md#floating-bottom-navigation).
-
-### Color choice is application- and user-directed
-
-No required brand hue or allowlist; consumer colors must meet accessibility rules. [Guide](DEVELOPMENT_GUIDE.md#color-choice-is-application--and-user-directed).
-
-### Floating navigation in rounded application windows
-
-Use window-scoped navigation within a scrollable app shell. [Guide](DEVELOPMENT_GUIDE.md#floating-navigation-in-rounded-application-windows).
-
-## Independent application color and appearance (web alpha)
-
-Explicit app-scoped light, dark or auto appearance and custom accents. [Guide](DEVELOPMENT_GUIDE.md#independent-application-color-and-appearance-web-alpha).
-
-## Optional frosted Cloud Lens materials
-
-Opt-in frosted floating parts; essential content stays opaque. [Guide](DEVELOPMENT_GUIDE.md#optional-frosted-cloud-lens-materials).
-
-## Flutter Android Material 3 expressive-equivalent adapter
-
-Source-only expressive-equivalent adapter, not native SDK or device adoption. [Guide](DEVELOPMENT_GUIDE.md#flutter-android-material-3-expressive-equivalent-adapter).
-
 ## Clipboard and selection context menus (advanced preview)
 
-The shared [clipboard and content context menu contract](docs/CLIPBOARD_CONTEXT_MENUS.md) provides an isolated, expiring in-memory clipboard, an explicit system text bridge, permission-checked text editing, keyboard routing and adaptive native popover actions. The dedicated @goreecloud/ui/clipboard import is preview-only; no native-device, consumer-app or release qualification is implied.
+The shared [clipboard and content context menu contract](docs/CLIPBOARD_CONTEXT_MENUS.md) provides an isolated, expiring in-memory clipboard, an explicit system text bridge, permission-checked text editing and read-only text/code selection, keyboard routing and adaptive native popover actions. The dedicated @goreecloud/ui/clipboard import is preview-only; no native-device, consumer-app or release qualification is implied.
 
 > **Consumer package boundary:** npm installs include only the web runtime JS/types/CSS, semantic token JSON, generated functional glyphs, LICENSE and README. Project governance, native token generators, engineering scripts, visual QA and extended documents remain available in the [public source repository](https://github.com/GoreeCloud/gc-ui), not as runtime package files. Official GoreeCloud logo and trademark artwork is excluded from npm distribution.
 

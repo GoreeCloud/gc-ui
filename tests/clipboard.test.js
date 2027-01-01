@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createPrivateClipboard, createSystemTextClipboard, createTextClipboardActions,
-  initClipboardContextMenu, bindTextClipboardShortcuts } from "../src/clipboard.js";
+  initClipboardContextMenu, bindTextClipboardShortcuts, createReadOnlyClipboardActions } from "../src/clipboard.js";
 
 function field(value = "alpha beta", overrides = {}) {
   class InputEvent {
@@ -295,4 +295,76 @@ test("opt-in shortcuts route only the selected surface, preserve IME, and abort 
   assert.equal(calls[1].signal.aborted, true);
   finish();
   assert.equal(key("c").defaultPrevented, false);
+});
+
+function readOnlyFixture() {
+  const inner = {}, outside = {};
+  const range = {startContainer:inner,endContainer:inner,toString:()=>"alpha"};
+  const selection = {
+    rangeCount:1,isCollapsed:false,getRangeAt:()=>range,
+    selectAllChildren(node) { this.selected = node; },
+    removeAllRanges() { this.rangeCount=0; this.isCollapsed=true; }
+  };
+  const surface = {isConnected:true,isContentEditable:false,
+    ownerDocument:{getSelection:()=>selection},contains:node=>node===inner};
+  return {surface,selection,range,outside};
+}
+
+test("read-only code selection supports scoped copy, explicit copy-all and selection actions", async () => {
+  const f=readOnlyFixture(), clipboard=createPrivateClipboard();
+  const actions=createReadOnlyClipboardActions(f.surface,{clipboard,authorize:allow,readAll:()=>"alpha beta"});
+  assert.deepEqual(actions.available(),["copy","copy-all","select-all","clear-selection"]);
+  await actions.execute("copy");
+  assert.equal(clipboard.readText(),"alpha");
+  await actions.execute("copy-all");
+  assert.equal(clipboard.readText(),"alpha beta");
+  await actions.execute("select-all");
+  assert.equal(f.selection.selected,f.surface);
+  await actions.execute("clear-selection");
+  assert.deepEqual(actions.available(),["copy-all","select-all"]);
+  await assert.rejects(actions.execute("cut"));
+  await assert.rejects(actions.execute("paste"));
+  actions.dispose(); clipboard.dispose();
+  assert.deepEqual(actions.available(),[]);
+});
+
+test("read-only controller refuses cross-boundary and multi-range copy, detached/editable surfaces, revocation and oversized text", async () => {
+  const f=readOnlyFixture(), clipboard=createPrivateClipboard();
+  clipboard.writeText("old");
+  let permitted=true;
+  const actions=createReadOnlyClipboardActions(f.surface,{clipboard,authorize:()=>permitted,maxBytes:5});
+  assert.ok(!actions.available().includes("copy-all"));
+  f.range.endContainer=f.outside;
+  assert.ok(!actions.available().includes("copy"));
+  await assert.rejects(actions.execute("copy"));
+  f.range.endContainer=f.range.startContainer;
+  f.selection.rangeCount=2;
+  await assert.rejects(actions.execute("copy"));
+  f.selection.rangeCount=1;
+  f.surface.isContentEditable=true;
+  assert.deepEqual(actions.available(),[]);
+  f.surface.isContentEditable=false; f.surface.isConnected=false;
+  await assert.rejects(actions.execute("copy"));
+  f.surface.isConnected=true; permitted=false;
+  await assert.rejects(actions.execute("copy"));
+  permitted=true;
+  f.range.toString=()=>"😀ab";
+  await assert.rejects(actions.execute("copy"),RangeError);
+  assert.equal(clipboard.readText(),"old");
+  clipboard.dispose();
+});
+
+test("copy-all revalidates permission and cancellation after obtaining explicit content", async () => {
+  const f=readOnlyFixture(), clipboard=createPrivateClipboard();
+  let permitted=true;
+  const actions=createReadOnlyClipboardActions(f.surface,{clipboard,authorize:()=>permitted,
+    readAll:()=>{permitted=false;return "not authorized";}});
+  await assert.rejects(actions.execute("copy-all"),/no longer available/);
+  assert.equal(clipboard.readText(),null);
+  const abort=new AbortController();
+  const b=createReadOnlyClipboardActions(f.surface,{clipboard,authorize:allow,
+    readAll:()=>{abort.abort();return "cancelled";}});
+  await assert.rejects(b.execute("copy-all",{signal:abort.signal}),/no longer available/);
+  assert.equal(clipboard.readText(),null);
+  clipboard.dispose();
 });

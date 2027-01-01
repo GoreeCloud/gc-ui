@@ -293,3 +293,52 @@ export function bindTextClipboardShortcuts(surface, { controller, onError = () =
     surface.removeEventListener("keydown", listener);
   };
 }
+
+/** Read-only, policy-uniform text/code surface; copy-all requires an explicit text projection. */
+export function createReadOnlyClipboardActions(surface, { clipboard, authorize, readAll, maxBytes = 1024 * 1024 } = {}) {
+  if (!surface || typeof surface.contains !== "function" ||
+      typeof clipboard?.writeText !== "function" || typeof authorize !== "function" ||
+      (readAll !== undefined && typeof readAll !== "function")) throw new TypeError("Invalid selection controller");
+  boundedInteger(maxBytes, MAX_BYTES, "Invalid clipboard byte limit");
+  let busy = false, disposed = false;
+  const current = () => {
+    if (disposed || !surface.isConnected || surface.isContentEditable) return null;
+    const selection = surface.ownerDocument.getSelection();
+    if (!selection) return null;
+    const range = selection.rangeCount === 1 && !selection.isCollapsed ? selection.getRangeAt(0) : null;
+    return { selection, range: range && surface.contains(range.startContainer) &&
+      surface.contains(range.endContainer) ? range : null };
+  };
+  const eligible = (action, state) => !!state && authorize(action) === true &&
+    (action === "copy" || action === "clear-selection" ? !!state.range :
+      action === "select-all" || (action === "copy-all" && !!readAll));
+  const ids = ["copy", "copy-all", "select-all", "clear-selection"];
+  return Object.freeze({
+    available() {
+      if (busy) return [];
+      const state = current();
+      return ids.filter(id => eligible(id, state));
+    },
+    async execute(action, { signal } = {}) {
+      const state = current();
+      if (busy || signal?.aborted || !ids.includes(action) || !eligible(action, state)) {
+        throw new Error("Clipboard action unavailable");
+      }
+      busy = true;
+      try {
+        if (action === "select-all") state.selection.selectAllChildren(surface);
+        else if (action === "clear-selection") state.selection.removeAllRanges();
+        else {
+          const text = action === "copy" ? state.range.toString() : readAll();
+          if (typeof text !== "string" || text.length > maxBytes ||
+              new TextEncoder().encode(text).byteLength > maxBytes) throw new RangeError("Invalid clipboard text");
+          const latest = current();
+          if (signal?.aborted || !eligible(action, latest) ||
+              (action === "copy" && latest.range.toString() !== text)) throw new Error("Clipboard action no longer available");
+          await clipboard.writeText(text);
+        }
+      } finally { busy = false; }
+    },
+    dispose() { disposed = true; }
+  });
+}

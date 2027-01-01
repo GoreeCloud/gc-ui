@@ -1,7 +1,7 @@
 # GoreeCloud UI — Clipboard and content context menus
 
-Internal document revision: rev.1. External document version: 1.0.0 (first edition).
-Last edited: 2027-01-01T02:38:07+00:00.
+Internal document revision: rev.2. External document version: 1.0.0 (first edition).
+Last edited: 2027-01-01T16:31:31+00:00.
 
 ## Status and API
 
@@ -65,6 +65,20 @@ The browser test fixture supplies real markup and synthetic data in
 tests/clipboard-browser.html. Run the focused tests with
 node --test tests/clipboard.test.js and the isolated Chromium acceptance via
 the existing npm run browser:smoke workflow.
+
+## Read-only text and code surfaces
+
+Use createReadOnlyClipboardActions with a connected, read-only HTMLElement
+whose entire selectable subtree shares one content-access policy. Copy and
+clear-selection require one noncollapsed range wholly within that surface.
+Select-all selects that surface only, not the page. Copy-all is admitted only
+when the consumer provides an explicit synchronous readAll projection of
+authorized plain text. Do not bind this controller to mixed-privilege,
+editable, credential or hidden-content containers. Authorization is checked
+on eligibility and execution, including immediately before clipboard writes.
+The existing shared context menu supports these actions; cut and paste are
+never exposed by the read-only controller. This does not render HTML, read
+images or execute code. Touch and native selection acceptance remain separate.
 
 ## Privacy, security and platform boundaries
 

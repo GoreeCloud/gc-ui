@@ -33,3 +33,10 @@ export declare function bindTextClipboardShortcuts(surface: HTMLInputElement | H
   controller: ClipboardActionController;
   onError?: () => void;
 }): () => void;
+
+export declare function createReadOnlyClipboardActions(surface: HTMLElement, options: {
+  clipboard: Pick<TextClipboard, "writeText">;
+  authorize(action: "copy" | "copy-all" | "select-all" | "clear-selection"): boolean;
+  readAll?: () => string;
+  maxBytes?: number;
+}): ClipboardActionController & { dispose(): void };
