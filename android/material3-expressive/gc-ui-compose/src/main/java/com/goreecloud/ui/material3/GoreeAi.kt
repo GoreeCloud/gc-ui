@@ -114,6 +114,15 @@ class GoreeAi internal constructor(
     /** Removing the one in use turns AI off. */
     suspend fun remove(provider: GoreeAiProvider): Boolean = change { it.without(provider) }
 
+    /**
+     * Gives [other], such as a new account, the same connections and the same choice, in place of what it had. The app
+     * never sees the secrets. Only do this when the person asked for it. False means nothing changed.
+     */
+    suspend fun copyTo(other: GoreeAi): Boolean {
+        val saved = lock.withLock { withContext(io) { attempt { read() } } } ?: return false
+        return other === this || other.change { saved }
+    }
+
     /** Ask for this just before each request and do not keep it. Null means that AI is off, so send nothing. */
     suspend fun access(): GoreeAiAccess? = lock.withLock { withContext(io) { attempt { read()?.access() } } }
 
@@ -177,6 +186,14 @@ class GoreeAi internal constructor(
 
         suspend fun open(context: Context): GoreeAi =
             GoreeAi(KeystoreAiVault(context.applicationContext)).also { it.load() }
+
+        /**
+         * For an app where one person switches between several accounts. Each [account] has its own file and its own
+         * encryption key, so removing the details of one never locks those of another. The app picks the name and keeps
+         * it: 1 to 64 lowercase letters and digits. Without one, use the other [open].
+         */
+        suspend fun open(context: Context, account: String): GoreeAi =
+            GoreeAi(KeystoreAiVault(context.applicationContext, aiVaultName(account))).also { it.load() }
     }
 }
 
@@ -342,6 +359,12 @@ internal interface AiVault {
     fun read(): ByteArray?
     fun write(plain: ByteArray)
     fun clear()
+}
+
+/** The name becomes part of a file name, so nothing else is accepted. */
+internal fun aiVaultName(account: String): String {
+    require(account.length in 1..64 && account.all { it in 'a'..'z' || it in '0'..'9' }) { "Not a name for an account" }
+    return "goree_ai.$account"
 }
 
 /** One encrypted file that Android leaves out of backups and moves to a new phone. */

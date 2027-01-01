@@ -77,12 +77,14 @@ export declare function initNavigationRail(rail: HTMLElement, options?: {
 
 /** A sidebar for phones on a native modal dialog. It opens over the page, or moves the page aside. */
 export declare function initSidebar(sidebar: HTMLDialogElement, opener: HTMLButtonElement, options?: {
-  /** The gc-sidebar-page element that moves. Needed with aside. */
+  /** The page beside it. Needed with aside, as a gc-sidebar-page. With stay it makes room, and is the body when left out. */
   page?: HTMLElement;
   aside?: boolean;
   /** Let the back action close it in browsers that do not do that themselves. Uses one history entry while it is open. */
   back?: boolean;
-}): { readonly isOpen: boolean; open: () => boolean; close: () => boolean; dispose: () => void };
+  /** Stay open beside the page where there is room: true from 840px, or a media query. */
+  stay?: boolean | string;
+}): { readonly isOpen: boolean; readonly stays: boolean; open: () => boolean; close: () => boolean; dispose: () => void };
 
 /** Intercepts intentionally planned native controls and announces honest availability. */
 export declare function initAvailabilityFeedback(root: HTMLElement | Document, options?: {

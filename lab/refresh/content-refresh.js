@@ -75,19 +75,18 @@ function blockedTarget(event, region) {
   return true;
 }
 
-/** An opt-in internal scroll region; never intercepts document/body or native scrolling. */
-export function initContentRefresh({ region, button, status, load, commit, timeoutMs, threshold = 72, touch = false, labels = {} } = {}) {
+/** Content that keeps itself up to date, without a button. Never intercepts document/body or native scrolling. */
+export function initContentRefresh({ region, status, load, commit, timeoutMs, every = 0, threshold = 72, touch = false, labels = {} } = {}) {
   const doc = region?.ownerDocument;
   if (!doc || region === doc.body || region === doc.documentElement ||
-      button?.tagName !== "BUTTON" || button.type !== "button" ||
-      !status || status === region || status === button || status.contains(region) ||
-      status.contains(button) || region.contains(status) ||
-      button.ownerDocument !== doc || status.ownerDocument !== doc ||
+      !status || status === region || status.contains(region) || region.contains(status) ||
+      status.ownerDocument !== doc ||
       status.getAttribute("role") !== "status") {
-    throw new TypeError("Require an internal region, native type=button action and separate role=status element");
+    throw new TypeError("Require an internal region and separate role=status element");
   }
   if (!Number.isFinite(threshold) || threshold < 32 || threshold > 160) throw new RangeError("Invalid gesture threshold");
-  if (activeBindings.has(region) || activeBindings.has(button) || activeBindings.has(status)) throw new Error("Refresh already bound");
+  if (every !== 0 && (!Number.isSafeInteger(every) || every < 15000)) throw new RangeError("Invalid interval");
+  if (activeBindings.has(region) || activeBindings.has(status)) throw new Error("Refresh already bound");
   const localized = { ...messages };
   for (const [key, value] of Object.entries(labels)) {
     if (!Object.hasOwn(messages, key) || typeof value !== "string" || (key !== "idle" && !value.trim())) throw new TypeError("Invalid refresh label");
@@ -98,10 +97,20 @@ export function initContentRefresh({ region, button, status, load, commit, timeo
     status.dataset.gcRefreshState = state;
     if (status.textContent !== localized[state]) status.textContent = localized[state];
   };
-  const controller = createRefreshController({ load, commit, timeoutMs, onState: render });
+  // An update nobody asked for stays silent while it runs and when nothing is new.
+  let quiet = false;
+  const controller = createRefreshController({ load, commit, timeoutMs, onState: state => {
+    if (quiet && (state === "refreshing" || state === "unchanged")) return;
+    render(state);
+  } });
   const reset = () => { gesture = null; render(controller.state); };
-  const refresh = () => { gesture = null; return controller.refresh(); };
-  const click = () => { void refresh(); };
+  const refresh = () => { gesture = null; quiet = false; return controller.refresh(); };
+  const view = doc.defaultView;
+  const update = () => {
+    if (doc.hidden || controller.busy || gesture) return;
+    quiet = true;
+    void controller.refresh();
+  };
   const top = () => region.scrollTop >= -1 && region.scrollTop <= 1;
   const start = e => {
     if (controller.busy || e.touches.length !== 1 || !top() ||
@@ -131,8 +140,10 @@ export function initContentRefresh({ region, button, status, load, commit, timeo
   };
   const passive = { passive: true };
   const listeners = [["touchstart", start], ["touchmove", move], ["touchend", end], ["touchcancel", reset]];
-  for (const el of [region, button, status]) activeBindings.add(el);
-  button.addEventListener("click", click);
+  for (const el of [region, status]) activeBindings.add(el);
+  doc.addEventListener("visibilitychange", update);
+  view.addEventListener("online", update);
+  const timer = every ? view.setInterval(update, every) : 0;
   if (touch) for (const [name, fn] of listeners) region.addEventListener(name, fn, passive);
   render("idle");
   return { refresh, cancel() { reset(); controller.cancel(); },
@@ -140,9 +151,11 @@ export function initContentRefresh({ region, button, status, load, commit, timeo
     dispose() {
       if (disposed) return;
       disposed = true; gesture = null; controller.dispose();
-      button.removeEventListener("click", click);
+      doc.removeEventListener("visibilitychange", update);
+      view.removeEventListener("online", update);
+      if (timer) view.clearInterval(timer);
       if (touch) for (const [name, fn] of listeners) region.removeEventListener(name, fn, passive);
-      for (const el of [region, button, status]) activeBindings.delete(el);
+      for (const el of [region, status]) activeBindings.delete(el);
       render("idle");
     }
   };

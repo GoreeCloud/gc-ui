@@ -152,10 +152,12 @@ try{
    assert.equal(await review.evaluate(key=>localStorage.getItem(key),themeKey),savedRaw);
    assert.equal(await review.evaluate(key=>localStorage.getItem(key),vaultKey),vaultRaw);
    // A stale selection is rejected even if the same name was removed externally.
-   await page.evaluate(key=>localStorage.removeItem(key),vaultKey);
+   // In its own window, so that no storage event tells it.
+   await review.evaluate(key=>localStorage.removeItem(key),vaultKey);
    await q("custom-apply").click();assert.match(await q("custom-status").textContent(),/Collection changed/);assert.deepEqual(await read(),curated);
+   // Another window puts it back, and the list follows by itself.
    await page.evaluate(({key,raw})=>localStorage.setItem(key,raw),{key:vaultKey,raw:vaultRaw});
-   await q("custom-refresh").click();await q("custom-family").selectOption("Vault Desert");await q("custom-apply").click();
+   await review.waitForFunction(()=>[...document.querySelector("#custom-family").options].some(o=>o.value==="Vault Desert"));await q("custom-family").selectOption("Vault Desert");await q("custom-apply").click();
    await q("atlas-reset").click();assert.equal(await q("atlas-family").inputValue(),"default");assert.equal(await review.evaluate(()=>document.documentElement.hasAttribute("data-gc-custom-preview")),false);
    assert.equal(await review.evaluate(key=>localStorage.getItem(key),themeKey),savedRaw);
    await review.reload();if(rtl)await review.evaluate(scale=>{document.documentElement.dir="rtl";document.documentElement.style.fontSize=scale*100+"%";},scale);

@@ -25,7 +25,7 @@ for(const [key,palette] of Object.entries(ATLAS)){
 }
 const appTheme=Object.freeze({family:document.documentElement.dataset.gcPalette||"default",mode:document.documentElement.dataset.gcTheme||"auto"});
 const custom=createCustomAppearance(document.documentElement),vault=createThemeVault(()=>window.localStorage);
-const customFamily=byId("custom-family"),customMode=byId("custom-mode"),customApply=byId("custom-apply"),customReturn=byId("custom-return"),customRefresh=byId("custom-refresh"),customStatus=byId("custom-status");
+const customFamily=byId("custom-family"),customMode=byId("custom-mode"),customApply=byId("custom-apply"),customReturn=byId("custom-return"),customStatus=byId("custom-status");
 let vaultSnapshot=vault.read(),priorAtlas=null;
 const customControls=()=>{
  customFamily.disabled=vaultSnapshot.status!=="ready"||vaultSnapshot.themes.length===0;
@@ -83,7 +83,8 @@ const onCustomReturn=()=>{
 customFamily.addEventListener("change",onCustomSelection);
 customApply.addEventListener("click",onCustomApply);
 customReturn.addEventListener("click",onCustomReturn);
-customRefresh.addEventListener("click",onCustomRefresh);
+// Another window may change the collection. This one follows by itself.
+window.addEventListener("storage",onCustomRefresh);
 const updateAtlas=()=>{showTheme(currentTheme());previewStatus();};
 const saveAtlas=()=>{
  const p=currentTheme();
@@ -102,7 +103,7 @@ atlasReset.addEventListener("click",resetAtlas);
 atlasForget.addEventListener("click",forgetAtlas);
 const disposeAtlas=()=>{
  customFamily.removeEventListener("change",onCustomSelection);customApply.removeEventListener("click",onCustomApply);
- customReturn.removeEventListener("click",onCustomReturn);customRefresh.removeEventListener("click",onCustomRefresh);
+ customReturn.removeEventListener("click",onCustomReturn);window.removeEventListener("storage",onCustomRefresh);
  atlasFamily.removeEventListener("change",updateAtlas);atlasMode.removeEventListener("change",updateAtlas);
  atlasSave.removeEventListener("click",saveAtlas);atlasReset.removeEventListener("click",resetAtlas);atlasForget.removeEventListener("click",forgetAtlas);
 };
@@ -188,7 +189,7 @@ const registry = createActionRegistry({
   {id:"review.reopen",label:"Return to review",keywords:"reopen",surfaces:shared,run(){applyReview(false,"Return to review");}},
   {id:"review.undo",label:"Undo last change",keywords:"undo history",surfaces:[...shared,"shortcut"],run(){moveHistory(true);}},
   {id:"review.redo",label:"Redo last change",keywords:"redo history",surfaces:[...shared,"shortcut"],run(){moveHistory(false);}},
-  {id:"review.refresh",label:"Refresh queue",keywords:"reload update",surfaces:shared,async run({signal}){
+  {id:"review.refresh",label:"Refresh queue",keywords:"reload update",surfaces:["palette"],async run({signal}){
     return await refreshQueue(signal);
   }},
   {id:"review.sync",label:"Sync review state",keywords:"devices cloud",surfaces:["palette"],run(){throw Error("Not connected");}}
@@ -245,7 +246,7 @@ const shortcutBinding=bindActionShortcuts(byId("action-scope"),adapter,{
  }
 });
 // Scope is the lifetime of this static reference document; hosts dispose on unmount.
-window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;disposeAtlas();refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
+window.addEventListener("pagehide",event=>{if(!event.persisted){disposed=true;document.removeEventListener("visibilitychange",update);window.removeEventListener("online",update);disposeAtlas();refreshController?.abort();pulse.dispose();shortcutBinding.dispose();history.dispose();}});
 function render(){
  if(disposed)return;
  const snapshot=history.snapshot(),reviewed=new Set(snapshot.members);
@@ -278,4 +279,12 @@ for(const button of document.querySelectorAll(".aw-tools [data-aw-action]"))butt
  finally{if(!disposed)render();}
 });
 byId("cancel-refresh").addEventListener("click",()=>refreshController?.abort());
+// The queue keeps itself up to date, so it needs no Refresh button.
+const update=async()=>{
+ if(disposed||document.hidden||refreshController||byId("action-dialog").open)return;
+ try{await adapter.invoke("review.refresh",{surface:"palette",signal:new AbortController().signal});}
+ finally{if(!disposed)render();}
+};
+document.addEventListener("visibilitychange",update);
+window.addEventListener("online",update);
 render();

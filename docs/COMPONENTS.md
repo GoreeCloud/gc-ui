@@ -232,7 +232,7 @@ What the app has to do itself:
 
 - Scroll the frame as well as the page: `scrollTo(0, 0); app.scrollTop = 0;`. Read `app.scrollTop` where it read `scrollY`.
 - Remember the position when it should return after Back. Browsers restore it only for the page.
-- Offer its own Refresh. Pulling down at the top no longer reloads the page.
+- Keep what is open up to date by itself: when the person comes back to the page, when the network is back, and at a calm interval. Pulling down at the top no longer reloads the page. **Show no Refresh button** (founder decision, December 27, 2026); see [content refresh](CONTENT_REFRESH_ALPHA.md).
 
 Links to a part of the page, keyboard focus and `scrollIntoView` work inside the frame. A bar inside a [window](#floating-dock-inside-a-rounded-application-window) does not need this.
 

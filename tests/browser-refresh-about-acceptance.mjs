@@ -1,5 +1,5 @@
 /**
- * Real Chromium touch, button and layout checks for the experimental
+ * Real Chromium touch, automatic update and layout checks for the experimental
  * content-refresh and application About labs. Synthetic touch is not device evidence.
  */
 import assert from "node:assert/strict";
@@ -36,10 +36,11 @@ export async function verifyRefreshAndAbout({ browser, base, directory, join }) 
     let now = await read();
     assert.deepEqual([now.row, now.text], [row(1), "Content updated"], at);
 
-    // The button does the same without touch, and a failure keeps current content.
-    await browser.evaluate(`document.querySelector("#refresh").click()`);
-    assert.equal(await browser.evaluate(`(async()=>{${settled}return wait(()=>document.querySelector("#files li").textContent===${JSON.stringify(row(2))});})()`), true, at + " button refresh");
-    await browser.evaluate(`document.querySelector("#outcome").value="offline";document.querySelector("#refresh").click()`);
+    // Content updates by itself too, without a button, and a failure keeps current content.
+    assert.equal(await browser.evaluate(`[...document.querySelectorAll("button")].filter(b=>/refresh|reload/i.test(b.textContent+(b.getAttribute("aria-label")||""))).length`), 0, at + " no Refresh button");
+    await browser.evaluate(`dispatchEvent(new Event("online"))`);
+    assert.equal(await browser.evaluate(`(async()=>{${settled}return wait(()=>document.querySelector("#files li").textContent===${JSON.stringify(row(2))});})()`), true, at + " automatic update");
+    await browser.evaluate(`document.querySelector("#outcome").value="offline";dispatchEvent(new Event("online"))`);
     assert.equal(await until("offline"), true, at);
     now = await read();
     assert.equal(now.row, row(2), at + " offline must keep content");
@@ -61,6 +62,6 @@ export async function verifyRefreshAndAbout({ browser, base, directory, join }) 
     assert.deepEqual(about, { ready: true, fit: true, inside: true, summaries: true, pending: 6,
       links: [["https://www.goreecloud.com/", true], ["https://github.com/GoreeCloud", true], ["https://github.com/GoreeCloud/gc-ui", true]] }, at + " About");
     await browser.screenshot(join(directory, "gc-ui-application-about-" + width + ".png"));
-    console.log("Content refresh and About @ " + at + ": touch, button, failure, links and fit passed");
+    console.log("Content refresh and About @ " + at + ": touch, automatic update, failure, links and fit passed");
   }
 }

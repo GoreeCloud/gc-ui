@@ -49,26 +49,41 @@ class El extends EventTarget {
   matches() { return false; }
 }
 function fixture(touch = true) {
-  const doc = { defaultView: { getComputedStyle: () => ({ overflowY: "visible" }) } };
-  const region = new El(doc), button = new El(doc, "BUTTON"), status = new El(doc);
+  const view = new EventTarget(); let tick; Object.assign(view, { getComputedStyle: () => ({ overflowY: "visible" }), setInterval: (fn, ms) => { tick = fn; return ms; }, clearInterval: () => { tick = null; } });
+  const doc = new EventTarget(); doc.defaultView = view; doc.hidden = false;
+  const region = new El(doc), status = new El(doc);
   let calls = 0;
-  const opts = { region, button, status, touch, load: () => { calls++; return { state: "unchanged" }; }, commit() {} };
+  const opts = { region, status, touch, every: 60000, load: () => { calls++; return { state: "unchanged" }; }, commit() {} };
   const c = initContentRefresh(opts);
   const t = (x, y, identifier = 1) => ({ clientX:x, clientY:y, identifier });
   const emit = (name, touches, changedTouches = [], path = [region]) => {
     const e = new Event(name); Object.assign(e, { touches, changedTouches, composedPath: () => path }); region.dispatchEvent(e);
   };
   const pull = (y, x=0) => { emit("touchstart", [t(0,0)]); emit("touchmove", [t(x,y)]); emit("touchend", [], [t(x,y)]); };
-  return { region, button, status, c, opts, emit, pull, t, calls: () => calls };
+  return { doc, view, tick: () => tick?.(), region, status, c, opts, emit, pull, t, calls: () => calls };
 }
-test("touch opt-in, short pull, horizontal pull, valid release and native click", async () => {
+test("touch opt-in, short pull, horizontal pull, valid release", async () => {
   const f = fixture();
   f.pull(30); f.pull(80,100); await tick(); assert.equal(f.calls(),0);
   f.emit("touchstart",[f.t(0,0)]); f.emit("touchmove",[f.t(0,80)]);
   assert.equal(f.status.dataset.gcRefreshState,"ready"); assert.equal(f.calls(),0);
-  f.emit("touchend",[],[f.t(0,80)]); f.button.dispatchEvent(new Event("click"));
+  f.emit("touchend",[],[f.t(0,80)]);
   await f.c.refresh(); assert.equal(f.calls(),1); assert.equal(f.status.textContent,"Content is up to date");
-  f.button.dispatchEvent(new Event("click")); await f.c.refresh(); assert.equal(f.calls(),2); f.c.dispose();
+  f.c.dispose();
+});
+test("content updates by itself, silently unless there is something to say", async () => {
+  const f = fixture(false), said = () => f.status.dataset.gcRefreshState;
+  const settle = async () => { for (let i = 0; i < 8; i++) await tick(); };
+  for (const [ask, n] of [[() => f.doc.dispatchEvent(new Event("visibilitychange")), 1], [() => f.view.dispatchEvent(new Event("online")), 2], [f.tick, 3]]) {
+    ask(); await settle(); assert.equal(f.calls(), n); assert.equal(said(), "idle"); assert.equal(f.status.textContent, "");
+  }
+  f.doc.hidden = true; f.tick(); f.view.dispatchEvent(new Event("online")); await settle(); assert.equal(f.calls(), 3); f.doc.hidden = false;
+  await f.c.refresh(); assert.equal(said(), "unchanged"); f.c.dispose();
+  f.doc.dispatchEvent(new Event("visibilitychange")); f.view.dispatchEvent(new Event("online")); f.tick(); await settle(); assert.equal(f.calls(), 4);
+  let result = { state: "offline" }; const c = initContentRefresh({ ...f.opts, load: () => result });
+  f.view.dispatchEvent(new Event("online")); await settle(); assert.equal(said(), "offline");
+  result = { state: "updated", value: 1 }; f.view.dispatchEvent(new Event("online")); await settle(); assert.equal(said(), "updated"); c.dispose();
+  for (const every of [1, 14999, -1, 20000.5]) assert.throws(() => initContentRefresh({ ...f.opts, every }), RangeError);
 });
 test("scroll position, cancellation, multitouch, protected targets and nested scroller", async () => {
   const f = fixture();
@@ -77,14 +92,14 @@ test("scroll position, cancellation, multitouch, protected targets and nested sc
   f.emit("touchstart",[f.t(0,0)]); f.emit("touchmove",[f.t(0,80),f.t(10,80,2)]); f.emit("touchend",[],[f.t(0,100)]);
   const protectedEl={matches:()=>true}; f.emit("touchstart",[f.t(0,0)],[],[protectedEl,f.region]); f.emit("touchend",[],[f.t(0,100)]);
   const nested = { matches:()=>false, scrollHeight:500, clientHeight:100 };
-  f.region.ownerDocument.defaultView.getComputedStyle=()=>({overflowY:"auto"});
+  f.view.getComputedStyle=()=>({overflowY:"auto"});
   f.emit("touchstart",[f.t(0,0)],[],[nested,f.region]); f.emit("touchend",[],[f.t(0,100)]);
   await tick(); assert.equal(f.calls(),0); f.c.dispose();
 });
 test("touch disabled by default contract, duplicate binding and disposal", async () => {
   const f=fixture(false); f.pull(100); await tick(); assert.equal(f.calls(),0);
   assert.throws(()=>initContentRefresh(f.opts),/already bound/);
-  f.c.dispose(); f.button.dispatchEvent(new Event("click")); await tick(); assert.equal(f.calls(),0);
+  f.c.dispose(); f.view.dispatchEvent(new Event("online")); await tick(); assert.equal(f.calls(),0);
   const again=initContentRefresh(f.opts); await again.refresh(); assert.equal(f.calls(),1); again.dispose();
 });
 

@@ -21,12 +21,12 @@ const base="http://127.0.0.1:"+server.address().port,module=await import(pathToF
 const settle=async check=>{const end=Date.now()+5000;for(;;){try{return await check();}catch(error){if(error.code!=="ERR_ASSERTION"||Date.now()>end)throw error;await new Promise(ok=>setTimeout(ok,30));}}};
 // Measured in the page: where the sidebar is, what can be tapped, and whether any name is cut off.
 const measure=()=>{
- const s=document.getElementById("sidebar"),b=s.getBoundingClientRect(),shown=e=>e.getClientRects().length&&getComputedStyle(e).clipPath==="none",style=getComputedStyle(s);
+ const s=document.getElementById("sidebar"),b=s.getBoundingClientRect(),sheet=[s,...s.querySelectorAll(".gc-sidebar__piece,.gc-sidebar__level")].find(e=>e.getClientRects().length&&getComputedStyle(e).backgroundColor!=="rgba(0, 0, 0, 0)")??s,shown=e=>e.getClientRects().length&&getComputedStyle(e).clipPath==="none",style=getComputedStyle(sheet);
  const dot=Object.assign(document.createElement("canvas"),{width:1,height:1}).getContext("2d",{willReadFrequently:true});dot.fillStyle=style.backgroundColor;dot.fillRect(0,0,1,1);
  const taps=[...s.querySelectorAll("a[href],button")].filter(shown).map(e=>[e.textContent.trim()||e.getAttribute("aria-label"),e.getBoundingClientRect()]);
  return {open:s.open,left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,wide:document.documentElement.scrollWidth>innerWidth,
   small:taps.filter(([,r])=>r.width<43.5||r.height<43.5).map(([n,r])=>[n,r.width,r.height]),out:taps.filter(([,r])=>r.left<b.left-1||r.right>b.right+1).map(([n])=>n),
-  cut:[...s.querySelectorAll(".gc-sidebar__label,h2,h3")].filter(e=>shown(e)&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent),
+  cut:[...s.querySelectorAll(".gc-sidebar__label,.gc-sidebar__fold > :first-child,.gc-sidebar__big > *,.gc-sidebar__small > a,.gc-sidebar__account,.gc-chip,.gc-sidebar__segments > label,h2,h3")].filter(e=>shown(e)&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent),
   focus:s.contains(document.activeElement),opener:document.activeElement?.id==="menu",solid:Math.round(dot.getImageData(0,0,1,1).data[3]/2.55),blur:(style.backdropFilter||style.webkitBackdropFilter||"none")!=="none",hash:location.hash};
 };
 let browser;
@@ -43,7 +43,7 @@ try{
    assert.deepEqual(errors,[]);
   }finally{await context.close();}
  };
- const layouts=["list","columns","tree","search","slim","low"],free={slim:0};
+ const layouts=["list","columns","tree","search","slim","low","tiles","groups","levels","accounts","filters","large"],free={slim:0};
  // Each layout, light and dark, on a usual and on a very narrow phone.
  for(const width of [390,320])for(const theme of ["light","dark"])await visit(async(page,go,look,open)=>{
   for(const layout of layouts){
@@ -104,6 +104,59 @@ try{
   await page.locator("[data-gc-sidebar-close]").click();await open(false);await page.locator("#menu").click();await open(true);await settle(async()=>assert.equal((await names()).length,15,"a new visit starts with everything"));
   await go("layout=columns&open=1");await page.locator("#tab-projects").click();assert.equal(await page.locator("#projects").isVisible(),true);assert.equal(await page.locator("#chats").isVisible(),false);await open(true);
  });
+ // One level at a time: back and Escape go up first, in new browsers and in older ones.
+ for(const older of [false,true])await visit(async(page,go,look,open)=>{
+  if(older)await page.addInitScript(()=>{delete window.CloseWatcher;});
+  await go("layout=levels");await page.locator("#menu").click();await open(true);
+  const at=()=>page.evaluate(()=>[[...document.querySelectorAll("[data-gc-sidebar-level]")].filter(e=>!e.hidden).map(e=>e.id).join(),document.getElementById("sidebar").getAttribute("data-gc-sidebar-depth"),document.activeElement.getAttribute("aria-controls")||document.activeElement.getAttribute("aria-label")]);
+  const down=async id=>{await page.locator(`[data-gc-sidebar-enter][aria-controls="${id}"]`).click();};
+  await down("documents");assert.deepEqual(await at(),["documents","1","Back"]);await down("plans");assert.deepEqual(await at(),["plans","2","Back"]);await open(true);
+  const measured=await look();assert.deepEqual([measured.small,measured.out,measured.cut],[[],[],[]]);
+  if(shots&&!older)await page.screenshot({path:join(shots,engine+"-deep.png")});
+  await page.locator("#plans [data-gc-sidebar-back]").click();assert.deepEqual(await at(),["documents","1","plans"],"focus returns to the folder it came from");
+  if(await page.evaluate(()=>typeof CloseWatcher!=="function"))await page.evaluate(()=>history.back());else await page.keyboard.press("Escape");
+  await settle(async()=>assert.deepEqual(await at(),["top",null,"documents"]));await open(true);
+  await page.keyboard.press("Escape");await open(false);
+  await page.locator("#menu").click();await down("documents");await page.locator("#documents [data-gc-sidebar-close]").click();await open(false);
+ });
+ // Groups fold, accounts change the places, and filters keep the sidebar open.
+ await visit(async(page,go,look,open)=>{
+  await go("layout=groups&open=1");await page.locator('[aria-controls="folders"]').click();assert.equal(await page.locator("#folders").isVisible(),true);await page.locator('[aria-controls="items"]').click();assert.equal(await page.locator("#items").isVisible(),false);await open(true);
+  await go("layout=accounts&open=1");await page.locator("#tab-garden").click();assert.equal(await page.locator("#garden").isVisible(),true);assert.equal(await page.locator("#home").isVisible(),false);await open(true);
+  await go("layout=filters&open=1");const bike=page.locator(".gc-chip",{hasText:"Bike"});await bike.click();assert.equal(await bike.getAttribute("aria-pressed"),"true");await page.locator('.gc-sidebar__segments input[value="Week"]').check();assert.equal(await page.locator('.gc-sidebar__segments input[value="Month"]').isChecked(),false);await open(true);
+  await page.locator(".gc-sidebar__actions [data-gc-sidebar-close]").click();await open(false);
+ });
+ // From the right: the swipe goes the other way, and right to left puts it on the left.
+ await visit(async(page,go,look,open)=>{
+  const swipe=dx=>page.evaluate(dx=>{const s=document.getElementById("sidebar"),t=s.querySelector("nav"),send=(type,k)=>t.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:7,pointerType:"touch",isPrimary:true,clientX:200+dx*k,clientY:400}));s.setPointerCapture=()=>{};send("pointerdown",0);for(let k=.1;k<=1.01;k+=.1)send("pointermove",k);send("pointerup",1);},dx);
+  for(const [dir,near,far,out] of [["ltr","right","left",180],["rtl","left","right",-180]]){await go("layout=list&right=1&dir="+dir);await page.locator("#menu").click();await open(true);const at=await look();assert.ok(Math.abs(at[near]-8)<1&&at[far]>=55.5,dir+JSON.stringify(at));
+   if(shots&&dir==="ltr")await page.screenshot({path:join(shots,engine+"-right.png")});
+   await swipe(-out);await page.waitForTimeout(50);await open(true);await swipe(out);await open(false);}
+ });
+ // It stays open beside the page on a tablet, can become slim there, and is a normal sidebar again when there is no room.
+ await visit(async(page,go,look,open)=>{
+  await go("layout=list&stay=1");await open(true);
+  const beside=()=>page.evaluate(()=>{const s=document.getElementById("sidebar"),p=document.getElementById("page").getBoundingClientRect(),b=s.getBoundingClientRect();return {gap:Math.round(p.left-b.right),width:Math.round(b.width),opener:document.getElementById("menu").hidden,modal:s.matches(":modal"),stays:labSidebar.stays,focus:s.contains(document.activeElement),wide:document.documentElement.scrollWidth>innerWidth};});
+  let at=await beside();assert.deepEqual([at.gap,at.width,at.opener,at.modal,at.stays,at.focus,at.wide],[8,312,true,false,true,false,false],JSON.stringify(at));
+  if(shots)await page.screenshot({path:join(shots,engine+"-stay.png")});
+  await page.locator("#sidebar a",{hasText:"Sent"}).click();await open(true);await page.locator("#frame a").first().click();assert.equal((await look()).hash,"#item0","the page beside it works");
+  await page.keyboard.press("Escape");await open(true);
+  const slim=page.locator("[data-gc-sidebar-slim]");await slim.click();await settle(async()=>{at=await beside();assert.deepEqual([at.width,at.gap,await slim.getAttribute("aria-pressed")],[100,8,"true"]);});
+  if(shots)await page.screenshot({path:join(shots,engine+"-stay-slim.png")});
+  const button=await slim.boundingBox();assert.ok(button.width>=43.5&&button.height>=43.5&&await slim.evaluate(e=>getComputedStyle(e).clipPath)==="none","the way back to the wide sidebar stays in view");
+  const small=await look();assert.deepEqual([small.small,small.cut],[[],[]],JSON.stringify(small));
+  await slim.click();await settle(async()=>assert.equal((await beside()).width,312));await slim.click();
+  await page.setViewportSize({width:390,height:844});await open(false);at=await beside();assert.deepEqual([at.opener,at.stays,at.wide],[false,false,false]);
+  await page.locator("#menu").click();await open(true);assert.equal((await beside()).modal,true);await page.setViewportSize({width:1180,height:820});await settle(async()=>assert.equal((await beside()).modal,false));await open(true);
+  await page.evaluate(()=>labSidebar.dispose());await open(false);assert.equal(await page.evaluate(()=>document.getElementById("page").hasAttribute("data-gc-sidebar-beside")||document.getElementById("menu").hidden),false,"nothing is left behind");
+ },{viewport:{width:1180,height:820}});
+ // The newer looks, with every layout they fit.
+ await visit(async(page,go,look,open)=>{
+  for(const kind of ["pieces","soft"])for(const theme of ["light","dark"])for(const layout of ["list","columns","groups","tiles","levels","large"]){await go(`layout=${layout}&look=${kind}&theme=${theme}&live=1&open=1`);const at=await look(),note=[engine,kind,theme,layout,JSON.stringify(at)].join(" ");
+   assert.deepEqual([at.small,at.out,at.cut,at.wide],[[],[],[],false],note);if(kind==="soft")assert.deepEqual([at.solid,at.blur],[100,false],note);else assert.ok(at.blur&&Math.abs(at.solid-88)<=1,note);
+   if(shots)await page.screenshot({path:join(shots,[engine,theme,kind,layout].join("-")+".png")});}
+  await go("layout=list&look=pieces&open=1");await page.evaluate(()=>document.documentElement.setAttribute("data-gc-transparency","reduce"));await settle(async()=>{const at=await look();assert.deepEqual([at.solid,at.blur],[100,false],"solid pieces");});
+ });
  // The other looks, the page that moves aside, and people who ask for less transparency or more contrast.
  await visit(async(page,go,look,open)=>{
   for(const kind of ["plain","color","art"])for(const theme of ["light","dark"]){await go(`layout=list&look=${kind}&theme=${theme}&open=1`);const at=await look();assert.deepEqual([at.solid,at.blur,at.cut,at.small],[100,false,[],[]],kind+theme);
@@ -118,8 +171,8 @@ try{
  for(const width of [390,320])await visit(async(page,go,look,open)=>{
   for(const layout of layouts)for(const dir of ["ltr","rtl"]){await go(`layout=${layout}&dir=${dir}`);await page.evaluate(()=>{document.documentElement.style.fontSize="200%";});await page.locator("#menu").click();await open(true);const at=await look(),note=[engine,width,layout,dir,"200%",JSON.stringify(at)].join(" ");
    assert.deepEqual([at.out,at.cut,at.wide],[[],[],false],note);assert.ok(at.top>=7&&at.bottom>=7,note);
-   const last=page.locator("#sidebar a:visible").last();await last.scrollIntoViewIfNeeded();assert.equal(await last.isVisible(),true);
+   const last=page.locator("#sidebar :is(a,button):visible").last();await last.scrollIntoViewIfNeeded();assert.equal(await last.isVisible(),true);
    if(shots&&width===390&&dir==="ltr")await page.screenshot({path:join(shots,[engine,"large",layout].join("-")+".png")});}
  },{viewport:{width,height:700}});
- console.log(engine+" sidebar: six layouts, four looks, every way to close, back, search, folders, right to left, 200% text and solid stand-ins passed");
+ console.log(engine+" sidebar: twelve layouts, six looks, every way to close, back, levels, search, folders, from the right, staying open, right to left, 200% text and solid stand-ins passed");
 }finally{await browser?.close();server.close();}

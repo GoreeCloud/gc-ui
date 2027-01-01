@@ -73,6 +73,20 @@ class GoreeAiOnDeviceTest {
         assertFalse(keyStore.containsAlias(vault.alias))
     }
 
+    @Test fun accountsNeverSeeOrLoseEachOthersDetails() = runBlocking {
+        val names = listOf("testone", "testtwo")
+        fun vaults() = names.map { KeystoreAiVault(context, aiVaultName(it)) }
+        try {
+            reopen().saveOpenRouter(key)
+            names.forEach { assertTrue(GoreeAi.open(context, it).saveOpenRouter("$key-$it")) }
+            names.forEach { assertEquals("$key-$it", GoreeAi.open(context, it).access()!!.secret) }
+            assertTrue(GoreeAi.open(context, "testone").remove(OpenRouter))
+            assertNull(GoreeAi.open(context, "testone").access())
+            assertEquals("$key-testtwo", GoreeAi.open(context, "testtwo").access()!!.secret)
+            assertEquals(key, reopen().access()!!.secret)
+        } finally { vaults().forEach { it.clear() } }
+    }
+
     @Test fun androidsOwnReaderUnderstandsTheAnswer() {
         val works = openRouterCheck(200, """{"data":{"limit_remaining":74.5,"is_management_key":false}}""") as GoreeAiCheck.Works
         assertEquals(74.5, works.dollarsLeft!!, 0.0)

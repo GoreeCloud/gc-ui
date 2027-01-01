@@ -52,7 +52,10 @@ try{
    const noOverflow=()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
    assert.ok(await noOverflow(),name+" document overflow");
    assert.ok(await page.evaluate(()=>{const edge=n=>{const r=n.getBoundingClientRect();return document.documentElement.dir==="rtl"?r.right:r.left;},all=edge(document.querySelector("#select-all"));return [...document.querySelectorAll(".aw-item input")].every(n=>Math.abs(edge(n)-all)<=1);}),"row checkboxes must line up with Select all");
-   const mark=page.locator('.aw-tools [data-aw-action="review.mark"]'),reopen=page.locator('.aw-tools [data-aw-action="review.reopen"]'),refresh=page.locator('.aw-tools [data-aw-action="review.refresh"]');
+   const mark=page.locator('.aw-tools [data-aw-action="review.mark"]'),reopen=page.locator('.aw-tools [data-aw-action="review.reopen"]');
+   // There is no Refresh button. The queue updates by itself, here because the network is back.
+   assert.equal(await page.locator('button:not([data-gc-command])').evaluateAll(all=>all.filter(b=>b.id!=="cancel-refresh"&&/refresh|reload/i.test(b.textContent+(b.getAttribute("aria-label")||""))).length),0);
+   const update=()=>page.evaluate(()=>{dispatchEvent(new Event("online"));}),refreshState=()=>page.locator('#action-dialog [data-gc-command="review.refresh"]').getAttribute("aria-disabled");
    const dialog=page.locator("#action-dialog"), menu=page.locator("#action-menu");
    assert.equal(await mark.getAttribute("aria-disabled"),"true");
    await page.locator("#row-navigation").check();
@@ -143,14 +146,14 @@ try{
    // Hold only the test transport, never the shipped refresh.
    const holdRefresh=async route=>{await new Promise(resolve=>setTimeout(resolve,2500));await route.continue().catch(()=>{});};
    await page.route("**/review-queue.json",holdRefresh);
-   await refresh.click();
+   await update();
    await page.locator("#cancel-refresh").waitFor({state:"visible"});
-   assert.equal(await refresh.getAttribute("aria-disabled"),"true");
+   assert.equal(await refreshState(),"true");
    await page.locator("#open-actions").click();
    assert.equal(await dialog.locator('[data-gc-command="review.refresh"]').getAttribute("aria-disabled"),"true");
    await page.keyboard.press("Escape");
    await dialog.waitFor({state:"hidden"});
-   // Fast cancellation: modal Escape is not cancellation of an independent toolbar operation.
+   // Fast cancellation: modal Escape is not cancellation of an independent update.
    if(await page.locator("#cancel-refresh").isVisible())await page.locator("#cancel-refresh").click();
    await page.waitForFunction(()=>document.querySelector("#cancel-refresh").hidden);
    assert.match(await page.locator("#action-status").textContent(),/Refresh cancelled|Local queue refreshed/);
@@ -209,18 +212,18 @@ try{
    const pulseRegion=page.locator("#pulse-region"),pulseStatus=page.locator("#pulse-status"),pulseCount=page.locator("#pulse-count");
    await page.route("**/review-queue.json",route=>route.fulfill({status:503,body:"Unavailable"}));
    const countBefore=await page.locator("#review-count").textContent();
-   await refresh.click();
+   await update();
    await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Refresh failed"));
    assert.equal(await pulseCount.textContent(),"0 of 2 checks");
    assert.equal(await page.locator("#review-count").textContent(),countBefore);
    if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-failed.png"),fullPage:true,animations:"disabled"});}
    await page.unroute("**/review-queue.json");
    await page.route("**/review-queue.json",route=>route.fulfill({status:200,contentType:"application/json",body:'[{"id":"wrong"}]'}));
-   await refresh.click();await page.waitForFunction(()=>document.querySelector("#pulse-count").textContent==="1 of 2 checks"&&document.querySelector("#pulse-status").textContent.startsWith("Refresh failed"));
+   await update();await page.waitForFunction(()=>document.querySelector("#pulse-count").textContent==="1 of 2 checks"&&document.querySelector("#pulse-status").textContent.startsWith("Refresh failed"));
    assert.equal(await page.locator("#review-count").textContent(),countBefore);
    await page.unroute("**/review-queue.json");
    await page.route("**/review-queue.json",holdRefresh);
-   await refresh.click();await page.locator("#cancel-refresh").waitFor({state:"visible"});
+   await update();await page.locator("#cancel-refresh").waitFor({state:"visible"});
    assert.equal(await pulseCount.textContent(),"0 of 2 checks");
    assert.equal(await pulseRegion.locator("progress").getAttribute("value"),"0");
    if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-working.png"),fullPage:true,animations:"disabled"});}
@@ -229,7 +232,7 @@ try{
    assert.equal(await page.locator("#cancel-refresh").isVisible(),false);
    assert.equal(await page.evaluate(()=>document.activeElement.id),"open-actions");
    await page.unroute("**/review-queue.json",holdRefresh);
-   await refresh.click();await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Local queue refreshed"));
+   await update();await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Local queue refreshed"));
    assert.equal(await pulseCount.textContent(),"2 of 2 checks");
    assert.equal(await pulseRegion.locator("progress").getAttribute("value"),"2");
    assert.equal(await page.locator("#review-count").textContent(),countBefore);
@@ -238,15 +241,15 @@ try{
    // The real five-second deadline must stop a held local read without a false success.
    let heldRoute;
    await page.route("**/review-queue.json",route=>{heldRoute=route;});
-   await refresh.click();
+   await update();
    await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Refresh timed out"),null,{timeout:12000});
    assert.equal(await pulseCount.textContent(),"0 of 2 checks");
    assert.equal(await page.locator("#review-count").textContent(),countBefore);
-   assert.equal(await refresh.getAttribute("aria-disabled"),"false");
+   assert.equal(await refreshState(),"false");
    if(pulseShots){await pulseRegion.scrollIntoViewIfNeeded();await page.screenshot({path:resolve(pulseShots,engine+"-"+name+"-timed-out.png"),fullPage:true,animations:"disabled"});}
    if(heldRoute)await heldRoute.abort().catch(()=>{});
    await page.unroute("**/review-queue.json");
-   await refresh.click();
+   await update();
    await page.waitForFunction(()=>document.querySelector("#pulse-status").textContent.startsWith("Local queue refreshed"));
    assert.equal(await pulseCount.textContent(),"2 of 2 checks");
    assert.equal(await page.locator("#review-count").textContent(),countBefore);

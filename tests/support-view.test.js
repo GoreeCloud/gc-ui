@@ -153,13 +153,13 @@ test("offline support topics are native disclosures with truthful unconfigured r
 
 test("structured context excludes omitted fields and rejects arbitrary diagnostic values", () => {
   assert.deepEqual(reviewSupportContext({}), {});
-  assert.deepEqual(reviewSupportContext({connection:"", outcome:"Failed"}), {outcome:"Failed"});
-  assert.ok(Object.isFrozen(reviewSupportContext({recurrence:"Once"})));
-  for (const bad of [{connection:"192.0.2.1"}, {logs:"synthetic"}, {outcome:42}, null, [], JSON.parse('{"__proto__":"x"}')]) {
+  assert.deepEqual(reviewSupportContext({connection:"", outcome:"failed"}), {outcome:"failed"});
+  assert.ok(Object.isFrozen(reviewSupportContext({recurrence:"once"})));
+  for (const bad of [{connection:"192.0.2.1"}, {connection:"Offline"}, {logs:"synthetic"}, {outcome:42}, null, [], JSON.parse('{"__proto__":"x"}')]) {
     assert.throws(() => reviewSupportContext(bad), TypeError);
   }
   let called = false;
-  assert.throws(() => reviewSupportContext({get connection(){called=true;return "Online";}}), TypeError);
+  assert.throws(() => reviewSupportContext({get connection(){called=true;return "online";}}), TypeError);
   assert.equal(called,false);
 });
 test("optional context is excluded by default, explicitly reviewed, revoked on change and cleared on discard", () => {
@@ -170,7 +170,7 @@ test("optional context is excluded by default, explicitly reviewed, revoked on c
   enter(0,"Sample"); enter(1,"Description");
   byText("Review report").fire("click");
   assert.equal(report.children.length,10);
-  selects[0].value="Offline"; selects[0].fire("change");
+  selects[0].value="offline"; selects[0].fire("change");
   assert.ok(review.hidden);
   assert.equal(report.children.length,0);
   byText("Review report").fire("click");

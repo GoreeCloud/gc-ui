@@ -14,7 +14,7 @@ function render(value) {
 render(0);
 const observer=new MutationObserver(()=>{progress.hidden=status.dataset.gcRefreshState!=="refreshing";});
 observer.observe(status,{attributes:true,attributeFilter:["data-gc-refresh-state"]});
-const controller=initContentRefresh({region,button:el("refresh"),status,touch:true,
+const controller=initContentRefresh({region,status,touch:true,
   load:({signal})=>new Promise(resolve=>{
     const state=el("outcome").value;
     const timer=setTimeout(()=>resolve(state==="updated"?{state,value:version+1}:{state}),250);
