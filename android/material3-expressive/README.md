@@ -171,6 +171,31 @@ key. `GoreeAiSettings` is the whole page for it, and `GoreeAi` is the working pa
 Everything is in one file, encrypted with AES-256-GCM. Android's key storage holds the encryption key and never hands it
 out. Backups and moves to a new phone leave the file out.
 
+## Integrations
+
+Every GoreeCloud app has an Integrations section in its settings. It lists everything the app works with today, mandatory
+and optional, from GoreeCloud and from others. `GoreeIntegrations` is the whole page for it.
+
+    GoreeIntegrations(
+        listOf(server, identity, goreeUiIntegration()) + goreeAiIntegrations(ai), "Notify", screenshots, onBack
+    )
+
+- Add a row named Integrations to the app's settings that opens it full screen. Build the list while composing, so that the
+  page follows every change.
+- List only what works in the app now. Leave out what is planned.
+- Mark what the app cannot do without as `mandatory`, and the platform systems that apply to it. Such an entry has no button
+  to disconnect it, and its `about` says why.
+- `goreeAiIntegrations(ai)` gives the two AI connections. They use the same saved details as the AI page, so nothing is
+  entered twice. The AI page stays.
+- For anything else that needs an address, token or key, the app implements `GoreeIntegrationConnection` and keeps the
+  details encrypted itself. Mark tokens and keys as `secret`: they are hidden, stay out of screenshots and out of the saved
+  screen. Examples in the fields are made up. Never preset a real address.
+- Opening the page contacts nobody. Only `test` does, and only after a tap. Details that can never work are not saved. Without
+  a connection, the person decides.
+- Disconnecting asks first, and never switches to something else.
+- Use the official logo of a service only when you may. Otherwise give it a line icon.
+- On a tablet, pass `GoreeIntegrationText(device = "tablet")`. Translate all of it together.
+
 ## Contracts
 
 - Canonical JSON: ../../tokens/gc.tokens.json
