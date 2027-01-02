@@ -42,7 +42,8 @@
       "./signal-board",
       ".",
       "./window-command-nodes",
-      "./feedback"
+      "./feedback",
+      "./clipboard"
     ],
     "requiringClassification": [],
     "releaseLimitations": [

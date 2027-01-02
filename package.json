@@ -79,6 +79,10 @@
     "./feedback": {
       "types": "./src/feedback.d.ts",
       "default": "./src/feedback.js"
+    },
+    "./clipboard": {
+      "types": "./src/clipboard.d.ts",
+      "default": "./src/clipboard.js"
     }
   },
   "files": [
