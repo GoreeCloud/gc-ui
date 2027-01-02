@@ -116,8 +116,10 @@ device_tests=0
 ANDROID_SERIAL="$serial" gradle -p android/material3-expressive :gc-ui-compose:connectedDebugAndroidTest --no-daemon --stacktrace -Dorg.gradle.jvmargs=-Xmx2g || device_tests=$?
 # Keep the results and pictures of a failed run too. They show what went wrong.
 cp -r android/material3-expressive/gc-ui-compose/build/outputs/androidTest-results/connected "$out/device-tests"
-mkdir "$out/ai-settings"
+mkdir "$out/ai-settings" "$out/integrations"
 find android/material3-expressive/gc-ui-compose/build/outputs/connected_android_test_additional_output -name 'ai-settings-*.png' -exec cp {} "$out/ai-settings/" \;
+find android/material3-expressive/gc-ui-compose/build/outputs/connected_android_test_additional_output -name 'integrations-*.png' -exec cp {} "$out/integrations/" \;
 [[ "$device_tests" == 0 ]]
 test "$(find "$out/ai-settings" -name '*.png' | wc -l)" -ge 13
+test "$(find "$out/integrations" -name '*.png' | wc -l)" -ge 11
 printf 'Development runtime smoke only; visual/AT review pending.\n' > "$out/STATUS"
